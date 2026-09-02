@@ -1,0 +1,26 @@
+evaluate_health:
+  name: Evaluate device health
+  description: Evaluate one current Home Assistant entity without persisting an alert.
+  fields:
+    entity_id:
+      name: Entity
+      required: true
+      selector:
+        entity: {}
+    stale_after_seconds:
+      name: Stale after
+      description: Age in seconds at which the entity becomes unavailable.
+      default: 300
+      required: false
+      selector:
+        number:
+          min: 1
+          max: 86400
+          mode: box
+          unit_of_measurement: s
+    warning:
+      name: Warning signal
+      default: false
+      required: false
+      selector:
+        boolean: {}

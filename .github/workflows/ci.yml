@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Pure Python tests
+        run: python -m unittest discover -s tests -v
+      - name: Python syntax
+        run: python -m compileall -q custom_components tests
+      - name: JSON validation
+        run: |
+          python -m json.tool custom_components/uninus_device_monitor/manifest.json >/dev/null
+          python -m json.tool custom_components/uninus_device_monitor/strings.json >/dev/null
+          python -m json.tool custom_components/uninus_device_monitor/translations/en.json >/dev/null
+          python -m json.tool custom_components/uninus_device_monitor/translations/zh-Hant.json >/dev/null
+          python -m json.tool hacs.json >/dev/null
+      - name: Card syntax
+        run: node --check custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js
+      - name: Card contract tests
+        run: node tests/card.test.cjs

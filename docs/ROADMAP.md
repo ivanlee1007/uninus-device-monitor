@@ -1,0 +1,126 @@
+# Roadmap
+
+> 現況：只完成 **M0 Foundation + 最小垂直切片**。尚未完成 stable device inventory、正式監控檢視與持久告警。
+
+本路線圖對齊既有 GitHub Milestones **M0–M6** 與 Issues **#1–#7**；一個 issue 對應一個階段。本文件只記錄工程範圍與驗收契約，不代表後續階段已完成。
+
+## M0 — Foundation（Issue #1，本版）
+
+### 範圍
+- monorepo/HACS integration 骨架、config flow、bundled static card
+- Home Assistant 無關的健康判定器與邊界測試
+- response-only `evaluate_health` service
+- 使用 `entity_ids` 的單卡 A/B/C 切換殼層與獨立 panel-view 範例
+- CI、雙語翻譯、架構決策與 demo 保存
+
+### 驗收條件
+- `python -m unittest discover -s tests -v` 全綠
+- Python/JSON/JS 靜態檢查通過
+- card 註冊 `uninus-device-monitor-card`，接受誠實的 `entity_ids`、`default_view`
+- UI 與文件明示「持久告警未完成」
+
+### 風險
+- HA static path/config flow API 仍需實機 smoke test。
+- 手動 Lovelace resource 步驟可能造成設定遺漏；本階段不做未驗證的自動註冊。
+
+## M1 — Device inventory（Issue #2）
+
+### 範圍
+- 以 HA device/entity registry 建立 stable `device_id` inventory
+- device、Entity 關聯、顯示名稱、area 與能力的標準化模型
+- registry 更新/刪除/重新命名的同步與失聯語意
+
+### 驗收條件
+- Entity ID 變更後仍以 stable device identity 保持同一裝置
+- 一裝置多 Entity、無 device_id Entity、已刪裝置均有測試
+- inventory 輸出具版本化且明確的 schema
+
+### 風險
+- 部分 integration 不建立 device registry entry，必須提供可解釋的 fallback。
+- registry 事件與啟動載入競態可能產生短暫缺項或重複項。
+
+## M2 — Monitoring views（Issue #3）
+
+### 範圍
+- 將 A/B/C 殼層演進為正式總覽、監控與分類檢視
+- card 從 backend inventory/health feed 讀取資料
+- loading、empty、unknown、unavailable 與錯誤狀態
+- 篩選、排序、響應式佈局與基礎無障礙
+
+### 驗收條件
+- 三個 view 對同一 backend snapshot 呈現一致計數與狀態
+- 桌面/窄寬下無水平 overflow，鍵盤可切換 view
+- HA state 更新後 UI 可增量更新且不保留過期資料
+
+### 風險
+- 大量裝置重繪可能造成前端延遲，需建立效能基準。
+- 自訂 integration 的 state 語意差異可能造成錯誤分類。
+
+## M3 — Device details（Issue #4）
+
+### 範圍
+- 單裝置詳細頁/面板、關聯 Entity 與健康理由
+- last seen、來源、可用性、診斷欄位與導覽返回
+- 對敏感 attributes 的 allowlist/redaction
+
+### 驗收條件
+- 從每個監控 view 可開啟並返回相同裝置脈絡
+- 缺失/已刪/部分不可用 Entity 不使 detail view 崩潰
+- 不顯示 token、credential 或未核准的大型 attributes
+
+### 風險
+- Entity attributes 可能龐大或包含敏感資料。
+- device/entity 在 detail 開啟期間變更，需處理 stale selection。
+
+## M4 — Durable alerting（Issue #5）
+
+### 範圍
+- versioned HA Store schema、migration、重啟恢復
+- alert identity/deduplication、severity、opened/updated/resolved 狀態機
+- acknowledge/resolve/snooze services 與 backend feed entity
+- evaluator → policy → store 的完整測試
+
+### 驗收條件
+- 重啟後 active/resolved/acknowledged 狀態可復原
+- 重複訊號不建立重複 active alert，來源恢復後依 policy 正確結案
+- service schema、runtime validation、services.yaml 一致
+- corruption/migration 測試 fail safe，不把讀取失敗偽裝成「無告警」
+
+### 風險
+- migration/corruption 可能造成告警遺失或誤清除。
+- 通知風暴與狀態抖動需要 debounce、dedupe 與容量限制。
+
+## M5 — Operations workflow（Issue #6）
+
+### 範圍
+- 告警佇列、確認、靜音、解除、歷史與操作稽核
+- 多使用者/多 client 一致性與 optimistic UI reconciliation
+- 保留政策、匯出及營運可觀測性
+
+### 驗收條件
+- card 操作均透過 backend service，重載後結果不回復
+- 兩個 client 同時操作可收斂至同一 backend 狀態
+- audit record 可追蹤時間、動作與目標且不洩漏敏感資料
+- 大量告警與 retention cleanup 負載測試通過
+
+### 風險
+- 競態可能造成重複確認或狀態覆寫，需要 idempotency/concurrency control。
+- 長期歷史會增加儲存與前端查詢成本。
+
+## M6 — HACS release（Issue #7）
+
+### 範圍
+- 經驗證的 Lovelace resource 註冊策略與 cache busting
+- HACS metadata、版本、安裝/升級/移除/回滾流程
+- 支援矩陣、發行 artifact、使用者文件與 release gates
+
+### 驗收條件
+- 乾淨 HA 實例可透過 HACS 安裝並建立獨立 panel-view dashboard
+- 升級後 manifest、resource query 與 served JS 版本一致
+- 移除不遺留 panel/resource/runtime service；回滾演練成功
+- CI、HA 實機 smoke、可存取性與 served-byte 驗證均有可追溯結果
+
+### 風險
+- HA/HACS frontend 與 resource API 隨版本變動。
+- browser/HACS cache 可能載入舊 bundle，必須以 URL 與 hash 驗證。
+- 發行與 live deployment 具外部副作用，需明確核准且不屬於 M0 工作。

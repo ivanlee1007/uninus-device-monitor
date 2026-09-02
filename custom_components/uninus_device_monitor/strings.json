@@ -1,0 +1,13 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "UNiNUS Device Monitoring Center",
+        "description": "Create the local monitoring center. This Foundation build only provides health evaluation and the card shell."
+      }
+    },
+    "abort": {
+      "already_configured": "This integration is already configured."
+    }
+  }
+}
