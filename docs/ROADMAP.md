@@ -1,6 +1,6 @@
 # Roadmap
 
-> 現況：只完成 **M0 Foundation + 最小垂直切片**。尚未完成 stable device inventory、正式監控檢視與持久告警。
+> 現況：**M0、M1 已完成；M1 已通過 Live HA 管理員與非管理員權限 gate。** 尚未完成正式監控檢視與持久告警。
 
 本路線圖對齊既有 GitHub Milestones **M0–M6** 與 Issues **#1–#7**；一個 issue 對應一個階段。本文件只記錄工程範圍與驗收契約，不代表後續階段已完成。
 
@@ -24,6 +24,8 @@
 - 手動 Lovelace resource 步驟可能造成設定遺漏；本階段不做未驗證的自動註冊。
 
 ## M1 — Device inventory（Issue #2）
+
+> 實作狀態：pure inventory、Registry adapter、權限縮限、篩選與 50-device 測試已完成；於指定 HA 2026.9.0b6 驗證主機實測 136 台設備、966 個 Entity，管理員／非管理員 WebSocket 及 Device/Area/Label filter 均成功。
 
 ### 範圍
 - 以 HA device/entity registry 建立 stable `device_id` inventory
