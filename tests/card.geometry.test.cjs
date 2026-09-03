@@ -35,7 +35,7 @@ function measure(browser, width, height) {
     const harnessUrl = baseHarnessUrl.href;
     const runAtWindowSize = (windowWidth, windowHeight) => {
       const run = spawnSync(browser, [
-        "--headless=new",
+        "--headless",
         "--disable-gpu",
         "--no-sandbox",
         "--allow-file-access-from-files",
