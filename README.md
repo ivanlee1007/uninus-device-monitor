@@ -2,7 +2,7 @@
 
 Home Assistant 裝置監控中心的單一儲存庫，封裝 custom integration 與單張 custom Lovelace card。
 
-> **目前狀態：M1 Device inventory 開發完成、Live HA gate 待驗證。** 已有 stable `device_id` inventory、Registry/權限 adapter 與 A/B/C 導覽殼層；**持久告警與正式營運介面尚未完成**。
+> **目前狀態：M1 Device inventory 已完成並通過 Live HA gate。** 已有 stable `device_id` inventory、Registry/權限 adapter 與 A/B/C 導覽殼層；**持久告警與正式營運介面尚未完成**。
 
 ## 目前可用內容
 
@@ -30,7 +30,7 @@ python -m json.tool hacs.json
 
 本機開發基準為 Python 3.11+；`pyproject.toml` 也提供 Ruff 規則，但目前不要求安裝 Ruff 才能執行測試。
 
-## 手動安裝（尚未實機驗證）
+## 手動安裝（已於 HA 2026.9.0b6 實機驗證）
 
 1. 將 `custom_components/uninus_device_monitor` 複製到 HA 設定目錄的 `custom_components/`。
 2. 重啟 Home Assistant，於「設定 → 裝置與服務 → 新增整合」選擇 **UNiNUS Device Monitoring Center**。
@@ -79,7 +79,7 @@ const snapshot = await hass.callWS({
 });
 ```
 
-回應含 `schema_version: 1`、設備／Entity／區域／標籤、可用性與 orphan 分類。篩選類別之間採 AND，同類別多值採 OR。此 API 已做權限縮限，但非管理員行為仍須在 Live HA 實機確認。
+回應含 `schema_version: 1`、設備／Entity／區域／標籤、可用性與 orphan 分類。篩選類別之間採 AND，同類別多值採 OR。此 API 已於 Live HA 使用管理員及非管理員帳號驗證權限縮限。
 
 ## Service 垂直切片
 
@@ -105,7 +105,7 @@ docs/                                     architecture、roadmap、ADR
 
 ## 下一步與限制
 
-完整階段、驗收條件與風險見 [ROADMAP](docs/ROADMAP.md)。在 M4 完成 Store/state machine 前，本專案不應用於需要可靠告警留存的場景；目前也未進行 live HA 部署或 UI 實機驗證。
+完整階段、驗收條件與風險見 [ROADMAP](docs/ROADMAP.md)。在 M4 完成 Store/state machine 前，本專案不應用於需要可靠告警留存的場景；M1 後端已部署至指定驗證主機並完成 WebSocket 實機驗證，正式 Card UI 仍待 M2。
 
 ## 授權
 

@@ -1,6 +1,6 @@
 # ADR 0002 — Registry-backed inventory 與權限邊界
 
-- 狀態：Accepted（M1；Live HA gate 待驗證）
+- 狀態：Accepted（M1；Live HA gate 已通過）
 - 日期：2026-09-02
 
 ## 決策
@@ -20,4 +20,4 @@ Registry ID 比 Entity ID 穩定，適合後續告警、確認與歷史關聯。
 
 - M2 card 必須透過此 command 取得 inventory，不能直接呼叫管理員 registry commands。
 - 目前每次 request 都走訪 registry/states；50-device/150-Entity pure build 已有可重現效能測試。若未來規模造成瓶頸，再以相同 schema 導入事件驅動 cache。
-- Issue #2 在 Live HA 非管理員帳號驗證完成前不得關閉。
+- Live HA 已以非管理員帳號驗證 command 可用且權限縮限生效；M1 可進入合併與關閉流程。
