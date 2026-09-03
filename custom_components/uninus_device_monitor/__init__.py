@@ -21,13 +21,14 @@ from .const import (
     SERVICE_EVALUATE_HEALTH,
 )
 from .health import evaluate_health
+from .inventory_ha import async_register_inventory_websocket
 
 _SERVICE_SCHEMA = vol.Schema(
     {
         vol.Required(ATTR_ENTITY_ID): cv.entity_id,
-        vol.Optional(
-            CONF_STALE_AFTER_SECONDS, default=DEFAULT_STALE_AFTER_SECONDS
-        ): vol.All(vol.Coerce(int), vol.Range(min=1, max=86400)),
+        vol.Optional(CONF_STALE_AFTER_SECONDS, default=DEFAULT_STALE_AFTER_SECONDS): vol.All(
+            vol.Coerce(int), vol.Range(min=1, max=86400)
+        ),
         vol.Optional(CONF_WARNING, default=False): cv.boolean,
     }
 )
@@ -44,6 +45,7 @@ async def async_setup(hass: HomeAssistant, config: dict[str, Any]) -> bool:
             )
         ]
     )
+    async_register_inventory_websocket(hass)
 
     async def async_evaluate_health(call: ServiceCall) -> dict[str, Any]:
         entity_id = call.data[ATTR_ENTITY_ID]

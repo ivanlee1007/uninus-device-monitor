@@ -2,9 +2,13 @@
 
 DOMAIN = "uninus_device_monitor"
 NAME = "UNiNUS Device Monitoring Center"
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 CARD_URL = f"/{DOMAIN}/uninus-device-monitor-card.js?v={VERSION}"
 SERVICE_EVALUATE_HEALTH = "evaluate_health"
+WS_TYPE_INVENTORY = f"{DOMAIN}/inventory"
+CONF_DEVICE_IDS = "device_ids"
+CONF_AREA_IDS = "area_ids"
+CONF_LABEL_IDS = "label_ids"
 CONF_STALE_AFTER_SECONDS = "stale_after_seconds"
 CONF_WARNING = "warning"
 DEFAULT_STALE_AFTER_SECONDS = 300

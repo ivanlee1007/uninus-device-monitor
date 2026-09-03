@@ -2,12 +2,13 @@
 
 Home Assistant 裝置監控中心的單一儲存庫，封裝 custom integration 與單張 custom Lovelace card。
 
-> **目前狀態：Phase 0 Foundation + 最小垂直切片。** 已有純健康判定、測試、HA service adapter、bundled card 與 A/B/C 導覽殼層；**持久告警、告警歷史、確認/解除/靜音與正式營運介面尚未完成**。
+> **目前狀態：M1 Device inventory 開發完成、Live HA gate 待驗證。** 已有 stable `device_id` inventory、Registry/權限 adapter 與 A/B/C 導覽殼層；**持久告警與正式營運介面尚未完成**。
 
 ## 目前可用內容
 
 - `health.py`：不依賴 Home Assistant 的確定性健康判定器。
 - `uninus_device_monitor.evaluate_health`：對單一 HA Entity 執行一次判定的 response-only service；不寫入告警。
+- `uninus_device_monitor/inventory` WebSocket：整理 Device／Entity／Area／Label Registry，支援 `device_ids`、`area_ids`、`label_ids` 篩選；非管理員結果依 Entity read permission 縮限。
 - bundled card：註冊 `custom:uninus-device-monitor-card`，誠實使用可直接查詢 `hass.states` 的 `entity_ids`，並支援 `default_view: A|B|C`。
 - 獨立 Lovelace Dashboard 的 panel-view 設定方式。
 - config flow、繁中/英文翻譯、CI、架構/roadmap/ADR 與原始 demo 保存。
@@ -27,7 +28,7 @@ python -m json.tool custom_components/uninus_device_monitor/translations/zh-Hant
 python -m json.tool hacs.json
 ```
 
-本機開發基準為 Python 3.11+；`pyproject.toml` 也提供 Ruff 規則，但 Phase 0 不要求安裝 Ruff 才能執行測試。
+本機開發基準為 Python 3.11+；`pyproject.toml` 也提供 Ruff 規則，但目前不要求安裝 Ruff 才能執行測試。
 
 ## 手動安裝（尚未實機驗證）
 
@@ -36,7 +37,7 @@ python -m json.tool hacs.json
 3. 在「設定 → 儀表板 → 資源」新增 JavaScript module：
 
    ```text
-   /uninus_device_monitor/uninus-device-monitor-card.js?v=0.1.0
+   /uninus_device_monitor/uninus-device-monitor-card.js?v=0.2.0
    ```
 
    本版刻意不自動寫入 Lovelace resource；待 Phase 2 完成 storage/YAML 模式與啟動順序實機測試後再導入。
@@ -66,7 +67,19 @@ views:
 
 這三個模式目前不是正式告警工作流。
 
-Phase 0 尚未建立 Home Assistant device registry inventory，因此設定鍵刻意使用 `entity_ids`，不把 Entity ID 誤稱為 stable device ID。Phase 1 才會設計 registry-backed 的 stable `device_id` inventory 與 Entity 關聯策略。
+Card 仍使用 M0 的 `entity_ids` 殼層；M2 才會改接 M1 已建立的 registry-backed inventory，不在同一階段混入正式 UI。
+
+## Device inventory WebSocket
+
+```js
+const snapshot = await hass.callWS({
+  type: "uninus_device_monitor/inventory",
+  area_ids: ["greenhouse_a"],
+  label_ids: ["critical-equipment"]
+});
+```
+
+回應含 `schema_version: 1`、設備／Entity／區域／標籤、可用性與 orphan 分類。篩選類別之間採 AND，同類別多值採 OR。此 API 已做權限縮限，但非管理員行為仍須在 Live HA 實機確認。
 
 ## Service 垂直切片
 

@@ -1,0 +1,41 @@
+"""Packaging version contract tests."""
+
+from __future__ import annotations
+
+import ast
+import json
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class VersionContractTests(unittest.TestCase):
+    def test_manifest_pyproject_and_runtime_version_match(self) -> None:
+        manifest_version = json.loads(
+            (ROOT / "custom_components/uninus_device_monitor/manifest.json").read_text(
+                encoding="utf-8"
+            )
+        )["version"]
+        pyproject_line = next(
+            line
+            for line in (ROOT / "pyproject.toml").read_text(encoding="utf-8").splitlines()
+            if line.startswith("version = ")
+        )
+        pyproject_version = ast.literal_eval(pyproject_line.split("=", 1)[1].strip())
+        const_line = next(
+            line
+            for line in (ROOT / "custom_components/uninus_device_monitor/const.py")
+            .read_text(encoding="utf-8")
+            .splitlines()
+            if line.startswith("VERSION = ")
+        )
+        runtime_version = ast.literal_eval(const_line.split("=", 1)[1].strip())
+
+        self.assertEqual(manifest_version, "0.2.0")
+        self.assertEqual(manifest_version, pyproject_version)
+        self.assertEqual(manifest_version, runtime_version)
+
+
+if __name__ == "__main__":
+    unittest.main()
