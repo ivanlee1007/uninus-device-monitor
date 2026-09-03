@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    html, body { margin: 0; min-width: 0; }
+    #mount, uninus-device-monitor-card, ha-card { display: block; width: 100%; min-width: 0; }
+  </style>
+</head>
+<body>
+  <main id="mount"></main>
+  <script src="../custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js"></script>
+  <script>
+    const devices = Array.from({ length: 50 }, (_, index) => ({
+      device_id: `device-${index}-with-a-deliberately-long-identifier`,
+      name: `Device ${index} with a deliberately long unbroken-name-${"x".repeat(32)}`,
+      area: { area_id: `area-${index % 5}`, name: `Area ${index % 5}` },
+      entities: [{
+        entity_id: `sensor.device_${index}_${"entity".repeat(8)}`,
+        state: index % 7 === 0 ? "unavailable" : "on",
+        availability: index % 7 === 0 ? "unavailable" : "available",
+        disabled: false,
+      }],
+    }));
+    const snapshot = {
+      schema_version: 1,
+      devices,
+      orphan_entities: [],
+      areas: [],
+      counts: { devices: 50, entities: 50, orphan_entities: 0 },
+    };
+
+    const card = document.createElement("uninus-device-monitor-card");
+    const requestedWidth = Number(new URLSearchParams(location.search).get("cardWidth"));
+    const mount = document.querySelector("#mount");
+    if (Number.isFinite(requestedWidth) && requestedWidth > 0) {
+      mount.style.width = `${requestedWidth}px`;
+      mount.style.maxWidth = "100%";
+    }
+    card.setConfig({ default_view: "A", storage_key: "geometry-contract" });
+    card.hass = { states: {}, async callWS() { return snapshot; } };
+    mount.append(card);
+
+    window.addEventListener("load", () => setTimeout(() => {
+      const results = [];
+      for (const view of ["A", "B", "C"]) {
+        card.shadowRoot.querySelector(`button[data-view="${view}"]`).click();
+        const shell = card.shadowRoot.querySelector(".shell");
+        const main = card.shadowRoot.querySelector("main");
+        const cards = [...card.shadowRoot.querySelectorAll(".device")];
+        results.push({
+          view,
+          documentOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          cardOverflow: card.scrollWidth - card.clientWidth,
+          shellOverflow: shell.scrollWidth - shell.clientWidth,
+          mainOverflow: main.scrollWidth - main.clientWidth,
+          deviceOverflow: Math.max(0, ...cards.map((item) => item.scrollWidth - item.clientWidth)),
+        });
+      }
+      document.documentElement.dataset.geometry = btoa(JSON.stringify({
+        viewport: { width: innerWidth, height: innerHeight },
+        documentClientWidth: document.documentElement.clientWidth,
+        cardWidth: card.getBoundingClientRect().width,
+        results,
+      }));
+    }, 0), { once: true });
+  </script>
+</body>
+</html>

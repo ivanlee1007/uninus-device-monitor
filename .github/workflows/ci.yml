@@ -18,6 +18,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
+      - uses: browser-actions/setup-chrome@v2
+        id: setup-chrome
+        with:
+          chrome-version: stable
+          install-dependencies: true
       - name: Pure Python tests
         run: python -m unittest discover -s tests -v
       - name: Python syntax
@@ -32,4 +37,10 @@ jobs:
       - name: Card syntax
         run: node --check custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js
       - name: Card contract tests
-        run: node tests/card.test.cjs
+        run: node --test tests/card.test.cjs
+      - name: Card browser geometry tests
+        run: node --test tests/card.geometry.test.cjs
+        env:
+          CHROME_PATH: ${{ steps.setup-chrome.outputs.chrome-path }}
+          BROWSER_PATH_ONLY: "1"
+          REQUIRE_BROWSER: "1"
