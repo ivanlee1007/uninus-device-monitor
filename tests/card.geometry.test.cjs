@@ -42,6 +42,7 @@ function measure(browser, width, height) {
         `--user-data-dir=${profile}`,
         `--window-size=${windowWidth},${windowHeight}`,
         "--virtual-time-budget=2000",
+        "--timeout=5000",
         "--dump-dom",
         harnessUrl,
       ], { encoding: "utf8", maxBuffer: 10 * 1024 * 1024, timeout: 30000 });
