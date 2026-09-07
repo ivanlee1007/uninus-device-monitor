@@ -19,10 +19,63 @@ sys.modules[_SPEC.name] = _ADAPTER
 _SPEC.loader.exec_module(_ADAPTER)
 
 entry_to_dict = _ADAPTER.entry_to_dict
+project_integration_domains = _ADAPTER.project_integration_domains
+project_visible_states = _ADAPTER.project_visible_states
 select_visible_registry_data = _ADAPTER.select_visible_registry_data
 
 
 class InventoryAdapterTests(unittest.TestCase):
+    def test_state_detail_projection_happens_only_for_visible_entity_ids(self) -> None:
+        visible_state = SimpleNamespace(
+            entity_id="sensor.visible",
+            state="0",
+            last_changed="changed",
+            last_updated="updated",
+            attributes={"friendly_name": "Visible", "token": "fixture-token"},
+        )
+        secret_state = SimpleNamespace(
+            entity_id="sensor.secret",
+            state="on",
+            last_changed="secret-changed",
+            last_updated="secret-updated",
+            attributes={"friendly_name": "Secret"},
+        )
+
+        projected = project_visible_states([visible_state, secret_state], {"sensor.visible"})
+
+        self.assertEqual(
+            [
+                {
+                    "entity_id": "sensor.visible",
+                    "state": "0",
+                    "last_changed": "changed",
+                    "last_updated": "updated",
+                    "attributes": {"friendly_name": "Visible", "token": "fixture-token"},
+                }
+            ],
+            projected,
+        )
+
+    def test_integration_domains_resolve_config_entries_without_entry_secrets(self) -> None:
+        entries = {
+            "entry-z": SimpleNamespace(
+                domain="zha", title="Secret hub", data={"token": "fixture-token"}, options={}
+            ),
+            "entry-m": SimpleNamespace(domain="mqtt", title="Broker", data={}, options={}),
+        }
+        devices = [
+            {
+                "id": "device-1",
+                "config_entries": ["deleted", "entry-z", "entry-m", "entry-z"],
+            }
+        ]
+
+        projected = project_integration_domains(devices, entries.get)
+
+        self.assertEqual(["mqtt", "zha"], projected[0]["integration_domains"])
+        self.assertNotIn("config_entries", projected[0])
+        self.assertNotIn("fixture-token", repr(projected))
+
     def test_official_registry_fields_include_labels(self) -> None:
         entry = SimpleNamespace(id="device-1", name="Pump", labels={"critical"})
 

@@ -2,29 +2,16 @@
 
 from __future__ import annotations
 
-import importlib.util
-import sys
 import unittest
 from datetime import UTC, datetime, timedelta
-from pathlib import Path
 
-# Load the pure module by file path so Python does not execute the Home Assistant
-# integration package's __init__.py (which correctly depends on HA at runtime).
-_HEALTH_PATH = (
-    Path(__file__).parents[1]
-    / "custom_components"
-    / "uninus_device_monitor"
-    / "health.py"
-)
-_SPEC = importlib.util.spec_from_file_location("uninus_device_monitor_pure_health", _HEALTH_PATH)
-if _SPEC is None or _SPEC.loader is None:  # pragma: no cover - defensive loader guard
-    raise RuntimeError(f"Cannot load health evaluator from {_HEALTH_PATH}")
-_HEALTH = importlib.util.module_from_spec(_SPEC)
-sys.modules[_SPEC.name] = _HEALTH
-_SPEC.loader.exec_module(_HEALTH)
+from tests.pure_module_loader import load_pure_module
 
+_HEALTH = load_pure_module("health")
 HealthLevel = _HEALTH.HealthLevel
+aggregate_device_health = _HEALTH.aggregate_device_health
 evaluate_health = _HEALTH.evaluate_health
+evaluate_entity_health = _HEALTH.evaluate_entity_health
 
 
 NOW = datetime(2026, 9, 2, 8, 0, tzinfo=UTC)
@@ -32,6 +19,81 @@ STALE_AFTER = timedelta(minutes=5)
 
 
 class EvaluateHealthTests(unittest.TestCase):
+    def test_zero_entity_device_is_explicitly_unknown(self) -> None:
+        self.assertEqual(
+            {
+                "level": "unknown",
+                "reasons": [
+                    {"entity_id": None, "code": "no_entities", "rule_id": "device.no_entities"}
+                ],
+            },
+            aggregate_device_health([]),
+        )
+
+    def test_device_health_deduplicates_and_sorts_entity_reasons(self) -> None:
+        entities = [
+            {
+                "entity_id": "sensor.z",
+                "health": {
+                    "level": "unknown",
+                    "reasons": [
+                        {"code": "state_unknown", "rule_id": "entity.state_unknown"},
+                        {"code": "state_unknown", "rule_id": "entity.state_unknown"},
+                    ],
+                },
+            },
+            {
+                "entity_id": "sensor.a",
+                "health": {
+                    "level": "unavailable",
+                    "reasons": [
+                        {"code": "state_unavailable", "rule_id": "entity.state_unavailable"}
+                    ],
+                },
+            },
+        ]
+
+        result = aggregate_device_health(reversed(entities))
+
+        self.assertEqual("unavailable", result["level"])
+        self.assertEqual(
+            [
+                {
+                    "entity_id": "sensor.a",
+                    "code": "state_unavailable",
+                    "rule_id": "entity.state_unavailable",
+                },
+                {
+                    "entity_id": "sensor.z",
+                    "code": "state_unknown",
+                    "rule_id": "entity.state_unknown",
+                },
+            ],
+            result["reasons"],
+        )
+
+    def test_entity_health_distinguishes_disabled_missing_unavailable_and_unknown(self) -> None:
+        cases = (
+            (True, "missing", None, "disabled", "entity_disabled", "entity.disabled"),
+            (False, "missing", None, "unknown", "state_missing", "entity.state_missing"),
+            (
+                False,
+                "unavailable",
+                "unavailable",
+                "unavailable",
+                "state_unavailable",
+                "entity.state_unavailable",
+            ),
+            (False, "unavailable", "unknown", "unknown", "state_unknown", "entity.state_unknown"),
+        )
+        for disabled, availability, state, level, code, rule_id in cases:
+            with self.subTest(code=code):
+                result = evaluate_entity_health(
+                    disabled=disabled, availability=availability, state=state
+                )
+                self.assertEqual(level, result["level"])
+                self.assertEqual([{"code": code, "rule_id": rule_id}], result["reasons"])
+
     def test_recent_normal_state_is_healthy(self) -> None:
         result = evaluate_health(
             state="on",

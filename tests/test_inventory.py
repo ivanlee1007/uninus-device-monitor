@@ -2,29 +2,32 @@
 
 from __future__ import annotations
 
-import importlib.util
 import json
-import sys
 import time
 import unittest
-from pathlib import Path
+from datetime import UTC, datetime, timedelta, tzinfo
+from unittest import mock
 
-_INVENTORY_PATH = (
-    Path(__file__).parents[1] / "custom_components" / "uninus_device_monitor" / "inventory.py"
-)
-_SPEC = importlib.util.spec_from_file_location(
-    "uninus_device_monitor_pure_inventory", _INVENTORY_PATH
-)
-if _SPEC is None or _SPEC.loader is None:  # pragma: no cover
-    raise RuntimeError(f"Cannot load inventory builder from {_INVENTORY_PATH}")
-_INVENTORY = importlib.util.module_from_spec(_SPEC)
-sys.modules[_SPEC.name] = _INVENTORY
-_SPEC.loader.exec_module(_INVENTORY)
+from tests.pure_module_loader import load_pure_module
 
+_INVENTORY = load_pure_module("inventory")
+_HEALTH = load_pure_module("health")
 build_inventory = _INVENTORY.build_inventory
 
 
 class InventoryIdentityTests(unittest.TestCase):
+    def test_device_projects_sorted_deduplicated_integration_domains(self) -> None:
+        snapshot = build_inventory(
+            devices=[
+                {
+                    "id": "device-1",
+                    "integration_domains": ["zha", "mqtt", "zha", None],
+                }
+            ]
+        )
+
+        self.assertEqual(["mqtt", "zha"], snapshot["devices"][0]["integration_domains"])
+
     def test_device_identity_survives_entity_id_rename(self) -> None:
         devices = [
             {
@@ -43,7 +46,7 @@ class InventoryIdentityTests(unittest.TestCase):
 
         snapshot = build_inventory(devices=devices, entities=entities)
 
-        self.assertEqual(1, snapshot["schema_version"])
+        self.assertEqual(2, snapshot["schema_version"])
         self.assertEqual("device-1", snapshot["devices"][0]["device_id"])
         self.assertEqual("3.65.2", snapshot["devices"][0]["sw_version"])
         self.assertEqual("2.2", snapshot["devices"][0]["hw_version"])
@@ -73,6 +76,135 @@ class InventoryOrphanTests(unittest.TestCase):
 
 
 class InventoryAvailabilityTests(unittest.TestCase):
+    def test_inventory_delegates_entity_and_device_health_to_public_helpers(self) -> None:
+        with (
+            mock.patch.object(
+                _HEALTH,
+                "evaluate_entity_health",
+                wraps=_HEALTH.evaluate_entity_health,
+            ) as evaluate_entity_health,
+            mock.patch.object(
+                _HEALTH,
+                "aggregate_device_health",
+                wraps=_HEALTH.aggregate_device_health,
+            ) as aggregate_device_health,
+        ):
+            snapshot = build_inventory(
+                devices=[{"id": "device-1"}],
+                entities=[{"entity_id": "sensor.one", "device_id": "device-1"}],
+                states={"sensor.one": "unknown"},
+            )
+
+        entity = snapshot["devices"][0]["entities"][0]
+        evaluate_entity_health.assert_called_once_with(
+            disabled=False,
+            availability="unavailable",
+            state="unknown",
+        )
+        aggregate_device_health.assert_called_once_with([entity])
+
+    def test_empty_and_false_states_are_preserved_without_truthiness_loss(self) -> None:
+        snapshot = build_inventory(
+            devices=[{"id": "device-1"}],
+            entities=[
+                {"entity_id": "binary_sensor.false", "device_id": "device-1"},
+                {"entity_id": "sensor.empty", "device_id": "device-1"},
+            ],
+            states={"binary_sensor.false": False, "sensor.empty": ""},
+        )
+
+        entities = {item["entity_id"]: item for item in snapshot["devices"][0]["entities"]}
+        self.assertEqual("false", entities["binary_sensor.false"]["state"])
+        self.assertEqual("", entities["sensor.empty"]["state"])
+        self.assertEqual("unknown", entities["sensor.empty"]["health"]["level"])
+        self.assertEqual("state_unknown", entities["sensor.empty"]["health"]["reasons"][0]["code"])
+
+    def test_snapshot_contains_entity_and_aggregate_explainable_health(self) -> None:
+        snapshot = build_inventory(
+            devices=[{"id": "device-empty"}, {"id": "device-signals"}],
+            entities=[
+                {"entity_id": "sensor.missing", "device_id": "device-signals"},
+                {"entity_id": "sensor.offline", "device_id": "device-signals"},
+            ],
+            states={"sensor.offline": "unavailable"},
+        )
+
+        devices = {device["device_id"]: device for device in snapshot["devices"]}
+        signals = devices["device-signals"]
+        self.assertEqual("unavailable", signals["health"]["level"])
+        self.assertEqual(
+            [
+                {
+                    "entity_id": "sensor.missing",
+                    "code": "state_missing",
+                    "rule_id": "entity.state_missing",
+                },
+                {
+                    "entity_id": "sensor.offline",
+                    "code": "state_unavailable",
+                    "rule_id": "entity.state_unavailable",
+                },
+            ],
+            signals["health"]["reasons"],
+        )
+        self.assertEqual("unknown", devices["device-empty"]["health"]["level"])
+        self.assertEqual(
+            "unknown",
+            {entity["entity_id"]: entity for entity in signals["entities"]}["sensor.missing"][
+                "health"
+            ]["level"],
+        )
+
+    def test_entity_detail_projection_preserves_safe_state_metadata(self) -> None:
+        changed = datetime(2026, 9, 7, 1, 2, 3, tzinfo=UTC)
+        updated = changed + timedelta(seconds=4)
+        snapshot = build_inventory(
+            devices=[{"id": "device-1"}],
+            entities=[
+                {
+                    "entity_id": "sensor.power",
+                    "device_id": "device-1",
+                    "platform": "modbus",
+                }
+            ],
+            states={
+                "sensor.power": {
+                    "state": 0,
+                    "last_changed": changed,
+                    "last_updated": updated,
+                    "attributes": {
+                        "friendly_name": "Power",
+                        "device_class": "power",
+                        "state_class": "measurement",
+                        "unit_of_measurement": "W",
+                        "icon": "mdi:flash",
+                    },
+                }
+            },
+        )
+
+        entity = snapshot["devices"][0]["entities"][0]
+        self.assertEqual("sensor", entity["domain"])
+        self.assertEqual("modbus", entity["platform"])
+        self.assertEqual("0", entity["state"])
+        self.assertEqual("W", entity["unit_of_measurement"])
+        self.assertEqual("2026-09-07T01:02:03Z", entity["last_changed"])
+        self.assertEqual("2026-09-07T01:02:07Z", entity["last_updated"])
+        self.assertEqual(
+            {
+                "device_class": "power",
+                "friendly_name": "Power",
+                "icon": "mdi:flash",
+                "state_class": "measurement",
+                "unit_of_measurement": "W",
+            },
+            entity["safe_attributes"],
+        )
+        self.assertEqual(
+            {"safe_attribute_count": 5, "attributes_omitted": False},
+            entity["projection"],
+        )
+
     def test_disabled_unavailable_and_missing_states_are_distinct(self) -> None:
         snapshot = build_inventory(
             devices=[{"id": "device-1"}],
@@ -141,6 +273,182 @@ class InventoryFilterTests(unittest.TestCase):
 
 
 class InventoryNormalizationTests(unittest.TestCase):
+    def test_safe_attribute_string_length_boundary(self) -> None:
+        snapshot = build_inventory(
+            devices=[{"id": "device-1"}],
+            entities=[{"entity_id": "sensor.boundary", "device_id": "device-1"}],
+            states={
+                "sensor.boundary": {
+                    "state": "on",
+                    "attributes": {
+                        "friendly_name": "x" * 256,
+                        "icon": "x" * 257,
+                    },
+                }
+            },
+        )
+
+        entity = snapshot["devices"][0]["entities"][0]
+        self.assertEqual({"friendly_name": "x" * 256}, entity["safe_attributes"])
+        self.assertTrue(entity["projection"]["attributes_omitted"])
+
+    def test_state_string_length_boundary(self) -> None:
+        snapshot = build_inventory(
+            devices=[{"id": "device-1"}],
+            entities=[
+                {"entity_id": "sensor.accepted", "device_id": "device-1"},
+                {"entity_id": "sensor.rejected", "device_id": "device-1"},
+            ],
+            states={
+                "sensor.accepted": "x" * 1024,
+                "sensor.rejected": "x" * 1025,
+            },
+        )
+
+        entities = {item["entity_id"]: item for item in snapshot["devices"][0]["entities"]}
+        self.assertEqual("x" * 1024, entities["sensor.accepted"]["state"])
+        self.assertEqual("available", entities["sensor.accepted"]["availability"])
+        self.assertIsNone(entities["sensor.rejected"]["state"])
+        self.assertEqual("missing", entities["sensor.rejected"]["availability"])
+
+    def test_non_finite_float_states_and_attributes_are_omitted(self) -> None:
+        snapshot = build_inventory(
+            devices=[{"id": "device-1"}],
+            entities=[
+                {"entity_id": "sensor.nan", "device_id": "device-1"},
+                {"entity_id": "sensor.infinity", "device_id": "device-1"},
+                {"entity_id": "sensor.attributes", "device_id": "device-1"},
+            ],
+            states={
+                "sensor.nan": float("nan"),
+                "sensor.infinity": float("inf"),
+                "sensor.attributes": {
+                    "state": "on",
+                    "attributes": {
+                        "device_class": float("nan"),
+                        "icon": float("inf"),
+                        "state_class": float("-inf"),
+                    },
+                },
+            },
+        )
+
+        entities = {item["entity_id"]: item for item in snapshot["devices"][0]["entities"]}
+        self.assertIsNone(entities["sensor.nan"]["state"])
+        self.assertIsNone(entities["sensor.infinity"]["state"])
+        self.assertEqual({}, entities["sensor.attributes"]["safe_attributes"])
+        self.assertTrue(entities["sensor.attributes"]["projection"]["attributes_omitted"])
+        json.dumps(snapshot, allow_nan=False)
+
+    def test_malformed_timestamp_types_are_omitted(self) -> None:
+        for value in (None, "2026-09-07T01:02:03Z", 0, object()):
+            with self.subTest(value=repr(value)):
+                self.assertIsNone(_INVENTORY._utc_iso(value))
+
+    def test_timestamp_with_indeterminate_utc_offset_is_omitted(self) -> None:
+        class IndeterminateTimezone(tzinfo):
+            def utcoffset(self, value: datetime | None) -> None:
+                return None
+
+        value = datetime(2026, 9, 7, 1, 2, 3, tzinfo=IndeterminateTimezone())
+
+        self.assertIsNone(_INVENTORY._utc_iso(value))
+
+    def test_timestamp_conversion_errors_are_omitted(self) -> None:
+        class OverflowingDatetime(datetime):
+            def astimezone(self, timezone: tzinfo | None = None) -> datetime:
+                raise OverflowError("outside supported range")
+
+        class InvalidDatetime(datetime):
+            def astimezone(self, timezone: tzinfo | None = None) -> datetime:
+                raise ValueError("invalid conversion")
+
+        for value in (
+            OverflowingDatetime(2026, 9, 7, tzinfo=UTC),
+            InvalidDatetime(2026, 9, 7, tzinfo=UTC),
+        ):
+            with self.subTest(error=type(value).__name__):
+                self.assertIsNone(_INVENTORY._utc_iso(value))
+
+    def test_oversized_integer_state_is_rejected_before_string_conversion(self) -> None:
+        snapshot = build_inventory(
+            devices=[{"id": "device-1"}],
+            entities=[{"entity_id": "sensor.huge", "device_id": "device-1"}],
+            states={"sensor.huge": 10**5000},
+        )
+
+        entity = snapshot["devices"][0]["entities"][0]
+        self.assertIsNone(entity["state"])
+        self.assertEqual("missing", entity["availability"])
+        json.dumps(snapshot, sort_keys=True, allow_nan=False)
+
+    def test_oversized_integer_attribute_is_omitted_before_json_serialization(self) -> None:
+        snapshot = build_inventory(
+            devices=[{"id": "device-1"}],
+            entities=[{"entity_id": "sensor.huge", "device_id": "device-1"}],
+            states={
+                "sensor.huge": {
+                    "state": "on",
+                    "attributes": {
+                        "friendly_name": 10**5000,
+                        "icon": 42,
+                        "state_class": True,
+                        "device_class": 1.5,
+                    },
+                }
+            },
+        )
+
+        entity = snapshot["devices"][0]["entities"][0]
+        self.assertEqual(
+            {"device_class": 1.5, "icon": 42, "state_class": True},
+            entity["safe_attributes"],
+        )
+        self.assertTrue(entity["projection"]["attributes_omitted"])
+        json.dumps(snapshot, sort_keys=True, allow_nan=False)
+
+    def test_snapshot_fails_closed_for_sensitive_nested_and_oversized_attributes(self) -> None:
+        snapshot = build_inventory(
+            devices=[
+                {
+                    "id": "device-1",
+                    "token": "fixture-device-token",
+                    "password": "fixture-password",
+                }
+            ],
+            entities=[{"entity_id": "sensor.safe", "device_id": "device-1"}],
+            states={
+                "sensor.safe": {
+                    "state": "on",
+                    "attributes": {
+                        "friendly_name": "x" * 257,
+                        "icon": {"nested": "fixture-nested-secret"},
+                        "token": "fixture-state-token",
+                        "api_key": "fixture-api-key",
+                        "credential": ["fixture-credential"],
+                    },
+                }
+            },
+        )
+
+        entity = snapshot["devices"][0]["entities"][0]
+        self.assertEqual({}, entity["safe_attributes"])
+        self.assertTrue(entity["projection"]["attributes_omitted"])
+        serialized = json.dumps(snapshot, sort_keys=True, allow_nan=False).lower()
+        for forbidden in (
+            "token",
+            "password",
+            "api_key",
+            "credential",
+            "fixture-device-token",
+            "fixture-password",
+            "fixture-state-token",
+            "fixture-api-key",
+            "fixture-credential",
+            "fixture-nested-secret",
+        ):
+            self.assertNotIn(forbidden, serialized)
+
     def test_duplicate_registry_ids_are_rejected(self) -> None:
         with self.assertRaisesRegex(ValueError, "duplicate device id: device-1"):
             build_inventory(devices=[{"id": "device-1"}, {"id": " device-1 "}])
