@@ -1,6 +1,6 @@
 # Roadmap
 
-> 現況：**M0、M1 已完成；M1 已通過 Live HA 管理員與非管理員權限 gate。** 尚未完成正式監控檢視與持久告警。
+> 現況：**M0–M2 已完成；M1 與 M2 均已通過指定 Live HA gate。** 持久告警仍未實作。
 
 本路線圖對齊既有 GitHub Milestones **M0–M6** 與 Issues **#1–#7**；一個 issue 對應一個階段。本文件只記錄工程範圍與驗收契約，不代表後續階段已完成。
 
@@ -43,6 +43,8 @@
 
 ## M2 — Monitoring views（Issue #3）
 
+> 實作狀態：單卡 A 色彩矩陣、B 區域泳道、C 告警指揮台已改用同一個 versioned inventory snapshot；WebSocket 錯誤、legacy fallback、重新整理競態、鍵盤操作、card 尺寸響應與 50-device 基準均有 Node contract 測試。0.3.0 已於指定 HA 2026.9.1 主機完成載入、served-byte checksum、136-device/966-entity inventory 及 A/B/C 真實瀏覽器零水平 overflow gate。
+
 ### 範圍
 - 將 A/B/C 殼層演進為正式總覽、監控與分類檢視
 - card 從 backend inventory/health feed 讀取資料
@@ -52,7 +54,7 @@
 ### 驗收條件
 - 三個 view 對同一 backend snapshot 呈現一致計數與狀態
 - 桌面/窄寬下無水平 overflow，鍵盤可切換 view
-- HA state 更新後 UI 可增量更新且不保留過期資料
+- HA state 更新後 UI 以 debounce 重新取得 snapshot，且 request generation 防止 stale response 覆蓋新資料
 
 ### 風險
 - 大量裝置重繪可能造成前端延遲，需建立效能基準。

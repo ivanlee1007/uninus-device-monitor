@@ -2,49 +2,54 @@
 
 Home Assistant 裝置監控中心的單一儲存庫，封裝 custom integration 與單張 custom Lovelace card。
 
-> **目前狀態：M1 Device inventory 已完成並通過 Live HA gate。** 已有 stable `device_id` inventory、Registry/權限 adapter 與 A/B/C 導覽殼層；**持久告警與正式營運介面尚未完成**。
+> **目前狀態：M0–M2 已完成。** Card 已接上 registry-backed inventory，提供三種正式即時監控檢視；持久告警、確認／解除與歷史仍屬 M4，不應把目前的 C view 當成可留存的告警系統。
 
 ## 目前可用內容
 
 - `health.py`：不依賴 Home Assistant 的確定性健康判定器。
 - `uninus_device_monitor.evaluate_health`：對單一 HA Entity 執行一次判定的 response-only service；不寫入告警。
 - `uninus_device_monitor/inventory` WebSocket：整理 Device／Entity／Area／Label Registry，支援 `device_ids`、`area_ids`、`label_ids` 篩選；非管理員結果依 Entity read permission 縮限。
-- bundled card：註冊 `custom:uninus-device-monitor-card`，誠實使用可直接查詢 `hass.states` 的 `entity_ids`，並支援 `default_view: A|B|C`。
+- `custom:uninus-device-monitor-card`：同一 backend snapshot 驅動 A 色彩矩陣、B 區域泳道、C 告警指揮台。
+- Loading、empty、WebSocket error、unknown、unavailable 與誠實標示的 `entity_ids` legacy fallback。
+- 前端搜尋、狀態篩選、名稱／區域／異常優先排序；鍵盤 tab navigation 與 card 自身尺寸響應。
 - 獨立 Lovelace Dashboard 的 panel-view 設定方式。
-- config flow、繁中/英文翻譯、CI、架構/roadmap/ADR 與原始 demo 保存。
 
 ## 開發驗證
 
-不需安裝 Home Assistant 或第三方 Python 套件：
+不需安裝 Home Assistant 或前端套件即可跑主要測試：
 
 ```bash
 python -m unittest discover -s tests -v
+python -m ruff check .
 python -m compileall -q custom_components tests
 node --check custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js
-node tests/card.test.cjs
+node --test tests/card.test.cjs
+node --test tests/card.geometry.test.cjs
 python -m json.tool custom_components/uninus_device_monitor/manifest.json
 python -m json.tool custom_components/uninus_device_monitor/translations/en.json
 python -m json.tool custom_components/uninus_device_monitor/translations/zh-Hant.json
+python -m json.tool custom_components/uninus_device_monitor/strings.json
 python -m json.tool hacs.json
+git diff --check
 ```
 
-本機開發基準為 Python 3.11+；`pyproject.toml` 也提供 Ruff 規則，但目前不要求安裝 Ruff 才能執行測試。
+Card contract tests使用 fake DOM 驗證真實 click/input/change/keydown listener、WebSocket payload、debounce/stale response、XSS escaping、ResizeObserver 及 50-device render。50-device 本機 gate 為 500 ms，設計上涵蓋 M2 的 20–50 設備規模。
 
-## 手動安裝（已於 HA 2026.9.0b6 實機驗證）
+## 手動安裝（M2 已於 HA 2026.9.1 實機驗證）
 
 1. 將 `custom_components/uninus_device_monitor` 複製到 HA 設定目錄的 `custom_components/`。
 2. 重啟 Home Assistant，於「設定 → 裝置與服務 → 新增整合」選擇 **UNiNUS Device Monitoring Center**。
 3. 在「設定 → 儀表板 → 資源」新增 JavaScript module：
 
    ```text
-   /uninus_device_monitor/uninus-device-monitor-card.js?v=0.2.0
+   /uninus_device_monitor/uninus-device-monitor-card.js?v=0.3.0
    ```
 
-   本版刻意不自動寫入 Lovelace resource；待 Phase 2 完成 storage/YAML 模式與啟動順序實機測試後再導入。
+本版仍刻意不自動寫入 Lovelace resource；發行與 cache-busting 的完整實機 gate 屬 M6。
 
 ## 獨立 Dashboard / panel view
 
-建立一個獨立 Lovelace Dashboard，加入只含一張卡的 view：
+建立只含一張 card 的 panel view。Card 正式資料來源是 backend inventory，不需要 `entity_ids`：
 
 ```yaml
 title: UNiNUS Device Monitoring Center
@@ -54,20 +59,35 @@ views:
     panel: true
     cards:
       - type: custom:uninus-device-monitor-card
-        default_view: A
-        entity_ids:
-          - sensor.gateway_temperature
-          - binary_sensor.edge_controller_online
-          - switch.pump_1
+        default_view: matrix
+        allow_view_switch: true
+        storage_key: main-device-center
+        area_ids:
+          - greenhouse_a
+        label_ids:
+          - critical-equipment
 ```
 
-- **A**：設定 Entity 的總覽殼層。
-- **B**：目前 HA state/last_updated 診斷資訊。
-- **C**：Foundation 設定摘要與未完成功能警示。
+可省略 `area_ids`、`label_ids`、`device_ids` 以顯示帳號有權讀取的全部設備。Backend filter 類別間採 AND，同類多值採 OR。
 
-這三個模式目前不是正式告警工作流。
+### Card 設定
 
-Card 仍使用 M0 的 `entity_ids` 殼層；M2 才會改接 M1 已建立的 registry-backed inventory，不在同一階段混入正式 UI。
+| 欄位 | 預設 | 說明 |
+|---|---:|---|
+| `default_view` | `A` | `A`/`B`/`C`，或 `matrix`/`zone`/`command` aliases |
+| `allow_view_switch` | `true` | `false` 時固定單一 view，不顯示切換 tab |
+| `storage_key` | `default` | 區分多張 card 的本機 view preference |
+| `device_ids` | `[]` | 傳給 inventory command 的 Device filter |
+| `area_ids` | `[]` | 傳給 inventory command 的 Area filter |
+| `label_ids` | `[]` | 傳給 inventory command 的 Label filter |
+| `refresh_debounce` | `150` | HA state change 後重新要求 snapshot 的 debounce 毫秒數；須為 `0..5000` 的有限數值 |
+| `entity_ids` | `[]` | 僅在 WebSocket 失敗時使用的 legacy fallback；UI 會明確警告資料不完整 |
+
+- **A 色彩矩陣**：可掃視的設備健康 tile。
+- **B 區域泳道**：依 effective device area 分組，無區域設備置於「未分區」。
+- **C 告警指揮台**：`unavailable`、`unknown`、`disabled`、`healthy` 順序排列並列出 Entity state；目前不是持久告警工作流。
+
+滑鼠／觸控可直接選 view。鍵盤在 tabs 上支援 Arrow keys、Home、End、Enter 與 Space。View 選擇保存在瀏覽器 `localStorage`。
 
 ## Device inventory WebSocket
 
@@ -79,7 +99,7 @@ const snapshot = await hass.callWS({
 });
 ```
 
-回應含 `schema_version: 1`、設備／Entity／區域／標籤、可用性與 orphan 分類。篩選類別之間採 AND，同類別多值採 OR。此 API 已於 Live HA 使用管理員及非管理員帳號驗證權限縮限。
+回應含 `schema_version: 1`、設備／Entity／區域／標籤、可用性與 orphan 分類。Card 在 HA state collection 改變後 debounce 重新取得完整 snapshot，並以 request generation 拒絕 stale response。
 
 ## Service 垂直切片
 
@@ -91,21 +111,21 @@ data:
   warning: false
 ```
 
-回應包含 `entity_id`、`level`、`reasons` 與固定為 `false` 的 `persistent_alert_created`。健康優先序與邊界定義見 [架構](docs/ARCHITECTURE.md)。
+回應包含 `entity_id`、`level`、`reasons` 與固定為 `false` 的 `persistent_alert_created`。健康優先序與 M2 即時設備分類邊界見 [架構](docs/ARCHITECTURE.md)。
 
 ## 儲存庫結構
 
 ```text
 custom_components/uninus_device_monitor/  HA integration + bundled card
-tests/                                    純 evaluator 測試
-demo/                                     既有設計 demo 快照
+tests/                                    Python domain/adapter 與 Node card contract tests
+demo/                                     原始設計 demo 快照
 docs/                                     architecture、roadmap、ADR
 .github/                                  CI 與 issue templates
 ```
 
-## 下一步與限制
+## 限制與下一步
 
-完整階段、驗收條件與風險見 [ROADMAP](docs/ROADMAP.md)。在 M4 完成 Store/state machine 前，本專案不應用於需要可靠告警留存的場景；M1 後端已部署至指定驗證主機並完成 WebSocket 實機驗證，正式 Card UI 仍待 M2。
+完整階段、驗收條件與風險見 [ROADMAP](docs/ROADMAP.md)。M2 0.3.0 已於指定 Live HA 完成 integration 載入、136-device/966-entity inventory、served-byte checksum，以及 A/B/C 真實瀏覽器顯示與零水平 overflow 驗證。M4 Store/state machine 完成前，本專案不適用於需要可靠告警留存的場景。
 
 ## 授權
 
