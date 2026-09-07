@@ -35,7 +35,7 @@ git diff --check
 
 Card contract tests使用 fake DOM 驗證真實 click/input/change/keydown listener、WebSocket payload、debounce/stale response、XSS escaping、ResizeObserver 及 50-device render。50-device 本機 gate 為 500 ms，設計上涵蓋 M2 的 20–50 設備規模。
 
-## 手動安裝（backend M1 已於 HA 2026.9.0b6 實機驗證）
+## 手動安裝（M2 已於 HA 2026.9.1 實機驗證）
 
 1. 將 `custom_components/uninus_device_monitor` 複製到 HA 設定目錄的 `custom_components/`。
 2. 重啟 Home Assistant，於「設定 → 裝置與服務 → 新增整合」選擇 **UNiNUS Device Monitoring Center**。
@@ -125,7 +125,7 @@ docs/                                     architecture、roadmap、ADR
 
 ## 限制與下一步
 
-完整階段、驗收條件與風險見 [ROADMAP](docs/ROADMAP.md)。M2 的前端 gate 是本機自動測試；尚未聲稱已完成 0.3.0 的 Live HA browser/served-byte 驗證。M4 Store/state machine 完成前，本專案不適用於需要可靠告警留存的場景。
+完整階段、驗收條件與風險見 [ROADMAP](docs/ROADMAP.md)。M2 0.3.0 已於指定 Live HA 完成 integration 載入、136-device/966-entity inventory、served-byte checksum，以及 A/B/C 真實瀏覽器顯示與零水平 overflow 驗證。M4 Store/state machine 完成前，本專案不適用於需要可靠告警留存的場景。
 
 ## 授權
 
