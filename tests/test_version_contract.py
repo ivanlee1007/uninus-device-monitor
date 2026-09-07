@@ -32,9 +32,22 @@ class VersionContractTests(unittest.TestCase):
         )
         runtime_version = ast.literal_eval(const_line.split("=", 1)[1].strip())
 
-        self.assertEqual(manifest_version, "0.3.0")
+        self.assertEqual(manifest_version, "0.4.0")
         self.assertEqual(manifest_version, pyproject_version)
         self.assertEqual(manifest_version, runtime_version)
+
+        card_version_line = next(
+            line
+            for line in (
+                ROOT
+                / "custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js"
+            )
+            .read_text(encoding="utf-8")
+            .splitlines()
+            if line.startswith("const CARD_VERSION = ")
+        )
+        card_version = ast.literal_eval(card_version_line.split("=", 1)[1].strip().rstrip(";"))
+        self.assertEqual(manifest_version, card_version)
 
 
 if __name__ == "__main__":

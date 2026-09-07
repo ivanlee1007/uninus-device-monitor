@@ -89,6 +89,8 @@ test("50-device A/B/C views have no horizontal overflow at desktop, 4K, and phon
   skip: browser || process.env.REQUIRE_BROWSER === "1" ? false : "Chrome/Chromium is not installed; browser geometry gate was not run",
 }, () => {
   assert.ok(browser, "a browser is required when REQUIRE_BROWSER=1");
+  const selectedDeviceId = `device-adversarial-${"d".repeat(240)}`;
+  const detailMarker = `detail-marker-${"m".repeat(240)}`;
   for (const [width, height] of [[1920, 1080], [3840, 2160], [430, 932]]) {
     const measured = measure(browser, width, height);
     const expectedCardWidth = width < 500 ? width : measured.documentClientWidth;
@@ -97,21 +99,89 @@ test("50-device A/B/C views have no horizontal overflow at desktop, 4K, and phon
     } else {
       assert.ok(measured.viewport.width >= 500, "430px is a card-width profile within the headless browser minimum viewport");
     }
+    assert.equal(measured.mountWidth, expectedCardWidth, `browser did not honor ${width}px mount profile`);
     assert.equal(measured.cardWidth, expectedCardWidth, `browser did not honor ${width}px card profile`);
     assert.deepEqual(measured.results.map((result) => result.view), ["A", "B", "C"]);
+    assert.deepEqual(measured.searchSelection, {
+      start: 2,
+      end: 7,
+      direction: "backward",
+    }, `${width}x${height} input render did not preserve the mid-string selection`);
+    assert.ok(measured.disconnectState.detailLengthBeforeDisconnect > 0, `${width}x${height} disconnect regression did not open detail first`);
+    assert.deepEqual({
+      dialogOpen: measured.disconnectState.dialogOpen,
+      detailLength: measured.disconnectState.detailLength,
+      hasDetailMarker: measured.disconnectState.hasDetailMarker,
+      selectedDeviceId: measured.disconnectState.selectedDeviceId,
+      refocusedOrigin: measured.disconnectState.refocusedOrigin,
+      detailLengthAfterReconnect: measured.disconnectState.detailLengthAfterReconnect,
+    }, {
+      dialogOpen: false,
+      detailLength: 0,
+      hasDetailMarker: false,
+      selectedDeviceId: null,
+      refocusedOrigin: false,
+      detailLengthAfterReconnect: 0,
+    }, `${width}x${height} disconnect retained stale detail data or restored focus`);
+    assert.deepEqual(measured.noticeBehavior, {
+      initialFailureHasRemovalNotice: false,
+      retrySuccessHasRemovalNotice: false,
+      selectedFailureState: {
+        dialogOpen: false,
+        selectedDeviceId: null,
+        hasRemovalNotice: true,
+      },
+    }, `${width}x${height} browser notice reconciliation was incorrect`);
     for (const result of measured.results) {
+      assert.equal(result.deviceButtonCount, 50, `${width}x${height} view ${result.view} did not render all 50 devices`);
+      assert.equal(result.hasWebSocketError, false, `${width}x${height} view ${result.view} rendered a WebSocket error`);
+      assert.equal(result.dialogOpen, true, `${width}x${height} view ${result.view} did not open device detail`);
+      assert.equal(result.selectedDeviceId, selectedDeviceId, `${width}x${height} view ${result.view} selected the wrong device`);
+      assert.equal(result.detailMarker, detailMarker, `${width}x${height} view ${result.view} omitted adversarial detail content`);
+      assert.deepEqual(result.reopenedAfterNormalClose, {
+        dialogOpen: true,
+        selectedDeviceId,
+        hasContent: true,
+        hasDetailMarker: true,
+      }, `${width}x${height} view ${result.view} lost reopened detail after the queued close event`);
+      assert.deepEqual(result.reconciledAfterReopen, {
+        dialogOpen: true,
+        selectedDeviceId,
+        hasContent: true,
+        hasDetailMarker: true,
+      }, `${width}x${height} view ${result.view} could not reconcile refresh after immediate reopen`);
+      assert.deepEqual(result.closeRefreshRace, {
+        dialogOpen: false,
+        selectedDeviceId: null,
+        originatingDeviceButtonCleared: true,
+        renderedDialogContentCleared: true,
+        focusRestored: true,
+      }, `${width}x${height} view ${result.view} reopened after close-before-refresh`);
+      assert.deepEqual(result.reopenedAfterCloseRefreshRace, {
+        dialogOpen: true,
+        selectedDeviceId,
+        hasDetailMarker: true,
+      }, `${width}x${height} view ${result.view} could not reopen after close-before-refresh`);
       assert.deepEqual({
         documentOverflow: result.documentOverflow,
+        bodyOverflow: result.bodyOverflow,
         cardOverflow: result.cardOverflow,
         shellOverflow: result.shellOverflow,
         mainOverflow: result.mainOverflow,
-        deviceOverflow: result.deviceOverflow,
+        dialogOverflow: result.dialogOverflow,
+        dialogContentOverflow: result.dialogContentOverflow,
+        entityListOverflow: result.entityListOverflow,
+        entityDetailOverflow: result.entityDetailOverflow,
       }, {
         documentOverflow: 0,
+        bodyOverflow: 0,
         cardOverflow: 0,
         shellOverflow: 0,
         mainOverflow: 0,
-        deviceOverflow: 0,
+        dialogOverflow: 0,
+        dialogContentOverflow: 0,
+        entityListOverflow: 0,
+        entityDetailOverflow: 0,
       }, `${width}x${height} view ${result.view} overflowed`);
     }
   }
