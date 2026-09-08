@@ -12,23 +12,140 @@
   <main id="mount"></main>
   <script src="../custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js"></script>
   <script>
-    const devices = Array.from({ length: 50 }, (_, index) => ({
-      device_id: `device-${index}-with-a-deliberately-long-identifier`,
-      name: `Device ${index} with a deliberately long unbroken-name-${"x".repeat(32)}`,
-      area: { area_id: `area-${index % 5}`, name: `Area ${index % 5}` },
-      entities: [{
-        entity_id: `sensor.device_${index}_${"entity".repeat(8)}`,
-        state: index % 7 === 0 ? "unavailable" : "on",
-        availability: index % 7 === 0 ? "unavailable" : "available",
+    const selectedDeviceId = `device-adversarial-${"d".repeat(240)}`;
+    const detailMarker = `detail-marker-${"m".repeat(240)}`;
+    const orphanEntityId = "automation.feng_shan_di_1qu_nei_xun_huan_shan_zi_dong_hua_kong_zhi_fu_zhi";
+    const selectedArea = {
+      area_id: `area-adversarial-${"a".repeat(240)}`,
+      name: `Area-${"n".repeat(240)}`,
+    };
+
+    function healthyEntity(index) {
+      const entityId = `sensor.device_${index}_${"entity".repeat(8)}`;
+      return {
+        registry_id: `registry-${index}`,
+        entity_id: entityId,
+        device_id: `device-${index}-with-a-deliberately-long-identifier`,
+        name: `Entity ${index} with a deliberately long name ${"e".repeat(64)}`,
+        domain: "sensor",
+        platform: "geometry",
+        state: "on",
+        unit_of_measurement: "units",
+        last_changed: "2026-09-07T01:02:03Z",
+        last_updated: "2026-09-07T01:02:07Z",
+        safe_attributes: { friendly_name: `Geometry entity ${index}` },
+        projection: { safe_attribute_count: 1, attributes_omitted: false },
+        availability: "available",
         disabled: false,
-      }],
+        area: { area_id: `area-${index % 5}`, name: `Area ${index % 5}` },
+        labels: [],
+        health: { level: "healthy", reasons: [] },
+      };
+    }
+
+    const devices = Array.from({ length: 50 }, (_, index) => {
+      if (index === 0) {
+        const entityId = `sensor.${"entity".repeat(34)}`;
+        const longReason = {
+          code: `health-code-${"c".repeat(240)}`,
+          rule_id: `health-rule-${"r".repeat(240)}`,
+          provenance: `health-provenance-${"p".repeat(240)}`,
+        };
+        const safeAttributes = {
+          friendly_name: detailMarker,
+          device_class: `device-class-${"c".repeat(243)}`,
+          state_class: `state-class-${"s".repeat(244)}`,
+          unit_of_measurement: "u".repeat(256),
+          icon: `mdi:${"i".repeat(252)}`,
+        };
+        return {
+          device_id: selectedDeviceId,
+          name: `Device-name-${"n".repeat(240)}`,
+          manufacturer: `Manufacturer-${"f".repeat(240)}`,
+          model: `Model-${"o".repeat(240)}`,
+          sw_version: `Software-${"s".repeat(240)}`,
+          hw_version: `Hardware-${"h".repeat(240)}`,
+          area: selectedArea,
+          labels: [],
+          integration_domains: [
+            `integration-${"i".repeat(240)}`,
+            `secondary-${"q".repeat(240)}`,
+          ],
+          disabled: false,
+          matched_label_ids: [],
+          matched_area_ids: [selectedArea.area_id],
+          entities: [{
+            registry_id: `registry-${"g".repeat(240)}`,
+            entity_id: entityId,
+            device_id: selectedDeviceId,
+            name: `Entity-name-${"e".repeat(240)}`,
+            domain: "sensor",
+            platform: `platform-${"l".repeat(240)}`,
+            state: "z".repeat(1024),
+            unit_of_measurement: safeAttributes.unit_of_measurement,
+            last_changed: "9999-12-31T23:59:59.999999Z",
+            last_updated: "9999-12-31T23:59:59.999999Z",
+            safe_attributes: safeAttributes,
+            projection: { safe_attribute_count: 5, attributes_omitted: true },
+            availability: "available",
+            disabled: false,
+            area: selectedArea,
+            labels: [],
+            health: { level: "degraded", reasons: [longReason] },
+          }],
+          health: {
+            level: "degraded",
+            reasons: [{ entity_id: entityId, ...longReason }],
+          },
+        };
+      }
+
+      const entity = healthyEntity(index);
+      const area = entity.area;
+      return {
+        device_id: entity.device_id,
+        name: `Device ${index} with a deliberately long unbroken-name-${"x".repeat(32)}`,
+        manufacturer: "UNiNUS",
+        model: `Geometry-${index}`,
+        sw_version: "3.65.8",
+        hw_version: "2.2",
+        area,
+        labels: [],
+        integration_domains: ["geometry"],
+        disabled: false,
+        matched_label_ids: [],
+        matched_area_ids: [area.area_id],
+        entities: [entity],
+        health: { level: "healthy", reasons: [] },
+      };
+    });
+
+    const areas = Array.from({ length: 5 }, (_, index) => ({
+      area_id: `area-${index}`,
+      name: `Area ${index}`,
+      labels: [],
     }));
+    areas.push({ ...selectedArea, labels: [] });
+
     const snapshot = {
-      schema_version: 1,
+      schema_version: 2,
+      filters: { device_ids: [], area_ids: [], label_ids: [] },
       devices,
-      orphan_entities: [],
-      areas: [],
-      counts: { devices: 50, entities: 50, orphan_entities: 0 },
+      orphan_entities: [{
+        ...healthyEntity(999),
+        entity_id: orphanEntityId,
+        name: orphanEntityId,
+      }],
+      areas,
+      labels: [],
+      counts: {
+        devices: 50,
+        entities: 51,
+        orphan_entities: 1,
+        disabled_entities: 0,
+        unavailable_entities: 0,
+        missing_state_entities: 0,
+      },
     };
 
     const card = document.createElement("uninus-device-monitor-card");
@@ -42,26 +159,178 @@
     card.hass = { states: {}, async callWS() { return snapshot; } };
     mount.append(card);
 
-    window.addEventListener("load", () => setTimeout(() => {
+    const overflow = (element) => element ? Math.max(0, element.scrollWidth - element.clientWidth) : null;
+    const maximumOverflow = (elements) => elements.length
+      ? Math.max(...elements.map((element) => overflow(element)))
+      : null;
+
+    window.addEventListener("load", () => setTimeout(async () => {
       const results = [];
       for (const view of ["A", "B", "C"]) {
-        card.shadowRoot.querySelector(`button[data-view="${view}"]`).click();
+        card.shadowRoot.querySelector(`button[data-view="${view}"]`)?.click();
         const shell = card.shadowRoot.querySelector(".shell");
         const main = card.shadowRoot.querySelector("main");
-        const cards = [...card.shadowRoot.querySelectorAll(".device")];
-        results.push({
+        const deviceButtons = [...card.shadowRoot.querySelectorAll("button[data-device-id]")];
+        const selectedButton = deviceButtons.find((button) => button.dataset.deviceId === selectedDeviceId);
+        selectedButton?.click();
+
+        const dialog = card.shadowRoot.querySelector("#device-detail");
+        const dialogContent = dialog?.querySelector(".dialog-content");
+        const entityLists = [...(dialog?.querySelectorAll(".entity-list") ?? [])];
+        const entityDetails = [...(dialog?.querySelectorAll(".entity-detail") ?? [])];
+        const orphanList = card.shadowRoot.querySelector(".orphans ul");
+        const orphanItems = [...card.shadowRoot.querySelectorAll(".orphans li")];
+        const dialogText = dialog?.textContent ?? "";
+        const result = {
           view,
-          documentOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-          cardOverflow: card.scrollWidth - card.clientWidth,
-          shellOverflow: shell.scrollWidth - shell.clientWidth,
-          mainOverflow: main.scrollWidth - main.clientWidth,
-          deviceOverflow: Math.max(0, ...cards.map((item) => item.scrollWidth - item.clientWidth)),
-        });
+          hasWebSocketError: card.shadowRoot.textContent.includes("WebSocket error"),
+          deviceButtonCount: deviceButtons.length,
+          dialogOpen: dialog?.open === true,
+          selectedDeviceId: dialogText.includes(selectedDeviceId) ? card._selectedDeviceId : null,
+          detailMarker: dialogText.includes(detailMarker) ? detailMarker : null,
+          documentOverflow: overflow(document.documentElement),
+          bodyOverflow: overflow(document.body),
+          cardOverflow: overflow(card),
+          shellOverflow: overflow(shell),
+          mainOverflow: overflow(main),
+          orphanListOverflow: overflow(orphanList),
+          orphanItemOverflow: maximumOverflow(orphanItems),
+          dialogOverflow: overflow(dialog),
+          dialogContentOverflow: overflow(dialogContent),
+          entityListOverflow: maximumOverflow(entityLists),
+          entityDetailOverflow: maximumOverflow(entityDetails),
+        };
+        results.push(result);
+        if (dialog?.open) dialog.close();
+        selectedButton?.click();
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        result.reopenedAfterNormalClose = {
+          dialogOpen: dialog?.open === true,
+          selectedDeviceId: card._selectedDeviceId,
+          hasContent: (dialog?.textContent.length ?? 0) > 0,
+          hasDetailMarker: dialog?.textContent.includes(detailMarker) ?? false,
+        };
+        card._queueRefresh(true);
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        const refreshedDialog = card.shadowRoot.querySelector("#device-detail");
+        result.reconciledAfterReopen = {
+          dialogOpen: refreshedDialog?.open === true,
+          selectedDeviceId: card._selectedDeviceId,
+          hasContent: (refreshedDialog?.textContent.length ?? 0) > 0,
+          hasDetailMarker: refreshedDialog?.textContent.includes(detailMarker) ?? false,
+        };
+        const closeOrigin = [...card.shadowRoot.querySelectorAll("button[data-device-id]")]
+          .find((button) => button.dataset.deviceId === selectedDeviceId);
+        closeOrigin?.focus();
+        if (refreshedDialog?.open) refreshedDialog.close();
+        card._queueRefresh(true);
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        const closedAfterRefresh = card.shadowRoot.querySelector("#device-detail");
+        const restoredOrigin = [...card.shadowRoot.querySelectorAll("button[data-device-id]")]
+          .find((button) => button.dataset.deviceId === selectedDeviceId);
+        result.closeRefreshRace = {
+          dialogOpen: closedAfterRefresh?.open === true,
+          selectedDeviceId: card._selectedDeviceId,
+          originatingDeviceButtonCleared: card._originatingDeviceButton === null,
+          renderedDialogContentCleared: card._renderedDialogContent === null,
+          focusRestored: card.shadowRoot.activeElement === restoredOrigin,
+        };
+        restoredOrigin?.click();
+        result.reopenedAfterCloseRefreshRace = {
+          dialogOpen: card.shadowRoot.querySelector("#device-detail")?.open === true,
+          selectedDeviceId: card._selectedDeviceId,
+          hasDetailMarker: card.shadowRoot.querySelector("#device-detail")?.textContent.includes(detailMarker) ?? false,
+        };
+        card.shadowRoot.querySelector("#device-detail")?.close();
+        card._render();
+        await new Promise((resolve) => setTimeout(resolve, 0));
       }
+
+      const search = card.shadowRoot.querySelector("#device-filter");
+      search.value = "Device-name";
+      search.focus();
+      search.setSelectionRange(2, 7, "backward");
+      search.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertText" }));
+      const replacementSearch = card.shadowRoot.querySelector("#device-filter");
+      const searchSelection = {
+        start: replacementSearch.selectionStart,
+        end: replacementSearch.selectionEnd,
+        direction: replacementSearch.selectionDirection,
+      };
+
+      const disconnectOrigin = [...card.shadowRoot.querySelectorAll("button[data-device-id]")]
+        .find((button) => button.dataset.deviceId === selectedDeviceId);
+      disconnectOrigin?.click();
+      const disconnectedDialog = card.shadowRoot.querySelector("#device-detail");
+      const detailLengthBeforeDisconnect = disconnectedDialog?.textContent.length ?? 0;
+      disconnectedDialog?.querySelector("#close-device-detail")?.focus();
+      card.disconnectedCallback();
+      const disconnectState = {
+        detailLengthBeforeDisconnect,
+        dialogOpen: disconnectedDialog?.open === true,
+        detailLength: disconnectedDialog?.textContent.length ?? 0,
+        hasDetailMarker: disconnectedDialog?.textContent.includes(detailMarker) ?? false,
+        selectedDeviceId: card._selectedDeviceId,
+        refocusedOrigin: card.shadowRoot.activeElement === disconnectOrigin,
+      };
+      card.connectedCallback();
+      disconnectState.detailLengthAfterReconnect = disconnectedDialog?.textContent.length ?? 0;
+
+      const initialFailureCard = document.createElement("uninus-device-monitor-card");
+      let initialFailureCalls = 0;
+      initialFailureCard.setConfig({});
+      initialFailureCard.hass = {
+        states: {},
+        async callWS() {
+          initialFailureCalls += 1;
+          if (initialFailureCalls === 1) throw new Error("inventory offline");
+          return snapshot;
+        },
+      };
+      mount.append(initialFailureCard);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      const initialFailureHasRemovalNotice = initialFailureCard.shadowRoot.textContent
+        .includes("Selected device is no longer available.");
+      initialFailureCard.shadowRoot.querySelector("#retry-inventory")?.click();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      const retrySuccessHasRemovalNotice = initialFailureCard.shadowRoot.textContent
+        .includes("Selected device is no longer available.");
+
+      let selectedFailure = false;
+      const selectedFailureCard = document.createElement("uninus-device-monitor-card");
+      selectedFailureCard.setConfig({});
+      selectedFailureCard.hass = {
+        states: {},
+        async callWS() {
+          if (selectedFailure) throw new Error("inventory offline");
+          return snapshot;
+        },
+      };
+      mount.append(selectedFailureCard);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      [...selectedFailureCard.shadowRoot.querySelectorAll("button[data-device-id]")]
+        .find((button) => button.dataset.deviceId === selectedDeviceId)?.click();
+      selectedFailure = true;
+      selectedFailureCard._queueRefresh(true);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      const selectedFailureState = {
+        dialogOpen: selectedFailureCard.shadowRoot.querySelector("#device-detail")?.open === true,
+        selectedDeviceId: selectedFailureCard._selectedDeviceId,
+        hasRemovalNotice: selectedFailureCard.shadowRoot.textContent.includes("Selected device is no longer available."),
+      };
+
       document.documentElement.dataset.geometry = btoa(JSON.stringify({
         viewport: { width: innerWidth, height: innerHeight },
         documentClientWidth: document.documentElement.clientWidth,
+        mountWidth: mount.getBoundingClientRect().width,
         cardWidth: card.getBoundingClientRect().width,
+        searchSelection,
+        disconnectState,
+        noticeBehavior: {
+          initialFailureHasRemovalNotice,
+          retrySuccessHasRemovalNotice,
+          selectedFailureState,
+        },
         results,
       }));
     }, 0), { once: true });

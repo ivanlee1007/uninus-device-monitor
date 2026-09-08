@@ -3,10 +3,21 @@
 from __future__ import annotations
 
 from collections.abc import Iterable, Mapping
+from datetime import UTC, datetime
+from math import isfinite
 from typing import Any
 
-SCHEMA_VERSION = 1
+from . import health
+
+SCHEMA_VERSION = 2
 _UNAVAILABLE_STATES = {"unavailable", "unknown"}
+_SAFE_ATTRIBUTE_NAMES = frozenset(
+    {"friendly_name", "device_class", "state_class", "unit_of_measurement", "icon"}
+)
+_MAX_STATE_LENGTH = 1024
+_MAX_ATTRIBUTE_LENGTH = 256
+_MAX_STATE_INTEGER_ABS = 10**_MAX_STATE_LENGTH
+_MAX_ATTRIBUTE_INTEGER_ABS = 10**_MAX_ATTRIBUTE_LENGTH
 
 
 def build_inventory(
@@ -50,6 +61,11 @@ def build_inventory(
     for source in entities:
         entity = _normalize_entity(source, areas_by_id)
         _apply_state(entity, states_by_entity)
+        entity["health"] = health.evaluate_entity_health(
+            disabled=entity["disabled"],
+            availability=entity["availability"],
+            state=entity["state"],
+        )
         device = devices_by_id.get(entity["device_id"])
         if device is None:
             entity["orphan_reason"] = (
@@ -63,6 +79,7 @@ def build_inventory(
 
     for device in normalized_devices:
         device["entities"].sort(key=lambda item: item["entity_id"])
+        device["health"] = health.aggregate_device_health(device["entities"])
         area_labels = _labels_for_area(device["area"])
         entity_labels = {
             label_id
@@ -145,6 +162,7 @@ def _normalize_device(
         "hw_version": _text(source.get("hw_version")),
         "area": _area_reference(area_id, areas),
         "labels": _normalize_ids(source.get("labels")),
+        "integration_domains": _normalize_ids(source.get("integration_domains")),
         "disabled": source.get("disabled_by") is not None,
         "entities": [],
     }
@@ -169,6 +187,11 @@ def _normalize_entity(
         "disabled": source.get("disabled_by") is not None,
         "availability": "missing",
         "state": None,
+        "unit_of_measurement": None,
+        "last_changed": None,
+        "last_updated": None,
+        "safe_attributes": {},
+        "projection": {"safe_attribute_count": 0, "attributes_omitted": False},
     }
 
 
@@ -230,8 +253,8 @@ def _orphan_matches(entity: dict[str, Any], filters: dict[str, list[str]]) -> bo
 
 def _normalize_states(
     states: Mapping[str, Any] | Iterable[Mapping[str, Any]],
-) -> dict[str, str]:
-    normalized: dict[str, str] = {}
+) -> dict[str, dict[str, Any]]:
+    normalized: dict[str, dict[str, Any]] = {}
     if isinstance(states, Mapping):
         items = states.items()
     else:
@@ -240,23 +263,80 @@ def _normalize_states(
         clean_entity_id = _text(entity_id)
         if clean_entity_id is None:
             continue
-        if isinstance(raw_state, Mapping):
-            raw_state = raw_state.get("state")
-        clean_state = _text(raw_state)
-        if clean_state is not None:
-            normalized[clean_entity_id] = clean_state
+        details = dict(raw_state) if isinstance(raw_state, Mapping) else {"state": raw_state}
+        if details.get("state") is not None:
+            normalized[clean_entity_id] = details
     return normalized
 
 
-def _apply_state(entity: dict[str, Any], states: Mapping[str, str]) -> None:
+def _apply_state(entity: dict[str, Any], states: Mapping[str, dict[str, Any]]) -> None:
     if entity["disabled"]:
         entity["availability"] = "disabled"
         return
-    state = states.get(entity["entity_id"])
+    details = states.get(entity["entity_id"])
+    if details is None:
+        return
+    state = _state_string(details.get("state"))
     if state is None:
         return
     entity["state"] = state
     entity["availability"] = "unavailable" if state.lower() in _UNAVAILABLE_STATES else "available"
+    entity["last_changed"] = _utc_iso(details.get("last_changed"))
+    entity["last_updated"] = _utc_iso(details.get("last_updated"))
+    attributes = details.get("attributes")
+    if not isinstance(attributes, Mapping):
+        return
+    safe_attributes = {
+        key: value
+        for key in sorted(_SAFE_ATTRIBUTE_NAMES)
+        if key in attributes and _safe_scalar(attributes[key])
+        for value in (attributes[key],)
+    }
+    entity["safe_attributes"] = safe_attributes
+    entity["unit_of_measurement"] = safe_attributes.get("unit_of_measurement")
+    entity["projection"] = {
+        "safe_attribute_count": len(safe_attributes),
+        "attributes_omitted": len(safe_attributes) != len(attributes),
+    }
+
+
+def _state_string(value: Any) -> str | None:
+    if value is None:
+        return None
+    if isinstance(value, bool):
+        state = "true" if value else "false"
+    elif isinstance(value, int):
+        if abs(value) >= _MAX_STATE_INTEGER_ABS:
+            return None
+        state = str(value)
+    elif isinstance(value, (str, float)):
+        if isinstance(value, float) and not isfinite(value):
+            return None
+        state = value.strip() if isinstance(value, str) else str(value)
+    else:
+        return None
+    return state if len(state) <= _MAX_STATE_LENGTH else None
+
+
+def _safe_scalar(value: Any) -> bool:
+    if value is None or isinstance(value, bool):
+        return True
+    if isinstance(value, int):
+        return abs(value) < _MAX_ATTRIBUTE_INTEGER_ABS
+    if isinstance(value, float):
+        return isfinite(value)
+    return isinstance(value, str) and len(value) <= _MAX_ATTRIBUTE_LENGTH
+
+
+def _utc_iso(value: Any) -> str | None:
+    if not isinstance(value, datetime) or value.tzinfo is None:
+        return None
+    try:
+        if value.utcoffset() is None:
+            return None
+        return value.astimezone(UTC).isoformat().replace("+00:00", "Z")
+    except (OverflowError, ValueError):
+        return None
 
 
 def _text(value: Any) -> str | None:

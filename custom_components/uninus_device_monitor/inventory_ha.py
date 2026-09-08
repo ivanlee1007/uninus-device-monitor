@@ -16,6 +16,7 @@ _DEVICE_FIELDS = (
     "area_id",
     "labels",
     "disabled_by",
+    "config_entries",
 )
 _ENTITY_FIELDS = (
     "id",
@@ -35,6 +36,42 @@ _LABEL_FIELDS = ("label_id", "name")
 def entry_to_dict(entry: Any, fields: Iterable[str]) -> dict[str, Any]:
     """Copy only allowlisted public registry fields; never expose credentials."""
     return {field: getattr(entry, field, None) for field in fields}
+
+
+def project_integration_domains(
+    devices: Iterable[Mapping[str, Any]], get_entry: Callable[[str], Any]
+) -> list[dict[str, Any]]:
+    """Resolve public integration domains and discard config-entry identifiers."""
+    projected: list[dict[str, Any]] = []
+    for source in devices:
+        device = dict(source)
+        config_entries = device.pop("config_entries", ()) or ()
+        domains = {
+            domain
+            for entry_id in config_entries
+            if (entry := get_entry(entry_id)) is not None
+            if isinstance((domain := getattr(entry, "domain", None)), str) and domain
+        }
+        device["integration_domains"] = sorted(domains)
+        projected.append(device)
+    return projected
+
+
+def project_visible_states(
+    states: Iterable[Any], visible_entity_ids: set[str]
+) -> list[dict[str, Any]]:
+    """Copy state detail only after the caller has applied entity permissions."""
+    return [
+        {
+            "entity_id": state.entity_id,
+            "state": state.state,
+            "last_changed": state.last_changed,
+            "last_updated": state.last_updated,
+            "attributes": state.attributes,
+        }
+        for state in states
+        if state.entity_id in visible_entity_ids
+    ]
 
 
 def select_visible_registry_data(
@@ -134,15 +171,13 @@ def async_register_inventory_websocket(hass: Any) -> None:
         )
         visible_entity_ids = {entry["entity_id"] for entry in registry_data["entities"]}
         snapshot = build_inventory(
-            devices=registry_data["devices"],
+            devices=project_integration_domains(
+                registry_data["devices"], hass.config_entries.async_get_entry
+            ),
             entities=registry_data["entities"],
             areas=registry_data["areas"],
             labels=registry_data["labels"],
-            states=(
-                {"entity_id": state.entity_id, "state": state.state}
-                for state in hass.states.async_all()
-                if state.entity_id in visible_entity_ids
-            ),
+            states=project_visible_states(hass.states.async_all(), visible_entity_ids),
             device_ids=msg.get(CONF_DEVICE_IDS),
             area_ids=msg.get(CONF_AREA_IDS),
             label_ids=msg.get(CONF_LABEL_IDS),

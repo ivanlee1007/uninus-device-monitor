@@ -1,6 +1,6 @@
 # Roadmap
 
-> 現況：**M0–M2 已完成；M1 與 M2 均已通過指定 Live HA gate。** 持久告警仍未實作。
+> 現況：**M0–M3 已完成實作；M1 與 M2 均已通過指定 Live HA gate，M3 Live gate 待執行。** 持久告警仍未實作。
 
 本路線圖對齊既有 GitHub Milestones **M0–M6** 與 Issues **#1–#7**；一個 issue 對應一個階段。本文件只記錄工程範圍與驗收契約，不代表後續階段已完成。
 
@@ -61,6 +61,8 @@
 - 自訂 integration 的 state 語意差異可能造成錯誤分類。
 
 ## M3 — Device details（Issue #4）
+
+> 實作狀態：0.4.0 schema v2 backend、permission-first allowlisted detail projection、state／safe-attribute bounds、可解釋 health，以及 A／B／C 共用的設備詳情 dialog 已完成。搜尋／排序、keyboard/focus、refresh selection reconciliation、disconnect purge、非同步 dialog race、safe rendering 與 50-device 真實 Chrome responsive gates 均有自動測試；指定 Live HA gate 待執行。
 
 ### 範圍
 - 單裝置詳細頁/面板、關聯 Entity 與健康理由

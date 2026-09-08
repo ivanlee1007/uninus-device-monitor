@@ -2,7 +2,7 @@
 
 Home Assistant 裝置監控中心的單一儲存庫，封裝 custom integration 與單張 custom Lovelace card。
 
-> **目前狀態：M0–M2 已完成。** Card 已接上 registry-backed inventory，提供三種正式即時監控檢視；持久告警、確認／解除與歷史仍屬 M4，不應把目前的 C view 當成可留存的告警系統。
+> **目前狀態：M0–M3 已完成實作。** Card 已接上 registry-backed schema v2 inventory，提供三種正式即時監控檢視與安全的設備／Entity 詳情；持久告警、確認／解除與歷史仍屬 M4，不應把目前的 C view 當成可留存的告警系統。
 
 ## 目前可用內容
 
@@ -12,6 +12,8 @@ Home Assistant 裝置監控中心的單一儲存庫，封裝 custom integration 
 - `custom:uninus-device-monitor-card`：同一 backend snapshot 驅動 A 色彩矩陣、B 區域泳道、C 告警指揮台。
 - Loading、empty、WebSocket error、unknown、unavailable 與誠實標示的 `entity_ids` legacy fallback。
 - 前端搜尋、狀態篩選、名稱／區域／異常優先排序；鍵盤 tab navigation 與 card 自身尺寸響應。
+- A／B／C 均可由 stable `device_id` 開啟同一設備詳情 dialog；顯示 Registry metadata、關聯 Entity、可用性、時間戳、健康理由及明確 allowlist 的安全 attributes。
+- Detail selection 會隨 authoritative refresh reconciliation；設備消失、scope 改變或 card disconnect 時立即關閉並清除舊內容，必要重繪保留搜尋游標、dialog 焦點與捲動位置。
 - 獨立 Lovelace Dashboard 的 panel-view 設定方式。
 
 ## 開發驗證
@@ -33,16 +35,16 @@ python -m json.tool hacs.json
 git diff --check
 ```
 
-Card contract tests使用 fake DOM 驗證真實 click/input/change/keydown listener、WebSocket payload、debounce/stale response、XSS escaping、ResizeObserver 及 50-device render。50-device 本機 gate 為 500 ms，設計上涵蓋 M2 的 20–50 設備規模。
+Card contract tests 使用 fake DOM 驗證真實 click/input/change/keydown listener、WebSocket payload、debounce/stale response、XSS escaping、dialog 非同步 lifecycle、focus/selection reconciliation、ResizeObserver 及 50-device render。真實 Chrome gate 在 A／B／C 與 1920、3840、430 px 三種尺寸開啟 adversarial detail，並量測 card、dialog 與 Entity detail 無水平 overflow；缺少瀏覽器時 CI fail closed。
 
-## 手動安裝（M2 已於 HA 2026.9.1 實機驗證）
+## 手動安裝（M2 已於 HA 2026.9.1 實機驗證；M3 Live gate 待執行）
 
 1. 將 `custom_components/uninus_device_monitor` 複製到 HA 設定目錄的 `custom_components/`。
 2. 重啟 Home Assistant，於「設定 → 裝置與服務 → 新增整合」選擇 **UNiNUS Device Monitoring Center**。
 3. 在「設定 → 儀表板 → 資源」新增 JavaScript module：
 
    ```text
-   /uninus_device_monitor/uninus-device-monitor-card.js?v=0.3.0
+   /uninus_device_monitor/uninus-device-monitor-card.js?v=0.4.0
    ```
 
 本版仍刻意不自動寫入 Lovelace resource；發行與 cache-busting 的完整實機 gate 屬 M6。
@@ -85,7 +87,7 @@ views:
 
 - **A 色彩矩陣**：可掃視的設備健康 tile。
 - **B 區域泳道**：依 effective device area 分組，無區域設備置於「未分區」。
-- **C 告警指揮台**：`unavailable`、`unknown`、`disabled`、`healthy` 順序排列並列出 Entity state；目前不是持久告警工作流。
+- **C 告警指揮台**：`unavailable`、`degraded`、`unknown`、`disabled`、`healthy` 順序排列並列出 Entity state；目前不是持久告警工作流。
 
 滑鼠／觸控可直接選 view。鍵盤在 tabs 上支援 Arrow keys、Home、End、Enter 與 Space。View 選擇保存在瀏覽器 `localStorage`。
 
@@ -99,7 +101,7 @@ const snapshot = await hass.callWS({
 });
 ```
 
-回應含 `schema_version: 1`、設備／Entity／區域／標籤、可用性與 orphan 分類。Card 在 HA state collection 改變後 debounce 重新取得完整 snapshot，並以 request generation 拒絕 stale response。
+回應含 `schema_version: 2`、設備／Entity／區域／標籤、Registry provenance、可用性、UTC 時間戳、可解釋健康結果、安全 detail projection 與 orphan 分類。Card 在 HA state collection 改變後 debounce 重新取得完整 snapshot，並以 request generation 拒絕 stale response。Entity state/metadata 僅在 HA read permission 通過後投影；attributes 只允許 `friendly_name`、`device_class`、`state_class`、`unit_of_measurement`、`icon`，且字串／數值有界並可安全 JSON serialization。
 
 ## Service 垂直切片
 
@@ -125,7 +127,7 @@ docs/                                     architecture、roadmap、ADR
 
 ## 限制與下一步
 
-完整階段、驗收條件與風險見 [ROADMAP](docs/ROADMAP.md)。M2 0.3.0 已於指定 Live HA 完成 integration 載入、136-device/966-entity inventory、served-byte checksum，以及 A/B/C 真實瀏覽器顯示與零水平 overflow 驗證。M4 Store/state machine 完成前，本專案不適用於需要可靠告警留存的場景。
+完整階段、驗收條件與風險見 [ROADMAP](docs/ROADMAP.md)。M2 0.3.0 已於指定 Live HA 完成 integration 載入、136-device/966-entity inventory、served-byte checksum，以及 A/B/C 真實瀏覽器顯示與零水平 overflow 驗證。M3 0.4.0 已通過本機 schema v2、detail lifecycle、safe rendering 與真實 Chrome gates，仍須完成指定 Live HA gate。M4 Store/state machine 完成前，本專案不適用於需要可靠告警留存的場景。
 
 ## 授權
 
