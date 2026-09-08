@@ -14,6 +14,7 @@
   <script>
     const selectedDeviceId = `device-adversarial-${"d".repeat(240)}`;
     const detailMarker = `detail-marker-${"m".repeat(240)}`;
+    const orphanEntityId = "automation.feng_shan_di_1qu_nei_xun_huan_shan_zi_dong_hua_kong_zhi_fu_zhi";
     const selectedArea = {
       area_id: `area-adversarial-${"a".repeat(240)}`,
       name: `Area-${"n".repeat(240)}`,
@@ -130,13 +131,17 @@
       schema_version: 2,
       filters: { device_ids: [], area_ids: [], label_ids: [] },
       devices,
-      orphan_entities: [],
+      orphan_entities: [{
+        ...healthyEntity(999),
+        entity_id: orphanEntityId,
+        name: orphanEntityId,
+      }],
       areas,
       labels: [],
       counts: {
         devices: 50,
-        entities: 50,
-        orphan_entities: 0,
+        entities: 51,
+        orphan_entities: 1,
         disabled_entities: 0,
         unavailable_entities: 0,
         missing_state_entities: 0,
@@ -173,6 +178,8 @@
         const dialogContent = dialog?.querySelector(".dialog-content");
         const entityLists = [...(dialog?.querySelectorAll(".entity-list") ?? [])];
         const entityDetails = [...(dialog?.querySelectorAll(".entity-detail") ?? [])];
+        const orphanList = card.shadowRoot.querySelector(".orphans ul");
+        const orphanItems = [...card.shadowRoot.querySelectorAll(".orphans li")];
         const dialogText = dialog?.textContent ?? "";
         const result = {
           view,
@@ -186,6 +193,8 @@
           cardOverflow: overflow(card),
           shellOverflow: overflow(shell),
           mainOverflow: overflow(main),
+          orphanListOverflow: overflow(orphanList),
+          orphanItemOverflow: maximumOverflow(orphanItems),
           dialogOverflow: overflow(dialog),
           dialogContentOverflow: overflow(dialogContent),
           entityListOverflow: maximumOverflow(entityLists),

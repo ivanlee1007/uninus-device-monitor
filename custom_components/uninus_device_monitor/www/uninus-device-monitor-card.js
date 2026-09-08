@@ -614,7 +614,7 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
         .command-list { display:grid; gap:10px; margin-top:12px; }
         .entities { display:grid; gap:4px; margin:0; padding:0; list-style:none; }
         .entities li { display:flex; flex-wrap:wrap; justify-content:space-between; gap:5px; }
-        .orphans { margin-top:14px; padding:12px; border:1px dashed var(--warning-color,#ed6c02); border-radius:10px; } .orphans ul { padding-left:20px; }
+        .orphans { margin-top:14px; padding:12px; border:1px dashed var(--warning-color,#ed6c02); border-radius:10px; } .orphans ul { padding-left:20px; } .orphans li { overflow-wrap:anywhere; }
         .state-message { display:grid; place-items:center; gap:10px; min-height:180px; padding:24px; text-align:center; color:var(--secondary-text-color); }
         .state-message.error { color:var(--error-color,#c62828); } .state-message button { min-height:40px; padding:0 18px; }
         .source-warning { margin:12px 16px 0; padding:10px; border-left:4px solid var(--warning-color,#ed6c02); background:color-mix(in srgb,var(--warning-color,#ed6c02) 12%,transparent); overflow-wrap:anywhere; }

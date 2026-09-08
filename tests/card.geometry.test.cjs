@@ -102,6 +102,18 @@ test("50-device A/B/C views have no horizontal overflow at desktop, 4K, and phon
     assert.equal(measured.mountWidth, expectedCardWidth, `browser did not honor ${width}px mount profile`);
     assert.equal(measured.cardWidth, expectedCardWidth, `browser did not honor ${width}px card profile`);
     assert.deepEqual(measured.results.map((result) => result.view), ["A", "B", "C"]);
+    if (width === 430) {
+      const commandView = measured.results.find((result) => result.view === "C");
+      assert.deepEqual({
+        mainOverflow: commandView.mainOverflow,
+        orphanListOverflow: commandView.orphanListOverflow,
+        orphanItemOverflow: commandView.orphanItemOverflow,
+      }, {
+        mainOverflow: 0,
+        orphanListOverflow: 0,
+        orphanItemOverflow: 0,
+      }, "430x932 view C orphan Entity IDs overflowed");
+    }
     assert.deepEqual(measured.searchSelection, {
       start: 2,
       end: 7,
