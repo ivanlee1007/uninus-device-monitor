@@ -37,7 +37,7 @@ git diff --check
 
 Card contract tests 使用 fake DOM 驗證真實 click/input/change/keydown listener、WebSocket payload、debounce/stale response、XSS escaping、dialog 非同步 lifecycle、focus/selection reconciliation、ResizeObserver 及 50-device render。真實 Chrome gate 在 A／B／C 與 1920、3840、430 px 三種尺寸開啟 adversarial detail，並量測 card、dialog 與 Entity detail 無水平 overflow；缺少瀏覽器時 CI fail closed。
 
-## 手動安裝（M2 已於 HA 2026.9.1 實機驗證；M3 Live gate 待執行）
+## 手動安裝（M2／M3 已於 HA 2026.9.1 實機驗證）
 
 1. 將 `custom_components/uninus_device_monitor` 複製到 HA 設定目錄的 `custom_components/`。
 2. 重啟 Home Assistant，於「設定 → 裝置與服務 → 新增整合」選擇 **UNiNUS Device Monitoring Center**。
@@ -127,7 +127,7 @@ docs/                                     architecture、roadmap、ADR
 
 ## 限制與下一步
 
-完整階段、驗收條件與風險見 [ROADMAP](docs/ROADMAP.md)。M2 0.3.0 已於指定 Live HA 完成 integration 載入、136-device/966-entity inventory、served-byte checksum，以及 A/B/C 真實瀏覽器顯示與零水平 overflow 驗證。M3 0.4.0 已通過本機 schema v2、detail lifecycle、safe rendering 與真實 Chrome gates，仍須完成指定 Live HA gate。M4 Store/state machine 完成前，本專案不適用於需要可靠告警留存的場景。
+完整階段、驗收條件與風險見 [ROADMAP](docs/ROADMAP.md)。M2 0.3.0 已於指定 Live HA 完成 integration 載入、136-device/966-entity inventory、served-byte checksum，以及 A/B/C 真實瀏覽器顯示與零水平 overflow 驗證。M3 0.4.0 已於指定 HA 2026.9.1 完成 config check、重啟恢復、integration 載入、schema v2 137-device/968-entity inventory、served-byte checksum，以及 A/B/C 在 1920×1080、3840×2160、430×932 的真實 detail dialog／零水平 overflow gate。M4 Store/state machine 完成前，本專案不適用於需要可靠告警留存的場景。
 
 ## 授權
 
