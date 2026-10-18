@@ -2,7 +2,7 @@
 
 Home Assistant 裝置監控中心的單一儲存庫，封裝 custom integration 與單張 custom Lovelace card。
 
-> **目前狀態：M0–M3 已完成實作。** Card 已接上 registry-backed schema v2 inventory，提供三種正式即時監控檢視與安全的設備／Entity 詳情；持久告警、確認／解除與歷史仍屬 M4，不應把目前的 C view 當成可留存的告警系統。
+> **目前狀態：M0–M3 已完成既有 Live HA gate；0.5.0 為 M4 開發版，尚未通過新版本 Live HA gate。** Card 的即時 A/B/C inventory 與新增的持久數值告警分開呈現。M4 提供管理員規則、持續判定、儲存與通知安全子集；確認／靜音／人工解除／稽核屬 M5，尚未實作。不可把本分支視為已驗證的正式告警服務。
 
 ## 目前可用內容
 
@@ -15,6 +15,8 @@ Home Assistant 裝置監控中心的單一儲存庫，封裝 custom integration 
 - A／B／C 均可由 stable `device_id` 開啟同一設備詳情 dialog；顯示 Registry metadata、關聯 Entity、可用性、時間戳、健康理由及明確 allowlist 的安全 attributes。
 - Detail selection 會隨 authoritative refresh reconciliation；設備消失、scope 改變或 card disconnect 時立即關閉並清除舊內容，必要重繪保留搜尋游標、dialog 焦點與捲動位置。
 - 獨立 Lovelace Dashboard 的 panel-view 設定方式。
+- M4 開發版：管理員數值規則設定與後端讀回、持久 active/resolved 記錄、5 秒 tick＋state events、不依賴 Card 開啟的判定，以及僅通知的 opt-in action。
+- Count-only summary sensor 提供 active、resolved、pending、interrupted 數量；規則與明細僅透過管理員 WebSocket 提供。
 
 ## 開發驗證
 
@@ -26,7 +28,7 @@ python -m ruff check .
 python -m compileall -q custom_components tests
 node --check custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js
 node --test tests/card.test.cjs
-node --test tests/card.geometry.test.cjs
+REQUIRE_BROWSER=1 node --test tests/card.geometry.test.cjs
 python -m json.tool custom_components/uninus_device_monitor/manifest.json
 python -m json.tool custom_components/uninus_device_monitor/translations/en.json
 python -m json.tool custom_components/uninus_device_monitor/translations/zh-Hant.json
@@ -37,14 +39,24 @@ git diff --check
 
 Card contract tests 使用 fake DOM 驗證真實 click/input/change/keydown listener、WebSocket payload、debounce/stale response、XSS escaping、dialog 非同步 lifecycle、focus/selection reconciliation、ResizeObserver 及 50-device render。真實 Chrome gate 在 A／B／C 與 1920、3840、430 px 三種尺寸開啟 adversarial detail，並量測 card、dialog 與 Entity detail 無水平 overflow；缺少瀏覽器時 CI fail closed。
 
-## 手動安裝（M2／M3 已於 HA 2026.9.1 實機驗證）
+另外以 Python 3.14＋`homeassistant==2026.9.1` 執行
+`python -m unittest discover -s tests/ha_framework -v`，驗證真實 Core 的
+state events、Store、ServiceRegistry、WebSocket dispatch、重建 Core 後讀回與磁碟失敗安全。
+此組不連正式 HA，不能取代完整安裝、config-entry/sensor platform 或原生 Dashboard 驗收。
+分層證據與待驗清單見 [M4_VERIFICATION](docs/M4_VERIFICATION.md)。
+
+## 手動安裝（M2／M3 曾於 HA 2026.9.1 驗證；本 M4 開發版待驗）
+
+本開發版的最低支援版本保守設為 **Home Assistant 2026.9.1**，與真實 Core
+框架測試版本一致；不再宣稱支援未驗證且缺少所需 static-path API 的 2024.6.0。
+這不是宣稱所有較舊版本必定不能運行，而是目前的支援／驗證邊界。
 
 1. 將 `custom_components/uninus_device_monitor` 複製到 HA 設定目錄的 `custom_components/`。
 2. 重啟 Home Assistant，於「設定 → 裝置與服務 → 新增整合」選擇 **UNiNUS Device Monitoring Center**。
 3. 在「設定 → 儀表板 → 資源」新增 JavaScript module：
 
    ```text
-   /uninus_device_monitor/uninus-device-monitor-card.js?v=0.4.0
+   /uninus_device_monitor/uninus-device-monitor-card.js?v=0.5.0
    ```
 
 本版仍刻意不自動寫入 Lovelace resource；發行與 cache-busting 的完整實機 gate 屬 M6。
@@ -103,6 +115,25 @@ const snapshot = await hass.callWS({
 
 回應含 `schema_version: 2`、設備／Entity／區域／標籤、Registry provenance、可用性、UTC 時間戳、可解釋健康結果、安全 detail projection 與 orphan 分類。Card 在 HA state collection 改變後 debounce 重新取得完整 snapshot，並以 request generation 拒絕 stale response。Entity state/metadata 僅在 HA read permission 通過後投影；attributes 只允許 `friendly_name`、`device_class`、`state_class`、`unit_of_measurement`、`icon`，且字串／數值有界並可安全 JSON serialization。
 
+## M4 開發版：數值規則與持久告警
+
+> 本節描述開發分支行為，不代表已通過 Live HA 安裝或正式發行驗收。
+
+管理員登入後，Card 下方提供「持久告警 · 管理員」區塊。選擇「新增規則（預設停用）」後，設定唯一規則 ID、Entity ID、比較方式、門檻、持續秒數、冷卻秒數與嚴重度。儲存結果以後端回傳為準；同時有其他修改時會顯示版本衝突，不會默默覆蓋。
+
+- `above`／`below` 使用嚴格 `>`／`<`；等於門檻不觸發。
+- `range` 是「超出含端點正常範圍」：小於 minimum 或大於 maximum 才觸發。
+- 無效數值、unknown、unavailable、Entity 消失會中斷待觸發計時，且不將既有 active 告警假裝恢復。
+- 後端訂閱 state events 並每 5 秒檢查，因此持續時間到達後可能有最多一個 tick 的延遲；Dashboard 不必開啟。
+- 新規則預設停用、通知預設不勾選。初版只允許 `persistent_notification.create`，不支援 actuator、script、scene、任意服務或模板。這是安全子集，不是通用自動化引擎。
+- 儲存上限為 100 條規則、500 筆告警，超出時僅移除最舊 resolved 紀錄，不丟棄 active。
+- 重啟保留告警與通知冷卻資訊；待觸發持續時間重新計算，未完成的通知標記 interrupted，不自動重送。
+- 儲存失敗時停止判定／通知並明示 unavailable，不宣稱「無告警」。損毀／未知格式須操作人員檢查與修復；程式不自動刪除 `.corrupt.*` 證據。
+- 管理員 Card 每 30 秒讀取持久告警 snapshot，並於規則寫入後顯示權威結果；即時 inventory 的刷新與它分開。
+- 本版僅提供 active／resolved 留存；確認、人工解除、靜音與稽核屬 M5。
+
+完整欄位、權限、安全與失敗語意見 [M4_CONTRACT](docs/M4_CONTRACT.md)。健康矩陣的 healthy 仍主要代表資料可用性，不等於數值條件安全。
+
 ## Service 垂直切片
 
 ```yaml
@@ -127,7 +158,7 @@ docs/                                     architecture、roadmap、ADR
 
 ## 限制與下一步
 
-完整階段、驗收條件與風險見 [ROADMAP](docs/ROADMAP.md)。M2 0.3.0 已於指定 Live HA 完成 integration 載入、136-device/966-entity inventory、served-byte checksum，以及 A/B/C 真實瀏覽器顯示與零水平 overflow 驗證。M3 0.4.0 已於指定 HA 2026.9.1 完成 config check、重啟恢復、integration 載入、schema v2 137-device/968-entity inventory、served-byte checksum，以及 A/B/C 在 1920×1080、3840×2160、430×932 的真實 detail dialog／零水平 overflow gate。M4 Store/state machine 完成前，本專案不適用於需要可靠告警留存的場景。
+完整階段、驗收條件與風險見 [ROADMAP](docs/ROADMAP.md)。M2 0.3.0 已於指定 Live HA 完成 integration 載入、136-device/966-entity inventory、served-byte checksum，以及 A/B/C 真實瀏覽器顯示與零水平 overflow 驗證。M3 0.4.0 已於指定 HA 2026.9.1 完成 config check、重啟恢復、integration 載入、schema v2 137-device/968-entity inventory、served-byte checksum，以及 A/B/C 在 1920×1080、3840×2160、430×932 的真實 detail dialog／零水平 overflow gate。本分支新增的 M4 尚待指定 Live HA 安裝、重啟恢復與前後端可視驗證，不適用於要求正式可靠告警的場景；不得將舊版 M3 的實機紀錄套用於本版。
 
 ## 授權
 

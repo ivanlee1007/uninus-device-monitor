@@ -114,6 +114,18 @@ test("50-device A/B/C views have no horizontal overflow at desktop, 4K, and phon
         orphanItemOverflow: 0,
       }, "430x932 view C orphan Entity IDs overflowed");
     }
+    const m4 = measured.alertingBehavior;
+    assert.ok(m4, `M4 browser harness did not finish: ${JSON.stringify(measured)}`);
+    assert.deepEqual(m4.numericPersistence, ["poll", "states"].map(refresh => ({ refresh, beforeBad: true, keptMinus: true, negative: "-5", exponentBadBefore: true, exponentBadAfter: true, exponent: "12e-2", caretValue: "12934", sameForm: true, sameInput: true })), `${width}px native numeric edit state lost across background refresh`);
+    assert.deepEqual(m4.purgeResults, ["failure", "permission", "disconnect"].map(mode => ({ mode, purged: true })));
+    for (const field of ["defaultDisabled", "defaultNoAction", "draftPreserved", "persistedReadback", "noInjectedElement", "editReadback", "noEarlyDelete", "deletedReadback"]) {
+      assert.equal(m4[field], true, `${width}px M4 ${field}`);
+    }
+    assert.deepEqual(m4.nativeSavePayload, { type: "uninus_device_monitor/save_rule", expected_revision: 11, rule: { id: "browser-range", name: '<img src=x onerror="window.__alertXss=1">', entity_id: "sensor.browser_temperature", enabled: false, operator: "range", threshold: null, minimum: -5.5, maximum: 25, duration_seconds: 0, cooldown_seconds: 300, severity: "critical", action: { service: "persistent_notification.create", data: { message: "m".repeat(1000), title: "t".repeat(120) } } } });
+    assert.deepEqual(m4.nativeDeletePayload, { type: "uninus_device_monitor/delete_rule", expected_revision: 12, rule_id: "browser-range" });
+    for (const form of m4.formResults) {
+      assert.deepEqual(form, { view: form.view, sectionOverflow: 0, formOverflow: 0, fieldsetOverflow: 0, outside: [], fieldCount: 13 }, `${width}px M4 form ${form.view} clipped or overflowed`);
+    }
     assert.deepEqual(measured.searchSelection, {
       start: 2,
       end: 7,

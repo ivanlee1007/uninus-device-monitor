@@ -2,17 +2,19 @@
 
 from __future__ import annotations
 
+import asyncio
 from datetime import timedelta
 from pathlib import Path
 from typing import Any
 
 import voluptuous as vol
 from homeassistant.components.http import StaticPathConfig
-from homeassistant.const import ATTR_ENTITY_ID
+from homeassistant.const import ATTR_ENTITY_ID, Platform
 from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
 from homeassistant.helpers import config_validation as cv
 from homeassistant.util import dt as dt_util
 
+from .alerting_ha import AlertRuntime, async_register_alerting_websocket
 from .const import (
     CONF_STALE_AFTER_SECONDS,
     CONF_WARNING,
@@ -22,6 +24,8 @@ from .const import (
 )
 from .health import evaluate_health
 from .inventory_ha import async_register_inventory_websocket
+
+PLATFORMS = [Platform.SENSOR]
 
 _SERVICE_SCHEMA = vol.Schema(
     {
@@ -46,6 +50,7 @@ async def async_setup(hass: HomeAssistant, config: dict[str, Any]) -> bool:
         ]
     )
     async_register_inventory_websocket(hass)
+    async_register_alerting_websocket(hass)
 
     async def async_evaluate_health(call: ServiceCall) -> dict[str, Any]:
         entity_id = call.data[ATTR_ENTITY_ID]
@@ -76,10 +81,42 @@ async def async_setup(hass: HomeAssistant, config: dict[str, Any]) -> bool:
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: Any) -> bool:
-    """Set up the local config entry; global resources are set up above."""
+    """Own one durable engine and its subscriptions through the config entry."""
+    data = hass.data.setdefault(DOMAIN, {})
+    lock = data.setdefault("alerting_setup_lock", asyncio.Lock())
+    async with lock:
+        if data.get("alerting_runtime") is not None:
+            return False  # The config flow is singleton; never create duplicate evaluators.
+        runtime = AlertRuntime(hass)
+        entry.runtime_data = runtime
+        data["alerting_runtime"] = runtime
+        try:
+            await runtime.async_start()
+            await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+        except BaseException:
+            runtime.stop()
+            await runtime.async_shutdown()
+            data.pop("alerting_runtime", None)
+            raise
+        entry.async_on_unload(runtime.stop)
     return True
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: Any) -> bool:
-    """Unload a config entry that owns no runtime resources yet."""
+    """Invalidate queued actions first, then drain work and remove the platform."""
+    runtime = entry.runtime_data
+    runtime.pause()
+    try:
+        await runtime.async_drain()
+        unloaded = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    except BaseException:
+        runtime.resume()
+        raise
+    if not unloaded:
+        runtime.resume()
+        return False
+    await runtime.async_shutdown()
+    data = hass.data.get(DOMAIN, {})
+    if data.get("alerting_runtime") is runtime:
+        data.pop("alerting_runtime", None)
     return True

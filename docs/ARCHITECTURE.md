@@ -9,10 +9,12 @@ HA registries/states ──> permission adapter ──> pure inventory builder �
 HA states ─────────────> pure health evaluator ─────────────────────────> service
 registry inventory/state availability ──> permission-first schema v2 snapshot ──> card A/B/C + detail dialog
 
-future: evaluator ──> alert policy ──> HA Store ──> feed entity/services ──> card
+M4: state events + periodic tick ──> numeric policy ──> guarded HA Store
+    └─> save intent → notification-only action → save result
+    └─> count-only sensor + admin WebSocket snapshot ──> Card rule editor/alerts
 ```
 
-- **後端 integration**：健康判定、未來的告警生命週期與持久化唯一權威。
+- **後端 integration**：健康判定、數值規則、告警生命週期與持久化唯一權威；M4 新功能仍待 Live HA gate。
 - **純 Python domain**：`health.py` 不 import Home Assistant，可快速測試所有邊界。
 - **前端 card**：同一 custom element 內切換 A/B/C；三個 view 與設備詳情共用一次 `uninus_device_monitor/inventory` schema v2 snapshot。Card 使用 backend health 與 permission-filtered detail projection，不自行接觸 Registry private commands，也不假造持久告警。
 - **M1 identity / M2 presentation**：inventory 以 registry `device_id` 為穩定識別；Entity ID 改名不改變設備歸屬。`entity_ids` 僅在 WebSocket 失敗時作明確標示的 legacy fallback。
@@ -21,7 +23,7 @@ future: evaluator ──> alert policy ──> HA Store ──> feed entity/serv
 
 ## 啟動路徑
 
-`async_setup` 註冊 bundled `www` 靜態路徑、`evaluate_health` service 與 `uninus_device_monitor/inventory` WebSocket command；`async_setup_entry` 目前沒有額外 runtime 資源。Lovelace resource 暫採手動設定。
+`async_setup` 註冊 bundled `www` 靜態路徑、`evaluate_health` service、inventory 及管理員 alerting WebSocket commands。`async_setup_entry` 建立 singleton AlertRuntime、載入 guarded Store、註冊 state events 與 5 秒 tick，再 forward summary sensor。Unload/stop 先同步禁止新動作，再移除 listeners 並等待進行中工作完成。Lovelace resource 暫採手動設定。
 
 ## M2 前端資料流與競態
 
@@ -41,4 +43,4 @@ Card 以 stable `device_id` 保存 selection，A／B／C 開啟相同的標準 H
 
 ## 尚未建立
 
-持久告警 Store、事件聚合/coordinator、feed entity、確認/解除/靜音服務、自動 resource 註冊與完整 card editor。C view 目前是異常優先的即時指揮台，不宣稱具備告警留存能力。詳見 ROADMAP。
+M5 確認／人工解除／靜音、完整操作稽核與匯出、自動 resource 註冊、完整 Lovelace card config editor，以及 M4 新版本 Live HA gate 尚未建立。C view 仍是異常優先即時指揮台；M4 持久數值告警在獨立管理員區塊呈現，不把兩者混成相同健康語意。完整 wire、安全與重啟契約見 `M4_CONTRACT.md`，階段驗收見 ROADMAP。

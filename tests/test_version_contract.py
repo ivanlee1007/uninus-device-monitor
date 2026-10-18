@@ -11,6 +11,12 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class VersionContractTests(unittest.TestCase):
+    def test_hacs_minimum_matches_pinned_framework_test_target(self) -> None:
+        minimum = json.loads((ROOT / "hacs.json").read_text(encoding="utf-8"))["homeassistant"]
+        self.assertEqual("2026.9.1", minimum)
+        workflow = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+        self.assertIn(f"homeassistant=={minimum}", workflow)
+
     def test_manifest_pyproject_and_runtime_version_match(self) -> None:
         manifest_version = json.loads(
             (ROOT / "custom_components/uninus_device_monitor/manifest.json").read_text(
@@ -32,7 +38,7 @@ class VersionContractTests(unittest.TestCase):
         )
         runtime_version = ast.literal_eval(const_line.split("=", 1)[1].strip())
 
-        self.assertEqual(manifest_version, "0.4.0")
+        self.assertEqual(manifest_version, "0.5.0")
         self.assertEqual(manifest_version, pyproject_version)
         self.assertEqual(manifest_version, runtime_version)
 
