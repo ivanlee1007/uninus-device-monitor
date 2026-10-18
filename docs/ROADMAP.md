@@ -1,6 +1,6 @@
 # Roadmap
 
-> 現況：**M0–M3 已完成實作並通過既有指定 Live HA gate。M4 在開發分支實作中，尚未通過新版本 Live HA gate，不代表可正式營運。** M4 原始規則需求與安全邊界見 [M4_CONTRACT](M4_CONTRACT.md)。
+> 現況：**M0–M4 已完成實作並通過指定 Live HA gate。M5 操作工作流與 M6 正式發行仍未完成。** M4 原始規則需求與安全邊界見 [M4_CONTRACT](M4_CONTRACT.md)，實機與清理證據見 [M4_LIVE_20261018](M4_LIVE_20261018.md)。
 
 本路線圖對齊既有 GitHub Milestones **M0–M6** 與 Issues **#1–#7**；一個 issue 對應一個階段。本文件只記錄工程範圍與驗收契約，不代表後續階段已完成。
 
@@ -79,6 +79,8 @@
 - device/entity 在 detail 開啟期間變更，需處理 stale selection。
 
 ## M4 — Durable alerting（Issue #5）
+
+> 0.5.0 已於指定 HA 2026.10.2 完成隔離實機驗收；持久規則、無 Dashboard 判定、通知／冷卻、重啟不重播、管理員／c003 非管理員權限、雙 client 衝突、停止／重載及 served bytes 均具證據。停止 once-listener 缺陷已修正；測試資料及臨時頁面已清理。M4 不包含 M5 的確認／靜音／人工解除與 M6 發行。
 
 ### 範圍
 - 持久化可設定規則：`above`／`below`／`range`（正常區間外）、嚴格邊界、持續時間與冷卻時間

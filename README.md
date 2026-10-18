@@ -2,7 +2,7 @@
 
 Home Assistant 裝置監控中心的單一儲存庫，封裝 custom integration 與單張 custom Lovelace card。
 
-> **目前狀態：M0–M3 已完成既有 Live HA gate；0.5.0 為 M4 開發版，尚未通過新版本 Live HA gate。** Card 的即時 A/B/C inventory 與新增的持久數值告警分開呈現。M4 提供管理員規則、持續判定、儲存與通知安全子集；確認／靜音／人工解除／稽核屬 M5，尚未實作。不可把本分支視為已驗證的正式告警服務。
+> **目前狀態：M0–M4 已完成實作與指定 Live HA 驗收；0.5.0 為 M4 里程碑版本，尚未正式 HACS 發行。** Card 的即時 A/B/C inventory 與持久數值告警分開呈現。M4 提供管理員規則、持續判定、儲存與通知安全子集；確認／靜音／人工解除／稽核屬 M5，尚未實作。M6 安裝／升級／回滾與正式發行仍待完成。具體證據見 [M4 實機驗收](docs/M4_LIVE_20261018.md)。
 
 ## 目前可用內容
 
@@ -15,7 +15,7 @@ Home Assistant 裝置監控中心的單一儲存庫，封裝 custom integration 
 - A／B／C 均可由 stable `device_id` 開啟同一設備詳情 dialog；顯示 Registry metadata、關聯 Entity、可用性、時間戳、健康理由及明確 allowlist 的安全 attributes。
 - Detail selection 會隨 authoritative refresh reconciliation；設備消失、scope 改變或 card disconnect 時立即關閉並清除舊內容，必要重繪保留搜尋游標、dialog 焦點與捲動位置。
 - 獨立 Lovelace Dashboard 的 panel-view 設定方式。
-- M4 開發版：管理員數值規則設定與後端讀回、持久 active/resolved 記錄、5 秒 tick＋state events、不依賴 Card 開啟的判定，以及僅通知的 opt-in action。
+- M4：管理員數值規則設定與後端讀回、持久 active/resolved 記錄、5 秒 tick＋state events、不依賴 Card 開啟的判定，以及僅通知的 opt-in action。
 - Count-only summary sensor 提供 active、resolved、pending、interrupted 數量；規則與明細僅透過管理員 WebSocket 提供。
 
 ## 開發驗證
@@ -45,7 +45,7 @@ state events、Store、ServiceRegistry、WebSocket dispatch、重建 Core 後讀
 此組不連正式 HA，不能取代完整安裝、config-entry/sensor platform 或原生 Dashboard 驗收。
 分層證據與待驗清單見 [M4_VERIFICATION](docs/M4_VERIFICATION.md)。
 
-## 手動安裝（M2／M3 曾於 HA 2026.9.1 驗證；本 M4 開發版待驗）
+## 手動安裝（M4 0.5.0 已於指定 HA 2026.10.2 驗證）
 
 本開發版的最低支援版本保守設為 **Home Assistant 2026.9.1**，與真實 Core
 框架測試版本一致；不再宣稱支援未驗證且缺少所需 static-path API 的 2024.6.0。
@@ -115,9 +115,9 @@ const snapshot = await hass.callWS({
 
 回應含 `schema_version: 2`、設備／Entity／區域／標籤、Registry provenance、可用性、UTC 時間戳、可解釋健康結果、安全 detail projection 與 orphan 分類。Card 在 HA state collection 改變後 debounce 重新取得完整 snapshot，並以 request generation 拒絕 stale response。Entity state/metadata 僅在 HA read permission 通過後投影；attributes 只允許 `friendly_name`、`device_class`、`state_class`、`unit_of_measurement`、`icon`，且字串／數值有界並可安全 JSON serialization。
 
-## M4 開發版：數值規則與持久告警
+## M4：數值規則與持久告警
 
-> 本節描述開發分支行為，不代表已通過 Live HA 安裝或正式發行驗收。
+> 本節行為已通過指定 Live HA 2026.10.2 的隔離驗收；不代表 M5 操作工作流或 M6 正式發行已完成。
 
 管理員登入後，Card 下方提供「持久告警 · 管理員」區塊。選擇「新增規則（預設停用）」後，設定唯一規則 ID、Entity ID、比較方式、門檻、持續秒數、冷卻秒數與嚴重度。儲存結果以後端回傳為準；同時有其他修改時會顯示版本衝突，不會默默覆蓋。
 
@@ -158,7 +158,7 @@ docs/                                     architecture、roadmap、ADR
 
 ## 限制與下一步
 
-完整階段、驗收條件與風險見 [ROADMAP](docs/ROADMAP.md)。M2 0.3.0 已於指定 Live HA 完成 integration 載入、136-device/966-entity inventory、served-byte checksum，以及 A/B/C 真實瀏覽器顯示與零水平 overflow 驗證。M3 0.4.0 已於指定 HA 2026.9.1 完成 config check、重啟恢復、integration 載入、schema v2 137-device/968-entity inventory、served-byte checksum，以及 A/B/C 在 1920×1080、3840×2160、430×932 的真實 detail dialog／零水平 overflow gate。本分支新增的 M4 尚待指定 Live HA 安裝、重啟恢復與前後端可視驗證，不適用於要求正式可靠告警的場景；不得將舊版 M3 的實機紀錄套用於本版。
+完整階段、驗收條件與風險見 [ROADMAP](docs/ROADMAP.md)。M2 0.3.0 已於指定 Live HA 完成 integration 載入、136-device/966-entity inventory、served-byte checksum，以及 A/B/C 真實瀏覽器顯示與零水平 overflow 驗證。M3 0.4.0 已於指定 HA 2026.9.1 完成 config check、重啟恢復、integration 載入、schema v2 137-device/968-entity inventory、served-byte checksum，以及 A/B/C 在 1920×1080、3840×2160、430×932 的真實 detail dialog／零水平 overflow gate。M4 0.5.0 已於指定 HA 2026.10.2 完成獨立實機驗收，包括設定讀回、關閉 Dashboard 後判定、安全通知／冷卻、重啟、不重播、真正非管理員拒絕、雙 client 衝突、停止清理與 fixture 清除。M5 的處置／稽核及 M6 的正式安裝／發行／回滾 gate 仍未完成；不得把 M4 完成等同完整營運或正式 HACS 發行。
 
 ## 授權
 

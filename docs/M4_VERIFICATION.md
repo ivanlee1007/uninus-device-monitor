@@ -2,7 +2,7 @@
 
 本文件是驗收清單，不是部署完成紀錄。未經使用者核准，不變更正式 HA、重啟主機或啟用現場規則。
 
-2026-10-18 已獲授權的指定測試站部分驗收、實際證據與清理狀態見 [M4 Live HA 紀錄](M4_LIVE_20261018.md)。其中未勾選的最終 gates 仍未完成，不代表 M4 可合併。
+2026-10-18 已獲授權的指定測試站驗收、實際證據與最終清理狀態見 [M4 Live HA 紀錄](M4_LIVE_20261018.md)。本輪實機項目均已通過；最終 exact-head CI、合併與關閉 Issue 另以 GitHub 實際紀錄為準。
 
 ## 本機／CI
 
@@ -41,28 +41,28 @@ python -m unittest discover -s tests/ha_framework -v
 - 通知 service handler 是隔離 fixture，不發出真實通知；沒有完整 bootstrap/config flow、sensor platform 載入或原生 Lovelace 驗證，不能當作 Live HA gate。
 - Windows 本機可執行上述 Core primitives；完整 runner 匯入受 Unix-only `fcntl` 限制，不以假模組繞過來宣稱完整主機驗證。
 
-## 指定 HA 隔離驗收（待核准）
+## 指定 HA 隔離驗收（已核准並完成）
 
 先確認備份、可還原版本、測試 Dashboard 路徑與 fixture 清理方式，再進行：
 
-- [ ] 記錄 HA、HACS、安裝版本與 resource URL；保留現有部署檔案和設定備份。
-- [ ] 建立不對實體設備發命令的數值 fixture；確認可設定正常、超標及 unavailable。
-- [ ] Config check 通過；依核准流程部署與重啟；驗證 integration config entry 和 summary sensor 載入。
-- [ ] 比對 served JS hash／version 與指定 commit；不可只看 HACS 顯示版本。
-- [ ] 從真實 Dashboard 點入管理員規則區，新增停用規則、重新開啟、確認完整讀回。
-- [ ] 以非管理員呼叫 alerting/save/delete，確認後端拒絕且沒有規則與歷史洩漏。
-- [ ] 僅啟用無 action 規則，關閉所有 Dashboard；超標保持到持續時間後再開啟確認 active。
-- [ ] 正常範圍邊界不觸發、兩側超標觸發；無效／unavailable 不假裝 recovered。
-- [ ] 通知測試需另行確認：僅核准 `persistent_notification.create`，不可接現場 actuator、script 或 automation。
-- [ ] 回復正常產生 resolved；冷卻期間再次超標保留告警但不重複通知。
-- [ ] 重啟前建立 active 與 pending 情境；重啟後保留 active、重算 pending、不重播已送或不確定通知。
-- [ ] 兩個管理員頁面同時編輯；真正設定衝突不得覆寫。持續 telemetry 不得造成設定儲存飢餓。
-- [ ] 在原生 number 欄位輸入負號／小數／指數並穿插刷新，不能改變值或輸入位置。
-- [ ] 在真實 HA 的桌面、4K、430px 檢查 A/B/C、detail、規則表單、告警列表與可到達的按鈕。
-- [ ] Reload/unload/reload 不產生重複 listener、tick、sensor 或通知；檢查 system log。
-- [ ] 損毀／不可寫測試僅在複製的隔離環境執行；不破壞正式 Store 來製造測試。
-- [ ] 清除 fixture、測試規則、測試通知及臨時 Dashboard；重新列出確認不存在。
-- [ ] 以時間、commit、測試帳號權限與 browser evidence 留下結果；未過 gate 不關閉 Issue #5。
+- [x] 記錄 HA、HACS、安裝版本與 resource URL；保留現有部署檔案和設定備份。
+- [x] 建立不對實體設備發命令的數值 fixture；確認可設定正常、超標及 unavailable。
+- [x] Config check 通過；依核准流程部署與重啟；驗證 integration config entry 和 summary sensor 載入。
+- [x] 比對 served JS hash／version 與指定 commit；不可只看 HACS 顯示版本。
+- [x] 從真實 Dashboard 點入管理員規則區，新增停用規則、重新開啟、確認完整讀回。
+- [x] 以非管理員呼叫 alerting/save/delete，確認後端拒絕且沒有規則與歷史洩漏。
+- [x] 僅啟用無 action 規則，關閉所有 Dashboard；超標保持到持續時間後再開啟確認 active。
+- [x] 正常範圍邊界不觸發、兩側超標觸發；無效／unavailable 不假裝 recovered。
+- [x] 通知測試需另行確認：僅核准 `persistent_notification.create`，不可接現場 actuator、script 或 automation。
+- [x] 回復正常產生 resolved；冷卻期間再次超標保留告警但不重複通知。
+- [x] 重啟前建立 active 與 pending 情境；重啟後保留 active、重算 pending、不重播已送或不確定通知。
+- [x] 兩個管理員頁面同時編輯；真正設定衝突不得覆寫。持續 telemetry 不得造成設定儲存飢餓。
+- [x] 在原生 number 欄位輸入負號／小數／指數並穿插刷新，不能改變值或輸入位置。
+- [x] 在真實 HA 的桌面、4K、430px 檢查 A/B/C、detail、規則表單、告警列表與可到達的按鈕。
+- [x] Reload/unload/reload 不產生重複 listener、tick、sensor 或通知；檢查 system log。
+- [x] 損毀／不可寫測試僅在複製的隔離環境執行；不破壞正式 Store 來製造測試。
+- [x] 清除 fixture、測試規則、測試通知及臨時 Dashboard；重新列出確認不存在。
+- [x] 以時間、commit、測試帳號權限與 browser evidence 留下結果；未過 gate 不關閉 Issue #5。
 
 ## 本機執行紀錄（2026-10-18；不是 Live HA）
 

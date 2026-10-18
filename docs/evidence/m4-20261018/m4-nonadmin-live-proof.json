@@ -1,0 +1,26 @@
+{
+  "timestamp": "2026-10-18T09:31:15.018Z",
+  "origin": "http://192.168.1.223:8123",
+  "requestedLogin": "c003",
+  "boundary": "Real HA iframe, native Lovelace shipping Card, actual authenticated HA WebSocket",
+  "passed": true,
+  "user": {
+    "id": "6eff1120f10c4a08abf7dba6861c08c4",
+    "name": "c003",
+    "is_admin": false,
+    "is_owner": false
+  },
+  "checks": [
+    {"command":"uninus_device_monitor/alerting","denied":true,"code":"unauthorized","dataPrinted":false},
+    {"command":"uninus_device_monitor/save_rule","denied":true,"code":"unauthorized","dataPrinted":false},
+    {"command":"uninus_device_monitor/delete_rule","denied":true,"code":"unauthorized","dataPrinted":false}
+  ],
+  "inventory": {"passed":true,"schemaVersion":2,"deviceCount":138},
+  "nativeCard": {
+    "present":true,
+    "schemaVersion":2,
+    "adminSectionAbsent":true,
+    "ruleFormAbsent":true,
+    "administrativeSnapshotAbsent":true
+  }
+}
