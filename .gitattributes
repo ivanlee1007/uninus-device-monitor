@@ -1,3 +1,7 @@
 # Preserve original terminal evidence; do not rewrite its CRLF or trailing spaces.
 # This exception is limited to archived M5 Task1 logs, not production or tests.
 docs/evidence/m5-task1-20261018/*.log -text whitespace=-blank-at-eol,cr-at-eol
+# Apply the same byte-preservation rule to Task2 raw terminal evidence only.
+docs/evidence/m5-task2-20261018/*.log -text whitespace=-blank-at-eol,cr-at-eol
+# SDK inspection stdout has an original final blank line; preserve it verbatim.
+docs/evidence/m5-task2-20261018/m5-t2-sdk-inspection.log -text whitespace=-blank-at-eol,-blank-at-eof,cr-at-eol

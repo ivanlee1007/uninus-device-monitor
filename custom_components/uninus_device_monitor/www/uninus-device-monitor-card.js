@@ -1,4 +1,4 @@
-const CARD_VERSION = "0.5.0";
+const CARD_VERSION = "0.6.0";
 const INVENTORY_COMMAND = "uninus_device_monitor/inventory";
 const VIEW_ALIASES = Object.freeze({ A: "A", B: "B", C: "C", MATRIX: "A", ZONE: "B", COMMAND: "C" });
 const VIEWS = Object.freeze([
@@ -952,7 +952,7 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
         @media (max-width:560px) { .toolbar { grid-template-columns:1fr; } nav button { flex:1 1 90px; padding-inline:8px; } header,main { padding:14px; } }
       </style>
       <ha-card class="shell ${this._compact ? "compact" : ""}">
-        <header><h2>UNiNUS Device Monitoring Center</h2><p>M4 開發版 · 設備監看與持久數值告警 · v${CARD_VERSION}</p></header>
+        <header><h2>UNiNUS Device Monitoring Center</h2><p>M5 開發中 · 設備監看與持久數值告警 · v${CARD_VERSION}</p></header>
         ${this._config.allow_view_switch ? `<nav role="tablist" aria-label="監控檢視">${VIEWS.map((view) => `<button type="button" role="tab" id="monitor-tab-${view.id}" data-view="${view.id}" aria-selected="${this._view === view.id}" tabindex="${this._view === view.id ? 0 : -1}" aria-controls="monitor-view">${view.id} · ${view.label}<small>${view.hint}</small></button>`).join("")}</nav>` : ""}
         <section class="toolbar" aria-label="篩選與排序">
           <label>搜尋設備<input id="device-filter" type="search" value="${this._escape(this._search)}" placeholder="名稱、ID、區域"></label>

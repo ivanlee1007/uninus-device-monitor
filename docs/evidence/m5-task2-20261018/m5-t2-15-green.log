@@ -1,0 +1,6 @@
+test_unusable_service_snapshot_is_unavailable_not_success (test_operations_runtime.OperationsCoreTests.test_unusable_service_snapshot_is_unavailable_not_success) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.078s
+
+OK

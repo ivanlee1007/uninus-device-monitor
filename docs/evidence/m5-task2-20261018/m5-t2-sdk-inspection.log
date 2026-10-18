@@ -1,0 +1,156 @@
+Home Assistant 2026.10.2
+3.14.5 (main, May 10 2026, 20:29:46) [MSC v.1944 64 bit (AMD64)]
+(hass: homeassistant.core.HomeAssistant, version: int, key: str, private: bool = False, *, atomic_writes: bool = False, encoder: type[json.encoder.JSONEncoder] | None = None, max_readable_version: int | None = None, minor_version: int = 1, read_only: bool = False, serialize_in_event_loop: bool = True) -> None
+(self, user_id: str) -> homeassistant.auth.models.User | None
+(self, name: str, *, group_ids: list[str] | None = None, local_only: bool | None = None) -> homeassistant.auth.models.User
+(*args: object, translation_domain: str | None = None, translation_key: str | None = None, translation_placeholders: dict[str, str] | None = None) -> None
+class Unauthorized(HomeAssistantError):
+    """When an action is unauthorized."""
+
+    def __init__(
+        self,
+        context: Context | None = None,
+        user_id: str | None = None,
+        entity_id: str | None = None,
+        config_entry_id: str | None = None,
+        perm_category: str | None = None,
+        permission: str | None = None,
+    ) -> None:
+        """Unauthorized error."""
+        super().__init__(self.__class__.__name__)
+        self.context = context
+
+        if user_id is None and context is not None:
+            user_id = context.user_id
+
+        self.user_id = user_id
+        self.entity_id = entity_id
+        self.config_entry_id = config_entry_id
+        # Not all actions have an ID (like adding config entry)
+        # We then use this fallback to know what category was unauth
+        self.perm_category = perm_category
+        self.permission = permission
+
+@decorators.websocket_command(
+    {
+        probatio.Required("type"): "call_service",
+        probatio.Required("domain"): str,
+        probatio.Required("service"): str,
+        probatio.Optional("target"): cv.ENTITY_SERVICE_FIELDS,
+        probatio.Optional("service_data"): dict,
+        probatio.Optional("return_response", default=False): bool,
+    }
+)
+@decorators.async_response
+async def handle_call_service(
+    hass: HomeAssistant, connection: ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Handle call service command."""
+    try:
+        context = connection.context(msg)
+        response = await hass.services.async_call(
+            domain=msg["domain"],
+            service=msg["service"],
+            service_data=msg.get("service_data"),
+            blocking=True,
+            context=context,
+            target=msg.get("target"),
+            return_response=msg["return_response"],
+        )
+        result: dict[str, Context | ServiceResponse] = {"context": context}
+        if msg["return_response"]:
+            result["response"] = response
+        connection.send_result(msg["id"], result)
+    except ServiceNotFound as err:
+        if err.domain == msg["domain"] and err.service == msg["service"]:
+            connection.send_error(
+                msg["id"],
+                const.ERR_NOT_FOUND,
+                f"Service {err.domain}.{err.service} not found.",
+                translation_domain=err.translation_domain,
+                translation_key=err.translation_key,
+                translation_placeholders=err.translation_placeholders,
+            )
+        else:
+            # The called service called another service which does not exist
+            connection.send_error(
+                msg["id"],
+                const.ERR_HOME_ASSISTANT_ERROR,
+                f"Service {err.domain}.{err.service} called service "
+                f"{msg['domain']}.{msg['service']} which was not found.",
+                translation_domain=const.DOMAIN,
+                translation_key="child_service_not_found",
+                translation_placeholders={
+                    "domain": msg["domain"],
+                    "service": msg["service"],
+                    "child_domain": err.domain,
+                    "child_service": err.service,
+                },
+            )
+    except probatio.Invalid as err:
+        connection.send_error(msg["id"], const.ERR_INVALID_FORMAT, str(err))
+    except ServiceValidationError as err:
+        connection.logger.error(err)
+        connection.logger.debug("", exc_info=err)
+        connection.send_error(
+            msg["id"],
+            const.ERR_SERVICE_VALIDATION_ERROR,
+            f"Validation error: {err}",
+            translation_domain=err.translation_domain,
+            translation_key=err.translation_key,
+            translation_placeholders=err.translation_placeholders,
+        )
+    except HomeAssistantError as err:
+        connection.logger.error(
+            "Error during service call to %s.%s: %s", msg["domain"], msg["service"], err
+        )
+        connection.logger.debug("", exc_info=True)
+        connection.send_error(
+            msg["id"],
+            const.ERR_HOME_ASSISTANT_ERROR,
+            str(err),
+            translation_domain=err.translation_domain,
+            translation_key=err.translation_key,
+            translation_placeholders=err.translation_placeholders,
+        )
+    except Exception as err:
+        connection.logger.exception("Unexpected exception")
+        connection.send_error(msg["id"], const.ERR_UNKNOWN_ERROR, str(err))
+
+    async def async_save(self, data: _T) -> None:
+        """Save data."""
+        self._data = {
+            "version": self.version,
+            "minor_version": self.minor_version,
+            "key": self.key,
+            "data": data,
+        }
+
+        if self.hass.state is CoreState.stopping:
+            self._async_ensure_final_write_listener()
+            return
+
+        await self._async_handle_write_data()
+
+    async def _async_handle_write_data(self, *_args):
+        """Handle writing the config."""
+        async with self._write_lock:
+            self._manager.async_invalidate(self.key)
+            self._async_cleanup_delay_listener()
+            self._async_cleanup_final_write_listener()
+
+            if self._data is None:
+                # Another write already consumed the data
+                return
+
+            data = self._data
+            self._data = None
+
+            if self._read_only:
+                return
+
+            try:
+                await self._async_write_data(data)
+            except (json_util.SerializationError, WriteError) as err:
+                _LOGGER.error("Error writing config for %s: %s", self.key, err)
+

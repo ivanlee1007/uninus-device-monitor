@@ -1,0 +1,78 @@
+test_actual_filesystem_write_failure_is_not_a_successful_ack (test_operations_runtime.OperationsCoreTests.test_actual_filesystem_write_failure_is_not_a_successful_ack) ... Saving file failed: C:\Users\ivanl\AppData\Local\Temp\operations-core-vu2zehf3\.storage\uninus_device_monitor.operations
+Traceback (most recent call last):
+  File "C:\Users\ivanl\AppData\Local\uv\cache\archive-v0\5aCgAcrITC_TK3wC\Lib\site-packages\homeassistant\util\file.py", line 35, in write_utf8_file_atomic
+    with AtomicWriter(  # type: ignore[call-arg]  # atomicwrites-stubs is outdated, encoding is a valid kwarg
+         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        filename, mode=mode, overwrite=True, encoding=encoding
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    ).open() as fdesc:
+    ~~~~~~^^
+  File "C:\Users\ivanl\AppData\Roaming\uv\python\cpython-3.14-windows-x86_64-none\Lib\contextlib.py", line 148, in __exit__
+    next(self.gen)
+    ~~~~^^^^^^^^^^
+  File "C:\Users\ivanl\AppData\Local\uv\cache\archive-v0\5aCgAcrITC_TK3wC\Lib\site-packages\atomicwrites\__init__.py", line 172, in _open
+    self.commit(f)
+    ~~~~~~~~~~~^^^
+  File "C:\Users\ivanl\AppData\Local\uv\cache\archive-v0\5aCgAcrITC_TK3wC\Lib\site-packages\atomicwrites\__init__.py", line 205, in commit
+    replace_atomic(f.name, self._path)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ivanl\AppData\Local\uv\cache\archive-v0\5aCgAcrITC_TK3wC\Lib\site-packages\atomicwrites\__init__.py", line 99, in replace_atomic
+    return _replace_atomic(src, dst)
+  File "C:\Users\ivanl\AppData\Local\uv\cache\archive-v0\5aCgAcrITC_TK3wC\Lib\site-packages\atomicwrites\__init__.py", line 79, in _replace_atomic
+    _handle_errors(windll.kernel32.MoveFileExW(
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        _path_to_unicode(src), _path_to_unicode(dst),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        _windows_default_flags | _MOVEFILE_REPLACE_EXISTING
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ))
+    ^^
+  File "C:\Users\ivanl\AppData\Local\uv\cache\archive-v0\5aCgAcrITC_TK3wC\Lib\site-packages\atomicwrites\__init__.py", line 76, in _handle_errors
+    raise WinError()
+PermissionError: [WinError 5] 存取被拒。
+ok
+test_actual_store_rejects_unsupported_envelopes_none_and_invalid_ledger (test_operations_runtime.OperationsCoreTests.test_actual_store_rejects_unsupported_envelopes_none_and_invalid_ledger) ... ok
+test_auth_lookup_failure_is_sanitized_without_target_lookup (test_operations_runtime.OperationsCoreTests.test_auth_lookup_failure_is_sanitized_without_target_lookup) ... ok
+test_core_swallowed_write_error_is_detected_by_disk_readback (test_operations_runtime.OperationsCoreTests.test_core_swallowed_write_error_is_detected_by_disk_readback) ... ok
+test_deferred_shutdown_store_return_does_not_authorize_ack (test_operations_runtime.OperationsCoreTests.test_deferred_shutdown_store_return_does_not_authorize_ack) ... ok
+test_failed_platform_unload_resumes_same_operations_and_source (test_operations_runtime.OperationsCoreTests.test_failed_platform_unload_resumes_same_operations_and_source) ... ok
+test_native_authorized_service_persists_trusted_actor_and_leaves_source_unchanged (test_operations_runtime.OperationsCoreTests.test_native_authorized_service_persists_trusted_actor_and_leaves_source_unchanged) ... ok
+test_native_call_service_wire_contract (test_operations_runtime.OperationsCoreTests.test_native_call_service_wire_contract) ... Operation revision conflict
+Invalid operation data
+service_lacks_response_request
+Operations unavailable
+Error during service call to uninus_device_monitor.acknowledge_alert: Operation failed
+Error during service call to uninus_device_monitor.acknowledge_alert: Unauthorized
+ok
+test_native_cas_race_and_exact_retry_write_once (test_operations_runtime.OperationsCoreTests.test_native_cas_race_and_exact_retry_write_once) ... ok
+test_native_errors_are_translated_sanitized_exceptions (test_operations_runtime.OperationsCoreTests.test_native_errors_are_translated_sanitized_exceptions) ... ok
+test_operations_corrupt_json_is_fail_closed_across_two_setups_without_m4_reset (test_operations_runtime.OperationsCoreTests.test_operations_corrupt_json_is_fail_closed_across_two_setups_without_m4_reset) ... FAIL
+test_operations_metadata_structures_match_native_service_and_all_locales (test_operations_runtime.OperationsCoreTests.test_operations_metadata_structures_match_native_service_and_all_locales) ... ok
+test_pause_during_save_is_unavailable_response_without_rollback_or_repeat (test_operations_runtime.OperationsCoreTests.test_pause_during_save_is_unavailable_response_without_rollback_or_repeat) ... ok
+test_registered_read_feed_admin_permission_and_exact_absence (test_operations_runtime.OperationsCoreTests.test_registered_read_feed_admin_permission_and_exact_absence) ... ok
+test_service_denies_nonoperators_before_any_target_lookup (test_operations_runtime.OperationsCoreTests.test_service_denies_nonoperators_before_any_target_lookup) ... ok
+test_setup_forward_failure_cleans_owned_pointers_and_subscriptions (test_operations_runtime.OperationsCoreTests.test_setup_forward_failure_cleans_owned_pointers_and_subscriptions) ... ok
+test_setup_has_one_independent_real_store_after_source_load (test_operations_runtime.OperationsCoreTests.test_setup_has_one_independent_real_store_after_source_load) ... ok
+test_successful_unload_removes_matching_pointers_and_stops_old_engine (test_operations_runtime.OperationsCoreTests.test_successful_unload_removes_matching_pointers_and_stops_old_engine) ... ok
+
+======================================================================
+FAIL: test_operations_corrupt_json_is_fail_closed_across_two_setups_without_m4_reset (test_operations_runtime.OperationsCoreTests.test_operations_corrupt_json_is_fail_closed_across_two_setups_without_m4_reset)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\AppData\Roaming\uv\python\cpython-3.14-windows-x86_64-none\Lib\asyncio\runners.py", line 127, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\ivanl\AppData\Roaming\uv\python\cpython-3.14-windows-x86_64-none\Lib\asyncio\base_events.py", line 719, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\ha_framework\test_operations_runtime.py", line 366, in test_operations_corrupt_json_is_fail_closed_across_two_setups_without_m4_reset
+    self.assertTrue(list(path.parent.glob(path.name + ".corrupt.*")))
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: [] is not true
+
+----------------------------------------------------------------------
+Ran 18 tests in 1.467s
+
+FAILED (failures=1)
+FILESYSTEM_WRITE_FAILURE_PROBE=real atomic destination directory; Core logged write failure; revision=0; source unchanged
+NATIVE_WIRE_CONTRACT={"conflict": {"code": "service_validation_error", "message": "Validation error: Operation revision conflict", "translation_domain": "uninus_device_monitor", "translation_key": "operation_conflict", "translation_placeholders": null}, "failed": {"code": "home_assistant_error", "message": "Operation failed", "translation_domain": "uninus_device_monitor", "translation_key": "operation_failed", "translation_placeholders": null}, "invalid": {"code": "service_validation_error", "message": "Validation error: Invalid operation data", "translation_domain": "uninus_device_monitor", "translation_key": "operation_invalid", "translation_placeholders": null}, "response_required": {"code": "service_validation_error", "message": "Validation error: service_lacks_response_request", "translation_domain": "homeassistant", "translation_key": "service_lacks_response_request", "translation_placeholders": {"return_response": "return_response=True"}}, "spoof": {"code": "invalid_format", "message": "not a valid option at 'actor_user_id'"}, "spoof_context": {"code": "invalid_format", "message": "not a valid option at 'context'"}, "success": {"response_fields": ["operation", "replayed", "snapshot"], "result_fields": ["context", "response"], "top_fields": ["id", "result", "success", "type"]}, "unauthorized": {"code": "home_assistant_error", "message": "Unauthorized"}, "unavailable": {"code": "service_validation_error", "message": "Validation error: Operations unavailable", "translation_domain": "uninus_device_monitor", "translation_key": "operation_unavailable", "translation_placeholders": null}}

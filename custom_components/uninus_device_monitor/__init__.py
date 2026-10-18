@@ -24,6 +24,11 @@ from .const import (
 )
 from .health import evaluate_health
 from .inventory_ha import async_register_inventory_websocket
+from .operations_ha import (
+    async_create_operations_engine,
+    async_register_operations_service,
+    async_register_operations_websocket,
+)
 
 PLATFORMS = [Platform.SENSOR]
 
@@ -51,6 +56,8 @@ async def async_setup(hass: HomeAssistant, config: dict[str, Any]) -> bool:
     )
     async_register_inventory_websocket(hass)
     async_register_alerting_websocket(hass)
+    async_register_operations_service(hass)
+    async_register_operations_websocket(hass)
 
     async def async_evaluate_health(call: ServiceCall) -> dict[str, Any]:
         entity_id = call.data[ATTR_ENTITY_ID]
@@ -90,13 +97,21 @@ async def async_setup_entry(hass: HomeAssistant, entry: Any) -> bool:
         runtime = AlertRuntime(hass)
         entry.runtime_data = runtime
         data["alerting_runtime"] = runtime
+        operations = None
         try:
             await runtime.async_start()
+            operations = await async_create_operations_engine(hass, runtime.engine)
+            data["operations_engine"] = operations
             await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
         except BaseException:
             runtime.stop()
             await runtime.async_shutdown()
-            data.pop("alerting_runtime", None)
+            if data.get("alerting_runtime") is runtime:
+                data.pop("alerting_runtime", None)
+            if operations is not None and data.get("operations_engine") is operations:
+                data.pop("operations_engine", None)
+            if entry.runtime_data is runtime:
+                entry.runtime_data = None
             raise
         entry.async_on_unload(runtime.stop)
     return True
@@ -105,6 +120,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: Any) -> bool:
 async def async_unload_entry(hass: HomeAssistant, entry: Any) -> bool:
     """Invalidate queued actions first, then drain work and remove the platform."""
     runtime = entry.runtime_data
+    data = hass.data.get(DOMAIN, {})
+    operations = data.get("operations_engine")
     runtime.pause()
     try:
         await runtime.async_drain()
@@ -119,4 +136,12 @@ async def async_unload_entry(hass: HomeAssistant, entry: Any) -> bool:
     data = hass.data.get(DOMAIN, {})
     if data.get("alerting_runtime") is runtime:
         data.pop("alerting_runtime", None)
+    if (
+        operations is not None
+        and operations.source is runtime.engine
+        and data.get("operations_engine") is operations
+    ):
+        data.pop("operations_engine", None)
+    if entry.runtime_data is runtime:
+        entry.runtime_data = None
     return True

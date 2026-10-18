@@ -44,9 +44,13 @@ class GuardedStore:
     Filesystem checks run in HA's executor, not the event loop.
     """
 
-    def __init__(self, hass, store):
+    def __init__(
+        self, hass, store, *, expected_key=f"{DOMAIN}.alerting", validator=validate_document
+    ):
         self.hass = hass
         self.store = store
+        self.expected_key = expected_key
+        self.validator = validator
 
     def _diagnostics(self):
         path = Path(self.store.path)
@@ -73,7 +77,7 @@ class GuardedStore:
             or envelope["version"] != 1
             or type(envelope["minor_version"]) is not int
             or envelope["minor_version"] != 1
-            or envelope["key"] != f"{DOMAIN}.alerting"
+            or envelope["key"] != self.expected_key
         ):
             raise ValidationError("Unsupported storage envelope")
         return envelope
@@ -99,7 +103,7 @@ class GuardedStore:
     def _verify_saved(self, data):
         try:
             self._diagnostics()
-            if validate_document(self._read_envelope()["data"]) != data:
+            if self.validator(self._read_envelope()["data"]) != data:
                 raise StorageError("Storage verification failed")
         except (OSError, ValueError, RecursionError):
             raise StorageError("Storage verification failed") from None

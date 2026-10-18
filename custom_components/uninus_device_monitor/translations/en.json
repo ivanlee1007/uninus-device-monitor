@@ -9,5 +9,31 @@
     "abort": {
       "already_configured": "This integration is already configured."
     }
+  },
+  "services": {
+    "acknowledge_alert": {
+      "name": "Acknowledge alert",
+      "description": "Administrator-only, response-only action requiring return_response=true. Records the authenticated operator without changing the condition or executing device actions. Returns operation, snapshot and replayed.",
+      "fields": {
+        "alert_id": {
+          "name": "Alert ID",
+          "description": "Exact retained active alert ID: 32 lowercase hexadecimal characters."
+        },
+        "expected_revision": {
+          "name": "Expected operations revision",
+          "description": "Exact integer operations revision from the read feed, not the source revision."
+        },
+        "request_id": {
+          "name": "Request ID",
+          "description": "Unique 32 lowercase hexadecimal characters. Reuse the same ID and payload for retry."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "operation_conflict": {"message": "Operations revision changed. Refresh before retrying."},
+    "operation_invalid": {"message": "Invalid acknowledgement data."},
+    "operation_unavailable": {"message": "Operations unavailable. Refresh before retrying the same request."},
+    "operation_failed": {"message": "Acknowledgement failed."}
   }
 }

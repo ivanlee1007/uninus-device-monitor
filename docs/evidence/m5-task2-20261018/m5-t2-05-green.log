@@ -1,0 +1,9 @@
+test_native_authorized_service_persists_trusted_actor_and_leaves_source_unchanged (test_operations_runtime.OperationsCoreTests.test_native_authorized_service_persists_trusted_actor_and_leaves_source_unchanged) ... ok
+test_native_errors_are_translated_sanitized_exceptions (test_operations_runtime.OperationsCoreTests.test_native_errors_are_translated_sanitized_exceptions) ... ok
+test_service_denies_nonoperators_before_any_target_lookup (test_operations_runtime.OperationsCoreTests.test_service_denies_nonoperators_before_any_target_lookup) ... ok
+test_setup_has_one_independent_real_store_after_source_load (test_operations_runtime.OperationsCoreTests.test_setup_has_one_independent_real_store_after_source_load) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.341s
+
+OK

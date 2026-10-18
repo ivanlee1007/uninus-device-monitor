@@ -1,0 +1,6 @@
+test_setup_has_one_independent_real_store_after_source_load (test_operations_runtime.OperationsCoreTests.test_setup_has_one_independent_real_store_after_source_load) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.058s
+
+OK

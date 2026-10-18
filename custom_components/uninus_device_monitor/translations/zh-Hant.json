@@ -9,5 +9,31 @@
     "abort": {
       "already_configured": "此整合已設定。"
     }
+  },
+  "services": {
+    "acknowledge_alert": {
+      "name": "確認告警",
+      "description": "僅限管理員且必須取得回應的操作，需設定 return_response=true。記錄已驗證操作者的確認，不變更條件狀態或執行裝置動作。回傳 operation、snapshot、replayed。",
+      "fields": {
+        "alert_id": {
+          "name": "告警 ID",
+          "description": "仍保留且條件為觸發中的告警 ID，必須為 32 個小寫十六進位字元。"
+        },
+        "expected_revision": {
+          "name": "預期操作版本",
+          "description": "讀取操作資訊取得的整數版本，不是來源告警版本。"
+        },
+        "request_id": {
+          "name": "請求 ID",
+          "description": "唯一的 32 個小寫十六進位字元。重試必須沿用相同 ID 與資料。"
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "operation_conflict": {"message": "操作版本已變更，請重新整理後再試。"},
+    "operation_invalid": {"message": "告警確認資料無效。"},
+    "operation_unavailable": {"message": "操作功能無法使用，請重新整理後以相同請求重試。"},
+    "operation_failed": {"message": "告警確認失敗。"}
   }
 }

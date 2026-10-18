@@ -104,6 +104,17 @@ Use installed Node 26.7.0 for later Card tests, not system Node 18.6. Keep measu
 
 ## Task 2: Guarded HA storage and native acknowledgement service
 
+### Task 2 frozen integration details
+
+- Canonical runtime pointer: `hass.data[DOMAIN]['operations_engine']`, paired with the current `AlertRuntime.engine`; `entry.runtime_data` remains AlertRuntime for existing sensors. Source loads before operations. Corrupt operations ledger leaves operations unavailable without resetting either Store or disabling independent M4 monitoring.
+- Reuse GuardedStore through backwards-compatible optional expected-key/validator parameters; original default key, envelope checks, residue policy and readback verification remain unchanged. New atomic Store key is `uninus_device_monitor.operations`, envelope version/minor 1/1. No duplicated permissive adapter.
+- Registered read-only WebSocket is `uninus_device_monitor/operations`; require administrator before runtime lookup. Missing runtime produces schema_version=1/revision=0/source_revision=0/available=false/error=not_loaded/alerts=[]/audit=[].
+- Native response-only `acknowledge_alert` accepts exactly alert_id/expected_revision/request_id. Resolve a real active administrator through `hass.auth.async_get_user(call.context.user_id)` before target/runtime access. Missing/system/disabled/nonadmin identities and supplied actor extras are rejected. No arbitrary client-selected actor, target or service.
+- Native error intent: Unauthorized for authorization; translated ServiceValidationError keys operation_conflict / operation_invalid / operation_unavailable, and a sanitized operation_failed for unexpected errors. Capture the actual pinned Core call_service response/error envelope in tests before freezing Card consumption; do not invent successful error-shaped responses or assume SDK serialization.
+- Preserve source pause/drain/refused-unload resume and matching-pointer cleanup. A save that committed during pause/stop must not be presented as a usable native service success; retry later uses its original request ID. No new tick/listener, automatic rollback, notification or device command.
+- Backend wiring uses M5 **development candidate 0.6.0**, not a release/completion declaration. Bump manifest, const, pyproject and Card VERSION together after a version-contract RED; only the Card version/header metadata may change in this task, no frontend behavior. Historical M4 evidence stays 0.5.0; live host stays on M4.
+- TDD through actual registered ServiceRegistry/ServiceCall/AuthManager and native call_service WebSocket dispatch; real Store corruption across two starts, unsupported/missing-data envelope, swallowed writes, actual filesystem failure and setup/unload races. Framework user fixtures are not live-user proof. Parent owns docs/reviews/commits; no deployment, push or tag from implementer.
+
 - Create `operations_ha.py`, adapt setup/unload in `__init__.py`, and add service metadata/translations and real framework tests.
 - Freeze the first wire contract before editing frontend: planned `uninus_device_monitor/operations` admin-only read; native `uninus_device_monitor.acknowledge_alert`, fields `alert_id`, `expected_revision`, `request_id` only; response-only `{operation,snapshot,replayed}`.
 - Derive actual administrator from `ServiceCall.context.user_id` and `hass.auth.async_get_user`; missing/inactive/nonadmin actor denied before target/storage inspection. Reject user-supplied actor extras. Preserve M4 endpoints and permissions.

@@ -24,3 +24,32 @@ evaluate_health:
       required: false
       selector:
         boolean: {}
+
+acknowledge_alert:
+  name: Acknowledge alert
+  description: >-
+    Administrator-only, response-only action. Requires return_response=true.
+    Records the authenticated operator acknowledgement without changing the condition
+    or executing device actions. Returns operation, snapshot and replayed.
+  fields:
+    alert_id:
+      name: Alert ID
+      description: Exact retained active alert ID (32 lowercase hexadecimal characters).
+      required: true
+      selector:
+        text: {}
+    expected_revision:
+      name: Expected operations revision
+      description: Exact integer operations revision from the read feed; not the source revision.
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 9007199254740990
+          mode: box
+    request_id:
+      name: Request ID
+      description: Unique 32 lowercase hexadecimal characters; reuse the same ID and payload for retry.
+      required: true
+      selector:
+        text: {}

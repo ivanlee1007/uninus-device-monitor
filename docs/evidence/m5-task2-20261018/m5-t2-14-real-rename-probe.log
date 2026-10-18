@@ -1,0 +1,6 @@
+test_operations_corrupt_json_is_fail_closed_across_two_setups_without_m4_reset (test_operations_runtime.OperationsCoreTests.test_operations_corrupt_json_is_fail_closed_across_two_setups_without_m4_reset) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.149s
+
+OK

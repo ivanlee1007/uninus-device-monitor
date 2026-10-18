@@ -1,0 +1,21 @@
+test_hacs_minimum_matches_pinned_framework_test_target (test_version_contract.VersionContractTests.test_hacs_minimum_matches_pinned_framework_test_target) ... ok
+test_manifest_pyproject_and_runtime_version_match (test_version_contract.VersionContractTests.test_manifest_pyproject_and_runtime_version_match) ... FAIL
+
+======================================================================
+FAIL: test_manifest_pyproject_and_runtime_version_match (test_version_contract.VersionContractTests.test_manifest_pyproject_and_runtime_version_match)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_version_contract.py", line 41, in test_manifest_pyproject_and_runtime_version_match
+    self.assertEqual(manifest_version, "0.6.0")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '0.5.0' != '0.6.0'
+- 0.5.0
+?   ^
++ 0.6.0
+?   ^
+
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.002s
+
+FAILED (failures=1)

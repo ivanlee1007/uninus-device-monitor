@@ -1,0 +1,11 @@
+test_native_authorized_service_persists_trusted_actor_and_leaves_source_unchanged (test_operations_runtime.OperationsCoreTests.test_native_authorized_service_persists_trusted_actor_and_leaves_source_unchanged) ... ok
+test_native_errors_are_translated_sanitized_exceptions (test_operations_runtime.OperationsCoreTests.test_native_errors_are_translated_sanitized_exceptions) ... ok
+test_registered_read_feed_admin_permission_and_exact_absence (test_operations_runtime.OperationsCoreTests.test_registered_read_feed_admin_permission_and_exact_absence) ... ok
+test_service_denies_nonoperators_before_any_target_lookup (test_operations_runtime.OperationsCoreTests.test_service_denies_nonoperators_before_any_target_lookup) ... ok
+test_setup_has_one_independent_real_store_after_source_load (test_operations_runtime.OperationsCoreTests.test_setup_has_one_independent_real_store_after_source_load) ... ok
+test_successful_unload_removes_matching_pointers_and_stops_old_engine (test_operations_runtime.OperationsCoreTests.test_successful_unload_removes_matching_pointers_and_stops_old_engine) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.456s
+
+OK

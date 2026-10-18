@@ -1,0 +1,82 @@
+test_unusable_service_snapshot_is_unavailable_not_success (test_operations_runtime.OperationsCoreTests.test_unusable_service_snapshot_is_unavailable_not_success) ... 
+  test_unusable_service_snapshot_is_unavailable_not_success (test_operations_runtime.OperationsCoreTests.test_unusable_service_snapshot_is_unavailable_not_success) (snapshot=None) ... FAIL
+  test_unusable_service_snapshot_is_unavailable_not_success (test_operations_runtime.OperationsCoreTests.test_unusable_service_snapshot_is_unavailable_not_success) (snapshot={}) ... FAIL
+  test_unusable_service_snapshot_is_unavailable_not_success (test_operations_runtime.OperationsCoreTests.test_unusable_service_snapshot_is_unavailable_not_success) (snapshot={'available': 'true'}) ... FAIL
+
+======================================================================
+FAIL: test_unusable_service_snapshot_is_unavailable_not_success (test_operations_runtime.OperationsCoreTests.test_unusable_service_snapshot_is_unavailable_not_success) (snapshot=None)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\ha_framework\test_operations_runtime.py", line 766, in test_unusable_service_snapshot_is_unavailable_not_success
+    await self.acknowledge(data, user_id=self.admin.id)
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\ha_framework\test_operations_runtime.py", line 72, in acknowledge
+    return await self.hass.services.async_call(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<6 lines>...
+    )
+    ^
+  File "C:\Users\ivanl\AppData\Local\uv\cache\archive-v0\5aCgAcrITC_TK3wC\Lib\site-packages\homeassistant\core.py", line 2963, in async_call
+    response_data = await coro
+                    ^^^^^^^^^^
+  File "C:\Users\ivanl\AppData\Local\uv\cache\archive-v0\5aCgAcrITC_TK3wC\Lib\site-packages\homeassistant\core.py", line 3006, in _execute_service
+    return await target(service_call)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\custom_components\uninus_device_monitor\operations_ha.py", line 67, in acknowledge
+    raise HomeAssistantError(
+    ...<3 lines>...
+    ) from None
+homeassistant.exceptions.HomeAssistantError: Operation failed
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\ha_framework\test_operations_runtime.py", line 768, in test_unusable_service_snapshot_is_unavailable_not_success
+    self.assertIsInstance(error, ServiceValidationError)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: HomeAssistantError('Operation failed') is not an instance of <class 'homeassistant.exceptions.ServiceValidationError'>
+
+======================================================================
+FAIL: test_unusable_service_snapshot_is_unavailable_not_success (test_operations_runtime.OperationsCoreTests.test_unusable_service_snapshot_is_unavailable_not_success) (snapshot={})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\ha_framework\test_operations_runtime.py", line 766, in test_unusable_service_snapshot_is_unavailable_not_success
+    await self.acknowledge(data, user_id=self.admin.id)
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\ha_framework\test_operations_runtime.py", line 72, in acknowledge
+    return await self.hass.services.async_call(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<6 lines>...
+    )
+    ^
+  File "C:\Users\ivanl\AppData\Local\uv\cache\archive-v0\5aCgAcrITC_TK3wC\Lib\site-packages\homeassistant\core.py", line 2963, in async_call
+    response_data = await coro
+                    ^^^^^^^^^^
+  File "C:\Users\ivanl\AppData\Local\uv\cache\archive-v0\5aCgAcrITC_TK3wC\Lib\site-packages\homeassistant\core.py", line 3006, in _execute_service
+    return await target(service_call)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\custom_components\uninus_device_monitor\operations_ha.py", line 67, in acknowledge
+    raise HomeAssistantError(
+    ...<3 lines>...
+    ) from None
+homeassistant.exceptions.HomeAssistantError: Operation failed
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\ha_framework\test_operations_runtime.py", line 768, in test_unusable_service_snapshot_is_unavailable_not_success
+    self.assertIsInstance(error, ServiceValidationError)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: HomeAssistantError('Operation failed') is not an instance of <class 'homeassistant.exceptions.ServiceValidationError'>
+
+======================================================================
+FAIL: test_unusable_service_snapshot_is_unavailable_not_success (test_operations_runtime.OperationsCoreTests.test_unusable_service_snapshot_is_unavailable_not_success) (snapshot={'available': 'true'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\ha_framework\test_operations_runtime.py", line 771, in test_unusable_service_snapshot_is_unavailable_not_success
+    self.fail("Unusable snapshot must not return successful service response")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Unusable snapshot must not return successful service response
+
+----------------------------------------------------------------------
+Ran 1 test in 0.101s
+
+FAILED (failures=3)

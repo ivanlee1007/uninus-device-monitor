@@ -595,6 +595,11 @@ class InitBoundaryTests(unittest.IsolatedAsyncioTestCase):
             with (
                 patch.object(bootstrap, "async_register_inventory_websocket") as inventory,
                 patch.object(bootstrap, "async_register_alerting_websocket") as alerting,
+                patch.object(bootstrap, "async_register_operations_service"),
+                patch.object(bootstrap, "async_register_operations_websocket"),
+                patch.object(bootstrap, "async_create_operations_engine", new=AsyncMock(
+                    return_value=SimpleNamespace(source=runtime.engine)
+                )),
                 patch.object(bootstrap, "AlertRuntime", return_value=runtime),
             ):
                 self.assertTrue(await bootstrap.async_setup(hass, {}))

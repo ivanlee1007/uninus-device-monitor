@@ -1,0 +1,24 @@
+======================================================================
+ERROR: test_actual_setup_registers_and_entry_lifecycle_owns_runtime (test_alerting_ha.InitBoundaryTests.test_actual_setup_registers_and_entry_lifecycle_owns_runtime)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\tools\python-3.14.7+20260901-win32-x64\Lib\asyncio\runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\ivanl\.hermes\tools\python-3.14.7+20260901-win32-x64\Lib\asyncio\base_events.py", line 720, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_alerting_ha.py", line 600, in test_actual_setup_registers_and_entry_lifecycle_owns_runtime
+    self.assertTrue(await bootstrap.async_setup(hass, {}))
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\custom_components\uninus_device_monitor\__init__.py", line 59, in async_setup
+    async_register_operations_service(hass)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\custom_components\uninus_device_monitor\operations_ha.py", line 29, in async_register_operations_service
+    from homeassistant.exceptions import HomeAssistantError, ServiceValidationError, Unauthorized
+ModuleNotFoundError: No module named 'homeassistant.exceptions'; 'homeassistant' is not a package
+
+----------------------------------------------------------------------
+Ran 101 tests in 5.181s
+
+FAILED (errors=1)

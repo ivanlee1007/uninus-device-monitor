@@ -43,13 +43,14 @@ Ledger exact keys：`schema_version=1`、`revision`、`acknowledgements`、`audi
 6. workflow 與 audit 以同一候選 ledger 先儲存、後 publish。錯誤／取消時不樂觀顯示成功，停止後續寫入；不猜測磁碟是否完成而回滾。錯誤訊息不能含原始 Store 例外或敏感資料。
 7. 投影／結果／傳給 Store 的資料均深拷貝，呼叫者不能修改引擎內部狀態。不可用時不回傳可操作的快取告警／audit。
 
-## 下一切片的 wire 與權限（尚未註冊）
+## Task 2 的 wire 與權限（本機兩階段審查通過，尚未部署）
 
-- 預計管理員專用讀取：`uninus_device_monitor/operations`。Envelope 為 schema_version、revision、source_revision、available、error、alerts、audit。
-- 預計原生 `uninus_device_monitor.acknowledge_alert`：只接受 `alert_id`、`expected_revision`、`request_id`，回覆 `{operation,snapshot,replayed}`；採 response-only。
+- 管理員專用讀取契約：`uninus_device_monitor/operations`。Envelope 為 schema_version、revision、source_revision、available、error、alerts、audit。
+- 原生 `uninus_device_monitor.acknowledge_alert`：只接受 `alert_id`、`expected_revision`、`request_id`，採 response-only。原生 `call_service` 成功 result 外層是 `{context,response}`，其中 response 才是 `{operation,snapshot,replayed}`；不可把外層直接當 snapshot。
 - Card 必須以 `callWS` 的 `call_service` 和 `return_response:true` 呼叫；不可用無回覆 `callService` 假設成功。
-- HA adapter 只信任 `ServiceCall.context.user_id` 對應的真實、有效管理員。缺少 actor、一般使用者、額外 caller-supplied actor 欄位，在目標／Store 讀取前拒絕。純領域 `actor_user_id` 參數不能直接暴露成任意客戶端欄位。
+- HA adapter 只信任 `ServiceCall.context.user_id` 對應的真實、有效管理員。缺少 actor、`system_generated` 系統身分（即使 active／admin 為 true）、一般使用者、額外 caller-supplied actor 欄位，在目標／Store 讀取前拒絕。純領域 `actor_user_id` 參數不能直接暴露成任意客戶端欄位。
 - M4 的 c003 實機拒絕證據不是 M5 服務權限證據；M5 必須另測真正註冊 handler 與實機帳號。
+- 兩版 pinned Core 的實際 native error wire：service 授權拒絕是 `home_assistant_error`／`Unauthorized`（沒有 integration translation），不同於 read-feed 的 `unauthorized`；衝突／無效／不可用是 `service_validation_error` 加 integration translation_key `operation_conflict`／`operation_invalid`／`operation_unavailable`。額外欄位是 `invalid_format`，缺少回覆要求是 homeassistant 的 `service_lacks_response_request`。不應把所有 `home_assistant_error` 都當成權限失效，也不展示 raw exception。完整實際欄位見 [Task 2 驗證](M5_TASK2_VERIFICATION.md)。
 
 ## 後續設計門檻
 
