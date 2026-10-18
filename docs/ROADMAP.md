@@ -107,6 +107,8 @@
 
 ## M5 — Operations workflow（Issue #6）
 
+> 已從完成驗收的 M4 main 建立 `feature/m5-operations-workflow`。首切片為純領域確認／可信 actor 稽核引擎；HA 服務、Card、靜音、恢復通知、歷史與整體實機驗收仍待完成。目前部署維持 M4，不代表 M5 完成。見 [契約](M5_CONTRACT.md) 及 [實作計畫](plans/2026-10-18-m5-operations-workflow.md)。
+
 ### 範圍
 - 告警佇列、確認、靜音、解除、歷史與操作稽核
 - 多使用者/多 client 一致性與 optimistic UI reconciliation
