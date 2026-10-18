@@ -1,0 +1,231 @@
+test_concurrent_stale_writers_only_one_commits (test_operations.OperationsTests.test_concurrent_stale_writers_only_one_commits) ... ok
+test_durable_acknowledgement_without_condition_mutation (test_operations.OperationsTests.test_durable_acknowledgement_without_condition_mutation) ... ok
+test_missing_and_recovered_conditions_reject_new_requests (test_operations.OperationsTests.test_missing_and_recovered_conditions_reject_new_requests) ... ok
+test_new_request_preserves_first_acknowledgement (test_operations.OperationsTests.test_new_request_preserves_first_acknowledgement) ... ok
+test_request_fingerprint_cannot_be_reused (test_operations.OperationsTests.test_request_fingerprint_cannot_be_reused) ... ok
+test_retry_after_reload_is_one_durable_write (test_operations.OperationsTests.test_retry_after_reload_is_one_durable_write) ... ok
+test_strict_identifiers_revisions_and_clock (test_operations.OperationsTests.test_strict_identifiers_revisions_and_clock) ... 
+  test_strict_identifiers_revisions_and_clock (test_operations.OperationsTests.test_strict_identifiers_revisions_and_clock) (field='actor', value=None) ... FAIL
+  test_strict_identifiers_revisions_and_clock (test_operations.OperationsTests.test_strict_identifiers_revisions_and_clock) (field='actor', value=True) ... FAIL
+  test_strict_identifiers_revisions_and_clock (test_operations.OperationsTests.test_strict_identifiers_revisions_and_clock) (field='actor', value=[]) ... FAIL
+  test_strict_identifiers_revisions_and_clock (test_operations.OperationsTests.test_strict_identifiers_revisions_and_clock) (field='actor', value='AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA') ... FAIL
+  test_strict_identifiers_revisions_and_clock (test_operations.OperationsTests.test_strict_identifiers_revisions_and_clock) (field='actor', value='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa') ... FAIL
+  test_strict_identifiers_revisions_and_clock (test_operations.OperationsTests.test_strict_identifiers_revisions_and_clock) (field='actor', value=' a a a a a a a a a a a a a a a a') ... FAIL
+  test_strict_identifiers_revisions_and_clock (test_operations.OperationsTests.test_strict_identifiers_revisions_and_clock) (field='request', value=None) ... FAIL
+  test_strict_identifiers_revisions_and_clock (test_operations.OperationsTests.test_strict_identifiers_revisions_and_clock) (field='request', value=True) ... FAIL
+  test_strict_identifiers_revisions_and_clock (test_operations.OperationsTests.test_strict_identifiers_revisions_and_clock) (field='request', value=[]) ... FAIL
+  test_strict_identifiers_revisions_and_clock (test_operations.OperationsTests.test_strict_identifiers_revisions_and_clock) (field='request', value='AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA') ... FAIL
+  test_strict_identifiers_revisions_and_clock (test_operations.OperationsTests.test_strict_identifiers_revisions_and_clock) (field='request', value='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa') ... FAIL
+  test_strict_identifiers_revisions_and_clock (test_operations.OperationsTests.test_strict_identifiers_revisions_and_clock) (field='request', value=' a a a a a a a a a a a a a a a a') ... FAIL
+  test_strict_identifiers_revisions_and_clock (test_operations.OperationsTests.test_strict_identifiers_revisions_and_clock) (revision=True) ... ERROR
+  test_strict_identifiers_revisions_and_clock (test_operations.OperationsTests.test_strict_identifiers_revisions_and_clock) (revision=False) ... FAIL
+  test_strict_identifiers_revisions_and_clock (test_operations.OperationsTests.test_strict_identifiers_revisions_and_clock) (clock=nan) ... FAIL
+  test_strict_identifiers_revisions_and_clock (test_operations.OperationsTests.test_strict_identifiers_revisions_and_clock) (clock=inf) ... FAIL
+  test_strict_identifiers_revisions_and_clock (test_operations.OperationsTests.test_strict_identifiers_revisions_and_clock) (clock=-1) ... FAIL
+  test_strict_identifiers_revisions_and_clock (test_operations.OperationsTests.test_strict_identifiers_revisions_and_clock) (clock=True) ... FAIL
+  test_strict_identifiers_revisions_and_clock (test_operations.OperationsTests.test_strict_identifiers_revisions_and_clock) (clock=253402300800) ... FAIL
+test_strict_identifiers_revisions_and_clock (test_operations.OperationsTests.test_strict_identifiers_revisions_and_clock) ... FAIL
+
+======================================================================
+ERROR: test_strict_identifiers_revisions_and_clock (test_operations.OperationsTests.test_strict_identifiers_revisions_and_clock) (revision=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operations.py", line 27, in test_strict_identifiers_revisions_and_clock
+    await self.ack(revision=value)
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operations.py", line 93, in ack
+    return await self.ops.async_acknowledge(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<2 lines>...
+    )
+    ^
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\custom_components\uninus_device_monitor\operations.py", line 58, in async_acknowledge
+    raise ConflictError("Revision conflict; refresh before saving")
+uninus_device_monitor_pure.alerting.ConflictError: Revision conflict; refresh before saving
+
+======================================================================
+FAIL: test_strict_identifiers_revisions_and_clock (test_operations.OperationsTests.test_strict_identifiers_revisions_and_clock) (field='actor', value=None)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operations.py", line 23, in test_strict_identifiers_revisions_and_clock
+    with self.subTest(field=field, value=value), self.assertRaises(model.ValidationError):
+                                                 ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_strict_identifiers_revisions_and_clock (test_operations.OperationsTests.test_strict_identifiers_revisions_and_clock) (field='actor', value=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operations.py", line 23, in test_strict_identifiers_revisions_and_clock
+    with self.subTest(field=field, value=value), self.assertRaises(model.ValidationError):
+                                                 ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_strict_identifiers_revisions_and_clock (test_operations.OperationsTests.test_strict_identifiers_revisions_and_clock) (field='actor', value=[])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operations.py", line 23, in test_strict_identifiers_revisions_and_clock
+    with self.subTest(field=field, value=value), self.assertRaises(model.ValidationError):
+                                                 ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_strict_identifiers_revisions_and_clock (test_operations.OperationsTests.test_strict_identifiers_revisions_and_clock) (field='actor', value='AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operations.py", line 23, in test_strict_identifiers_revisions_and_clock
+    with self.subTest(field=field, value=value), self.assertRaises(model.ValidationError):
+                                                 ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_strict_identifiers_revisions_and_clock (test_operations.OperationsTests.test_strict_identifiers_revisions_and_clock) (field='actor', value='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operations.py", line 23, in test_strict_identifiers_revisions_and_clock
+    with self.subTest(field=field, value=value), self.assertRaises(model.ValidationError):
+                                                 ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_strict_identifiers_revisions_and_clock (test_operations.OperationsTests.test_strict_identifiers_revisions_and_clock) (field='actor', value=' a a a a a a a a a a a a a a a a')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operations.py", line 23, in test_strict_identifiers_revisions_and_clock
+    with self.subTest(field=field, value=value), self.assertRaises(model.ValidationError):
+                                                 ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_strict_identifiers_revisions_and_clock (test_operations.OperationsTests.test_strict_identifiers_revisions_and_clock) (field='request', value=None)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operations.py", line 23, in test_strict_identifiers_revisions_and_clock
+    with self.subTest(field=field, value=value), self.assertRaises(model.ValidationError):
+                                                 ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_strict_identifiers_revisions_and_clock (test_operations.OperationsTests.test_strict_identifiers_revisions_and_clock) (field='request', value=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operations.py", line 23, in test_strict_identifiers_revisions_and_clock
+    with self.subTest(field=field, value=value), self.assertRaises(model.ValidationError):
+                                                 ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_strict_identifiers_revisions_and_clock (test_operations.OperationsTests.test_strict_identifiers_revisions_and_clock) (field='request', value=[])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operations.py", line 23, in test_strict_identifiers_revisions_and_clock
+    with self.subTest(field=field, value=value), self.assertRaises(model.ValidationError):
+                                                 ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_strict_identifiers_revisions_and_clock (test_operations.OperationsTests.test_strict_identifiers_revisions_and_clock) (field='request', value='AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operations.py", line 23, in test_strict_identifiers_revisions_and_clock
+    with self.subTest(field=field, value=value), self.assertRaises(model.ValidationError):
+                                                 ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_strict_identifiers_revisions_and_clock (test_operations.OperationsTests.test_strict_identifiers_revisions_and_clock) (field='request', value='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operations.py", line 23, in test_strict_identifiers_revisions_and_clock
+    with self.subTest(field=field, value=value), self.assertRaises(model.ValidationError):
+                                                 ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_strict_identifiers_revisions_and_clock (test_operations.OperationsTests.test_strict_identifiers_revisions_and_clock) (field='request', value=' a a a a a a a a a a a a a a a a')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operations.py", line 23, in test_strict_identifiers_revisions_and_clock
+    with self.subTest(field=field, value=value), self.assertRaises(model.ValidationError):
+                                                 ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_strict_identifiers_revisions_and_clock (test_operations.OperationsTests.test_strict_identifiers_revisions_and_clock) (revision=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operations.py", line 26, in test_strict_identifiers_revisions_and_clock
+    with self.subTest(revision=value), self.assertRaises(model.ValidationError):
+                                       ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_strict_identifiers_revisions_and_clock (test_operations.OperationsTests.test_strict_identifiers_revisions_and_clock) (clock=nan)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operations.py", line 30, in test_strict_identifiers_revisions_and_clock
+    with self.subTest(clock=value), self.assertRaises(model.ValidationError):
+                                    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_strict_identifiers_revisions_and_clock (test_operations.OperationsTests.test_strict_identifiers_revisions_and_clock) (clock=inf)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operations.py", line 30, in test_strict_identifiers_revisions_and_clock
+    with self.subTest(clock=value), self.assertRaises(model.ValidationError):
+                                    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_strict_identifiers_revisions_and_clock (test_operations.OperationsTests.test_strict_identifiers_revisions_and_clock) (clock=-1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operations.py", line 30, in test_strict_identifiers_revisions_and_clock
+    with self.subTest(clock=value), self.assertRaises(model.ValidationError):
+                                    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_strict_identifiers_revisions_and_clock (test_operations.OperationsTests.test_strict_identifiers_revisions_and_clock) (clock=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operations.py", line 30, in test_strict_identifiers_revisions_and_clock
+    with self.subTest(clock=value), self.assertRaises(model.ValidationError):
+                                    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_strict_identifiers_revisions_and_clock (test_operations.OperationsTests.test_strict_identifiers_revisions_and_clock) (clock=253402300800)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operations.py", line 30, in test_strict_identifiers_revisions_and_clock
+    with self.subTest(clock=value), self.assertRaises(model.ValidationError):
+                                    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_strict_identifiers_revisions_and_clock (test_operations.OperationsTests.test_strict_identifiers_revisions_and_clock)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\tools\python-3.14.7+20260901-win32-x64\Lib\asyncio\runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\ivanl\.hermes\tools\python-3.14.7+20260901-win32-x64\Lib\asyncio\base_events.py", line 720, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operations.py", line 32, in test_strict_identifiers_revisions_and_clock
+    self.assertEqual([], self.store.saves)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [] != [{'schema_version': 1, 'revision': 1, 'ack[505 chars]'}]}]
+
+Second list contains 1 additional elements.
+First extra element 0:
+{'schema_version': 1, 'revision': 1, 'acknowledgements': {'6d0e00d18c254bc7a97d11329a067fa7': {'actor_user_id': 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', 'acknowledged_at': '1970-01-01T00:16:41+00:00', 'request_id': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'}}, 'audit': [{'request_id': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'alert_id': '6d0e00d18c254bc7a97d11329a067fa7', 'actor_user_id': 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', 'action': 'acknowledge', 'expected_revision': False, 'revision': 1, 'occurred_at': '1970-01-01T00:16:41+00:00', 'outcome': 'acknowledged'}]}
+
+Diff is 801 characters long. Set self.maxDiff to None to see it.
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.115s
+
+FAILED (failures=19, errors=1)

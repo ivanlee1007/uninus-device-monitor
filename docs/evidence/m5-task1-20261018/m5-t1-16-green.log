@@ -1,0 +1,21 @@
+test_audit_and_acknowledgement_integrity_is_strict (test_operations.OperationsTests.test_audit_and_acknowledgement_integrity_is_strict) ... ok
+test_audit_window_expires_retries_after_500_operations (test_operations.OperationsTests.test_audit_window_expires_retries_after_500_operations) ... ok
+test_cancelled_save_quarantines_uncertain_commit (test_operations.OperationsTests.test_cancelled_save_quarantines_uncertain_commit) ... ok
+test_concurrent_stale_writers_only_one_commits (test_operations.OperationsTests.test_concurrent_stale_writers_only_one_commits) ... ok
+test_durable_acknowledgement_without_condition_mutation (test_operations.OperationsTests.test_durable_acknowledgement_without_condition_mutation) ... ok
+test_failed_save_disables_writes_without_publication (test_operations.OperationsTests.test_failed_save_disables_writes_without_publication) ... ok
+test_inflight_stop_commits_once_but_returns_unavailable (test_operations.OperationsTests.test_inflight_stop_commits_once_but_returns_unavailable) ... ok
+test_invalid_document_is_not_salvaged_or_written (test_operations.OperationsTests.test_invalid_document_is_not_salvaged_or_written) ... ok
+test_missing_and_recovered_conditions_reject_new_requests (test_operations.OperationsTests.test_missing_and_recovered_conditions_reject_new_requests) ... ok
+test_new_request_preserves_first_acknowledgement (test_operations.OperationsTests.test_new_request_preserves_first_acknowledgement) ... ok
+test_prune_only_source_evicted_acknowledgements (test_operations.OperationsTests.test_prune_only_source_evicted_acknowledgements) ... ok
+test_request_fingerprint_cannot_be_reused (test_operations.OperationsTests.test_request_fingerprint_cannot_be_reused) ... ok
+test_retry_after_reload_is_one_durable_write (test_operations.OperationsTests.test_retry_after_reload_is_one_durable_write) ... ok
+test_revision_headroom_exhaustion_refuses_commit (test_operations.OperationsTests.test_revision_headroom_exhaustion_refuses_commit) ... ok
+test_strict_identifiers_revisions_and_clock (test_operations.OperationsTests.test_strict_identifiers_revisions_and_clock) ... ok
+test_unavailable_source_hides_actionable_data (test_operations.OperationsTests.test_unavailable_source_hides_actionable_data) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 2.552s
+
+OK

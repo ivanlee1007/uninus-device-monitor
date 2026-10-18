@@ -1,0 +1,45 @@
+test_acknowledgement_never_replays_condition_actions (test_operations.OperationsTests.test_acknowledgement_never_replays_condition_actions) ... ok
+test_audit_and_acknowledgement_integrity_is_strict (test_operations.OperationsTests.test_audit_and_acknowledgement_integrity_is_strict) ... ok
+test_audit_window_expires_retries_after_500_operations (test_operations.OperationsTests.test_audit_window_expires_retries_after_500_operations) ... FAIL
+test_backward_clock_cannot_publish_unloadable_audit (test_operations.OperationsTests.test_backward_clock_cannot_publish_unloadable_audit) ... ok
+test_cancelled_save_quarantines_uncertain_commit (test_operations.OperationsTests.test_cancelled_save_quarantines_uncertain_commit) ... ok
+test_concurrent_stale_writers_only_one_commits (test_operations.OperationsTests.test_concurrent_stale_writers_only_one_commits) ... ok
+test_corrupt_transport_and_unavailable_load_are_distinct (test_operations.OperationsTests.test_corrupt_transport_and_unavailable_load_are_distinct) ... ok
+test_durable_acknowledgement_without_condition_mutation (test_operations.OperationsTests.test_durable_acknowledgement_without_condition_mutation) ... ok
+test_failed_save_disables_writes_without_publication (test_operations.OperationsTests.test_failed_save_disables_writes_without_publication) ... ok
+test_inflight_pause_never_reports_usable_success (test_operations.OperationsTests.test_inflight_pause_never_reports_usable_success) ... ok
+test_inflight_stop_commits_once_but_returns_unavailable (test_operations.OperationsTests.test_inflight_stop_commits_once_but_returns_unavailable) ... ok
+test_invalid_document_is_not_salvaged_or_written (test_operations.OperationsTests.test_invalid_document_is_not_salvaged_or_written) ... ok
+test_loading_absence_does_not_resurrect_cached_ledger (test_operations.OperationsTests.test_loading_absence_does_not_resurrect_cached_ledger) ... ok
+test_missing_and_recovered_conditions_reject_new_requests (test_operations.OperationsTests.test_missing_and_recovered_conditions_reject_new_requests) ... ok
+test_new_request_preserves_first_acknowledgement (test_operations.OperationsTests.test_new_request_preserves_first_acknowledgement) ... ok
+test_outputs_and_store_payloads_are_defensive_copies (test_operations.OperationsTests.test_outputs_and_store_payloads_are_defensive_copies) ... ok
+test_prune_only_source_evicted_acknowledgements (test_operations.OperationsTests.test_prune_only_source_evicted_acknowledgements) ... ok
+test_recovery_waits_for_durable_ack_and_replay_reads_current_state (test_operations.OperationsTests.test_recovery_waits_for_durable_ack_and_replay_reads_current_state) ... ok
+test_repeat_cannot_precede_original_in_audit (test_operations.OperationsTests.test_repeat_cannot_precede_original_in_audit) ... ok
+test_request_fingerprint_cannot_be_reused (test_operations.OperationsTests.test_request_fingerprint_cannot_be_reused) ... ok
+test_retained_repeat_audit_requires_original_acknowledgement (test_operations.OperationsTests.test_retained_repeat_audit_requires_original_acknowledgement) ... ok
+test_retry_after_reload_is_one_durable_write (test_operations.OperationsTests.test_retry_after_reload_is_one_durable_write) ... ok
+test_revision_headroom_exhaustion_refuses_commit (test_operations.OperationsTests.test_revision_headroom_exhaustion_refuses_commit) ... ok
+test_strict_identifiers_revisions_and_clock (test_operations.OperationsTests.test_strict_identifiers_revisions_and_clock) ... ok
+test_unavailable_source_hides_actionable_data (test_operations.OperationsTests.test_unavailable_source_hides_actionable_data) ... ok
+
+======================================================================
+FAIL: test_audit_window_expires_retries_after_500_operations (test_operations.OperationsTests.test_audit_window_expires_retries_after_500_operations)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\tools\python-3.14.7+20260901-win32-x64\Lib\asyncio\runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\ivanl\.hermes\tools\python-3.14.7+20260901-win32-x64\Lib\asyncio\base_events.py", line 720, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operations.py", line 214, in test_audit_window_expires_retries_after_500_operations
+    with self.assertRaises(model.ValidationError):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+----------------------------------------------------------------------
+Ran 25 tests in 2.756s
+
+FAILED (failures=1)

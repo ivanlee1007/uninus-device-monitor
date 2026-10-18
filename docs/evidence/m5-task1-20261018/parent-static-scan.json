@@ -1,0 +1,8 @@
+{
+  "files": [
+    "custom_components\\uninus_device_monitor\\operations.py",
+    "tests\\test_operations.py"
+  ],
+  "findings": [],
+  "passed": true
+}
