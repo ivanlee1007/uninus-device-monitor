@@ -1,0 +1,30 @@
+{
+  "date": "2026-10-18",
+  "boundary": "Local Windows tests and independent read-only review; not final Live HA deployment verification",
+  "stop_once_listener_fix": {
+    "red_observed": ["m4-stop-red.log", "m4-stop-stub-red.log"],
+    "independent_review": "APPROVE; includes shutdown-before-Core-stop and repeated cleanup",
+    "live_deployed": false,
+    "live_stop_recovery_verified": false
+  },
+  "parent_rerun": {
+    "dependency_free_python": {"passed": 76, "command": "python -m unittest discover -s tests -q"},
+    "real_core_2026_9_1": {"passed": 6, "command": "uv run --no-project --with homeassistant==2026.9.1 python -m unittest discover -s tests/ha_framework -v"},
+    "real_core_2026_10_2": {"passed": 6, "command": "uv run --no-project --with homeassistant==2026.10.2 python -m unittest discover -s tests/ha_framework -v"},
+    "node_behavior_and_chrome": {"passed": 88, "failed": 0, "skipped": 0, "node_version": "26.7.0", "command": "node --test tests/card.test.cjs tests/card.geometry.test.cjs"},
+    "isolated_copy_storage_probe": {
+      "passed": 4,
+      "homeassistant": "2026.10.2",
+      "source_copy": "m4-stop-storage-copy-gziwjd2d",
+      "actual_atomic_replacement_failure": "Windows PermissionError WinError 5 from directory occupying target file",
+      "assertions": ["storage_unavailable", "notification calls=0", "baseline revision=1", "baseline alerts=0", "corrupt JSON remains unavailable over two starts"],
+      "live_store_corrupted": false
+    },
+    "ruff": "passed",
+    "python_compile": "passed",
+    "javascript_syntax": "passed",
+    "json_validation": "passed",
+    "git_diff_check": "passed"
+  },
+  "merge_gate": "OPEN: actual nonadmin live permission gate, final fix deployment/live-stop gate, exact-head CI"
+}

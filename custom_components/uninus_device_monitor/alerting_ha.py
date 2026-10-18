@@ -267,13 +267,18 @@ class AlertRuntime:
             )
 
         async def stopping(_event):
+            # Core removes once-listeners before invoking their callbacks.
+            # Forget the consumed handle so stop() does not unsubscribe it twice.
+            if stop_unsubscribe in self.unsubscribers:
+                self.unsubscribers.remove(stop_unsubscribe)
             self.stop()
             await self.async_shutdown()
 
+        stop_unsubscribe = self.hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STOP, stopping)
         self.unsubscribers.extend(
             [
                 self.hass.bus.async_listen(EVENT_STATE_CHANGED, state_changed),
-                self.hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STOP, stopping),
+                stop_unsubscribe,
                 async_track_time_interval(self.hass, self._tick, timedelta(seconds=5)),
             ]
         )

@@ -31,7 +31,7 @@ class FakeHass:
         self.states = SimpleNamespace(
             get=lambda eid: SimpleNamespace(state=self.values[eid]) if eid in self.values else None
         )
-        self.bus = SimpleNamespace(async_listen=self.listen, async_listen_once=self.listen)
+        self.bus = SimpleNamespace(async_listen=self.listen, async_listen_once=self.listen_once)
         self.services = SimpleNamespace(async_call=self.call)
         self.interval = None
 
@@ -42,6 +42,14 @@ class FakeHass:
             self.listeners.pop(event, None)
             self.cancelled.append(event)
 
+        return cancel
+
+    def listen_once(self, event, callback):
+        async def once(data):
+            cancel()
+            await callback(data)
+
+        cancel = self.listen(event, once)
         return cancel
 
     async def call(self, *args, **kwargs):
@@ -88,6 +96,26 @@ class FakeHass:
 
 
 class RuntimeBoundaryTests(unittest.IsolatedAsyncioTestCase):
+    async def test_once_stop_listener_is_not_unsubscribed_twice(self):
+        adapter = load_pure_module("alerting_ha")
+        hass = FakeHass()
+        with patch.dict(sys.modules, hass.modules()):
+            runtime = adapter.AlertRuntime(hass, MemoryStore())
+            await runtime.async_start()
+            runtime.subscribe(lambda: None)
+            await hass.listeners["stop"](SimpleNamespace())
+            runtime.stop()
+            await runtime.async_shutdown()
+            await runtime.async_shutdown()
+            self.assertEqual(1, hass.cancelled.count("stop"))
+            self.assertEqual(1, hass.cancelled.count("state_changed"))
+            self.assertEqual(1, hass.cancelled.count("interval"))
+            self.assertEqual({}, hass.listeners)
+            self.assertFalse(runtime.listeners)
+            self.assertFalse(runtime.unsubscribers)
+            self.assertFalse(runtime.tasks)
+            self.assertEqual([], hass.calls)
+
     async def test_runtime_cooldown_anchors_dispatch_after_blocked_intent(self):
         adapter = load_pure_module("alerting_ha")
         hass, store = FakeHass(), MemoryStore()

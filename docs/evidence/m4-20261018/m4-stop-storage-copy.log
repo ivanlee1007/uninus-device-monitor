@@ -1,0 +1,44 @@
+HA_VERSION 2026.10.2 SOURCE_COPY C:\Users\ivanl\.hermes\cache\scratch\m4-stop-storage-copy-690z0frc
+test_direct_core_stop_cleans_once_listener_without_dispatch (test_runtime.RealCoreRuntimeTests.test_direct_core_stop_cleans_once_listener_without_dispatch) ... ok
+test_real_store_corrupt_json_remains_unavailable_across_restart (test_runtime.RealCoreRuntimeTests.test_real_store_corrupt_json_remains_unavailable_across_restart) ... ok
+test_core_swallowed_write_error_cannot_authorize_notification (test_runtime.RealCoreRuntimeTests.test_core_swallowed_write_error_cannot_authorize_notification) ... ok
+test_real_atomic_write_target_directory_fails_closed (__main__.RealFilesystemFailureTests.test_real_atomic_write_target_directory_fails_closed) ... Saving file failed: C:\Users\ivanl\.hermes\cache\scratch\device-monitor-framework-1o2mftir\.storage\uninus_device_monitor.alerting
+Traceback (most recent call last):
+  File "C:\Users\ivanl\AppData\Local\uv\cache\archive-v0\5aCgAcrITC_TK3wC\Lib\site-packages\homeassistant\util\file.py", line 35, in write_utf8_file_atomic
+    with AtomicWriter(  # type: ignore[call-arg]  # atomicwrites-stubs is outdated, encoding is a valid kwarg
+         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        filename, mode=mode, overwrite=True, encoding=encoding
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    ).open() as fdesc:
+    ~~~~~~^^
+  File "C:\Users\ivanl\AppData\Roaming\uv\python\cpython-3.14-windows-x86_64-none\Lib\contextlib.py", line 148, in __exit__
+    next(self.gen)
+    ~~~~^^^^^^^^^^
+  File "C:\Users\ivanl\AppData\Local\uv\cache\archive-v0\5aCgAcrITC_TK3wC\Lib\site-packages\atomicwrites\__init__.py", line 172, in _open
+    self.commit(f)
+    ~~~~~~~~~~~^^^
+  File "C:\Users\ivanl\AppData\Local\uv\cache\archive-v0\5aCgAcrITC_TK3wC\Lib\site-packages\atomicwrites\__init__.py", line 205, in commit
+    replace_atomic(f.name, self._path)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ivanl\AppData\Local\uv\cache\archive-v0\5aCgAcrITC_TK3wC\Lib\site-packages\atomicwrites\__init__.py", line 99, in replace_atomic
+    return _replace_atomic(src, dst)
+  File "C:\Users\ivanl\AppData\Local\uv\cache\archive-v0\5aCgAcrITC_TK3wC\Lib\site-packages\atomicwrites\__init__.py", line 79, in _replace_atomic
+    _handle_errors(windll.kernel32.MoveFileExW(
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        _path_to_unicode(src), _path_to_unicode(dst),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        _windows_default_flags | _MOVEFILE_REPLACE_EXISTING
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ))
+    ^^
+  File "C:\Users\ivanl\AppData\Local\uv\cache\archive-v0\5aCgAcrITC_TK3wC\Lib\site-packages\atomicwrites\__init__.py", line 76, in _handle_errors
+    raise WinError()
+PermissionError: [WinError 5] 存取被拒。
+ACTUAL_WRITE_FAILURE_LOG ERROR:homeassistant.helpers.storage:Error writing config for uninus_device_monitor.alerting: [WinError 5] 存取被拒。
+ACTUAL_WRITE_FAILURE_FAIL_CLOSED storage_unavailable calls=0 revision=1 alerts=0
+ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.213s
+
+OK

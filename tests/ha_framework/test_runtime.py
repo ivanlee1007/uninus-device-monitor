@@ -245,6 +245,42 @@ class RealCoreRuntimeTests(unittest.IsolatedAsyncioTestCase):
             for connection in connections:
                 connection.async_handle_close()
 
+    async def test_direct_core_stop_cleans_once_listener_without_dispatch(self):
+        from homeassistant.const import EVENT_HOMEASSISTANT_STOP, EVENT_STATE_CHANGED
+
+        await self.runtime.async_save_rule(rule(duration_seconds=10), 0)
+        self.hass.states.async_set("sensor.framework_temperature", "36")
+        await self.hass.async_block_till_done()
+        self.runtime.subscribe(lambda: None)
+        track = self.runtime.unsubscribers[-1].__self__
+        self.assertFalse(track._timer_handle.cancelled())
+        self.assertTrue(self.runtime.engine.pending)
+
+        # Do not pre-shutdown the runtime: Core removes a once-listener before
+        # invoking its callback, so cancelling that same listener again is invalid.
+        with self.assertNoLogs("homeassistant.core", level="ERROR"):
+            await self.hass.async_stop(force=True)
+            await self.hass.async_block_till_done()
+        self.assertTrue(self.runtime.engine.stopped)
+        self.assertTrue(track._timer_handle.cancelled())
+        self.assertEqual([], self.runtime.unsubscribers)
+        self.assertFalse(self.runtime.listeners)
+        self.assertFalse(self.runtime.tasks)
+        self.assertFalse(self.runtime.pending_observations)
+        self.assertFalse(self.runtime.engine.pending)
+        listeners = self.hass.bus.async_listeners()
+        self.assertNotIn(EVENT_STATE_CHANGED, listeners)
+        self.assertNotIn(EVENT_HOMEASSISTANT_STOP, listeners)
+        before = self.runtime.engine.snapshot()
+        self.hass.states.async_set("sensor.framework_temperature", "37")
+        await self.runtime._tick(None)
+        self.runtime.stop()
+        await self.runtime.async_shutdown()
+        await self.runtime.async_shutdown()
+        await self.hass.async_block_till_done()
+        self.assertEqual(before, self.runtime.engine.snapshot())
+        self.assertEqual([], self.calls)
+
     async def test_actual_core_timer_registration_is_removed_on_shutdown(self):
         await self.runtime.async_save_rule(rule(duration_seconds=10, action=None), 0)
         instant = [0.0]

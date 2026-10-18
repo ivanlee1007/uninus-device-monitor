@@ -1,0 +1,1 @@
+{"entry": {"state": "loaded", "disabled_by": null}, "snapshot": {"schema_version": 1, "revision": 0, "rules": [], "alerts": [], "available": true, "error": null, "allowed_actions": ["persistent_notification.create"]}, "helpers": [], "fixtureState": null, "helperState": null, "dashboards": [], "resources": [], "notifications": []}
