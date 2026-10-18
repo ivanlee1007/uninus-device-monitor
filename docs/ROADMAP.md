@@ -107,7 +107,7 @@
 
 ## M5 — Operations workflow（Issue #6）
 
-> 已從完成驗收的 M4 main 建立 `feature/m5-operations-workflow`。純領域確認／可信 actor 稽核及原生 HA 確認服務、權限與 guarded Store 已完成本機驗證及兩階段審查，候選版本 0.6.0；Card 確認介面、靜音、恢復通知、歷史與整體實機驗收仍待完成。目前部署維持 M4，不代表 M5 完成。見 [契約](M5_CONTRACT.md)、[Task 2 驗證](M5_TASK2_VERIFICATION.md) 及 [實作計畫](plans/2026-10-18-m5-operations-workflow.md)。
+> 已從完成驗收的 M4 main 建立 `feature/m5-operations-workflow`。純領域確認／可信 actor 稽核、原生 HA 確認服務／guarded Store，以及原生 Card 確認與實際 Core wire bridge 均完成本機工程切片及兩階段審查，候選版本 0.6.0；靜音、恢復通知、完整歷史與整體實機驗收仍待完成。目前部署維持 M4，不代表 M5 完成。見 [契約](M5_CONTRACT.md)、[Task 3 驗證](M5_TASK3_VERIFICATION.md) 及 [實作計畫](plans/2026-10-18-m5-operations-workflow.md)。
 
 ### 範圍
 - 告警佇列、確認、靜音、解除、歷史與操作稽核

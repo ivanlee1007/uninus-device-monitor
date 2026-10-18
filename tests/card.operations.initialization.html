@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><title>Owned synthetic initialization-order boundary</title>
+<script src="../custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js"></script>
+<script src="card.operations.initialization.cjs"></script><body><script>
+const unhandled = [];
+window.addEventListener("unhandledrejection", event => { unhandled.push(String(event.reason?.stack ?? event.reason)); event.preventDefault(); });
+window.addEventListener("error", event => unhandled.push(String(event.error?.stack ?? event.message)));
+runInitializationCases({
+  create: () => document.createElement("uninus-device-monitor-card"),
+  mount: card => document.body.appendChild(card), unmount: card => card.remove(),
+  turn: () => new Promise(resolve => setTimeout(resolve, 30)), unhandled,
+}).then(rows => document.body.setAttribute("data-initialization", btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify({ rows, unhandled }))))))
+  .catch(error => document.body.setAttribute("data-failure", String(error.stack ?? error)));
+</script>

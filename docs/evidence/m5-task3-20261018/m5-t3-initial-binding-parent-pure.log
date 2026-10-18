@@ -1,0 +1,7 @@
+Executing <Task finished name='Task-183' coro=<SensorBoundaryTests.test_summary_sensor_exposes_counts_not_private_rules_and_unsubscribes() done, defined at C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_alerting_ha.py:504> result=None created at C:\Users\ivanl\.hermes\tools\python-3.14.7+20260901-win32-x64\Lib\asyncio\runners.py:110> took 0.114 seconds
+Executing <Task finished name='Task-198' coro=<StorageBoundaryTests.test_store_none_is_missing_only_without_existing_or_corrupt_evidence() done, defined at C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_alerting_ha.py:811> result=None created at C:\Users\ivanl\.hermes\tools\python-3.14.7+20260901-win32-x64\Lib\asyncio\runners.py:110> took 0.219 seconds
+Executing <Task pending name='Task-218' coro=<OperationsTests.test_audit_window_expires_retries_after_500_operations() running at C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operations.py:227> cb=[_run_until_complete_cb() at C:\Users\ivanl\.hermes\tools\python-3.14.7+20260901-win32-x64\Lib\asyncio\base_events.py:181] created at C:\Users\ivanl\.hermes\tools\python-3.14.7+20260901-win32-x64\Lib\asyncio\runners.py:110> took 0.114 seconds
+----------------------------------------------------------------------
+Ran 101 tests in 13.827s
+
+OK

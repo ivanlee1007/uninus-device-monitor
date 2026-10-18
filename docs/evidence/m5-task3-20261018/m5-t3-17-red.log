@@ -1,0 +1,91 @@
+✔ M5 actual stable-ID button emits native response-only service and installs authoritative acknowledgement (33.8474ms)
+✔ M5 operations feed validates complete bounded nested schema before copying or rendering (45.1832ms)
+✔ M5 native acknowledgement response must prove matching durable operation and current snapshot (38.4808ms)
+✔ M5 lifecycle invalidates late read and mutation owners without releasing an unsettled write gate (30.0666ms)
+✔ M5 source recovery is terminal even at equal revisions before a late acknowledgement response (3.4753ms)
+✔ M5 native errors map to safe notices, conflict reconciles reads only, permission denial purges without request storms (30.0574ms)
+✔ M5 read polling is completion-based, coalesced, read-only, and stops on disconnect (12.3421ms)
+✔ M5 operations refresh restores scroll through assigned slots and document scrolling element (2.9257ms)
+✔ M5 rejects calendar-normalized timestamps instead of accepting invalid UTC dates (2.2876ms)
+✔ M5 acknowledgement timeout and read reconciliation never release an unresolved native write (3.8327ms)
+✔ M5 HTTP-compatible crypto without randomUUID works and missing randomness never dispatches (9.8389ms)
+✔ M5 exact 500 audit window accepts old original acknowledgement and source-evicted incidents (32.8472ms)
+✔ M5 exact 500 source alerts are bounded, literal-escaped and independently actionable (47.7602ms)
+✔ M5 repeated clicks are suppressed while a genuine native write is pending (4.3167ms)
+✔ M5 operations loading waits for configuration when HA identity arrives first (2.8216ms)
+✔ M5 user replacement invalidates permission-filtered inventory and its late response (3.9035ms)
+✔ M5 audit timestamp ordering preserves microseconds rather than truncating to JavaScript milliseconds (23.9195ms)
+✔ M5 viewers make zero privileged read or mutation requests (3.8799ms)
+✔ M5 native read denial purges privileged data and cancels both read pollers (2.8758ms)
+✔ M5 identity ownership is captured by value even when HA mutates its user object (7.1133ms)
+✔ M5 terminal source reconciliation cannot import undeclared M4 fields into validated operations (5.8039ms)
+✖ M5 acknowledgement and audit UTC values respect the durable engine upper clock bound (9.6248ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 21
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 585.9085
+
+✖ failing tests:
+
+test at tests\card.operations.test.cjs:417:1
+✖ M5 acknowledgement and audit UTC values respect the durable engine upper clock bound (9.6248ms)
+  AssertionError [ERR_ASSERTION]: operation clock cannot exceed 253402300799 UTC seconds
+  + actual - expected
+  
+  + {
+  +   alerts: [
+  +     {
+  +       acknowledgement: {
+  +         acknowledged_at: '9999-12-31T23:59:59.999999+00:00',
+  +         actor_user_id: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+  +         request_id: 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee'
+  +       },
+  +       action_status: 'none',
+  +       condition_status: 'active',
+  +       entity_id: 'sensor.temperature',
+  +       id: 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
+  +       name: 'Temperature',
+  +       opened_at: '2026-10-18T00:00:00+00:00',
+  +       reason: 'condition_met',
+  +       resolved_at: null,
+  +       rule_id: 'temperature',
+  +       severity: 'critical',
+  +       status: 'acknowledged',
+  +       updated_at: '2026-10-18T00:00:00+00:00',
+  +       value: 36
+  +     }
+  +   ],
+  +   audit: [
+  +     {
+  +       action: 'acknowledge',
+  +       actor_user_id: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+  +       alert_id: 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
+  +       expected_revision: 0,
+  +       occurred_at: '9999-12-31T23:59:59.999999+00:00',
+  +       outcome: 'acknowledged',
+  +       request_id: 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee',
+  +       revision: 1
+  +     }
+  +   ],
+  +   available: true,
+  +   error: null,
+  +   revision: 1,
+  +   schema_version: 1,
+  +   source_revision: 0
+  + }
+  - null
+  
+      at TestContext.<anonymous> (C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\card.operations.test.cjs:422:16)
+      at async Test.run (node:internal/test_runner/test:1404:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { schema_version: 1, revision: 1, source_revision: 0, available: true, error: null, alerts: [ [Object] ], audit: [ [Object] ] },
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

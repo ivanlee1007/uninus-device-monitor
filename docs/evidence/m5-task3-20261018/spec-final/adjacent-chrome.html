@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><title>Owned synthetic preconfig denial</title><script src="file:///C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js"></script><body><script>
+(async()=>{
+const rows=[],unhandled=[];
+window.addEventListener('unhandledrejection',event=>{unhandled.push({message:String(event.reason),stack:event.reason?.stack});event.preventDefault();});
+for(const error of [{code:'unauthorized'},{code:'forbidden'},{error:{code:'forbidden'}},{code:'home_assistant_error',message:'Unauthorized'},{error:{code:'home_assistant_error',message:'Unauthorized'}}]){
+const start=unhandled.length,card=document.createElement('uninus-device-monitor-card'),calls=[];
+const actor='a'.repeat(32),hass={user:{id:actor,is_admin:true},connection:{connected:true},states:{'sensor.safe':{state:'1',attributes:{friendly_name:'NEVER-REVIVE'}}},callWS(p){calls.push(p);return p.type.endsWith('/alerting')?Promise.reject(error):p.type.endsWith('/inventory')?Promise.resolve({schema_version:2,devices:[],orphan_entities:[],areas:[]}):Promise.reject(new Error('transport'));}};
+card.hass=hass;document.body.appendChild(card);await new Promise(r=>setTimeout(r,30));
+const before={denied:card._deniedIdentity,legacySafe:card._legacyAuthoritySafe,permissionNotice:card._permissionNotice};
+card.setConfig({entity_ids:['sensor.safe']});await new Promise(r=>setTimeout(r,30));
+rows.push({error,before,after:{denied:card._deniedIdentity,legacySafe:card._legacyAuthoritySafe,permissionNotice:card._permissionNotice,source:card._source,snapshot:card._snapshot},calls,unhandled:unhandled.slice(start)});card.remove();
+}
+document.body.setAttribute('data-adjacent',btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(rows)))));
+})().catch(e=>document.body.setAttribute('data-failure',String(e)));
+</script>

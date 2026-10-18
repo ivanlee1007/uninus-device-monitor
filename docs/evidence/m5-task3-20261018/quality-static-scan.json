@@ -1,0 +1,19 @@
+{
+  "added_lines_scanned": 2218,
+  "matches": {
+    "shell_true": 0,
+    "unsafe_deserialization": 0,
+    "dynamic_eval": 0
+  },
+  "card_sha256": "67a8b39eb56217d3d346a5d36bf7ed0f2de987c138dba81d8f39555caba997f1",
+  "untracked_test_files": [
+    "tests/card-core-bridge.cjs",
+    "tests/card-harness.cjs",
+    "tests/card.operations.geometry.html",
+    "tests/card.operations.initialization.cjs",
+    "tests/card.operations.initialization.html",
+    "tests/card.operations.test.cjs",
+    "tests/ha_framework/test_card_operations_bridge.py"
+  ],
+  "limitations": "Static pattern scan only; escaped HTML sinks, async ownership, and secrets require independent contextual review."
+}

@@ -1,0 +1,36 @@
+{
+  "total": 7,
+  "passed": 7,
+  "failed": 0,
+  "skipped": 0,
+  "results": [
+    {
+      "name": "queue and direct: none",
+      "status": "PASS"
+    },
+    {
+      "name": "queue and direct: hass-only",
+      "status": "PASS"
+    },
+    {
+      "name": "queue and direct: config-only",
+      "status": "PASS"
+    },
+    {
+      "name": "captured deferred callback after scope",
+      "status": "PASS"
+    },
+    {
+      "name": "captured deferred callback after transport",
+      "status": "PASS"
+    },
+    {
+      "name": "captured deferred callback after observed-reconnect",
+      "status": "PASS"
+    },
+    {
+      "name": "captured deferred callback after detach",
+      "status": "PASS"
+    }
+  ]
+}

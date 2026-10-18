@@ -1,0 +1,50 @@
+✔ M5 actual stable-ID button emits native response-only service and installs authoritative acknowledgement (17.9265ms)
+✔ M5 operations feed validates complete bounded nested schema before copying or rendering (23.5015ms)
+✔ M5 native acknowledgement response must prove matching durable operation and current snapshot (16.7829ms)
+✔ M5 lifecycle invalidates late read and mutation owners without releasing an unsettled write gate (10.6771ms)
+✔ M5 source recovery is terminal even at equal revisions before a late acknowledgement response (4.7838ms)
+✔ M5 native errors map to safe notices, conflict reconciles reads only, permission denial purges without request storms (11.5845ms)
+✔ M5 read polling is completion-based, coalesced, read-only, and stops on disconnect (7.2048ms)
+✔ M5 operations refresh restores scroll through assigned slots and document scrolling element (1.746ms)
+✔ M5 rejects calendar-normalized timestamps instead of accepting invalid UTC dates (1.6253ms)
+✔ M5 acknowledgement timeout and read reconciliation never release an unresolved native write (2.272ms)
+✔ M5 HTTP-compatible crypto without randomUUID works and missing randomness never dispatches (2.9076ms)
+✔ M5 exact 500 audit window accepts old original acknowledgement and source-evicted incidents (17.6242ms)
+✔ M5 exact 500 source alerts are bounded, literal-escaped and independently actionable (29.3736ms)
+✔ M5 repeated clicks are suppressed while a genuine native write is pending (1.9572ms)
+✖ M5 operations loading waits for configuration when HA identity arrives first (1.4564ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 14
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 249.6593
+
+✖ failing tests:
+
+test at tests\card.operations.test.cjs:325:1
+✖ M5 operations loading waits for configuration when HA identity arrives first (1.4564ms)
+  AssertionError [ERR_ASSERTION]: Got unwanted rejection: no operations owner without a configured scope
+  Actual message: "Cannot read properties of undefined (reading 'device_ids')"
+      at async TestContext.<anonymous> (C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\card.operations.test.cjs:330:5)
+      at async Test.run (node:internal/test_runner/test:1404:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: TypeError: Cannot read properties of undefined (reading 'device_ids')
+        at C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\custom_components\uninus_device_monitor\www\uninus-device-monitor-card.js:121:33
+        at Array.map (<anonymous>)
+        at UNiNUSDeviceMonitorCard._scopeKey (C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\custom_components\uninus_device_monitor\www\uninus-device-monitor-card.js:121:8)
+        at UNiNUSDeviceMonitorCard._operationOwner (C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\custom_components\uninus_device_monitor\www\uninus-device-monitor-card.js:384:84)
+        at UNiNUSDeviceMonitorCard._loadOperations (C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\custom_components\uninus_device_monitor\www\uninus-device-monitor-card.js:410:24)
+        at C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\card.operations.test.cjs:330:43
+        at waitForActual (node:assert:601:21)
+        at strict.doesNotReject (node:assert:758:39)
+        at TestContext.<anonymous> (C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\card.operations.test.cjs:330:18)
+        at Test.runInAsyncScope (node:async_hooks:226:14),
+    expected: undefined,
+    operator: 'doesNotReject',
+    diff: 'simple'
+  }

@@ -1,0 +1,228 @@
+{
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+  "mountWidth": 445,
+  "cardWidth": 430,
+  "kept": {
+    "sameForm": true,
+    "sameInput": true,
+    "connected": true,
+    "focus": true,
+    "beforeBad": true,
+    "afterBad": true,
+    "beforeScroll": 650,
+    "afterScroll": 650,
+    "continuedNumber": "-5",
+    "reboundClick": true
+  },
+  "unavailable": {
+    "sameForm": true,
+    "sameInput": true,
+    "value": "-5",
+    "draft": true,
+    "safeNotice": true,
+    "noInjection": true,
+    "buttons": 0
+  },
+  "idle": {
+    "button": true,
+    "form": true
+  },
+  "results": [
+    {
+      "view": "A",
+      "state": "pending",
+      "document": 0,
+      "card": 0,
+      "section": 0,
+      "form": 0,
+      "controls": 0,
+      "outside": [],
+      "actions": [
+        {
+          "width": 92,
+          "height": 44,
+          "disabled": true
+        },
+        {
+          "width": 92,
+          "height": 44,
+          "disabled": true
+        }
+      ]
+    },
+    {
+      "view": "B",
+      "state": "pending",
+      "document": 0,
+      "card": 0,
+      "section": 0,
+      "form": 0,
+      "controls": 0,
+      "outside": [],
+      "actions": [
+        {
+          "width": 92,
+          "height": 44,
+          "disabled": true
+        },
+        {
+          "width": 92,
+          "height": 44,
+          "disabled": true
+        }
+      ]
+    },
+    {
+      "view": "C",
+      "state": "pending",
+      "document": 0,
+      "card": 0,
+      "section": 0,
+      "form": 0,
+      "controls": 0,
+      "outside": [],
+      "actions": [
+        {
+          "width": 92,
+          "height": 44,
+          "disabled": true
+        },
+        {
+          "width": 92,
+          "height": 44,
+          "disabled": true
+        }
+      ]
+    },
+    {
+      "view": "A",
+      "state": "acknowledged",
+      "document": 0,
+      "card": 0,
+      "section": 0,
+      "form": 0,
+      "controls": 0,
+      "outside": [],
+      "actions": [
+        {
+          "width": 92,
+          "height": 44,
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "view": "B",
+      "state": "acknowledged",
+      "document": 0,
+      "card": 0,
+      "section": 0,
+      "form": 0,
+      "controls": 0,
+      "outside": [],
+      "actions": [
+        {
+          "width": 92,
+          "height": 44,
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "view": "C",
+      "state": "acknowledged",
+      "document": 0,
+      "card": 0,
+      "section": 0,
+      "form": 0,
+      "controls": 0,
+      "outside": [],
+      "actions": [
+        {
+          "width": 92,
+          "height": 44,
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "view": "A",
+      "state": "resolved",
+      "document": 0,
+      "card": 0,
+      "section": 0,
+      "form": 0,
+      "controls": 0,
+      "outside": [],
+      "actions": []
+    },
+    {
+      "view": "B",
+      "state": "resolved",
+      "document": 0,
+      "card": 0,
+      "section": 0,
+      "form": 0,
+      "controls": 0,
+      "outside": [],
+      "actions": []
+    },
+    {
+      "view": "C",
+      "state": "resolved",
+      "document": 0,
+      "card": 0,
+      "section": 0,
+      "form": 0,
+      "controls": 0,
+      "outside": [],
+      "actions": []
+    },
+    {
+      "view": "A",
+      "state": "error",
+      "document": 0,
+      "card": 0,
+      "section": 0,
+      "form": 0,
+      "controls": 0,
+      "outside": [],
+      "actions": []
+    },
+    {
+      "view": "B",
+      "state": "error",
+      "document": 0,
+      "card": 0,
+      "section": 0,
+      "form": 0,
+      "controls": 0,
+      "outside": [],
+      "actions": []
+    },
+    {
+      "view": "C",
+      "state": "error",
+      "document": 0,
+      "card": 0,
+      "section": 0,
+      "form": 0,
+      "controls": 0,
+      "outside": [],
+      "actions": []
+    }
+  ],
+  "emitted": [
+    {
+      "type": "call_service",
+      "domain": "uninus_device_monitor",
+      "service": "acknowledge_alert",
+      "service_data": {
+        "alert_id": "cccccccccccccccccccccccccccccccc",
+        "expected_revision": 0,
+        "request_id": "71a867625ee1857bd682f01b4ba236cd"
+      },
+      "return_response": true
+    }
+  ]
+}

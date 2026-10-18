@@ -1,0 +1,246 @@
+{
+  "repo": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\device-monitor-m4-live",
+  "head": "aa63a6aff28c239de7c7279d2c707e920034555d",
+  "branch": "feature/m5-operations-workflow",
+  "version": "0.6.0",
+  "file_sha256": {
+    ".github/workflows/ci.yml": "6cd702560b39c3f63d05be5cbcaaeec89473d3630733cc3713e3273d95936361",
+    "custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js": "ca3207b69f456ba51b467ce85e554d7bdffefc5c2d56131e98e5cb883b2b2a50",
+    "tests/card.test.cjs": "aef8ceceed53f157b46feaa7193150a2c04de752992654b7fa1f53abacb013e0",
+    "tests/card.geometry.test.cjs": "cec617edd4fd67a8fbee1b6e503b9fdcd611d59fe0096ce5f91bcb4df4597833",
+    "tests/card-harness.cjs": "c56aafe175f6619545925c3efb11d2c12fd66565089e9b6cb24f9f8b181f1d84",
+    "tests/card.operations.test.cjs": "d8c1cb7121c0dfd396e7a749989047bd024cb840e865cfff0f9b0dad86753138",
+    "tests/card-core-bridge.cjs": "f18140beb464429f5ba4b7a255a04492aa4e235a196f7d736b7b5e50dd881753",
+    "tests/card.operations.geometry.html": "367f276ad33a27294ca891e72755210ab35fc54ee3885bd2cb2960fefe7c7244",
+    "tests/ha_framework/test_card_operations_bridge.py": "1adfd0cdbbc32a1a030d15af38266dd330e7ab0d3b1b92469532e6d0b068bb0d"
+  },
+  "logs": {
+    "m5-t3-pure-final.log": [
+      "Ran 101 tests in 5.427s",
+      "OK"
+    ],
+    "m5-t3-core-2026.9.1-final.log": [
+      "Ran 36 tests in 3.742s",
+      "OK"
+    ],
+    "m5-t3-core-2026.10.2-final.log": [
+      "Ran 36 tests in 3.952s",
+      "OK"
+    ],
+    "m5-t3-node-browser-final.log": [
+      "ℹ tests 111",
+      "ℹ pass 111",
+      "ℹ fail 0",
+      "ℹ skipped 0"
+    ]
+  },
+  "native": {
+    "2026.9.1": [
+      {
+        "path": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\m5-t3-core-bridge-2026.9.1\\test_actual_button_native_wrapper_auth_actor_and_verified_store_roundtrip.json",
+        "case": "test_actual_button_native_wrapper_auth_actor_and_verified_store_roundtrip",
+        "core_version": "2026.9.1",
+        "card_mutations": 1,
+        "errors": []
+      },
+      {
+        "path": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\m5-t3-core-bridge-2026.9.1\\test_native_permission_loss_is_purged_by_actual_card_handler.json",
+        "case": "test_native_permission_loss_is_purged_by_actual_card_handler",
+        "core_version": "2026.9.1",
+        "card_mutations": 1,
+        "errors": [
+          "home_assistant_error"
+        ]
+      },
+      {
+        "path": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\m5-t3-core-bridge-2026.9.1\\test_native_replay_can_return_original_operation_with_newer_current_snapshot.json",
+        "case": "test_native_replay_can_return_original_operation_with_newer_current_snapshot",
+        "core_version": "2026.9.1",
+        "card_mutations": 1,
+        "errors": []
+      },
+      {
+        "path": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\m5-t3-core-bridge-2026.9.1\\test_native_unavailable_does_not_destroy_actual_card_rule_draft.json",
+        "case": "test_native_unavailable_does_not_destroy_actual_card_rule_draft",
+        "core_version": "2026.9.1",
+        "card_mutations": 1,
+        "errors": [
+          "service_validation_error"
+        ]
+      },
+      {
+        "path": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\m5-t3-core-bridge-2026.9.1\\test_two_actual_cards_cas_conflict_reconciles_without_write_retry_or_draft_loss.json",
+        "case": "test_two_actual_cards_cas_conflict_reconciles_without_write_retry_or_draft_loss",
+        "core_version": "2026.9.1",
+        "card_mutations": 2,
+        "errors": [
+          "service_validation_error"
+        ]
+      }
+    ],
+    "2026.10.2": [
+      {
+        "path": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\m5-t3-core-bridge-2026.10.2\\test_actual_button_native_wrapper_auth_actor_and_verified_store_roundtrip.json",
+        "case": "test_actual_button_native_wrapper_auth_actor_and_verified_store_roundtrip",
+        "core_version": "2026.10.2",
+        "card_mutations": 1,
+        "errors": []
+      },
+      {
+        "path": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\m5-t3-core-bridge-2026.10.2\\test_native_permission_loss_is_purged_by_actual_card_handler.json",
+        "case": "test_native_permission_loss_is_purged_by_actual_card_handler",
+        "core_version": "2026.10.2",
+        "card_mutations": 1,
+        "errors": [
+          "home_assistant_error"
+        ]
+      },
+      {
+        "path": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\m5-t3-core-bridge-2026.10.2\\test_native_replay_can_return_original_operation_with_newer_current_snapshot.json",
+        "case": "test_native_replay_can_return_original_operation_with_newer_current_snapshot",
+        "core_version": "2026.10.2",
+        "card_mutations": 1,
+        "errors": []
+      },
+      {
+        "path": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\m5-t3-core-bridge-2026.10.2\\test_native_unavailable_does_not_destroy_actual_card_rule_draft.json",
+        "case": "test_native_unavailable_does_not_destroy_actual_card_rule_draft",
+        "core_version": "2026.10.2",
+        "card_mutations": 1,
+        "errors": [
+          "service_validation_error"
+        ]
+      },
+      {
+        "path": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\m5-t3-core-bridge-2026.10.2\\test_two_actual_cards_cas_conflict_reconciles_without_write_retry_or_draft_loss.json",
+        "case": "test_two_actual_cards_cas_conflict_reconciles_without_write_retry_or_draft_loss",
+        "core_version": "2026.10.2",
+        "card_mutations": 2,
+        "errors": [
+          "service_validation_error"
+        ]
+      }
+    ]
+  },
+  "geometry": {
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+    "profiles": 36,
+    "widths": [
+      1920,
+      3840,
+      430
+    ],
+    "max_overflow": 0,
+    "min_action": [
+      92,
+      44
+    ],
+    "native_form_retained": true,
+    "screenshots": [
+      "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\m5-t3-synthetic-local-1920.png",
+      "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\m5-t3-synthetic-local-3840.png",
+      "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\m5-t3-synthetic-local-430.png"
+    ]
+  },
+  "vertical_tdd": [
+    {
+      "slice": 1,
+      "behavior": "actual stable-ID button/native service",
+      "red": "C:/Users/ivanl/.hermes/cache/scratch/m5-t3-01-red.log",
+      "green": "C:/Users/ivanl/.hermes/cache/scratch/m5-t3-01-green.log"
+    },
+    {
+      "slice": 2,
+      "behavior": "strict bounded operations feed",
+      "red": "C:/Users/ivanl/.hermes/cache/scratch/m5-t3-02-red.log",
+      "green": "C:/Users/ivanl/.hermes/cache/scratch/m5-t3-02-green.log"
+    },
+    {
+      "slice": 3,
+      "behavior": "durable matching native response/replay",
+      "red": "C:/Users/ivanl/.hermes/cache/scratch/m5-t3-03-red.log",
+      "green": "C:/Users/ivanl/.hermes/cache/scratch/m5-t3-03-green.log"
+    },
+    {
+      "slice": 4,
+      "behavior": "epoch ownership/unsettled gate",
+      "red": "C:/Users/ivanl/.hermes/cache/scratch/m5-t3-04-red.log",
+      "green": "C:/Users/ivanl/.hermes/cache/scratch/m5-t3-04-green.log"
+    },
+    {
+      "slice": 5,
+      "behavior": "terminal source recovery/equal revisions",
+      "red": "C:/Users/ivanl/.hermes/cache/scratch/m5-t3-05-red.log",
+      "green": "C:/Users/ivanl/.hermes/cache/scratch/m5-t3-05-green.log"
+    },
+    {
+      "slice": 6,
+      "behavior": "native errors/conflict/auth purge",
+      "red": "C:/Users/ivanl/.hermes/cache/scratch/m5-t3-06-red.log",
+      "green": "C:/Users/ivanl/.hermes/cache/scratch/m5-t3-06-green.log"
+    },
+    {
+      "slice": 7,
+      "behavior": "completion-based polling",
+      "red": "C:/Users/ivanl/.hermes/cache/scratch/m5-t3-07-red.log",
+      "green": "C:/Users/ivanl/.hermes/cache/scratch/m5-t3-07-green.log"
+    },
+    {
+      "slice": 9,
+      "behavior": "composed-tree scroll restoration",
+      "red": "C:/Users/ivanl/.hermes/cache/scratch/m5-t3-09-red.log",
+      "green": "C:/Users/ivanl/.hermes/cache/scratch/m5-t3-09-green.log"
+    },
+    {
+      "slice": 10,
+      "behavior": "invalid calendar rejection",
+      "red": "C:/Users/ivanl/.hermes/cache/scratch/m5-t3-10-red.log",
+      "green": "C:/Users/ivanl/.hermes/cache/scratch/m5-t3-10-green.log"
+    },
+    {
+      "slice": 11,
+      "behavior": "service timeout/unsettled gate",
+      "red": "C:/Users/ivanl/.hermes/cache/scratch/m5-t3-11-red.log",
+      "green": "C:/Users/ivanl/.hermes/cache/scratch/m5-t3-11-green.log"
+    },
+    {
+      "slice": 12,
+      "behavior": "configuration arrival ordering",
+      "red": "C:/Users/ivanl/.hermes/cache/scratch/m5-t3-12-red.log",
+      "green": "C:/Users/ivanl/.hermes/cache/scratch/m5-t3-12-green.log"
+    },
+    {
+      "slice": 13,
+      "behavior": "identity inventory quarantine",
+      "red": "C:/Users/ivanl/.hermes/cache/scratch/m5-t3-13-red.log",
+      "green": "C:/Users/ivanl/.hermes/cache/scratch/m5-t3-13-green.log"
+    },
+    {
+      "slice": 14,
+      "behavior": "microsecond ordering",
+      "red": "C:/Users/ivanl/.hermes/cache/scratch/m5-t3-14-red.log",
+      "green": "C:/Users/ivanl/.hermes/cache/scratch/m5-t3-14-green.log"
+    },
+    {
+      "slice": 15,
+      "behavior": "mutable identity capture",
+      "red": "C:/Users/ivanl/.hermes/cache/scratch/m5-t3-15-red.log",
+      "green": "C:/Users/ivanl/.hermes/cache/scratch/m5-t3-15-green.log"
+    },
+    {
+      "slice": 16,
+      "behavior": "strict cross-feed terminal projection",
+      "red": "C:/Users/ivanl/.hermes/cache/scratch/m5-t3-16-red.log",
+      "green": "C:/Users/ivanl/.hermes/cache/scratch/m5-t3-16-green.log"
+    },
+    {
+      "slice": 17,
+      "behavior": "operation UTC clock bound",
+      "red": "C:/Users/ivanl/.hermes/cache/scratch/m5-t3-17-red.log",
+      "green": "C:/Users/ivanl/.hermes/cache/scratch/m5-t3-17-green.log"
+    }
+  ],
+  "tdd_caveat": "08 browser first probe was a scrollbar/card-width harness setup mismatch, not a behavioral RED; corrected browser geometry and five Core bridge cases are supplementary verification. Six additional Node probes were already-green regression coverage.",
+  "scope": "Task3 candidate only. Parent-owned dirty plan preserved. No production Python/Store edits, commits, push, tags, release, live HA/browser/credentials/network/device/config access.",
+  "pending": "Parent spec review followed by independent security review; no release/deployment acceptance claimed."
+}

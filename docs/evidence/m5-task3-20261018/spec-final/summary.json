@@ -1,0 +1,95 @@
+{
+  "results": [
+    {
+      "label": "authority-probes",
+      "exit": 0,
+      "counts": [],
+      "log": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\m5-t3-spec-final\\authority-probes.log",
+      "summary": {
+        "total": 75,
+        "passed": 75,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "label": "node",
+      "exit": 0,
+      "counts": [],
+      "log": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\m5-t3-spec-final\\node.log"
+    },
+    {
+      "label": "core-2026.9.1",
+      "exit": 0,
+      "counts": [
+        "CORE_VERSION=2026.9.1\r",
+        "Ran 36 tests"
+      ],
+      "log": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\m5-t3-spec-final\\core-2026.9.1.log"
+    },
+    {
+      "label": "core-2026.10.2",
+      "exit": 0,
+      "counts": [
+        "CORE_VERSION=2026.10.2\r",
+        "Ran 36 tests"
+      ],
+      "log": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\m5-t3-spec-final\\core-2026.10.2.log"
+    },
+    {
+      "label": "initialization-chrome",
+      "exit": 0,
+      "passed": 4,
+      "rows": [
+        {
+          "order": "config",
+          "kind": "generic",
+          "reads": 1,
+          "source": "legacy",
+          "snapshot": true,
+          "legacySafe": true,
+          "epoch": 0,
+          "containsSafe": true
+        },
+        {
+          "order": "config",
+          "kind": "unsupported",
+          "reads": 1,
+          "source": "legacy",
+          "snapshot": true,
+          "legacySafe": true,
+          "epoch": 0,
+          "containsSafe": true
+        },
+        {
+          "order": "hass",
+          "kind": "generic",
+          "reads": 1,
+          "source": "legacy",
+          "snapshot": true,
+          "legacySafe": true,
+          "epoch": 1,
+          "containsSafe": true
+        },
+        {
+          "order": "hass",
+          "kind": "unsupported",
+          "reads": 1,
+          "source": "legacy",
+          "snapshot": true,
+          "legacySafe": true,
+          "epoch": 1,
+          "containsSafe": true
+        }
+      ]
+    }
+  ],
+  "hashes": {
+    "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\m5-t3-spec-authority-probes.cjs": "d1cb3ef3b5cb31fe413504a8b25d96e1cf9723dcca0fffee74a42089e1caae0e",
+    "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\m5-t3-spec-authority-probes-results.json": "39b7549269b7692c61def9837422773639c54feb475b0b4b3e99d14b15bc3ed4",
+    "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\m5-t3-spec-authority-initialization.html": "b043a61984ec11e6d01d0e316511f9db4c84e6684e05b940e346e7e4a829abef",
+    "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\m5-t3-spec-authority-initialization-chrome.json": "5089397fb138702e88b39a7618cef7b47d2f3549b458236fc327df11f54c315f",
+    "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\device-monitor-m4-live\\custom_components\\uninus_device_monitor\\www\\uninus-device-monitor-card.js": "5aea69fbca5e8bd57bc023dd3efafe2b1ed53cd87449e3d46939d442916ab6f5"
+  },
+  "originals_unchanged": true
+}

@@ -1,0 +1,25 @@
+[
+  {
+    "case": "core-2026.9.1",
+    "tests": 36,
+    "passed": true
+  },
+  {
+    "case": "core-2026.10.2",
+    "tests": 36,
+    "passed": true
+  },
+  {
+    "case": "node-browser",
+    "tests": 111,
+    "passed": true,
+    "totals": {
+      "tests": 111,
+      "pass": 111,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    }
+  }
+]

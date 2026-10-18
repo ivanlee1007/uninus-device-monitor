@@ -1,0 +1,12 @@
+✔ M5 M4 alerting denial revokes a pending acknowledgement across both admin feeds (18.912ms)
+✔ M5 M4 denial without a write blocks new writes and quarantines late reads (9.716ms)
+✔ M5 M4 generic transport errors retain operations access and existing M4 retry behavior (6.3291ms)
+✔ M5 M4 denial recovery requires an authorization transition and retains the old unsettled write gate (8.3056ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 207.0557

@@ -1,0 +1,101 @@
+{
+  "rows": [
+    {
+      "name": "public pre-config denial {\"code\":\"unauthorized\"}",
+      "status": "FAIL",
+      "error": "Error: unhandled production rejection: TypeError: Cannot read properties of undefined (reading 'entity_ids')\n    at UNiNUSDeviceMonitorCard._loadInventory (file:///C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js:883:24)\n    at UNiNUSDeviceMonitorCard._queueRefresh (file:///C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js:841:12)\n    at UNiNUSDeviceMonitorCard._denyOperations (file:///C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js:416:32)\n    at UNiNUSDeviceMonitorCard._loadAlerting (file:///C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js:265:44)\n    at check (file:///C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/tests/card.operations.initialization.cjs:6:65)\n    at runInitializationCases (file:///C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/tests/card.operations.initialization.cjs:40:7)",
+      "unhandled": [
+        "TypeError: Cannot read properties of undefined (reading 'entity_ids')\n    at UNiNUSDeviceMonitorCard._loadInventory (file:///C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js:883:24)\n    at UNiNUSDeviceMonitorCard._queueRefresh (file:///C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js:841:12)\n    at UNiNUSDeviceMonitorCard._denyOperations (file:///C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js:416:32)\n    at UNiNUSDeviceMonitorCard._loadAlerting (file:///C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js:265:44)"
+      ],
+      "calls": [
+        {
+          "type": "uninus_device_monitor/alerting",
+          "configured": false
+        },
+        {
+          "type": "uninus_device_monitor/inventory",
+          "configured": true
+        }
+      ]
+    },
+    {
+      "name": "public pre-config denial {\"code\":\"forbidden\"}",
+      "status": "FAIL",
+      "error": "Error: unhandled production rejection: TypeError: Cannot read properties of undefined (reading 'entity_ids')\n    at UNiNUSDeviceMonitorCard._loadInventory (file:///C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js:883:24)\n    at UNiNUSDeviceMonitorCard._queueRefresh (file:///C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js:841:12)\n    at UNiNUSDeviceMonitorCard._denyOperations (file:///C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js:416:32)\n    at UNiNUSDeviceMonitorCard._loadAlerting (file:///C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js:265:44)\n    at check (file:///C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/tests/card.operations.initialization.cjs:6:65)\n    at runInitializationCases (file:///C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/tests/card.operations.initialization.cjs:40:7)",
+      "unhandled": [
+        "TypeError: Cannot read properties of undefined (reading 'entity_ids')\n    at UNiNUSDeviceMonitorCard._loadInventory (file:///C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js:883:24)\n    at UNiNUSDeviceMonitorCard._queueRefresh (file:///C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js:841:12)\n    at UNiNUSDeviceMonitorCard._denyOperations (file:///C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js:416:32)\n    at UNiNUSDeviceMonitorCard._loadAlerting (file:///C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js:265:44)"
+      ],
+      "calls": [
+        {
+          "type": "uninus_device_monitor/alerting",
+          "configured": false
+        },
+        {
+          "type": "uninus_device_monitor/inventory",
+          "configured": true
+        }
+      ]
+    },
+    {
+      "name": "public pre-config denial {\"error\":{\"code\":\"forbidden\"}}",
+      "status": "FAIL",
+      "error": "Error: unhandled production rejection: TypeError: Cannot read properties of undefined (reading 'entity_ids')\n    at UNiNUSDeviceMonitorCard._loadInventory (file:///C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js:883:24)\n    at UNiNUSDeviceMonitorCard._queueRefresh (file:///C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js:841:12)\n    at UNiNUSDeviceMonitorCard._denyOperations (file:///C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js:416:32)\n    at UNiNUSDeviceMonitorCard._loadAlerting (file:///C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js:265:44)\n    at check (file:///C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/tests/card.operations.initialization.cjs:6:65)\n    at runInitializationCases (file:///C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/tests/card.operations.initialization.cjs:40:7)",
+      "unhandled": [
+        "TypeError: Cannot read properties of undefined (reading 'entity_ids')\n    at UNiNUSDeviceMonitorCard._loadInventory (file:///C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js:883:24)\n    at UNiNUSDeviceMonitorCard._queueRefresh (file:///C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js:841:12)\n    at UNiNUSDeviceMonitorCard._denyOperations (file:///C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js:416:32)\n    at UNiNUSDeviceMonitorCard._loadAlerting (file:///C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js:265:44)"
+      ],
+      "calls": [
+        {
+          "type": "uninus_device_monitor/alerting",
+          "configured": false
+        },
+        {
+          "type": "uninus_device_monitor/inventory",
+          "configured": true
+        }
+      ]
+    },
+    {
+      "name": "public pre-config denial {\"code\":\"home_assistant_error\",\"message\":\"Unauthorized\"}",
+      "status": "FAIL",
+      "error": "Error: unhandled production rejection: TypeError: Cannot read properties of undefined (reading 'entity_ids')\n    at UNiNUSDeviceMonitorCard._loadInventory (file:///C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js:883:24)\n    at UNiNUSDeviceMonitorCard._queueRefresh (file:///C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js:841:12)\n    at UNiNUSDeviceMonitorCard._denyOperations (file:///C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js:416:32)\n    at UNiNUSDeviceMonitorCard._loadAlerting (file:///C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js:265:44)\n    at check (file:///C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/tests/card.operations.initialization.cjs:6:65)\n    at runInitializationCases (file:///C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/tests/card.operations.initialization.cjs:40:7)",
+      "unhandled": [
+        "TypeError: Cannot read properties of undefined (reading 'entity_ids')\n    at UNiNUSDeviceMonitorCard._loadInventory (file:///C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js:883:24)\n    at UNiNUSDeviceMonitorCard._queueRefresh (file:///C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js:841:12)\n    at UNiNUSDeviceMonitorCard._denyOperations (file:///C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js:416:32)\n    at UNiNUSDeviceMonitorCard._loadAlerting (file:///C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js:265:44)"
+      ],
+      "calls": [
+        {
+          "type": "uninus_device_monitor/alerting",
+          "configured": false
+        },
+        {
+          "type": "uninus_device_monitor/inventory",
+          "configured": true
+        }
+      ]
+    },
+    {
+      "name": "public pre-config denial {\"error\":{\"code\":\"home_assistant_error\",\"message\":\"Unauthorized\"}}",
+      "status": "FAIL",
+      "error": "Error: unhandled production rejection: TypeError: Cannot read properties of undefined (reading 'entity_ids')\n    at UNiNUSDeviceMonitorCard._loadInventory (file:///C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js:883:24)\n    at UNiNUSDeviceMonitorCard._queueRefresh (file:///C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js:841:12)\n    at UNiNUSDeviceMonitorCard._denyOperations (file:///C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js:416:32)\n    at UNiNUSDeviceMonitorCard._loadAlerting (file:///C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js:265:44)\n    at check (file:///C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/tests/card.operations.initialization.cjs:6:65)\n    at runInitializationCases (file:///C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/tests/card.operations.initialization.cjs:40:7)",
+      "unhandled": [
+        "TypeError: Cannot read properties of undefined (reading 'entity_ids')\n    at UNiNUSDeviceMonitorCard._loadInventory (file:///C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js:883:24)\n    at UNiNUSDeviceMonitorCard._queueRefresh (file:///C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js:841:12)\n    at UNiNUSDeviceMonitorCard._denyOperations (file:///C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js:416:32)\n    at UNiNUSDeviceMonitorCard._loadAlerting (file:///C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js:265:44)"
+      ],
+      "calls": [
+        {
+          "type": "uninus_device_monitor/alerting",
+          "configured": false
+        },
+        {
+          "type": "uninus_device_monitor/inventory",
+          "configured": true
+        }
+      ]
+    }
+  ],
+  "unhandled": [
+    "TypeError: Cannot read properties of undefined (reading 'entity_ids')\n    at UNiNUSDeviceMonitorCard._loadInventory (file:///C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js:883:24)\n    at UNiNUSDeviceMonitorCard._queueRefresh (file:///C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js:841:12)\n    at UNiNUSDeviceMonitorCard._denyOperations (file:///C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js:416:32)\n    at UNiNUSDeviceMonitorCard._loadAlerting (file:///C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js:265:44)",
+    "TypeError: Cannot read properties of undefined (reading 'entity_ids')\n    at UNiNUSDeviceMonitorCard._loadInventory (file:///C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js:883:24)\n    at UNiNUSDeviceMonitorCard._queueRefresh (file:///C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js:841:12)\n    at UNiNUSDeviceMonitorCard._denyOperations (file:///C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js:416:32)\n    at UNiNUSDeviceMonitorCard._loadAlerting (file:///C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js:265:44)",
+    "TypeError: Cannot read properties of undefined (reading 'entity_ids')\n    at UNiNUSDeviceMonitorCard._loadInventory (file:///C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js:883:24)\n    at UNiNUSDeviceMonitorCard._queueRefresh (file:///C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js:841:12)\n    at UNiNUSDeviceMonitorCard._denyOperations (file:///C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js:416:32)\n    at UNiNUSDeviceMonitorCard._loadAlerting (file:///C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js:265:44)",
+    "TypeError: Cannot read properties of undefined (reading 'entity_ids')\n    at UNiNUSDeviceMonitorCard._loadInventory (file:///C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js:883:24)\n    at UNiNUSDeviceMonitorCard._queueRefresh (file:///C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js:841:12)\n    at UNiNUSDeviceMonitorCard._denyOperations (file:///C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js:416:32)\n    at UNiNUSDeviceMonitorCard._loadAlerting (file:///C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js:265:44)",
+    "TypeError: Cannot read properties of undefined (reading 'entity_ids')\n    at UNiNUSDeviceMonitorCard._loadInventory (file:///C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js:883:24)\n    at UNiNUSDeviceMonitorCard._queueRefresh (file:///C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js:841:12)\n    at UNiNUSDeviceMonitorCard._denyOperations (file:///C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js:416:32)\n    at UNiNUSDeviceMonitorCard._loadAlerting (file:///C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js:265:44)"
+  ]
+}

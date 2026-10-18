@@ -1,0 +1,30 @@
+✔ M5 actual stable-ID button emits native response-only service and installs authoritative acknowledgement (17.2636ms)
+✔ M5 operations feed validates complete bounded nested schema before copying or rendering (22.9265ms)
+✔ M5 native acknowledgement response must prove matching durable operation and current snapshot (16.1269ms)
+✔ M5 lifecycle invalidates late read and mutation owners without releasing an unsettled write gate (12.5079ms)
+✔ M5 source recovery is terminal even at equal revisions before a late acknowledgement response (2.1942ms)
+✖ M5 native errors map to safe notices, conflict reconciles reads only, permission denial purges without request storms (3.8824ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 5
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 169.1166
+
+✖ failing tests:
+
+test at tests\card.operations.test.cjs:167:1
+✖ M5 native errors map to safe notices, conflict reconciles reads only, permission denial purges without request storms (3.8824ms)
+  AssertionError [ERR_ASSERTION]: conflict
+      at TestContext.<anonymous> (C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\card.operations.test.cjs:174:14)
+      at async Test.run (node:internal/test_runner/test:1404:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '未確認持久儲存；請重讀後重試。',
+    expected: /版本衝突/,
+    operator: 'match',
+    diff: 'simple'
+  }

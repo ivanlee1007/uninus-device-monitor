@@ -1,0 +1,76 @@
+✖ ownership common context rejects every stale route after transport (35.9269ms)
+✖ ownership common context rejects every stale route after offline (7.4918ms)
+✖ ownership common context rejects every stale route after scope (5.1559ms)
+✔ ownership common context rejects every stale route after detach (4.1557ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 1
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 210.5396
+
+✖ failing tests:
+
+test at tests\card.operations.test.cjs:759:69
+✖ ownership common context rejects every stale route after transport (35.9269ms)
+  AssertionError [ERR_ASSERTION]: common transition invalidates inventory generation
+      at TestContext.<anonymous> (C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\card.operations.test.cjs:781:12)
+      at async Test.run (node:internal/test_runner/test:1404:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\card.operations.test.cjs:759:69
+✖ ownership common context rejects every stale route after offline (7.4918ms)
+  AssertionError [ERR_ASSERTION]: common transition invalidates inventory generation
+      at TestContext.<anonymous> (C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\card.operations.test.cjs:781:12)
+      at async Test.run (node:internal/test_runner/test:1404:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\card.operations.test.cjs:759:69
+✖ ownership common context rejects every stale route after scope (5.1559ms)
+  AssertionError [ERR_ASSERTION]: all privileged drafts share authority
+  + actual - expected
+  
+  + {
+  +   action_opt_in: false,
+  +   cooldown_seconds: '300',
+  +   duration_seconds: '60',
+  +   enabled: false,
+  +   entity_id: '',
+  +   id: '',
+  +   maximum: '',
+  +   message: '',
+  +   minimum: '',
+  +   name: '',
+  +   operator: 'above',
+  +   severity: 'warning',
+  +   threshold: '',
+  +   title: ''
+  + }
+  - null
+  
+      at TestContext.<anonymous> (C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\card.operations.test.cjs:782:12)
+      at async Test.run (node:internal/test_runner/test:1404:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { id: '', name: '', entity_id: '', enabled: false, operator: 'above', threshold: '', minimum: '', maximum: '', duration_seconds: '60', cooldown_seconds: '300', severity: 'warning', action_opt_in: false, message: '', title: '' },
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

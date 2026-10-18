@@ -1,0 +1,25 @@
+✖ M5 actual stable-ID button emits native response-only service and installs authoritative acknowledgement (18.8383ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 169.4242
+
+✖ failing tests:
+
+test at tests\card.operations.test.cjs:32:1
+✖ M5 actual stable-ID button emits native response-only service and installs authoritative acknowledgement (18.8383ms)
+  AssertionError [ERR_ASSERTION]: the shipped persistent-alert list needs an acknowledgement button
+      at TestContext.<anonymous> (C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\card.operations.test.cjs:36:12)
+      at async Test.run (node:internal/test_runner/test:1404:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

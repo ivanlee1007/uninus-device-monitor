@@ -1,0 +1,16 @@
+✔ M5 shared authority: M4 save_rule unauthorized revokes pending native ownership (19.1846ms)
+✔ M5 shared authority: M4 save_rule unauthorized blocks a fresh native write (3.0941ms)
+✔ M5 shared authority: M4 save_rule forbidden revokes pending native ownership (2.4625ms)
+✔ M5 shared authority: M4 save_rule forbidden blocks a fresh native write (2.0374ms)
+✔ M5 shared authority: M4 delete_rule unauthorized revokes pending native ownership (2.2919ms)
+✔ M5 shared authority: M4 delete_rule unauthorized blocks a fresh native write (1.4096ms)
+✔ M5 shared authority: M4 delete_rule forbidden revokes pending native ownership (3.8393ms)
+✔ M5 shared authority: M4 delete_rule forbidden blocks a fresh native write (1.6735ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 127.246

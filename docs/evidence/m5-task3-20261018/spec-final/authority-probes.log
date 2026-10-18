@@ -1,0 +1,317 @@
+INITIALIZATION {"first":"config","unsupported":false,"observations":[{"version":"baseline","source":"legacy","snapshot":true,"containsSafe":true},{"version":"current","source":"legacy","snapshot":true,"legacySafe":true,"epoch":0,"containsSafe":true}]}
+INITIALIZATION {"first":"config","unsupported":true,"observations":[{"version":"baseline","source":"legacy","snapshot":true,"containsSafe":true},{"version":"current","source":"legacy","snapshot":true,"legacySafe":true,"epoch":0,"containsSafe":true}]}
+INITIALIZATION {"first":"hass","unsupported":false,"observations":[{"version":"baseline","source":"legacy","snapshot":true,"containsSafe":true},{"version":"current","source":"legacy","snapshot":true,"legacySafe":true,"epoch":1,"containsSafe":true}]}
+INITIALIZATION {"first":"hass","unsupported":true,"observations":[{"version":"baseline","source":"legacy","snapshot":true,"containsSafe":true},{"version":"current","source":"legacy","snapshot":true,"legacySafe":true,"epoch":1,"containsSafe":true}]}
+DETACH_POLICY {"source":"inventory","snapshot":null,"legacySafe":false}
+{
+  "summary": {
+    "total": 75,
+    "passed": 75,
+    "failed": 0,
+    "skipped": 0
+  },
+  "results": [
+    {
+      "name": "initialization config-first generic",
+      "status": "PASS"
+    },
+    {
+      "name": "initialization config-first unsupported",
+      "status": "PASS"
+    },
+    {
+      "name": "initialization hass-first generic",
+      "status": "PASS"
+    },
+    {
+      "name": "initialization hass-first unsupported",
+      "status": "PASS"
+    },
+    {
+      "name": "role-demotion inflight replacement",
+      "status": "PASS"
+    },
+    {
+      "name": "role-demotion inflight inplace",
+      "status": "PASS"
+    },
+    {
+      "name": "role-demotion loaded replacement",
+      "status": "PASS"
+    },
+    {
+      "name": "role-demotion loaded inplace",
+      "status": "PASS"
+    },
+    {
+      "name": "post-demotion cached-state fallback freshSuccess=false",
+      "status": "PASS"
+    },
+    {
+      "name": "post-demotion cached-state fallback freshSuccess=true",
+      "status": "PASS"
+    },
+    {
+      "name": "denial inventory shape=0",
+      "status": "PASS"
+    },
+    {
+      "name": "denial inventory shape=1",
+      "status": "PASS"
+    },
+    {
+      "name": "denial inventory shape=2",
+      "status": "PASS"
+    },
+    {
+      "name": "denial inventory shape=3",
+      "status": "PASS"
+    },
+    {
+      "name": "denial inventory shape=4",
+      "status": "PASS"
+    },
+    {
+      "name": "denial alerting shape=0",
+      "status": "PASS"
+    },
+    {
+      "name": "denial alerting shape=1",
+      "status": "PASS"
+    },
+    {
+      "name": "denial alerting shape=2",
+      "status": "PASS"
+    },
+    {
+      "name": "denial alerting shape=3",
+      "status": "PASS"
+    },
+    {
+      "name": "denial alerting shape=4",
+      "status": "PASS"
+    },
+    {
+      "name": "denial operations shape=0",
+      "status": "PASS"
+    },
+    {
+      "name": "denial operations shape=1",
+      "status": "PASS"
+    },
+    {
+      "name": "denial operations shape=2",
+      "status": "PASS"
+    },
+    {
+      "name": "denial operations shape=3",
+      "status": "PASS"
+    },
+    {
+      "name": "denial operations shape=4",
+      "status": "PASS"
+    },
+    {
+      "name": "denial save_rule shape=0",
+      "status": "PASS"
+    },
+    {
+      "name": "denial save_rule shape=1",
+      "status": "PASS"
+    },
+    {
+      "name": "denial save_rule shape=2",
+      "status": "PASS"
+    },
+    {
+      "name": "denial save_rule shape=3",
+      "status": "PASS"
+    },
+    {
+      "name": "denial save_rule shape=4",
+      "status": "PASS"
+    },
+    {
+      "name": "denial delete_rule shape=0",
+      "status": "PASS"
+    },
+    {
+      "name": "denial delete_rule shape=1",
+      "status": "PASS"
+    },
+    {
+      "name": "denial delete_rule shape=2",
+      "status": "PASS"
+    },
+    {
+      "name": "denial delete_rule shape=3",
+      "status": "PASS"
+    },
+    {
+      "name": "denial delete_rule shape=4",
+      "status": "PASS"
+    },
+    {
+      "name": "denial call_service shape=0",
+      "status": "PASS"
+    },
+    {
+      "name": "denial call_service shape=1",
+      "status": "PASS"
+    },
+    {
+      "name": "denial call_service shape=2",
+      "status": "PASS"
+    },
+    {
+      "name": "denial call_service shape=3",
+      "status": "PASS"
+    },
+    {
+      "name": "denial call_service shape=4",
+      "status": "PASS"
+    },
+    {
+      "name": "non-authoritative inventory unknown_error",
+      "status": "PASS"
+    },
+    {
+      "name": "non-authoritative inventory Error",
+      "status": "PASS"
+    },
+    {
+      "name": "non-authoritative inventory validation_error",
+      "status": "PASS"
+    },
+    {
+      "name": "non-authoritative inventory storage_unavailable",
+      "status": "PASS"
+    },
+    {
+      "name": "non-authoritative inventory home_assistant_error",
+      "status": "PASS"
+    },
+    {
+      "name": "non-authoritative alerting unknown_error",
+      "status": "PASS"
+    },
+    {
+      "name": "non-authoritative alerting Error",
+      "status": "PASS"
+    },
+    {
+      "name": "non-authoritative alerting validation_error",
+      "status": "PASS"
+    },
+    {
+      "name": "non-authoritative alerting storage_unavailable",
+      "status": "PASS"
+    },
+    {
+      "name": "non-authoritative alerting home_assistant_error",
+      "status": "PASS"
+    },
+    {
+      "name": "non-authoritative operations unknown_error",
+      "status": "PASS"
+    },
+    {
+      "name": "non-authoritative operations Error",
+      "status": "PASS"
+    },
+    {
+      "name": "non-authoritative operations validation_error",
+      "status": "PASS"
+    },
+    {
+      "name": "non-authoritative operations storage_unavailable",
+      "status": "PASS"
+    },
+    {
+      "name": "non-authoritative operations home_assistant_error",
+      "status": "PASS"
+    },
+    {
+      "name": "non-authoritative save_rule unknown_error",
+      "status": "PASS"
+    },
+    {
+      "name": "non-authoritative save_rule Error",
+      "status": "PASS"
+    },
+    {
+      "name": "non-authoritative save_rule validation_error",
+      "status": "PASS"
+    },
+    {
+      "name": "non-authoritative save_rule storage_unavailable",
+      "status": "PASS"
+    },
+    {
+      "name": "non-authoritative save_rule home_assistant_error",
+      "status": "PASS"
+    },
+    {
+      "name": "non-authoritative delete_rule unknown_error",
+      "status": "PASS"
+    },
+    {
+      "name": "non-authoritative delete_rule Error",
+      "status": "PASS"
+    },
+    {
+      "name": "non-authoritative delete_rule validation_error",
+      "status": "PASS"
+    },
+    {
+      "name": "non-authoritative delete_rule storage_unavailable",
+      "status": "PASS"
+    },
+    {
+      "name": "non-authoritative delete_rule home_assistant_error",
+      "status": "PASS"
+    },
+    {
+      "name": "non-authoritative call_service unknown_error",
+      "status": "PASS"
+    },
+    {
+      "name": "non-authoritative call_service Error",
+      "status": "PASS"
+    },
+    {
+      "name": "non-authoritative call_service validation_error",
+      "status": "PASS"
+    },
+    {
+      "name": "non-authoritative call_service storage_unavailable",
+      "status": "PASS"
+    },
+    {
+      "name": "non-authoritative call_service home_assistant_error",
+      "status": "PASS"
+    },
+    {
+      "name": "lifecycle quarantines legacy scope",
+      "status": "PASS"
+    },
+    {
+      "name": "lifecycle quarantines legacy transport",
+      "status": "PASS"
+    },
+    {
+      "name": "lifecycle quarantines legacy disconnect",
+      "status": "PASS"
+    },
+    {
+      "name": "lifecycle quarantines legacy detach",
+      "status": "PASS"
+    },
+    {
+      "name": "ordinary legacy detach reattach safety policy measured",
+      "status": "PASS"
+    }
+  ]
+}
+
+EXIT_CODE=0

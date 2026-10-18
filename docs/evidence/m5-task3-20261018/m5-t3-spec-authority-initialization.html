@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><title>Synthetic local authority initialization review</title><script src="file:///C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js"></script><body><script>
+(async()=>{
+ const results=[];
+ for(const order of ['config','hass']) for(const kind of ['generic','unsupported']){
+  const card=document.createElement('uninus-device-monitor-card');let reads=0;
+  const hass={user:{id:'a'.repeat(32),is_admin:false},connection:{connected:true},states:{'sensor.safe':{entity_id:'sensor.safe',state:'12',attributes:{friendly_name:'SAFE-LEGACY-ENTITY'}}},callWS(){reads++;return Promise.reject(kind==='generic'?new Error('offline'):{code:'unknown_command'});}};
+  if(order==='hass'){card.hass=hass;card.setConfig({entity_ids:['sensor.safe']});}else{card.setConfig({entity_ids:['sensor.safe']});card.hass=hass;}
+  document.body.appendChild(card);await new Promise(r=>setTimeout(r,10));
+  results.push({order,kind,reads,source:card._source,snapshot:!!card._snapshot,legacySafe:card._legacyAuthoritySafe,epoch:card._authorityEpoch,containsSafe:card.shadowRoot.textContent.includes('SAFE-LEGACY-ENTITY')});card.remove();
+ }
+ document.body.setAttribute('data-review',btoa(JSON.stringify(results)));
+})().catch(e=>document.body.setAttribute('data-failure',e.message));
+</script>

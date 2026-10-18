@@ -4,7 +4,7 @@ Home Assistant 裝置監控中心的單一儲存庫，封裝 custom integration 
 
 > **已驗收基準：M0–M4，main 0.5.0；尚未正式 HACS 發行。** Card 的即時 A/B/C inventory 與持久數值告警分開呈現。M4 提供管理員規則、持續判定、儲存與通知安全子集；確認／靜音／人工解除／稽核屬 [M5](docs/M5_CONTRACT.md)，目前於開發分支實作中，尚未完成或部署。M6 安裝／升級／回滾與正式發行仍待完成。具體證據見 [M4 實機驗收](docs/M4_LIVE_20261018.md)。
 
-> **本分支是 M5 開發候選 0.6.0，不是已驗收部署版。** 本機新增原生確認服務、可信真人 actor 與稽核的後端切片；Card 目前只更新版本標記，尚無 M5 確認介面。靜音／恢復／歷史與完整實機驗收仍未完成，請勿部署至正式站。見 [Task 2 驗證](docs/M5_TASK2_VERIFICATION.md)。
+> **本分支是 M5 開發候選 0.6.0，不是已驗收部署版。** 確認／可信真人 actor 與稽核後端、原生 Card 確認及真 Core wire bridge 已完成本機工程切片與兩階段獨立審查；包含共用授權 ownership、降權／晚到回應隔離及初始化安全。靜音／恢復／完整歷史與整體實機驗收仍未完成，請勿部署至正式站。見 [Task 3 驗證](docs/M5_TASK3_VERIFICATION.md)。
 
 ## 目前可用內容
 
@@ -132,7 +132,7 @@ const snapshot = await hass.callWS({
 - 重啟保留告警與通知冷卻資訊；待觸發持續時間重新計算，未完成的通知標記 interrupted，不自動重送。
 - 儲存失敗時停止判定／通知並明示 unavailable，不宣稱「無告警」。損毀／未知格式須操作人員檢查與修復；程式不自動刪除 `.corrupt.*` 證據。
 - 管理員 Card 每 30 秒讀取持久告警 snapshot，並於規則寫入後顯示權威結果；即時 inventory 的刷新與它分開。
-- 本版僅提供 active／resolved 留存；確認、人工解除、靜音與稽核屬 M5。
+- M4 0.5.0 基準僅提供 active／resolved 留存；確認、人工解除、靜音與稽核屬 M5，本分支進度見開頭與 Task 3 驗證。
 
 完整欄位、權限、安全與失敗語意見 [M4_CONTRACT](docs/M4_CONTRACT.md)。健康矩陣的 healthy 仍主要代表資料可用性，不等於數值條件安全。
 

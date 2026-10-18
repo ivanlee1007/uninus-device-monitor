@@ -1,0 +1,57 @@
+✔ M5 actual stable-ID button emits native response-only service and installs authoritative acknowledgement (18.1077ms)
+✖ M5 operations feed validates complete bounded nested schema before copying or rendering (3.6709ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 124.1834
+
+✖ failing tests:
+
+test at tests\card.operations.test.cjs:50:1
+✖ M5 operations feed validates complete bounded nested schema before copying or rendering (3.6709ms)
+  AssertionError [ERR_ASSERTION]: rejected s => { s.extra = {}; }
+  + actual - expected
+  
+  + {
+  +   alerts: [
+  +     {
+  +       acknowledgement: null,
+  +       action_status: 'none',
+  +       condition_status: 'active',
+  +       entity_id: 'sensor.temperature',
+  +       id: 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
+  +       name: 'Temperature',
+  +       opened_at: '2026-10-18T00:00:00+00:00',
+  +       reason: 'condition_met',
+  +       resolved_at: null,
+  +       rule_id: 'temperature',
+  +       severity: 'critical',
+  +       status: 'active',
+  +       updated_at: '2026-10-18T00:00:00+00:00',
+  +       value: 36
+  +     }
+  +   ],
+  +   audit: [],
+  +   available: true,
+  +   error: null,
+  +   extra: {},
+  +   revision: 0,
+  +   schema_version: 1,
+  +   source_revision: 0
+  + }
+  - null
+  
+      at TestContext.<anonymous> (C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\card.operations.test.cjs:66:14)
+      at async Test.run (node:internal/test_runner/test:1404:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { schema_version: 1, revision: 0, source_revision: 0, available: true, error: null, alerts: [ [Object] ], audit: [], extra: {} },
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

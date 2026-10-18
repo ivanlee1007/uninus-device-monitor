@@ -1,3 +1,5 @@
+# Preserve the exact shipped JS bytes approved by independent SPEC and quality review.
+custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js -text whitespace=cr-at-eol
 # Preserve original terminal evidence; do not rewrite its CRLF or trailing spaces.
 # This exception is limited to archived M5 Task1 logs, not production or tests.
 docs/evidence/m5-task1-20261018/*.log -text whitespace=-blank-at-eol,cr-at-eol
@@ -5,3 +7,8 @@ docs/evidence/m5-task1-20261018/*.log -text whitespace=-blank-at-eol,cr-at-eol
 docs/evidence/m5-task2-20261018/*.log -text whitespace=-blank-at-eol,cr-at-eol
 # SDK inspection stdout has an original final blank line; preserve it verbatim.
 docs/evidence/m5-task2-20261018/m5-t2-sdk-inspection.log -text whitespace=-blank-at-eol,-blank-at-eof,cr-at-eol
+
+# Preserve exact Task3 evidence bytes (including hashed JSON/HTML references).
+docs/evidence/m5-task3-20261018/** -text whitespace=cr-at-eol
+# Only archived raw terminal logs allow their original trailing spaces/blank EOF.
+docs/evidence/m5-task3-20261018/**/*.log whitespace=-blank-at-eol,-blank-at-eof,cr-at-eol

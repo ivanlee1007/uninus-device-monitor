@@ -1,0 +1,25 @@
+✔ M5 actual stable-ID button emits native response-only service and installs authoritative acknowledgement (18.5381ms)
+✔ M5 operations feed validates complete bounded nested schema before copying or rendering (26.0639ms)
+✔ M5 native acknowledgement response must prove matching durable operation and current snapshot (19.104ms)
+✔ M5 lifecycle invalidates late read and mutation owners without releasing an unsettled write gate (13.1493ms)
+✔ M5 source recovery is terminal even at equal revisions before a late acknowledgement response (2.4298ms)
+✔ M5 native errors map to safe notices, conflict reconciles reads only, permission denial purges without request storms (13.9489ms)
+✔ M5 read polling is completion-based, coalesced, read-only, and stops on disconnect (5.2516ms)
+✔ M5 operations refresh restores scroll through assigned slots and document scrolling element (1.7711ms)
+✔ M5 rejects calendar-normalized timestamps instead of accepting invalid UTC dates (1.5149ms)
+✔ M5 acknowledgement timeout and read reconciliation never release an unresolved native write (2.2288ms)
+✔ M5 HTTP-compatible crypto without randomUUID works and missing randomness never dispatches (5.0579ms)
+✔ M5 exact 500 audit window accepts old original acknowledgement and source-evicted incidents (18.7951ms)
+✔ M5 exact 500 source alerts are bounded, literal-escaped and independently actionable (31.1636ms)
+✔ M5 repeated clicks are suppressed while a genuine native write is pending (2.4416ms)
+✔ M5 operations loading waits for configuration when HA identity arrives first (2.2953ms)
+✔ M5 user replacement invalidates permission-filtered inventory and its late response (2.4482ms)
+✔ M5 audit timestamp ordering preserves microseconds rather than truncating to JavaScript milliseconds (1.4077ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 267.2693

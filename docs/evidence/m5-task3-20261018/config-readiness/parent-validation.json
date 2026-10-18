@@ -1,0 +1,45 @@
+{
+  "results": [
+    {
+      "case": "node",
+      "exit_code": 0,
+      "totals": {
+        "tests": 163,
+        "pass": 163,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "case": "pure",
+      "exit_code": 0,
+      "tests": 101
+    },
+    {
+      "case": "core-2026.9.1",
+      "exit_code": 0,
+      "tests": 36
+    },
+    {
+      "case": "core-2026.10.2",
+      "exit_code": 0,
+      "tests": 36
+    },
+    {
+      "case": "ruff",
+      "exit_code": 0
+    },
+    {
+      "case": "syntax",
+      "exit_code": 0
+    },
+    {
+      "case": "diff",
+      "exit_code": 0
+    }
+  ],
+  "card_sha256": "67a8b39eb56217d3d346a5d36bf7ed0f2de987c138dba81d8f39555caba997f1",
+  "status": "independent SPEC pending"
+}

@@ -1,0 +1,72 @@
+✔ M5 actual stable-ID button emits native response-only service and installs authoritative acknowledgement (16.1031ms)
+✔ M5 operations feed validates complete bounded nested schema before copying or rendering (24.4391ms)
+✖ M5 native acknowledgement response must prove matching durable operation and current snapshot (3.806ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 2
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 142.5738
+
+✖ failing tests:
+
+test at tests\card.operations.test.cjs:82:1
+✖ M5 native acknowledgement response must prove matching durable operation and current snapshot (3.806ms)
+  AssertionError [ERR_ASSERTION]: reject r => { r.response.operation.alert_id = "c".repeat(32); }
+  + actual - expected
+  
+  + {
+  +   alerts: [
+  +     {
+  +       acknowledgement: {
+  +         acknowledged_at: '2026-10-18T00:00:00+00:00',
+  +         actor_user_id: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+  +         request_id: '12ec732c5952c294e2ff8d27d265c078'
+  +       },
+  +       action_status: 'none',
+  +       condition_status: 'active',
+  +       entity_id: 'sensor.temperature',
+  +       id: 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
+  +       name: 'Temperature',
+  +       opened_at: '2026-10-18T00:00:00+00:00',
+  +       reason: 'condition_met',
+  +       resolved_at: null,
+  +       rule_id: 'temperature',
+  +       severity: 'critical',
+  +       status: 'acknowledged',
+  +       updated_at: '2026-10-18T00:00:00+00:00',
+  +       value: 36
+  +     }
+  +   ],
+  +   audit: [
+  +     {
+  +       action: 'acknowledge',
+  +       actor_user_id: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+  +       alert_id: 'cccccccccccccccccccccccccccccccc',
+  +       expected_revision: 0,
+  +       occurred_at: '2026-10-18T00:00:00+00:00',
+  +       outcome: 'acknowledged',
+  +       request_id: '12ec732c5952c294e2ff8d27d265c078',
+  +       revision: 1
+  +     }
+  +   ],
+  +   available: true,
+  +   error: null,
+  +   revision: 1,
+  +   schema_version: 1,
+  +   source_revision: 0
+  + }
+  - null
+  
+      at TestContext.<anonymous> (C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\card.operations.test.cjs:98:14)
+      at async Test.run (node:internal/test_runner/test:1404:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { schema_version: 1, revision: 1, source_revision: 0, available: true, error: null, alerts: [ [Object] ], audit: [ [Object] ] },
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

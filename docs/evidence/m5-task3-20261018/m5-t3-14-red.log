@@ -1,0 +1,96 @@
+✔ M5 actual stable-ID button emits native response-only service and installs authoritative acknowledgement (17.7514ms)
+✔ M5 operations feed validates complete bounded nested schema before copying or rendering (20.9226ms)
+✔ M5 native acknowledgement response must prove matching durable operation and current snapshot (16.3407ms)
+✔ M5 lifecycle invalidates late read and mutation owners without releasing an unsettled write gate (11.917ms)
+✔ M5 source recovery is terminal even at equal revisions before a late acknowledgement response (2.0571ms)
+✔ M5 native errors map to safe notices, conflict reconciles reads only, permission denial purges without request storms (12.2014ms)
+✔ M5 read polling is completion-based, coalesced, read-only, and stops on disconnect (5.0212ms)
+✔ M5 operations refresh restores scroll through assigned slots and document scrolling element (1.5829ms)
+✔ M5 rejects calendar-normalized timestamps instead of accepting invalid UTC dates (1.7937ms)
+✔ M5 acknowledgement timeout and read reconciliation never release an unresolved native write (3.1041ms)
+✔ M5 HTTP-compatible crypto without randomUUID works and missing randomness never dispatches (2.9591ms)
+✔ M5 exact 500 audit window accepts old original acknowledgement and source-evicted incidents (16.1054ms)
+✔ M5 exact 500 source alerts are bounded, literal-escaped and independently actionable (26.5827ms)
+✔ M5 repeated clicks are suppressed while a genuine native write is pending (4.0269ms)
+✔ M5 operations loading waits for configuration when HA identity arrives first (2.1978ms)
+✔ M5 user replacement invalidates permission-filtered inventory and its late response (2.5758ms)
+✖ M5 audit timestamp ordering preserves microseconds rather than truncating to JavaScript milliseconds (3.0614ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 16
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 240.0805
+
+✖ failing tests:
+
+test at tests\card.operations.test.cjs:356:1
+✖ M5 audit timestamp ordering preserves microseconds rather than truncating to JavaScript milliseconds (3.0614ms)
+  AssertionError [ERR_ASSERTION]: regressing microsecond audit clock must fail closed
+  + actual - expected
+  
+  + {
+  +   alerts: [
+  +     {
+  +       acknowledgement: {
+  +         acknowledged_at: '2026-10-18T00:00:00.000002+00:00',
+  +         actor_user_id: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+  +         request_id: 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee'
+  +       },
+  +       action_status: 'none',
+  +       condition_status: 'active',
+  +       entity_id: 'sensor.temperature',
+  +       id: 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
+  +       name: 'Temperature',
+  +       opened_at: '2026-10-18T00:00:00+00:00',
+  +       reason: 'condition_met',
+  +       resolved_at: null,
+  +       rule_id: 'temperature',
+  +       severity: 'critical',
+  +       status: 'acknowledged',
+  +       updated_at: '2026-10-18T00:00:00+00:00',
+  +       value: 36
+  +     }
+  +   ],
+  +   audit: [
+  +     {
+  +       action: 'acknowledge',
+  +       actor_user_id: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+  +       alert_id: 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
+  +       expected_revision: 0,
+  +       occurred_at: '2026-10-18T00:00:00.000002+00:00',
+  +       outcome: 'acknowledged',
+  +       request_id: 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee',
+  +       revision: 1
+  +     },
+  +     {
+  +       action: 'acknowledge',
+  +       actor_user_id: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+  +       alert_id: 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
+  +       expected_revision: 1,
+  +       occurred_at: '2026-10-18T00:00:00.000001+00:00',
+  +       outcome: 'already_acknowledged',
+  +       request_id: 'ffffffffffffffffffffffffffffffff',
+  +       revision: 2
+  +     }
+  +   ],
+  +   available: true,
+  +   error: null,
+  +   revision: 2,
+  +   schema_version: 1,
+  +   source_revision: 0
+  + }
+  - null
+  
+      at TestContext.<anonymous> (C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\card.operations.test.cjs:364:16)
+      at async Test.run (node:internal/test_runner/test:1404:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { schema_version: 1, revision: 2, source_revision: 0, available: true, error: null, alerts: [ [Object] ], audit: [ [Object], [Object] ] },
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

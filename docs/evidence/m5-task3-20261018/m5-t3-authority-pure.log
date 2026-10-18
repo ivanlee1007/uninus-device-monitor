@@ -1,0 +1,5 @@
+Executing <Task pending name='Task-111' coro=<RuntimeBoundaryTests.test_default_store_path_roundtrip_and_notification_adapter() running at C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_alerting_ha.py:423> wait_for=<Future pending cb=[shield.<locals>._outer_done_callback() at C:\Users\ivanl\.hermes\tools\python-3.14.7+20260901-win32-x64\Lib\asyncio\tasks.py:994, Task.task_wakeup()] created at C:\Users\ivanl\.hermes\tools\python-3.14.7+20260901-win32-x64\Lib\asyncio\base_events.py:460> cb=[_run_until_complete_cb() at C:\Users\ivanl\.hermes\tools\python-3.14.7+20260901-win32-x64\Lib\asyncio\base_events.py:181] created at C:\Users\ivanl\.hermes\tools\python-3.14.7+20260901-win32-x64\Lib\asyncio\runners.py:110> took 0.132 seconds
+----------------------------------------------------------------------
+Ran 101 tests in 5.177s
+
+OK

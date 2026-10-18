@@ -1,0 +1,34 @@
+[
+  {
+    "order": "hass-first",
+    "failure": "transport",
+    "source": "legacy",
+    "safe": true,
+    "visible": true,
+    "reads": 1
+  },
+  {
+    "order": "hass-first",
+    "failure": "unknown_command",
+    "source": "legacy",
+    "safe": true,
+    "visible": true,
+    "reads": 1
+  },
+  {
+    "order": "config-first",
+    "failure": "transport",
+    "source": "legacy",
+    "safe": true,
+    "visible": true,
+    "reads": 1
+  },
+  {
+    "order": "config-first",
+    "failure": "unknown_command",
+    "source": "legacy",
+    "safe": true,
+    "visible": true,
+    "reads": 1
+  }
+]

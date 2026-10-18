@@ -64,6 +64,37 @@ function measure(browser, width, height) {
 
 const browser = findBrowser();
 
+test("M5 synthetic-local shipped Card operations geometry and retained native form", {
+  skip: browser || process.env.REQUIRE_BROWSER === "1" ? false : "Chrome/Chromium unavailable",
+}, () => {
+  assert.ok(browser, "a browser is required when REQUIRE_BROWSER=1");
+  const scratch = process.env.TMPDIR || os.tmpdir();
+  for (const width of [1920, 3840, 430]) {
+    const profile = fs.mkdtempSync(path.join(scratch, "m5-operations-chrome-"));
+    const url = pathToFileURL(path.resolve(__dirname, "card.operations.geometry.html"));
+    url.searchParams.set("cardWidth", String(width));
+    const screenshot = path.join(scratch, `m5-t3-synthetic-local-${width}.png`);
+    try {
+      const run = spawnSync(browser, ["--headless", "--disable-gpu", "--no-sandbox", "--allow-file-access-from-files", `--user-data-dir=${profile}`, `--window-size=${Math.max(500, width + 32)},1100`, "--virtual-time-budget=4000", "--timeout=8000", `--screenshot=${screenshot}`, "--dump-dom", url.href], { encoding: "utf8", maxBuffer: 10 * 1024 * 1024, timeout: 30000 });
+      assert.equal(run.status, 0, run.stderr);
+      const encoded = run.stdout.match(/data-operations="([A-Za-z0-9+/=]+)"/)?.[1];
+      assert.ok(encoded, `operations harness did not finish: ${run.stdout.match(/data-failure="[^"]*"/)?.[0] || run.stdout.slice(-3000)}`);
+      const measured = JSON.parse(Buffer.from(encoded, "base64").toString("utf8"));
+      fs.writeFileSync(path.join(scratch, `m5-t3-synthetic-local-${width}.json`), JSON.stringify(measured, null, 2));
+      assert.equal(measured.cardWidth, width); assert.ok(measured.mountWidth >= width && measured.mountWidth <= width + 20);
+      assert.deepEqual(measured.kept, { sameForm: true, sameInput: true, connected: true, focus: true, beforeBad: true, afterBad: true, beforeScroll: measured.kept.beforeScroll, afterScroll: measured.kept.beforeScroll, continuedNumber: "-5", reboundClick: true }, `${width}px ops refresh detached native input or lost composed-tree scroll`);
+      assert.ok(measured.kept.beforeScroll > 0, "scroll probe must actually scroll");
+      assert.deepEqual(measured.unavailable, { sameForm: true, sameInput: true, value: "-5", draft: true, safeNotice: true, noInjection: true, buttons: 0 });
+      assert.deepEqual(measured.idle, { button: true, form: true });
+      assert.equal(measured.results.length, 12);
+      for (const row of measured.results) {
+        assert.deepEqual({ document: row.document, card: row.card, section: row.section, form: row.form, controls: row.controls, outside: row.outside }, { document: 0, card: 0, section: 0, form: 0, controls: 0, outside: [] }, `${width}px ${row.view}/${row.state}`);
+        for (const action of row.actions) { assert.ok(action.width >= 44 && action.height >= 44); assert.equal(action.disabled, row.state === "pending"); }
+      }
+    } finally { fs.rmSync(profile, { recursive: true, force: true }); }
+  }
+});
+
 test("required browser mode fails when the configured browser is unavailable", {
   skip: process.env.GEOMETRY_PROBE_CHILD === "1",
 }, () => {

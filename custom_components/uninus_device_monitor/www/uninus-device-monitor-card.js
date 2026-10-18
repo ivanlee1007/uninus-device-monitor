@@ -20,6 +20,10 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
+    this._authority = null;
+    this._authorityEpoch = 0;
+    this._legacyAuthoritySafe = true;
+    this._detached = false;
     this._snapshot = null;
     this._loading = false;
     this._error = null;
@@ -36,6 +40,19 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
     this._originatingDeviceButton = null;
     this._detailNotice = null;
     this._suppressedDialogCloses = new WeakSet();
+    this._operationsSnapshot = null;
+    this._operationsError = null;
+    this._deniedIdentity = null;
+    this._inventoryDenied = false;
+    this._permissionNotice = null;
+    this._operationsPending = null;
+    this._operationsFlight = null;
+    this._operationsEpoch = 0;
+    this._operationsResolved = new Map();
+    this._operationsRevisionFloor = 0;
+    this._operationsSourceFloor = 0;
+    this._operationsRead = null;
+    this._operationsTimer = null;
     this._alertConnected = false;
     this._alertSnapshot = null;
     this._alertError = null;
@@ -67,7 +84,7 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
       if (!Array.isArray(value) || value.some((item) => typeof item !== "string")) {
         throw new Error(`${field} must be an array of IDs`);
       }
-      normalized[field] = [...value];
+      normalized[field] = [...new Set(value)].sort();
     }
     const viewKey = String(config.default_view ?? "A").trim().toUpperCase();
     const defaultView = VIEW_ALIASES[viewKey];
@@ -89,17 +106,16 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
       allow_view_switch: config.allow_view_switch !== false,
       refresh_debounce: refreshDebounce,
     };
-    if (previousScope !== null && previousScope !== this._scopeKey(this._config)) {
-      this._dismissDeviceDetail("Selected device is no longer available.");
-      this._snapshot = null;
-      this._source = "inventory";
-      this._error = null;
+    if (this._authority && this._authority.scope !== this._scopeKey(this._config)) {
+      this._replaceAuthority(this._captureAuthority());
+      this._syncAlertAccess();
     }
     this._storageKey = `uninus-device-monitor:view:${String(config.storage_key ?? "default")}`;
     const saved = this._config.allow_view_switch ? this._readSavedView() : null;
     this._view = saved ?? defaultView;
     this._render();
-    if (this._hass) this._queueRefresh(true);
+    if (this._hass && (previousScope === null || previousScope !== this._scopeKey(this._config))) this._queueRefresh(true);
+    if (this._canOperate() && !this._operationsSnapshot && !this._operationsRead && !this._operationsTimer) this._loadOperations();
   }
 
   _scopeKey(config) {
@@ -107,18 +123,65 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
       .map((field) => [...config[field]].sort()));
   }
 
+  _captureAuthority() {
+    return { user: this._hass?.user?.id, admin: this._hass?.user?.is_admin === true,
+      transport: this._hass?.connection, connected: this._hass?.connected !== false && this._hass?.connection?.connected !== false,
+      scope: this._config ? this._scopeKey(this._config) : null };
+  }
+
+  _invalidateAuthority({ revokeLegacy = true } = {}) {
+    // A fresh inventory cannot prove cached hass.states permission-safe.
+    if (revokeLegacy) this._legacyAuthoritySafe = false;
+    this._authorityEpoch += 1;
+    clearTimeout(this._refreshTimer);
+    this._refreshTimer = null;
+    this._refreshNeeded = false;
+    this._generation += 1;
+    this._activeGeneration = null;
+    this._snapshot = null;
+    this._loading = false;
+    this._source = "inventory";
+    this._error = null;
+    this._dismissDeviceDetail("Selected device is no longer available.");
+    this._clearAlerting();
+    this._render(true);
+  }
+
+  _replaceAuthority(next) {
+    // Binding the first scope orders readers, but is neither revocation nor fresh
+    // permission proof. Compare captured primitives to catch in-place mutations.
+    const initialScopeBinding = this._authority?.scope === null && next.scope !== null
+      && Object.keys(next).every(key => key === "scope" || this._authority[key] === next[key]);
+    if (!initialScopeBinding) {
+      this._deniedIdentity = null;
+      this._inventoryDenied = false;
+      this._permissionNotice = null;
+    }
+    this._invalidateAuthority({ revokeLegacy: !initialScopeBinding });
+    this._authority = next;
+  }
+
+  _ownsAuthority(epoch) {
+    return epoch === this._authorityEpoch && !this._detached && this._authority?.connected !== false;
+  }
+
   set hass(hass) {
     const first = !this._hass;
     const statesChanged = this._hass?.states !== hass?.states;
     this._hass = hass;
+    const next = this._captureAuthority();
+    const changed = this._authority && Object.keys(next).some(key => this._authority[key] !== next[key]);
+    if (changed) this._replaceAuthority(next);
+    else this._authority = next;
     this._syncAlertAccess();
     if (!this._config) return;
-    if (first) this._queueRefresh(true);
+    if (first || changed) this._queueRefresh(true);
     else if (statesChanged) this._queueRefresh(false);
-    else if (!this._snapshot && !this._loading) this._queueRefresh(true);
+
   }
 
   connectedCallback() {
+    this._detached = false;
     this._alertConnected = true;
     this._syncAlertAccess();
     if (typeof ResizeObserver === "function" && !this._resizeObserver) {
@@ -138,14 +201,9 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
 
   disconnectedCallback() {
     this._alertConnected = false;
-    this._clearAlerting();
-    this._render();
-    this._dismissDeviceDetail();
-    if (this._refreshTimer !== null || this._activeGeneration !== null) this._refreshNeeded = true;
-    clearTimeout(this._refreshTimer);
-    this._refreshTimer = null;
-    this._generation += 1;
-    this._activeGeneration = null;
+    this._detached = true;
+    this._invalidateAuthority();
+    this._refreshNeeded = true;
     this._resizeObserver?.disconnect();
     this._resizeObserver = null;
   }
@@ -165,11 +223,12 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
   }
 
   _canAlert() {
-    return this._alertConnected && this._hass?.user?.is_admin === true
+    return this._ownsAuthority(this._authorityEpoch) && this._alertConnected && this._authority?.admin === true && this._hass.user.id !== this._deniedIdentity
       && this._hass.connected !== false && this._hass.connection?.connected !== false;
   }
 
   _clearAlerting() {
+    this._clearOperations();
     clearTimeout(this._alertTimer);
     this._alertTimer = null;
     this._alertSequence += 1;
@@ -186,29 +245,328 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
     this._clearAlerting();
     this._adminIdentity = identity;
     this._render();
-    if (identity !== null) this._loadAlerting();
+    if (identity !== null) { this._loadAlerting(); this._loadOperations(); }
   }
 
   async _loadAlerting() {
     if (!this._canAlert() || this._alertWriting) return;
     clearTimeout(this._alertTimer);
     this._alertTimer = null;
+    const epoch = this._authorityEpoch;
     const sequence = ++this._alertSequence;
     try {
       const snapshot = await this._hass.callWS({ type: "uninus_device_monitor/alerting" });
-      if (sequence !== this._alertSequence || !this._canAlert()) return;
+      if (sequence !== this._alertSequence || !this._ownsAuthority(epoch) || !this._canAlert()) return;
       this._acceptAlertSnapshot(snapshot);
       this._alertError = null;
-    } catch (_error) {
-      if (sequence !== this._alertSequence || !this._canAlert()) return;
+    } catch (error) {
+      if (sequence !== this._alertSequence || !this._ownsAuthority(epoch) || !this._canAlert()) return;
+      const mapped = this._operationError(error);
+      if (mapped.kind === "denied") { this._denyOperations(mapped.message); return; }
       this._alertSnapshot = null;
       this._resetRuleEditor();
       this._alertError = "告警資料無法使用，請重試。";
     } finally {
-      if (sequence === this._alertSequence && this._canAlert()) {
+      if (sequence === this._alertSequence && this._ownsAuthority(epoch) && this._canAlert()) {
         this._render(true);
         this._scheduleAlertPoll();
       }
+    }
+  }
+
+  _validateOperations(snapshot) {
+    const require = condition => { if (!condition) throw new Error("Invalid operations snapshot"); };
+    const exact = (value, keys) => value !== null && typeof value === "object" && !Array.isArray(value)
+      && Object.keys(value).length === keys.length && keys.every(key => Object.hasOwn(value, key));
+    const id = value => typeof value === "string" && /^[a-f0-9]{32}$/.test(value);
+    const revision = value => Number.isSafeInteger(value) && value >= 0 && value <= 2 ** 53 - 2;
+    const text = (value, max) => typeof value === "string" && value.trim().length > 0
+      && Array.from(value).length <= max && !/[\u0000-\u001f]/.test(value)
+      && !["{{", "{%", "://"].some(token => value.includes(token));
+    const utc = value => typeof value === "string" && value.length <= 40
+      && /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|\+00:00)$/.test(value)
+      && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 19) === value.slice(0, 19).replace(" ", "T")
+      && Date.parse(value) >= 0 && Date.parse(value) <= 253402300799999;
+    // Preserve Python datetime microsecond ordering; Date.parse truncates it.
+    const time = value => value.slice(0, 19).replace(" ", "T") + "." + (value.match(/\.(\d+)/)?.[1] ?? "").padEnd(6, "0");
+    const operationUTC = value => utc(value) && Date.parse(value.slice(0, 19).replace(" ", "T") + "Z") / 1000
+      + Number("0." + (value.match(/\.(\d+)/)?.[1] ?? "0")) <= 253402300799;
+    require(exact(snapshot, ["schema_version", "revision", "source_revision", "available", "error", "alerts", "audit"]));
+    require(snapshot.schema_version === 1 && revision(snapshot.revision) && revision(snapshot.source_revision));
+    require(typeof snapshot.available === "boolean" && (snapshot.available ? snapshot.error === null
+      : ["not_loaded", "storage_invalid", "storage_unavailable", "source_unavailable"].includes(snapshot.error)));
+    require(Array.isArray(snapshot.alerts) && snapshot.alerts.length <= 500 && Array.isArray(snapshot.audit) && snapshot.audit.length <= 500);
+    if (!snapshot.available) {
+      require(snapshot.alerts.length === 0 && snapshot.audit.length === 0);
+      throw new Error("Operations unavailable");
+    }
+    const alerts = new Map(), acks = new Map(), ackRequests = new Set(), activeRules = new Set();
+    for (const alert of snapshot.alerts) {
+      require(exact(alert, ["id", "rule_id", "entity_id", "name", "severity", "status", "opened_at", "updated_at", "resolved_at", "value", "reason", "action_status", "condition_status", "acknowledgement"]));
+      require(id(alert.id) && !alerts.has(alert.id)); alerts.set(alert.id, alert);
+      require(typeof alert.rule_id === "string" && /^[a-z0-9_-]{1,64}$/.test(alert.rule_id));
+      require(typeof alert.entity_id === "string" && alert.entity_id.length <= 255 && /^[a-z_][a-z0-9_]*\.[a-z0-9_]+$/.test(alert.entity_id));
+      require(text(alert.name, 120) && ["warning", "critical"].includes(alert.severity));
+      require(typeof alert.value === "number" && Number.isFinite(alert.value));
+      require(utc(alert.opened_at) && utc(alert.updated_at));
+      require(["condition_met", "source_unavailable", "recovered", "rule_changed", "rule_deleted"].includes(alert.reason));
+      require(["none", "pending", "succeeded", "failed", "suppressed", "interrupted"].includes(alert.action_status));
+      require(["active", "resolved"].includes(alert.condition_status));
+      require(alert.condition_status === "resolved" ? utc(alert.resolved_at) : alert.resolved_at === null);
+      if (alert.condition_status === "active") { require(!activeRules.has(alert.rule_id)); activeRules.add(alert.rule_id); }
+      const ack = alert.acknowledgement;
+      if (ack !== null) {
+        require(exact(ack, ["actor_user_id", "acknowledged_at", "request_id"]));
+        require(id(ack.actor_user_id) && id(ack.request_id) && operationUTC(ack.acknowledged_at) && !ackRequests.has(ack.request_id));
+        ackRequests.add(ack.request_id); acks.set(alert.id, ack);
+      }
+      require(alert.status === (alert.condition_status === "resolved" ? "resolved" : ack === null ? "active" : "acknowledged"));
+    }
+    require(snapshot.audit.length === Math.min(snapshot.revision, 500));
+    const requests = new Map(), originals = new Set(), seen = new Set();
+    const first = snapshot.revision - snapshot.audit.length + 1;
+    let lastTime = "";
+    for (const [offset, entry] of snapshot.audit.entries()) {
+      require(exact(entry, ["request_id", "alert_id", "actor_user_id", "action", "expected_revision", "revision", "occurred_at", "outcome"]));
+      require(id(entry.request_id) && id(entry.alert_id) && id(entry.actor_user_id));
+      require(revision(entry.expected_revision) && revision(entry.revision) && entry.revision === first + offset && entry.expected_revision === entry.revision - 1);
+      require(entry.action === "acknowledge" && ["acknowledged", "already_acknowledged"].includes(entry.outcome));
+      require(!requests.has(entry.request_id) && operationUTC(entry.occurred_at) && time(entry.occurred_at) >= lastTime);
+      requests.set(entry.request_id, entry); lastTime = time(entry.occurred_at);
+      const ack = acks.get(entry.alert_id);
+      require(!alerts.has(entry.alert_id) || ack !== undefined);
+      if (entry.outcome === "acknowledged") {
+        require(!seen.has(entry.alert_id)); originals.add(entry.alert_id);
+        if (ack) require(ack.actor_user_id === entry.actor_user_id && ack.request_id === entry.request_id && ack.acknowledged_at === entry.occurred_at);
+      } else {
+        require(first > 1 || originals.has(entry.alert_id));
+        if (ack) require(ack.request_id !== entry.request_id && time(ack.acknowledged_at) <= lastTime);
+      }
+      seen.add(entry.alert_id);
+    }
+    for (const [alertId, ack] of acks) {
+      const original = requests.get(ack.request_id);
+      if (original) require(original.alert_id === alertId && original.outcome === "acknowledged"
+        && original.actor_user_id === ack.actor_user_id && original.occurred_at === ack.acknowledged_at);
+      else require(snapshot.revision > 500 && time(ack.acknowledged_at) <= time(snapshot.audit[0].occurred_at));
+    }
+    return JSON.parse(JSON.stringify(snapshot));
+  }
+
+  _rememberResolved(alerts) {
+    const fields = ["id", "rule_id", "entity_id", "name", "severity", "status", "opened_at", "updated_at", "resolved_at", "value", "reason", "action_status"];
+    for (const alert of alerts) if ((alert.condition_status ?? alert.status) === "resolved") {
+      // M4 is a separate, older read contract. Import only valid source facts,
+      // never its undeclared properties or acknowledgement metadata.
+      const source = { ...Object.fromEntries(fields.map(key => [key, alert[key]])), status: "resolved", condition_status: "resolved", acknowledgement: null };
+      try {
+        const checked = this._validateOperations({ schema_version: 1, revision: 0, source_revision: 0, available: true, error: null, alerts: [source], audit: [] });
+        this._operationsResolved.set(alert.id, checked.alerts[0]);
+      } catch (_error) { /* Malformed M4 facts cannot enter operations state. */ }
+    }
+    while (this._operationsResolved.size > 500) this._operationsResolved.delete(this._operationsResolved.keys().next().value);
+  }
+
+  _applyTerminalConditions(snapshot) {
+    snapshot.alerts = snapshot.alerts.map(alert => {
+      const terminal = this._operationsResolved.get(alert.id);
+      return terminal ? { ...terminal, acknowledgement: alert.acknowledgement, condition_status: "resolved", status: "resolved" } : alert;
+    });
+  }
+
+  _acceptOperations(snapshot) {
+    if (snapshot.revision < this._operationsRevisionFloor || snapshot.source_revision < this._operationsSourceFloor
+      || snapshot.source_revision < (this._alertSnapshot?.revision ?? 0)) throw new Error("Stale operations snapshot");
+    this._operationsRevisionFloor = snapshot.revision;
+    this._operationsSourceFloor = snapshot.source_revision;
+    this._rememberResolved(snapshot.alerts);
+    this._applyTerminalConditions(snapshot);
+    this._operationsSnapshot = snapshot;
+  }
+
+  _persistentAlerts() {
+    return this._operationsSnapshot?.alerts ?? (this._alertSnapshot?.alerts ?? []).map(alert => this._operationsResolved.get(alert.id) ?? alert);
+  }
+
+  _operationError(error) {
+    const value = error?.error ?? error;
+    const denied = ["unauthorized", "forbidden"].includes(value?.code)
+      || value?.code === "home_assistant_error" && value?.message === "Unauthorized" && !value?.translation_domain;
+    if (denied) return { kind: "denied", message: "管理員權限不足，已清除告警與確認資料。" };
+    if (value?.translation_domain === "uninus_device_monitor") {
+      if (value.code === "service_validation_error" && value.translation_key === "operation_conflict") return { kind: "conflict", message: "版本衝突：已重讀確認資料；本次不會自動重送。請檢查後再操作。" };
+      if (value.code === "service_validation_error" && value.translation_key === "operation_invalid") return { kind: "invalid", message: "確認驗證失敗；請重讀並檢查告警條件。" };
+      if (value.code === "service_validation_error" && value.translation_key === "operation_unavailable") return { kind: "unavailable", message: "確認資料無法使用；未確認持久儲存，請重讀。" };
+    }
+    if (value?.code === "invalid_format") return { kind: "invalid", message: "確認請求格式錯誤；未確認持久儲存。" };
+    if (value?.code === "service_validation_error" && value.translation_domain === "homeassistant" && value.translation_key === "service_lacks_response_request") return { kind: "invalid", message: "確認回應格式不相容；未確認持久儲存。" };
+    return { kind: "failed", message: "未確認持久儲存；請重讀後重試。" };
+  }
+
+  _denyOperations(message, inventoryDenied = false) {
+    this._deniedIdentity = this._authority?.user;
+    this._inventoryDenied = inventoryDenied;
+    this._invalidateAuthority();
+    this._alertError = message;
+    this._permissionNotice = message;
+    this._error = message;
+    this._render(true);
+    // An admin-route denial does not establish that ordinary inventory is forbidden.
+    // Only one replacement read is started; inventory's own denial latches it off.
+    if (!inventoryDenied) this._queueRefresh(true);
+  }
+
+  _canOperate() {
+    return Boolean(this._config) && this._canAlert() && typeof this._hass.user.id === "string" && /^[a-f0-9]{32}$/.test(this._hass.user.id);
+  }
+
+  _clearOperations() {
+    if (this._operationsPending) {
+      clearTimeout(this._operationsPending.timeout);
+      this._operationsPending.timeout = null;
+    }
+    clearTimeout(this._operationsTimer);
+    this._operationsTimer = null;
+    this._operationsEpoch += 1;
+    this._operationsResolved.clear();
+    this._operationsRevisionFloor = 0;
+    this._operationsSourceFloor = 0;
+    this._operationsRead = null;
+    this._operationsPending = null;
+    this._operationsSnapshot = null;
+    this._operationsError = null;
+    // A dispatched native service is not canceled by UI ownership loss.
+    // _operationsFlight is deliberately retained until that promise settles.
+  }
+
+  _operationOwner() {
+    return { epoch: this._authorityEpoch, user: this._authority?.user };
+  }
+
+  _ownsOperation(owner) {
+    return this._canOperate() && this._ownsAuthority(owner.epoch);
+  }
+
+  _scheduleOperationsPoll() {
+    clearTimeout(this._operationsTimer);
+    this._operationsTimer = null;
+    if (!this._canOperate()) return;
+    const owner = this._operationOwner();
+    const timer = setTimeout(() => {
+      if (!this._ownsOperation(owner) || this._operationsTimer !== timer) return;
+      this._operationsTimer = null;
+      this._loadOperations();
+    }, 30000);
+    this._operationsTimer = timer;
+    timer?.unref?.();
+  }
+
+  async _loadOperations() {
+    if (!this._canOperate() || this._operationsRead) return;
+    clearTimeout(this._operationsTimer);
+    this._operationsTimer = null;
+    const owner = this._operationOwner();
+    this._operationsRead = owner;
+    try {
+      const snapshot = await this._hass.callWS({ type: "uninus_device_monitor/operations" });
+      if (!this._ownsOperation(owner) || this._operationsRead !== owner) return;
+      this._acceptOperations(this._validateOperations(snapshot));
+      this._operationsError = null;
+    } catch (error) {
+      if (!this._ownsOperation(owner) || this._operationsRead !== owner) return;
+      const mapped = this._operationError(error);
+      if (mapped.kind === "denied") { this._denyOperations(mapped.message); return; }
+      this._operationsSnapshot = null;
+      this._operationsError = "確認資料無法使用，請重試；不是空白健康清單。";
+    } finally {
+      if (this._operationsRead === owner && this._ownsOperation(owner)) {
+        this._operationsRead = null;
+        this._render(true);
+        this._scheduleOperationsPoll();
+      }
+    }
+  }
+
+  _operationAlertContent(alert) {
+    const projected = this._operationsSnapshot?.alerts?.find(item => item.id === alert.id);
+    if (!projected) return "";
+    const label = projected.condition_status === "resolved" ? "已解除"
+      : projected.acknowledgement ? "已確認（條件仍作用中）" : "待確認";
+    const ack = projected.acknowledgement;
+    return `<p>${label}${ack ? ` · ${this._alertText(ack.actor_user_id)} · ${this._alertText(ack.acknowledged_at)}` : ""}</p>
+      ${projected.status === "active" ? `<div class="rule-actions"><button id="ack-${projected.id}" type="button" data-ack-id="${projected.id}" ${this._operationsFlight ? "disabled" : ""}>${this._operationsPending?.incident === projected.id ? "確認中…" : "確認告警"}</button></div>` : ""}`;
+  }
+
+  _validateAcknowledgement(result, owner) {
+    const exact = (value, keys) => value !== null && typeof value === "object" && !Array.isArray(value)
+      && Object.keys(value).length === keys.length && keys.every(key => Object.hasOwn(value, key));
+    const fail = () => { throw new Error("Unconfirmed acknowledgement"); };
+    if (!exact(result, ["context", "response"]) || !exact(result.context, ["id", "parent_id", "user_id"])
+      || result.context.user_id !== owner.user || typeof result.context.id !== "string" || !result.context.id.length || result.context.id.length > 64
+      || !(result.context.parent_id === null || typeof result.context.parent_id === "string" && result.context.parent_id.length <= 64)
+      || !exact(result.response, ["operation", "snapshot", "replayed"]) || typeof result.response.replayed !== "boolean") fail();
+    const { operation, snapshot, replayed } = result.response;
+    const accepted = this._validateOperations(snapshot);
+    const durable = accepted.audit.find(entry => entry.request_id === owner.request);
+    if (!exact(operation, ["request_id", "alert_id", "actor_user_id", "action", "expected_revision", "revision", "occurred_at", "outcome"])
+      || !durable || !Object.keys(durable).every(key => operation[key] === durable[key])
+      || operation.request_id !== owner.request || operation.alert_id !== owner.incident || operation.actor_user_id !== owner.user
+      || operation.expected_revision !== owner.revision || operation.revision !== owner.revision + 1
+      || accepted.revision < operation.revision || !replayed && accepted.revision !== operation.revision) fail();
+    const alert = accepted.alerts.find(item => item.id === owner.incident);
+    if ((!alert && !replayed) || alert && !alert.acknowledgement) fail();
+    return accepted;
+  }
+
+  async _acknowledgeAlert(incident) {
+    if (!this._canOperate() || this._operationsFlight || !this._operationsSnapshot
+      || !this._operationsSnapshot.alerts.some(alert => alert.id === incident && alert.status === "active")) return;
+    let request;
+    try {
+      const bytes = new Uint8Array(16);
+      globalThis.crypto.getRandomValues(bytes);
+      request = Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("");
+    } catch (_error) {
+      this._operationsError = "無法安全產生請求識別碼；未送出確認。";
+      this._render(true);
+      return;
+    }
+    const owner = { ...this._operationOwner(), incident, request, revision: this._operationsSnapshot.revision };
+    this._operationsPending = owner;
+    this._operationsFlight = owner;
+    this._operationsRead = null;
+    owner.timeout = setTimeout(() => {
+      if (!this._ownsOperation(owner) || this._operationsPending !== owner || this._operationsFlight !== owner) return;
+      owner.timeout = null;
+      this._operationsSnapshot = null;
+      this._operationsError = "確認等待逾時；後端仍可能完成，請重讀。不會自動重送。";
+      this._render(true);
+    }, 10000);
+    owner.timeout?.unref?.();
+    this._render(true);
+    try {
+      const result = await this._hass.callWS({ type: "call_service", domain: "uninus_device_monitor", service: "acknowledge_alert",
+        service_data: { alert_id: incident, expected_revision: owner.revision, request_id: request }, return_response: true });
+      if (!this._ownsOperation(owner) || this._operationsPending !== owner) return;
+      this._acceptOperations(this._validateAcknowledgement(result, owner));
+      this._operationsError = null;
+    } catch (error) {
+      if (!this._ownsOperation(owner) || this._operationsPending !== owner) return;
+      const mapped = this._operationError(error);
+      if (mapped.kind === "denied") { this._denyOperations(mapped.message); return; }
+      this._operationsSnapshot = null;
+      this._operationsError = mapped.message;
+      if (mapped.kind === "conflict") {
+        await this._loadOperations();
+        if (this._ownsOperation(owner)) this._operationsError = mapped.message;
+      }
+    } finally {
+      clearTimeout(owner.timeout);
+      owner.timeout = null;
+      if (this._operationsFlight === owner) this._operationsFlight = null;
+      if (this._operationsPending === owner) this._operationsPending = null;
+      if (this._canOperate()) this._render(true);
+      if (this._ownsOperation(owner) && !this._operationsRead) this._scheduleOperationsPoll();
     }
   }
 
@@ -216,9 +574,10 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
     clearTimeout(this._alertTimer);
     this._alertTimer = null;
     if (!this._canAlert()) return;
+    const epoch = this._authorityEpoch;
     const sequence = this._alertSequence;
     this._alertTimer = setTimeout(() => {
-      if (sequence !== this._alertSequence || !this._canAlert()) return;
+      if (sequence !== this._alertSequence || !this._ownsAuthority(epoch) || !this._canAlert()) return;
       this._alertTimer = null;
       this._loadAlerting();
     }, 30000);
@@ -261,6 +620,13 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
     // Configuration-only revision: equal revisions can carry newer alert telemetry.
     if (this._alertSnapshot && snapshot.revision < this._alertSnapshot.revision) return;
     this._alertSnapshot = snapshot;
+    this._rememberResolved(snapshot.alerts);
+    if (this._operationsSnapshot) {
+      if (this._operationsSnapshot.source_revision < snapshot.revision) {
+        this._operationsSnapshot = null;
+        this._operationsError = "確認資料需重讀，暫不可操作。";
+      } else this._applyTerminalConditions(this._operationsSnapshot);
+    }
   }
 
   _alertText(value, limit = 256) {
@@ -271,8 +637,9 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
     if (!this._canAlert()) return "";
     const snapshot = this._alertSnapshot;
     return `<section id="alerting" class="alerting" aria-label="管理員持久告警"><h3>持久告警 · 管理員</h3>
-      <p class="scope-note">後端持久規則與告警紀錄，與上方即時設備健康狀態分開；本版不提供確認或延後。</p>
+      <p class="scope-note">後端持久規則與告警紀錄，與上方即時設備健康狀態分開；確認不代表條件恢復；尚不提供靜音、延後或手動解除。</p>
       ${this._alertError ? `<p role="alert">${this._alertText(this._alertError)}</p>` : ""}
+      ${this._operationsError ? `<p role="alert">${this._alertText(this._operationsError)}</p><button type="button" id="retry-operations">重讀確認資料</button>` : ""}
       ${this._alertNotice ? `<p role="status">${this._alertText(this._alertNotice)}</p>` : ""}
       ${!snapshot ? `<p role="status">告警資料${this._alertError ? "無法使用" : "載入中"}，不是空白健康清單。</p><button type="button" id="retry-alerting">重讀告警</button>` : `
       <p>已儲存版本 ${snapshot.revision}</p>
@@ -281,7 +648,7 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
       <h4>規則 (${snapshot.rules.length})</h4>
       <ul class="rule-list">${snapshot.rules.map((rule, index) => `<li><strong>${this._alertText(rule.name, 120)}</strong> · ${this._alertText(rule.id, 64)} · ${this._alertText(rule.entity_id)} · ${rule.enabled === true ? "啟用" : "停用"}<br>${this._alertText(rule.operator)} · 門檻 ${this._alertText(rule.threshold)} · 正常範圍 ${this._alertText(rule.minimum)}–${this._alertText(rule.maximum)} · 持續 ${this._alertText(rule.duration_seconds)} 秒 · 冷卻 ${this._alertText(rule.cooldown_seconds)} 秒 · ${this._alertText(rule.severity)}<br>${rule.action ? `僅通知 ${this._alertText(rule.action.service)} · ${this._alertText(rule.action.data?.message, 1000)} · ${this._alertText(rule.action.data?.title, 120)}` : "無通知動作（仍產生持久告警）"}<div class="rule-actions"><button id="edit-rule-${index}" type="button" data-rule-edit="${index}" ${this._alertWriting ? "disabled" : ""}>編輯</button><button id="delete-rule-${index}" type="button" data-rule-delete="${index}" ${this._alertWriting ? "disabled" : ""}>刪除</button></div></li>`).join("") || "<li>無規則</li>"}</ul>
       ${this._deleteCandidate ? `<p role="alert">確定刪除規則 ${this._alertText(this._deleteCandidate.id, 64)}？舊作用中告警將由後端解除。</p><button id="confirm-delete" type="button" ${this._alertWriting ? "disabled" : ""}>確定刪除</button><button id="cancel-delete" type="button" ${this._alertWriting ? "disabled" : ""}>取消刪除</button>` : ""}
-      ${["active", "resolved"].map(status => `<h4>${status === "active" ? "作用中" : "已解除"}持久告警</h4><ul>${snapshot.alerts.filter(alert => alert.status === status).map(alert => `<li>${this._alertText(alert.name, 120)} · ${this._alertText(alert.entity_id)} · ${this._alertText(alert.severity)} · 值 ${this._alertText(alert.value)}<br>紀錄 ${this._alertText(alert.id, 128)} · 規則 ${this._alertText(alert.rule_id, 64)}<br>開始 ${this._alertText(alert.opened_at)} · 更新 ${this._alertText(alert.updated_at)} · 解除 ${this._alertText(alert.resolved_at)}<br>原因 ${this._alertText(alert.reason)} · 通知結果 ${this._alertText(alert.action_status)}</li>`).join("") || "<li>無紀錄</li>"}</ul>`).join("")}`}
+      ${["active", "resolved"].map(status => `<h4>${status === "active" ? "作用中" : "已解除"}持久告警</h4><ul>${this._persistentAlerts().filter(alert => (alert.condition_status ?? alert.status) === status).map(alert => `<li>${this._alertText(alert.name, 120)} · ${this._alertText(alert.entity_id)} · ${this._alertText(alert.severity)} · 值 ${this._alertText(alert.value)}<br>紀錄 ${this._alertText(alert.id, 128)} · 規則 ${this._alertText(alert.rule_id, 64)}<br>開始 ${this._alertText(alert.opened_at)} · 更新 ${this._alertText(alert.updated_at)} · 解除 ${this._alertText(alert.resolved_at)}<br>原因 ${this._alertText(alert.reason)} · 通知結果 ${this._alertText(alert.action_status)}${this._operationAlertContent(alert)}</li>`).join("") || "<li>無紀錄</li>"}</ul>`).join("")}`}
     </section>`;
   }
 
@@ -355,11 +722,12 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
     this._alertError = null;
     clearTimeout(this._alertTimer);
     this._alertTimer = null;
+    const epoch = this._authorityEpoch;
     const sequence = ++this._alertSequence;
     this._render();
     try {
       const snapshot = await this._hass.callWS({ type: `uninus_device_monitor/${command}`, expected_revision: revision, ...fields });
-      if (sequence !== this._alertSequence || !this._canAlert()) return;
+      if (sequence !== this._alertSequence || !this._ownsAuthority(epoch) || !this._canAlert()) return;
       // Compare the complete persisted rule, independent of object key order.
       const equal = (left, right) => left === right || left !== null && right !== null
         && typeof left === "object" && typeof right === "object"
@@ -377,17 +745,18 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
       this._resetRuleEditor();
       this._alertNotice = "已持久儲存；下方為伺服器回傳資料。";
     } catch (error) {
-      if (sequence !== this._alertSequence || !this._canAlert()) return;
+      if (sequence !== this._alertSequence || !this._ownsAuthority(epoch) || !this._canAlert()) return;
+      const mapped = this._operationError(error);
+      if (mapped.kind === "denied") { this._denyOperations(mapped.message); return; }
       this._alertSnapshot = null;
       this._resetRuleEditor();
       const code = error?.code ?? error?.error?.code;
       this._alertError = ["conflict", "revision_conflict"].includes(code)
         ? "版本衝突：其他更新已儲存。請重讀並重新編輯；本次未儲存。"
         : code === "validation_error" ? "伺服器驗證失敗，本次未儲存。請重讀並檢查規則。"
-          : ["unauthorized", "forbidden"].includes(code) ? "管理員權限不足，已清除告警資料。"
           : "儲存失敗，未確認持久儲存。請重讀後重試。";
     } finally {
-      if (sequence === this._alertSequence) {
+      if (sequence === this._alertSequence && this._ownsAuthority(epoch)) {
         this._alertWriting = false;
         this._render();
         if (this._alertSnapshot) this._loadAlerting();
@@ -422,6 +791,8 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
   }
 
   _installAlertHandlers() {
+    this.shadowRoot.querySelectorAll("button[data-ack-id]").forEach(button => button.addEventListener("click", () => this._acknowledgeAlert(button.dataset.ackId)));
+    this.shadowRoot.querySelector("#retry-operations")?.addEventListener("click", () => this._loadOperations());
     this.shadowRoot.querySelectorAll("button[data-rule-edit]").forEach(button => button.addEventListener("click", () => this._editRule(Number(button.dataset.ruleEdit))));
     this.shadowRoot.querySelectorAll("button[data-rule-delete]").forEach(button => button.addEventListener("click", () => {
       if (!this._canAlert() || this._alertWriting || !this._alertSnapshot) return;
@@ -458,7 +829,18 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
     try { window.localStorage?.setItem(this._storageKey, view); } catch (_error) { /* storage is optional */ }
   }
 
+  _inventoryReady() {
+    return Boolean(this._config && this._hass) && !this._inventoryDenied
+      && this._ownsAuthority(this._authorityEpoch);
+  }
+
   _queueRefresh(immediate) {
+    // Readiness is shared by public refresh intent and deferred/direct loads.
+    // Keep one pending intent without timers until config/authority is usable.
+    if (!this._inventoryReady()) {
+      this._refreshNeeded = !this._inventoryDenied;
+      return;
+    }
     clearTimeout(this._refreshTimer);
     this._refreshTimer = null;
     this._refreshNeeded = false;
@@ -469,13 +851,21 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
       this._loadInventory(generation);
       return;
     }
+    const epoch = this._authorityEpoch;
     this._refreshTimer = setTimeout(() => {
+      if (!this._ownsAuthority(epoch) || generation !== this._generation) return;
       this._refreshTimer = null;
       this._loadInventory(generation);
     }, this._config.refresh_debounce);
   }
 
   async _loadInventory(generation) {
+    if (generation !== this._generation) return;
+    if (!this._inventoryReady()) {
+      this._refreshNeeded = !this._inventoryDenied;
+      return;
+    }
+    const epoch = this._authorityEpoch;
     this._activeGeneration = generation;
     this._loading = !this._snapshot;
     this._error = null;
@@ -487,7 +877,7 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
         if (this._config[field].length) payload[field] = [...this._config[field]];
       }
       const snapshot = await this._hass.callWS(payload);
-      if (generation !== this._generation) return;
+      if (generation !== this._generation || !this._ownsAuthority(epoch)) return;
       this._validateSnapshot(snapshot);
       if (this._selectedDeviceId !== null && !snapshot.devices.some((device) => device.device_id === this._selectedDeviceId)) {
         this._dismissDeviceDetail("Selected device is no longer available.");
@@ -497,12 +887,14 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
       this._snapshot = snapshot;
       this._source = "inventory";
     } catch (error) {
-      if (generation !== this._generation) return;
+      if (generation !== this._generation || !this._ownsAuthority(epoch)) return;
+      const mapped = this._operationError(error);
+      if (mapped.kind === "denied") { this._denyOperations(mapped.message, true); return; }
       if (this._selectedDeviceId !== null) {
         this._dismissDeviceDetail("Selected device is no longer available.");
       }
       this._error = error instanceof Error ? error.message : String(error);
-      if (this._config.entity_ids.length) {
+      if (this._config.entity_ids.length && this._legacyAuthoritySafe) {
         this._snapshot = this._legacySnapshot();
         this._source = "legacy";
       } else {
@@ -510,7 +902,7 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
       }
     } finally {
       if (this._activeGeneration === generation) this._activeGeneration = null;
-      if (generation === this._generation) {
+      if (generation === this._generation && this._ownsAuthority(epoch)) {
         this._loading = false;
         this._render(true);
       }
@@ -861,7 +1253,14 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
       focus.selection = [active.selectionStart, active.selectionEnd, active.selectionDirection ?? "none"];
     }
     const dialog = this.shadowRoot.querySelector("#device-detail");
-    return { focus, dialogScrollTop: dialog?.open ? dialog.scrollTop : null };
+    const scroll = [], seen = new Set();
+    for (let node = this; node && !seen.has(node); node = node.assignedSlot ?? node.parentNode ?? node.host) {
+      seen.add(node);
+      if (typeof node.scrollTop === "number") scroll.push([node, node.scrollTop, node.scrollLeft]);
+    }
+    const page = document.scrollingElement;
+    if (page && !seen.has(page)) scroll.push([page, page.scrollTop, page.scrollLeft]);
+    return { focus, dialogScrollTop: dialog?.open ? dialog.scrollTop : null, scroll };
   }
 
   _restoreRenderState(state) {
@@ -936,7 +1335,7 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
         .alerting h4,.alerting p { margin:10px 0; }
         .alerting ul { padding-left:22px; margin:10px 0; }
         .alerting li { min-width:0; margin-bottom:12px; }
-        .alerting button { min-height:40px; max-width:100%; padding:7px 12px; margin:4px 6px 4px 0; white-space:normal; overflow-wrap:anywhere; cursor:pointer; }
+        .alerting button { min-height:44px; min-width:44px; max-width:100%; padding:7px 12px; margin:4px 6px 4px 0; white-space:normal; overflow-wrap:anywhere; cursor:pointer; }
         .alerting button:disabled { cursor:wait; }
         .alerting [role="alert"] { color:var(--error-color,#c62828); }
         #rule-form { margin:14px 0; min-width:0; max-width:100%; }
@@ -964,6 +1363,7 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
         ${showSummary ? this._summary(devices) : ""}
         <main id="monitor-view"${this._config.allow_view_switch ? ` role="tabpanel" aria-labelledby="monitor-tab-${this._view}"` : ""} aria-live="polite">${this._content(devices)}</main>
         <dialog id="device-detail" aria-labelledby="device-detail-title"></dialog>
+        ${this._permissionNotice ? `<p class="source-warning" role="alert">${this._escape(this._permissionNotice)}</p>` : ""}
         ${this._alertingContent()}
       </ha-card>`;
     const selectedDevice = this._selectedDeviceId === null ? null : this._findDevice(this._selectedDeviceId);
@@ -1032,6 +1432,12 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
     this.shadowRoot.querySelector("#retry-alerting")?.addEventListener("click", () => this._loadAlerting());
     this._installAlertHandlers();
     if (!activeInForm) this._restoreRenderState(renderState);
+    // Restore synchronously after focus, including slotted/shadow ancestors.
+    // Never schedule a later restoration that can override new user scrolling.
+    for (const [node, top, left] of renderState.scroll) {
+      node.scrollTop = top;
+      if (typeof left === "number") node.scrollLeft = left;
+    }
   }
 }
 

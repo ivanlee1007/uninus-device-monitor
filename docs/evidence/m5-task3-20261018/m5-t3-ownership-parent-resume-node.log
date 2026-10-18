@@ -1,0 +1,875 @@
+TAP version 13
+# Subtest: M5 synthetic-local shipped Card operations geometry and retained native form
+ok 1 - M5 synthetic-local shipped Card operations geometry and retained native form
+  ---
+  duration_ms: 4887.1215
+  type: 'test'
+  ...
+# Subtest: required browser mode fails when the configured browser is unavailable
+ok 2 - required browser mode fails when the configured browser is unavailable
+  ---
+  duration_ms: 171.8368
+  type: 'test'
+  ...
+# Subtest: 50-device A/B/C views have no horizontal overflow at desktop, 4K, and phone widths
+ok 3 - 50-device A/B/C views have no horizontal overflow at desktop, 4K, and phone widths
+  ---
+  duration_ms: 10540.044
+  type: 'test'
+  ...
+# Subtest: M4 rejects malformed rule snapshots using the backend configuration bounds
+ok 4 - M4 rejects malformed rule snapshots using the backend configuration bounds
+  ---
+  duration_ms: 6.9232
+  type: 'test'
+  ...
+# Subtest: M4 admin connection reads durable alerts independently and clears on permission loss/disconnect
+ok 5 - M4 admin connection reads durable alerts independently and clears on permission loss/disconnect
+  ---
+  duration_ms: 109.9929
+  type: 'test'
+  ...
+# Subtest: M4 create sends full normalized disabled rule and displays authoritative persisted response
+ok 6 - M4 create sends full normalized disabled rule and displays authoritative persisted response
+  ---
+  duration_ms: 11.3891
+  type: 'test'
+  ...
+# Subtest: M4 range and below normalize numeric fields and explicit notification-only action opt-in
+ok 7 - M4 range and below normalize numeric fields and explicit notification-only action opt-in
+  ---
+  duration_ms: 9.7521
+  type: 'test'
+  ...
+# Subtest: M4 invalid rule input is rejected locally with no write and no false success
+ok 8 - M4 invalid rule input is rejected locally with no write and no false success
+  ---
+  duration_ms: 839.0121
+  type: 'test'
+  ...
+# Subtest: M4 action denied by returned allowlist cannot be submitted
+ok 9 - M4 action denied by returned allowlist cannot be submitted
+  ---
+  duration_ms: 19.553
+  type: 'test'
+  ...
+# Subtest: M4 changed rule cannot be confirmed by an equal configuration revision
+ok 10 - M4 changed rule cannot be confirmed by an equal configuration revision
+  ---
+  duration_ms: 19.2566
+  type: 'test'
+  ...
+# Subtest: M4 unchanged save accepts equal revision only for the full canonical persisted rule
+    # Subtest: 0:null
+    ok 1 - 0:null
+      ---
+      duration_ms: 8.5014
+      type: 'test'
+      ...
+    # Subtest: 0:{"name":"Wrong"}
+    ok 2 - 0:{"name":"Wrong"}
+      ---
+      duration_ms: 16.5328
+      type: 'test'
+      ...
+    # Subtest: 0:{"enabled":true}
+    ok 3 - 0:{"enabled":true}
+      ---
+      duration_ms: 23.0559
+      type: 'test'
+      ...
+    # Subtest: 0:{"entity_id":"sensor.other"}
+    ok 4 - 0:{"entity_id":"sensor.other"}
+      ---
+      duration_ms: 4.556
+      type: 'test'
+      ...
+    # Subtest: 0:{"operator":"above","threshold":5,"minimum":null,"maximum":null}
+    ok 5 - 0:{"operator":"above","threshold":5,"minimum":null,"maximum":null}
+      ---
+      duration_ms: 12.585
+      type: 'test'
+      ...
+    # Subtest: 0:{"minimum":9}
+    ok 6 - 0:{"minimum":9}
+      ---
+      duration_ms: 21.9921
+      type: 'test'
+      ...
+    # Subtest: 0:{"maximum":21}
+    ok 7 - 0:{"maximum":21}
+      ---
+      duration_ms: 9.664
+      type: 'test'
+      ...
+    # Subtest: 0:{"duration_seconds":1}
+    ok 8 - 0:{"duration_seconds":1}
+      ---
+      duration_ms: 7.8771
+      type: 'test'
+      ...
+    # Subtest: 0:{"cooldown_seconds":1}
+    ok 9 - 0:{"cooldown_seconds":1}
+      ---
+      duration_ms: 5.8671
+      type: 'test'
+      ...
+    # Subtest: 0:{"severity":"critical"}
+    ok 10 - 0:{"severity":"critical"}
+      ---
+      duration_ms: 5.9569
+      type: 'test'
+      ...
+    # Subtest: 0:{"action":null}
+    ok 11 - 0:{"action":null}
+      ---
+      duration_ms: 5.1537
+      type: 'test'
+      ...
+    # Subtest: 0:{"action":{"service":"persistent_notification.create","data":{"message":"Wrong","title":"Stored title"}}}
+    ok 12 - 0:{"action":{"service":"persistent_notification.create","data":{"message":"Wrong","title":"Stored title"}}}
+      ---
+      duration_ms: 7.6634
+      type: 'test'
+      ...
+    # Subtest: 0:{"action":{"service":"persistent_notification.create","data":{"message":"Stored message","title":"Wrong"}}}
+    ok 13 - 0:{"action":{"service":"persistent_notification.create","data":{"message":"Stored message","title":"Wrong"}}}
+      ---
+      duration_ms: 4.0616
+      type: 'test'
+      ...
+    # Subtest: 0:{"unexpected":true}
+    ok 14 - 0:{"unexpected":true}
+      ---
+      duration_ms: 3.5438
+      type: 'test'
+      ...
+    # Subtest: 1:null
+    ok 15 - 1:null
+      ---
+      duration_ms: 5.2922
+      type: 'test'
+      ...
+    # Subtest: 1:{"name":"Wrong"}
+    ok 16 - 1:{"name":"Wrong"}
+      ---
+      duration_ms: 3.5512
+      type: 'test'
+      ...
+    # Subtest: 1:{"enabled":true}
+    ok 17 - 1:{"enabled":true}
+      ---
+      duration_ms: 4.6042
+      type: 'test'
+      ...
+    # Subtest: 1:{"entity_id":"sensor.other"}
+    ok 18 - 1:{"entity_id":"sensor.other"}
+      ---
+      duration_ms: 6.3496
+      type: 'test'
+      ...
+    # Subtest: 1:{"operator":"above","threshold":5,"minimum":null,"maximum":null}
+    ok 19 - 1:{"operator":"above","threshold":5,"minimum":null,"maximum":null}
+      ---
+      duration_ms: 7.0534
+      type: 'test'
+      ...
+    # Subtest: 1:{"minimum":9}
+    ok 20 - 1:{"minimum":9}
+      ---
+      duration_ms: 2.9065
+      type: 'test'
+      ...
+    # Subtest: 1:{"maximum":21}
+    ok 21 - 1:{"maximum":21}
+      ---
+      duration_ms: 4.8625
+      type: 'test'
+      ...
+    # Subtest: 1:{"duration_seconds":1}
+    ok 22 - 1:{"duration_seconds":1}
+      ---
+      duration_ms: 3.7957
+      type: 'test'
+      ...
+    # Subtest: 1:{"cooldown_seconds":1}
+    ok 23 - 1:{"cooldown_seconds":1}
+      ---
+      duration_ms: 5.686
+      type: 'test'
+      ...
+    # Subtest: 1:{"severity":"critical"}
+    ok 24 - 1:{"severity":"critical"}
+      ---
+      duration_ms: 8.1265
+      type: 'test'
+      ...
+    # Subtest: 1:{"action":null}
+    ok 25 - 1:{"action":null}
+      ---
+      duration_ms: 8.2865
+      type: 'test'
+      ...
+    # Subtest: 1:{"action":{"service":"persistent_notification.create","data":{"message":"Wrong","title":"Stored title"}}}
+    ok 26 - 1:{"action":{"service":"persistent_notification.create","data":{"message":"Wrong","title":"Stored title"}}}
+      ---
+      duration_ms: 2.5785
+      type: 'test'
+      ...
+    # Subtest: 1:{"action":{"service":"persistent_notification.create","data":{"message":"Stored message","title":"Wrong"}}}
+    ok 27 - 1:{"action":{"service":"persistent_notification.create","data":{"message":"Stored message","title":"Wrong"}}}
+      ---
+      duration_ms: 17.3759
+      type: 'test'
+      ...
+    # Subtest: 1:{"unexpected":true}
+    ok 28 - 1:{"unexpected":true}
+      ---
+      duration_ms: 7.1198
+      type: 'test'
+      ...
+    1..28
+ok 11 - M4 unchanged save accepts equal revision only for the full canonical persisted rule
+  ---
+  duration_ms: 245.2928
+  type: 'test'
+  ...
+# Subtest: M4 edit reads persisted fields and delete requires explicit confirmation with revision
+ok 12 - M4 edit reads persisted fields and delete requires explicit confirmation with revision
+  ---
+  duration_ms: 37.4881
+  type: 'test'
+  ...
+# Subtest: M4 conflicts never report success or expose server internals; editor revision stays frozen across polls
+ok 13 - M4 conflicts never report success or expose server internals; editor revision stays frozen across polls
+  ---
+  duration_ms: 15.1116
+  type: 'test'
+  ...
+# Subtest: M4 user changes and disconnect erase drafts, pending writes and late administrative responses
+ok 14 - M4 user changes and disconnect erase drafts, pending writes and late administrative responses
+  ---
+  duration_ms: 44.3496
+  type: 'test'
+  ...
+# Subtest: M4 unavailable, malformed and rejected reads clear administrative data without breaking inventory
+ok 15 - M4 unavailable, malformed and rejected reads clear administrative data without breaking inventory
+  ---
+  duration_ms: 8.4066
+  type: 'test'
+  ...
+# Subtest: M4 stale reads cannot overwrite a completed write; duplicate submit is suppressed
+ok 16 - M4 stale reads cannot overwrite a completed write; duplicate submit is suppressed
+  ---
+  duration_ms: 12.4142
+  type: 'test'
+  ...
+# Subtest: M4 rejected or non-persisted mutations never show success or retry the write
+ok 17 - M4 rejected or non-persisted mutations never show success or retry the write
+  ---
+  duration_ms: 63.8469
+  type: 'test'
+  ...
+# Subtest: M4 backend validation errors are explicit and contain no raw diagnostic text
+ok 18 - M4 backend validation errors are explicit and contain no raw diagnostic text
+  ---
+  duration_ms: 10.1925
+  type: 'test'
+  ...
+# Subtest: M4 polls once per 30-second completion and cancels on disconnect; nonadmins issue no alerting request
+ok 19 - M4 polls once per 30-second completion and cancels on disconnect; nonadmins issue no alerting request
+  ---
+  duration_ms: 17.7181
+  type: 'test'
+  ...
+# Subtest: M4 late read after disconnect and permission failure cannot repopulate administrative data
+ok 20 - M4 late read after disconnect and permission failure cannot repopulate administrative data
+  ---
+  duration_ms: 43.9118
+  type: 'test'
+  ...
+# Subtest: M4 durable active and resolved records show stable identity separately from inventory health
+ok 21 - M4 durable active and resolved records show stable identity separately from inventory health
+  ---
+  duration_ms: 3.0484
+  type: 'test'
+  ...
+# Subtest: M4 a mutation response older than known persisted state cannot claim success
+ok 22 - M4 a mutation response older than known persisted state cannot claim success
+  ---
+  duration_ms: 12.6958
+  type: 'test'
+  ...
+# Subtest: M4 failed writes retain bounded read-only polling without automatic mutation retries
+ok 23 - M4 failed writes retain bounded read-only polling without automatic mutation retries
+  ---
+  duration_ms: 13.2238
+  type: 'test'
+  ...
+# Subtest: validates refresh_debounce as a finite delay from 0 through 5000 milliseconds
+ok 24 - validates refresh_debounce as a finite delay from 0 through 5000 milliseconds
+  ---
+  duration_ms: 0.885
+  type: 'test'
+  ...
+# Subtest: registers the card and loads one filtered backend snapshot using default-view aliases
+ok 25 - registers the card and loads one filtered backend snapshot using default-view aliases
+  ---
+  duration_ms: 3.5181
+  type: 'test'
+  ...
+# Subtest: A matrix, B zone lanes, and C command console share counts and textual health
+ok 26 - A matrix, B zone lanes, and C command console share counts and textual health
+  ---
+  duration_ms: 6.902
+  type: 'test'
+  ...
+# Subtest: device tiles are semantic buttons that open and close one accessible dialog with focus restoration
+ok 27 - device tiles are semantic buttons that open and close one accessible dialog with focus restoration
+  ---
+  duration_ms: 4.8859
+  type: 'test'
+  ...
+# Subtest: a queued native close event cannot clear an immediately reopened device detail
+ok 28 - a queued native close event cannot clear an immediately reopened device detail
+  ---
+  duration_ms: 2.6051
+  type: 'test'
+  ...
+# Subtest: a deferred native close stays closed across an immediate resize or refresh rerender
+ok 29 - a deferred native close stays closed across an immediate resize or refresh rerender
+  ---
+  duration_ms: 43.3553
+  type: 'test'
+  ...
+# Subtest: A/B/C device buttons keep identical selected detail open across rerenders
+ok 30 - A/B/C device buttons keep identical selected detail open across rerenders
+  ---
+  duration_ms: 18.9695
+  type: 'test'
+  ...
+# Subtest: authoritative refresh updates an open detail and clears it when the device disappears
+ok 31 - authoritative refresh updates an open detail and clears it when the device disappears
+  ---
+  duration_ms: 14.4213
+  type: 'test'
+  ...
+# Subtest: a successful retry clears a stale device-removal notice
+ok 32 - a successful retry clears a stale device-removal notice
+  ---
+  duration_ms: 45.3914
+  type: 'test'
+  ...
+# Subtest: refreshed snapshot updates an open dialog while preserving close focus and scroll
+ok 33 - refreshed snapshot updates an open dialog while preserving close focus and scroll
+  ---
+  duration_ms: 15.672
+  type: 'test'
+  ...
+# Subtest: scope change and disconnect synchronously clear selected detail without leaking its data
+ok 34 - scope change and disconnect synchronously clear selected detail without leaking its data
+  ---
+  duration_ms: 30.742
+  type: 'test'
+  ...
+# Subtest: schema-v2 health is authoritative and degraded participates in summary, filtering, and status sort
+ok 35 - schema-v2 health is authoritative and degraded participates in summary, filtering, and status sort
+  ---
+  duration_ms: 15.4668
+  type: 'test'
+  ...
+# Subtest: malformed consumed schema-v2 fields, oversized strings, and inconsistent projections fail closed
+ok 36 - malformed consumed schema-v2 fields, oversized strings, and inconsistent projections fail closed
+  ---
+  duration_ms: 108.7274
+  type: 'test'
+  ...
+# Subtest: safe attributes accept only the backend allowlist and never render an injected key
+ok 37 - safe attributes accept only the backend allowlist and never render an injected key
+  ---
+  duration_ms: 15.5062
+  type: 'test'
+  ...
+# Subtest: device and entity health reasons render in deterministic key order
+ok 38 - device and entity health reasons render in deterministic key order
+  ---
+  duration_ms: 16.0543
+  type: 'test'
+  ...
+# Subtest: device detail renders complete deterministic safe schema-v2 content and escapes every backend field
+ok 39 - device detail renders complete deterministic safe schema-v2 content and escapes every backend field
+  ---
+  duration_ms: 3.2498
+  type: 'test'
+  ...
+# Subtest: escapes backend strings and presents empty, websocket-error, and honest legacy fallback states
+ok 40 - escapes backend strings and presents empty, websocket-error, and honest legacy fallback states
+  ---
+  duration_ms: 14.6961
+  type: 'test'
+  ...
+# Subtest: malformed nested inventory shapes become WebSocket errors instead of render failures
+ok 41 - malformed nested inventory shapes become WebSocket errors instead of render failures
+  ---
+  duration_ms: 56.8777
+  type: 'test'
+  ...
+# Subtest: command view renders orphan entities even when no devices match
+ok 42 - command view renders orphan entities even when no devices match
+  ---
+  duration_ms: 15.7914
+  type: 'test'
+  ...
+# Subtest: an initial websocket failure without a selected device does not fabricate a removal notice
+ok 43 - an initial websocket failure without a selected device does not fabricate a removal notice
+  ---
+  duration_ms: 14.9089
+  type: 'test'
+  ...
+# Subtest: a websocket failure dismisses an actually selected device with the removal notice
+ok 44 - a websocket failure dismisses an actually selected device with the removal notice
+  ---
+  duration_ms: 15.7642
+  type: 'test'
+  ...
+# Subtest: presents and retries a standalone websocket error without legacy fallback
+ok 45 - presents and retries a standalone websocket error without legacy fallback
+  ---
+  duration_ms: 16.651
+  type: 'test'
+  ...
+# Subtest: setConfig quarantines a loaded snapshot whenever inventory or legacy scope changes
+ok 46 - setConfig quarantines a loaded snapshot whenever inventory or legacy scope changes
+  ---
+  duration_ms: 61.4425
+  type: 'test'
+  ...
+# Subtest: setConfig preserves a loaded snapshot when scope is unchanged
+ok 47 - setConfig preserves a loaded snapshot when scope is unchanged
+  ---
+  duration_ms: 2.3728
+  type: 'test'
+  ...
+# Subtest: disconnect cancels a debounced refresh and reconnect schedules one replacement
+ok 48 - disconnect cancels a debounced refresh and reconnect schedules one replacement
+  ---
+  duration_ms: 60.9988
+  type: 'test'
+  ...
+# Subtest: disconnect invalidates an in-flight response and reconnect starts one non-duplicate replacement
+ok 49 - disconnect invalidates an in-flight response and reconnect starts one non-duplicate replacement
+  ---
+  duration_ms: 12.2745
+  type: 'test'
+  ...
+# Subtest: reconnect refreshes an invalid snapshot but does not duplicate an already active request
+ok 50 - reconnect refreshes an invalid snapshot but does not duplicate an already active request
+  ---
+  duration_ms: 16.6593
+  type: 'test'
+  ...
+# Subtest: same-state hass assignment does not rebuild visible controls
+ok 51 - same-state hass assignment does not rebuild visible controls
+  ---
+  duration_ms: 1.0098
+  type: 'test'
+  ...
+# Subtest: debounces HA state changes and ignores stale websocket responses
+ok 52 - debounces HA state changes and ignores stale websocket responses
+  ---
+  duration_ms: 62.3735
+  type: 'test'
+  ...
+# Subtest: filters and sorts the shared device set through rendered controls
+ok 53 - filters and sorts the shared device set through rendered controls
+  ---
+  duration_ms: 15.0812
+  type: 'test'
+  ...
+# Subtest: persists view choice and implements ARIA keyboard navigation
+ok 54 - persists view choice and implements ARIA keyboard navigation
+  ---
+  duration_ms: 19.4607
+  type: 'test'
+  ...
+# Subtest: supports every arrow, Home, End, Enter, and Space tab key path
+ok 55 - supports every arrow, Home, End, Enter, and Space tab key path
+  ---
+  duration_ms: 2.2155
+  type: 'test'
+  ...
+# Subtest: input-driven search render preserves an exact mid-string selection
+ok 56 - input-driven search render preserves an exact mid-string selection
+  ---
+  duration_ms: 5.1428
+  type: 'test'
+  ...
+# Subtest: resize rebuild preserves search selection, sort/device/dialog focus, dialog scroll, and close origin
+ok 57 - resize rebuild preserves search selection, sort/device/dialog focus, dialog scroll, and close origin
+  ---
+  duration_ms: 41.7702
+  type: 'test'
+  ...
+# Subtest: uses card ResizeObserver and renders 50 devices within the local benchmark
+ok 58 - uses card ResizeObserver and renders 50 devices within the local benchmark
+  ---
+  duration_ms: 26.9425
+  type: 'test'
+  ...
+# Subtest: M4 actual engine telemetry does not conflict with frozen editor configuration revision
+ok 59 - M4 actual engine telemetry does not conflict with frozen editor configuration revision
+  ---
+  duration_ms: 4888.9557
+  type: 'test'
+  ...
+# Subtest: M4 Unicode codepoint limits roundtrip through actual Python engine
+ok 60 - M4 Unicode codepoint limits roundtrip through actual Python engine
+  ---
+  duration_ms: 1780.25
+  type: 'test'
+  ...
+# Subtest: M4 actual Python AlertEngine accepts card submissions and renders persisted range alert lifecycle
+ok 61 - M4 actual Python AlertEngine accepts card submissions and renders persisted range alert lifecycle
+  ---
+  duration_ms: 8510.3383
+  type: 'test'
+  ...
+# Subtest: M5 actual stable-ID button emits native response-only service and installs authoritative acknowledgement
+ok 62 - M5 actual stable-ID button emits native response-only service and installs authoritative acknowledgement
+  ---
+  duration_ms: 10.8708
+  type: 'test'
+  ...
+# Subtest: M5 operations feed validates complete bounded nested schema before copying or rendering
+ok 63 - M5 operations feed validates complete bounded nested schema before copying or rendering
+  ---
+  duration_ms: 22.1919
+  type: 'test'
+  ...
+# Subtest: M5 native acknowledgement response must prove matching durable operation and current snapshot
+ok 64 - M5 native acknowledgement response must prove matching durable operation and current snapshot
+  ---
+  duration_ms: 16.7069
+  type: 'test'
+  ...
+# Subtest: M5 lifecycle invalidates late read and mutation owners without releasing an unsettled write gate
+ok 65 - M5 lifecycle invalidates late read and mutation owners without releasing an unsettled write gate
+  ---
+  duration_ms: 8.81
+  type: 'test'
+  ...
+# Subtest: M5 source recovery is terminal even at equal revisions before a late acknowledgement response
+ok 66 - M5 source recovery is terminal even at equal revisions before a late acknowledgement response
+  ---
+  duration_ms: 2.0033
+  type: 'test'
+  ...
+# Subtest: M5 native errors map to safe notices, conflict reconciles reads only, permission denial purges without request storms
+ok 67 - M5 native errors map to safe notices, conflict reconciles reads only, permission denial purges without request storms
+  ---
+  duration_ms: 13.6778
+  type: 'test'
+  ...
+# Subtest: M5 read polling is completion-based, coalesced, read-only, and stops on disconnect
+ok 68 - M5 read polling is completion-based, coalesced, read-only, and stops on disconnect
+  ---
+  duration_ms: 3.9585
+  type: 'test'
+  ...
+# Subtest: M5 operations refresh restores scroll through assigned slots and document scrolling element
+ok 69 - M5 operations refresh restores scroll through assigned slots and document scrolling element
+  ---
+  duration_ms: 3.0632
+  type: 'test'
+  ...
+# Subtest: M5 rejects calendar-normalized timestamps instead of accepting invalid UTC dates
+ok 70 - M5 rejects calendar-normalized timestamps instead of accepting invalid UTC dates
+  ---
+  duration_ms: 2.2661
+  type: 'test'
+  ...
+# Subtest: M5 acknowledgement timeout and read reconciliation never release an unresolved native write
+ok 71 - M5 acknowledgement timeout and read reconciliation never release an unresolved native write
+  ---
+  duration_ms: 2.165
+  type: 'test'
+  ...
+# Subtest: M5 HTTP-compatible crypto without randomUUID works and missing randomness never dispatches
+ok 72 - M5 HTTP-compatible crypto without randomUUID works and missing randomness never dispatches
+  ---
+  duration_ms: 2.7049
+  type: 'test'
+  ...
+# Subtest: M5 exact 500 audit window accepts old original acknowledgement and source-evicted incidents
+ok 73 - M5 exact 500 audit window accepts old original acknowledgement and source-evicted incidents
+  ---
+  duration_ms: 16.7966
+  type: 'test'
+  ...
+# Subtest: M5 exact 500 source alerts are bounded, literal-escaped and independently actionable
+ok 74 - M5 exact 500 source alerts are bounded, literal-escaped and independently actionable
+  ---
+  duration_ms: 28.672
+  type: 'test'
+  ...
+# Subtest: M5 repeated clicks are suppressed while a genuine native write is pending
+ok 75 - M5 repeated clicks are suppressed while a genuine native write is pending
+  ---
+  duration_ms: 2.0803
+  type: 'test'
+  ...
+# Subtest: M5 operations loading waits for configuration when HA identity arrives first
+ok 76 - M5 operations loading waits for configuration when HA identity arrives first
+  ---
+  duration_ms: 4.5181
+  type: 'test'
+  ...
+# Subtest: M5 user replacement invalidates permission-filtered inventory and its late response
+ok 77 - M5 user replacement invalidates permission-filtered inventory and its late response
+  ---
+  duration_ms: 2.4688
+  type: 'test'
+  ...
+# Subtest: M5 audit timestamp ordering preserves microseconds rather than truncating to JavaScript milliseconds
+ok 78 - M5 audit timestamp ordering preserves microseconds rather than truncating to JavaScript milliseconds
+  ---
+  duration_ms: 2.1887
+  type: 'test'
+  ...
+# Subtest: M5 viewers make zero privileged read or mutation requests
+ok 79 - M5 viewers make zero privileged read or mutation requests
+  ---
+  duration_ms: 2.3398
+  type: 'test'
+  ...
+# Subtest: M5 native read denial purges privileged data and cancels both read pollers
+ok 80 - M5 native read denial purges privileged data and cancels both read pollers
+  ---
+  duration_ms: 1.9599
+  type: 'test'
+  ...
+# Subtest: M5 identity ownership is captured by value even when HA mutates its user object
+ok 81 - M5 identity ownership is captured by value even when HA mutates its user object
+  ---
+  duration_ms: 2.2913
+  type: 'test'
+  ...
+# Subtest: M5 terminal source reconciliation cannot import undeclared M4 fields into validated operations
+ok 82 - M5 terminal source reconciliation cannot import undeclared M4 fields into validated operations
+  ---
+  duration_ms: 2.0582
+  type: 'test'
+  ...
+# Subtest: M5 acknowledgement and audit UTC values respect the durable engine upper clock bound
+ok 83 - M5 acknowledgement and audit UTC values respect the durable engine upper clock bound
+  ---
+  duration_ms: 1.1407
+  type: 'test'
+  ...
+# Subtest: M5 M4 alerting denial revokes a pending acknowledgement across both admin feeds
+ok 84 - M5 M4 alerting denial revokes a pending acknowledgement across both admin feeds
+  ---
+  duration_ms: 2.4994
+  type: 'test'
+  ...
+# Subtest: M5 M4 denial without a write blocks new writes and quarantines late reads
+ok 85 - M5 M4 denial without a write blocks new writes and quarantines late reads
+  ---
+  duration_ms: 5.1265
+  type: 'test'
+  ...
+# Subtest: M5 M4 generic transport errors retain operations access and existing M4 retry behavior
+ok 86 - M5 M4 generic transport errors retain operations access and existing M4 retry behavior
+  ---
+  duration_ms: 4.3371
+  type: 'test'
+  ...
+# Subtest: M5 M4 denial recovery requires an authorization transition and retains the old unsettled write gate
+ok 87 - M5 M4 denial recovery requires an authorization transition and retains the old unsettled write gate
+  ---
+  duration_ms: 8.7486
+  type: 'test'
+  ...
+# Subtest: M5 shared authority: M4 save_rule unauthorized revokes pending native ownership
+ok 88 - M5 shared authority: M4 save_rule unauthorized revokes pending native ownership
+  ---
+  duration_ms: 4.6718
+  type: 'test'
+  ...
+# Subtest: M5 shared authority: M4 save_rule unauthorized blocks a fresh native write
+ok 89 - M5 shared authority: M4 save_rule unauthorized blocks a fresh native write
+  ---
+  duration_ms: 1.8641
+  type: 'test'
+  ...
+# Subtest: M5 shared authority: M4 save_rule forbidden revokes pending native ownership
+ok 90 - M5 shared authority: M4 save_rule forbidden revokes pending native ownership
+  ---
+  duration_ms: 2.0879
+  type: 'test'
+  ...
+# Subtest: M5 shared authority: M4 save_rule forbidden blocks a fresh native write
+ok 91 - M5 shared authority: M4 save_rule forbidden blocks a fresh native write
+  ---
+  duration_ms: 1.3879
+  type: 'test'
+  ...
+# Subtest: M5 shared authority: M4 delete_rule unauthorized revokes pending native ownership
+ok 92 - M5 shared authority: M4 delete_rule unauthorized revokes pending native ownership
+  ---
+  duration_ms: 2.2669
+  type: 'test'
+  ...
+# Subtest: M5 shared authority: M4 delete_rule unauthorized blocks a fresh native write
+ok 93 - M5 shared authority: M4 delete_rule unauthorized blocks a fresh native write
+  ---
+  duration_ms: 1.5232
+  type: 'test'
+  ...
+# Subtest: M5 shared authority: M4 delete_rule forbidden revokes pending native ownership
+ok 94 - M5 shared authority: M4 delete_rule forbidden revokes pending native ownership
+  ---
+  duration_ms: 2.0838
+  type: 'test'
+  ...
+# Subtest: M5 shared authority: M4 delete_rule forbidden blocks a fresh native write
+ok 95 - M5 shared authority: M4 delete_rule forbidden blocks a fresh native write
+  ---
+  duration_ms: 6.241
+  type: 'test'
+  ...
+# Subtest: M5 shared authority: inventory unauthorized quarantines cached scope without legacy fallback or retry loop
+ok 96 - M5 shared authority: inventory unauthorized quarantines cached scope without legacy fallback or retry loop
+  ---
+  duration_ms: 4.2489
+  type: 'test'
+  ...
+# Subtest: M5 shared authority: inventory forbidden quarantines cached scope without legacy fallback or retry loop
+ok 97 - M5 shared authority: inventory forbidden quarantines cached scope without legacy fallback or retry loop
+  ---
+  duration_ms: 3.8185
+  type: 'test'
+  ...
+# Subtest: M5 shared authority: generic M4 mutation failures preserve independent operations and old editor reset intent
+ok 98 - M5 shared authority: generic M4 mutation failures preserve independent operations and old editor reset intent
+  ---
+  duration_ms: 15.9567
+  type: 'test'
+  ...
+# Subtest: M5 shared authority: old M4 mutation success cannot restore after operations denial
+ok 99 - M5 shared authority: old M4 mutation success cannot restore after operations denial
+  ---
+  duration_ms: 3.1687
+  type: 'test'
+  ...
+# Subtest: M5 shared authority: ordinary permission-reduced viewer inventory is usable and generic failures retain legacy behavior
+ok 100 - M5 shared authority: ordinary permission-reduced viewer inventory is usable and generic failures retain legacy behavior
+  ---
+  duration_ms: 1.8733
+  type: 'test'
+  ...
+# Subtest: ownership role demotion automatically quarantines loaded inventory with identical states
+ok 101 - ownership role demotion automatically quarantines loaded inventory with identical states
+  ---
+  duration_ms: 3.2479
+  type: 'test'
+  ...
+# Subtest: ownership role demotion automatically quarantines inflight inventory with identical states
+ok 102 - ownership role demotion automatically quarantines inflight inventory with identical states
+  ---
+  duration_ms: 1.5874
+  type: 'test'
+  ...
+# Subtest: ownership demotion fallback fails closed even after fresh success=false
+ok 103 - ownership demotion fallback fails closed even after fresh success=false
+  ---
+  duration_ms: 2.1557
+  type: 'test'
+  ...
+# Subtest: ownership demotion fallback fails closed even after fresh success=true
+ok 104 - ownership demotion fallback fails closed even after fresh success=true
+  ---
+  duration_ms: 2.4222
+  type: 'test'
+  ...
+# Subtest: ownership common context rejects every stale route after transport
+ok 105 - ownership common context rejects every stale route after transport
+  ---
+  duration_ms: 2.7512
+  type: 'test'
+  ...
+# Subtest: ownership common context rejects every stale route after offline
+ok 106 - ownership common context rejects every stale route after offline
+  ---
+  duration_ms: 2.6349
+  type: 'test'
+  ...
+# Subtest: ownership common context rejects every stale route after scope
+ok 107 - ownership common context rejects every stale route after scope
+  ---
+  duration_ms: 2.2281
+  type: 'test'
+  ...
+# Subtest: ownership common context rejects every stale route after detach
+ok 108 - ownership common context rejects every stale route after detach
+  ---
+  duration_ms: 4.5868
+  type: 'test'
+  ...
+# Subtest: ownership admin denial quarantines inventory but allows one fresh ordinary read
+ok 109 - ownership admin denial quarantines inventory but allows one fresh ordinary read
+  ---
+  duration_ms: 2.5056
+  type: 'test'
+  ...
+# Subtest: ownership semantic scope and stable hass updates retain native editor and do not storm
+ok 110 - ownership semantic scope and stable hass updates retain native editor and do not storm
+  ---
+  duration_ms: 2.8198
+  type: 'test'
+  ...
+# Subtest: ownership initial hass before config captures configured scope without a second transition
+ok 111 - ownership initial hass before config captures configured scope without a second transition
+  ---
+  duration_ms: 1.2027
+  type: 'test'
+  ...
+# Subtest: ownership automatic fresh snapshot verification promotion
+ok 112 - ownership automatic fresh snapshot verification promotion
+  ---
+  duration_ms: 1.9388
+  type: 'test'
+  ...
+# Subtest: ownership automatic fresh snapshot verification inplace-role
+ok 113 - ownership automatic fresh snapshot verification inplace-role
+  ---
+  duration_ms: 1.2335
+  type: 'test'
+  ...
+# Subtest: ownership automatic fresh snapshot verification different-user
+ok 114 - ownership automatic fresh snapshot verification different-user
+  ---
+  duration_ms: 1.4638
+  type: 'test'
+  ...
+# Subtest: ownership failed fresh inventory does not retry on identical hass assignments
+ok 115 - ownership failed fresh inventory does not retry on identical hass assignments
+  ---
+  duration_ms: 4.0159
+  type: 'test'
+  ...
+# Subtest: ownership a genuinely new scope replaces denied capability context
+ok 116 - ownership a genuinely new scope replaces denied capability context
+  ---
+  duration_ms: 2.4135
+  type: 'test'
+  ...
+1..116
+# tests 144
+# suites 0
+# pass 144
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 17945.3222

@@ -1,0 +1,13 @@
+test_actual_button_native_wrapper_auth_actor_and_verified_store_roundtrip (test_card_operations_bridge.CardOperationsBridgeTests.test_actual_button_native_wrapper_auth_actor_and_verified_store_roundtrip) ... ok
+test_native_permission_loss_is_purged_by_actual_card_handler (test_card_operations_bridge.CardOperationsBridgeTests.test_native_permission_loss_is_purged_by_actual_card_handler) ... Error during service call to uninus_device_monitor.acknowledge_alert: Unauthorized
+ok
+test_native_replay_can_return_original_operation_with_newer_current_snapshot (test_card_operations_bridge.CardOperationsBridgeTests.test_native_replay_can_return_original_operation_with_newer_current_snapshot) ... ok
+test_native_unavailable_does_not_destroy_actual_card_rule_draft (test_card_operations_bridge.CardOperationsBridgeTests.test_native_unavailable_does_not_destroy_actual_card_rule_draft) ... Operations unavailable
+ok
+test_two_actual_cards_cas_conflict_reconciles_without_write_retry_or_draft_loss (test_card_operations_bridge.CardOperationsBridgeTests.test_two_actual_cards_cas_conflict_reconciles_without_write_retry_or_draft_loss) ... Operation revision conflict
+ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 1.148s
+
+OK

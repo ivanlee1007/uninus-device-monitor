@@ -1,0 +1,254 @@
+{
+  "rows": [
+    {
+      "name": "public pre-config denial {\"code\":\"unauthorized\"}",
+      "status": "PASS",
+      "unhandled": [],
+      "calls": [
+        {
+          "type": "uninus_device_monitor/alerting",
+          "configured": false
+        },
+        {
+          "type": "uninus_device_monitor/inventory",
+          "configured": true
+        }
+      ]
+    },
+    {
+      "name": "public pre-config denial {\"code\":\"forbidden\"}",
+      "status": "PASS",
+      "unhandled": [],
+      "calls": [
+        {
+          "type": "uninus_device_monitor/alerting",
+          "configured": false
+        },
+        {
+          "type": "uninus_device_monitor/inventory",
+          "configured": true
+        }
+      ]
+    },
+    {
+      "name": "public pre-config denial {\"error\":{\"code\":\"forbidden\"}}",
+      "status": "PASS",
+      "unhandled": [],
+      "calls": [
+        {
+          "type": "uninus_device_monitor/alerting",
+          "configured": false
+        },
+        {
+          "type": "uninus_device_monitor/inventory",
+          "configured": true
+        }
+      ]
+    },
+    {
+      "name": "public pre-config denial {\"code\":\"home_assistant_error\",\"message\":\"Unauthorized\"}",
+      "status": "PASS",
+      "unhandled": [],
+      "calls": [
+        {
+          "type": "uninus_device_monitor/alerting",
+          "configured": false
+        },
+        {
+          "type": "uninus_device_monitor/inventory",
+          "configured": true
+        }
+      ]
+    },
+    {
+      "name": "public pre-config denial {\"error\":{\"code\":\"home_assistant_error\",\"message\":\"Unauthorized\"}}",
+      "status": "PASS",
+      "unhandled": [],
+      "calls": [
+        {
+          "type": "uninus_device_monitor/alerting",
+          "configured": false
+        },
+        {
+          "type": "uninus_device_monitor/inventory",
+          "configured": true
+        }
+      ]
+    },
+    {
+      "name": "viewer public order HCM",
+      "coverage": "supplementary (not RED)",
+      "status": "PASS",
+      "unhandled": []
+    },
+    {
+      "name": "viewer public order HMC",
+      "coverage": "supplementary (not RED)",
+      "status": "PASS",
+      "unhandled": []
+    },
+    {
+      "name": "viewer public order CHM",
+      "coverage": "supplementary (not RED)",
+      "status": "PASS",
+      "unhandled": []
+    },
+    {
+      "name": "viewer public order CMH",
+      "coverage": "supplementary (not RED)",
+      "status": "PASS",
+      "unhandled": []
+    },
+    {
+      "name": "viewer public order MHC",
+      "coverage": "supplementary (not RED)",
+      "status": "PASS",
+      "unhandled": []
+    },
+    {
+      "name": "viewer public order MCH",
+      "coverage": "supplementary (not RED)",
+      "status": "PASS",
+      "unhandled": []
+    },
+    {
+      "name": "admin public order HCM",
+      "coverage": "supplementary (not RED)",
+      "status": "PASS",
+      "unhandled": []
+    },
+    {
+      "name": "admin public order HMC",
+      "coverage": "supplementary (not RED)",
+      "status": "PASS",
+      "unhandled": []
+    },
+    {
+      "name": "admin public order CHM",
+      "coverage": "supplementary (not RED)",
+      "status": "PASS",
+      "unhandled": []
+    },
+    {
+      "name": "admin public order CMH",
+      "coverage": "supplementary (not RED)",
+      "status": "PASS",
+      "unhandled": []
+    },
+    {
+      "name": "admin public order MHC",
+      "coverage": "supplementary (not RED)",
+      "status": "PASS",
+      "unhandled": []
+    },
+    {
+      "name": "admin public order MCH",
+      "coverage": "supplementary (not RED)",
+      "status": "PASS",
+      "unhandled": []
+    },
+    {
+      "name": "during-first-config {\"code\":\"unauthorized\"}",
+      "coverage": "supplementary (not RED)",
+      "status": "PASS",
+      "unhandled": []
+    },
+    {
+      "name": "after-first-config {\"code\":\"unauthorized\"}",
+      "coverage": "supplementary (not RED)",
+      "status": "PASS",
+      "unhandled": []
+    },
+    {
+      "name": "stale-after-first-config {\"code\":\"unauthorized\"}",
+      "coverage": "supplementary (not RED)",
+      "status": "PASS",
+      "unhandled": []
+    },
+    {
+      "name": "during-first-config {\"code\":\"forbidden\"}",
+      "coverage": "supplementary (not RED)",
+      "status": "PASS",
+      "unhandled": []
+    },
+    {
+      "name": "after-first-config {\"code\":\"forbidden\"}",
+      "coverage": "supplementary (not RED)",
+      "status": "PASS",
+      "unhandled": []
+    },
+    {
+      "name": "stale-after-first-config {\"code\":\"forbidden\"}",
+      "coverage": "supplementary (not RED)",
+      "status": "PASS",
+      "unhandled": []
+    },
+    {
+      "name": "during-first-config {\"error\":{\"code\":\"forbidden\"}}",
+      "coverage": "supplementary (not RED)",
+      "status": "PASS",
+      "unhandled": []
+    },
+    {
+      "name": "after-first-config {\"error\":{\"code\":\"forbidden\"}}",
+      "coverage": "supplementary (not RED)",
+      "status": "PASS",
+      "unhandled": []
+    },
+    {
+      "name": "stale-after-first-config {\"error\":{\"code\":\"forbidden\"}}",
+      "coverage": "supplementary (not RED)",
+      "status": "PASS",
+      "unhandled": []
+    },
+    {
+      "name": "during-first-config {\"code\":\"home_assistant_error\",\"message\":\"Unauthorized\"}",
+      "coverage": "supplementary (not RED)",
+      "status": "PASS",
+      "unhandled": []
+    },
+    {
+      "name": "after-first-config {\"code\":\"home_assistant_error\",\"message\":\"Unauthorized\"}",
+      "coverage": "supplementary (not RED)",
+      "status": "PASS",
+      "unhandled": []
+    },
+    {
+      "name": "stale-after-first-config {\"code\":\"home_assistant_error\",\"message\":\"Unauthorized\"}",
+      "coverage": "supplementary (not RED)",
+      "status": "PASS",
+      "unhandled": []
+    },
+    {
+      "name": "during-first-config {\"error\":{\"code\":\"home_assistant_error\",\"message\":\"Unauthorized\"}}",
+      "coverage": "supplementary (not RED)",
+      "status": "PASS",
+      "unhandled": []
+    },
+    {
+      "name": "after-first-config {\"error\":{\"code\":\"home_assistant_error\",\"message\":\"Unauthorized\"}}",
+      "coverage": "supplementary (not RED)",
+      "status": "PASS",
+      "unhandled": []
+    },
+    {
+      "name": "stale-after-first-config {\"error\":{\"code\":\"home_assistant_error\",\"message\":\"Unauthorized\"}}",
+      "coverage": "supplementary (not RED)",
+      "status": "PASS",
+      "unhandled": []
+    },
+    {
+      "name": "preconfig disconnect/remount viewer",
+      "coverage": "supplementary (not RED)",
+      "status": "PASS",
+      "unhandled": []
+    },
+    {
+      "name": "preconfig disconnect/remount admin",
+      "coverage": "supplementary (not RED)",
+      "status": "PASS",
+      "unhandled": []
+    }
+  ],
+  "unhandled": []
+}

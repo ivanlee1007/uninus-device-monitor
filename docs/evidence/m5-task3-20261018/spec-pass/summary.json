@@ -1,0 +1,166 @@
+{
+  "runs": [
+    {
+      "label": "node",
+      "returncode": 0
+    },
+    {
+      "label": "original-authority",
+      "returncode": 0
+    },
+    {
+      "label": "original-adjacent",
+      "returncode": 0
+    },
+    {
+      "label": "original-adjacent-chrome",
+      "returncode": 0,
+      "cases": 5
+    },
+    {
+      "label": "original-initialization-chrome",
+      "returncode": 0,
+      "cases": 4
+    },
+    {
+      "label": "pure",
+      "returncode": 0
+    },
+    {
+      "label": "core-2026.9.1",
+      "returncode": 0
+    },
+    {
+      "label": "core-2026.10.2",
+      "returncode": 0
+    }
+  ],
+  "card_sha256": "67a8b39eb56217d3d346a5d36bf7ed0f2de987c138dba81d8f39555caba997f1",
+  "backend_diff_bytes": 0,
+  "original_hashes_unchanged": {
+    "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\m5-t3-spec-authority-probes.cjs": "d1cb3ef3b5cb31fe413504a8b25d96e1cf9723dcca0fffee74a42089e1caae0e",
+    "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\m5-t3-spec-authority-probes-results.json": "39b7549269b7692c61def9837422773639c54feb475b0b4b3e99d14b15bc3ed4",
+    "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\m5-t3-spec-authority-initialization.html": "b043a61984ec11e6d01d0e316511f9db4c84e6684e05b940e346e7e4a829abef",
+    "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\m5-t3-spec-authority-initialization-chrome.json": "5089397fb138702e88b39a7618cef7b47d2f3549b458236fc327df11f54c315f",
+    "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\m5-t3-spec-final\\adjacent-probes.cjs": "cbe9657678b5de7fc6f381112d7d91e1167634a90feb1b85e776f97bd456ad62",
+    "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\m5-t3-spec-final\\adjacent-results.json": "1f75be67f0799f0c776558b22fdec71c05e412d0a998a8353a33f8b6d7a38ad4",
+    "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\m5-t3-spec-final\\adjacent-chrome.html": "074ea44d1fe3907fc6bcf9c2bcffc425b92c6a684b3b0ba20145991b01573cf7",
+    "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\m5-t3-spec-final\\adjacent-chrome.json": "6c5ffc626c39c9b85efd2fcaeada37d2d087610f60f4e2b1faa7fee0f3c05525"
+  },
+  "status_unchanged": true,
+  "original-authority": {
+    "total": 75,
+    "passed": 75,
+    "failed": 0,
+    "skipped": 0
+  },
+  "original-adjacent": {
+    "total": 5,
+    "passed": 5,
+    "failed": 0,
+    "skipped": 0
+  },
+  "node": {
+    "tests": 163,
+    "pass": 163,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  "matrix-node": {
+    "total": 34,
+    "pass": 34,
+    "unhandled": 0
+  },
+  "matrix-chrome": {
+    "total": 34,
+    "pass": 34,
+    "unhandled": 0
+  },
+  "adjacent_independent": {
+    "node": {
+      "total": 27,
+      "pass": 27,
+      "unhandled": 0
+    },
+    "chrome": {
+      "total": 27,
+      "pass": 27,
+      "unhandled": 0
+    }
+  },
+  "immutable_initialization_chrome": 4,
+  "pure": {
+    "tests": 101,
+    "skipped": 0
+  },
+  "core-2026.9.1": {
+    "tests": 36,
+    "skipped": 0,
+    "actual_bridges": 5
+  },
+  "core-2026.10.2": {
+    "tests": 36,
+    "skipped": 0,
+    "actual_bridges": 5
+  },
+  "geometry": {
+    "profiles": 36,
+    "max_overflow": 0,
+    "min_action_width": 92,
+    "min_action_height": 44,
+    "native": [
+      {
+        "width": 1920,
+        "kept": {
+          "sameForm": true,
+          "sameInput": true,
+          "connected": true,
+          "focus": true,
+          "beforeBad": true,
+          "afterBad": true,
+          "beforeScroll": 650,
+          "afterScroll": 650,
+          "continuedNumber": "-5",
+          "reboundClick": true
+        }
+      },
+      {
+        "width": 3840,
+        "kept": {
+          "sameForm": true,
+          "sameInput": true,
+          "connected": true,
+          "focus": true,
+          "beforeBad": true,
+          "afterBad": true,
+          "beforeScroll": 650,
+          "afterScroll": 650,
+          "continuedNumber": "-5",
+          "reboundClick": true
+        }
+      },
+      {
+        "width": 430,
+        "kept": {
+          "sameForm": true,
+          "sameInput": true,
+          "connected": true,
+          "focus": true,
+          "beforeBad": true,
+          "afterBad": true,
+          "beforeScroll": 650,
+          "afterScroll": 650,
+          "continuedNumber": "-5",
+          "reboundClick": true
+        }
+      }
+    ]
+  },
+  "independent_readiness_stages": {
+    "total": 7,
+    "passed": 7,
+    "failed": 0,
+    "skipped": 0
+  }
+}

@@ -1,0 +1,466 @@
+{
+  "label": "synthetic local DOM/transport; isolated registered Core, not live HA",
+  "core_version": "2026.9.1",
+  "case": "test_native_replay_can_return_original_operation_with_newer_current_snapshot",
+  "emitted_card_payloads": [
+    {
+      "type": "uninus_device_monitor/alerting"
+    },
+    {
+      "type": "uninus_device_monitor/operations"
+    },
+    {
+      "type": "call_service",
+      "domain": "uninus_device_monitor",
+      "service": "acknowledge_alert",
+      "service_data": {
+        "alert_id": "9a88a227b7dd4bd5a568e83dc7f656af",
+        "expected_revision": 0,
+        "request_id": "4bd522139480a07f0f31ac3cacf8d96e"
+      },
+      "return_response": true
+    }
+  ],
+  "native_wires": [
+    {
+      "id": 1,
+      "type": "result",
+      "success": true,
+      "result": {
+        "schema_version": 1,
+        "revision": 1,
+        "rules": [
+          {
+            "id": "framework-temperature",
+            "name": "Isolated temperature fixture",
+            "entity_id": "sensor.framework_temperature",
+            "enabled": true,
+            "operator": "above",
+            "threshold": 35,
+            "minimum": null,
+            "maximum": null,
+            "duration_seconds": 0,
+            "cooldown_seconds": 60,
+            "severity": "warning",
+            "action": null
+          }
+        ],
+        "alerts": [
+          {
+            "id": "9a88a227b7dd4bd5a568e83dc7f656af",
+            "rule_id": "framework-temperature",
+            "entity_id": "sensor.framework_temperature",
+            "name": "Isolated temperature fixture",
+            "severity": "warning",
+            "status": "active",
+            "opened_at": "2026-10-18T14:11:47.081828+00:00",
+            "updated_at": "2026-10-18T14:11:47.081828+00:00",
+            "resolved_at": null,
+            "value": 36.0,
+            "reason": "condition_met",
+            "action_status": "none"
+          }
+        ],
+        "available": true,
+        "error": null,
+        "allowed_actions": [
+          "persistent_notification.create"
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "type": "result",
+      "success": true,
+      "result": {
+        "schema_version": 1,
+        "revision": 0,
+        "source_revision": 1,
+        "available": true,
+        "error": null,
+        "alerts": [
+          {
+            "id": "9a88a227b7dd4bd5a568e83dc7f656af",
+            "rule_id": "framework-temperature",
+            "entity_id": "sensor.framework_temperature",
+            "name": "Isolated temperature fixture",
+            "severity": "warning",
+            "status": "active",
+            "opened_at": "2026-10-18T14:11:47.081828+00:00",
+            "updated_at": "2026-10-18T14:11:47.081828+00:00",
+            "resolved_at": null,
+            "value": 36.0,
+            "reason": "condition_met",
+            "action_status": "none",
+            "condition_status": "active",
+            "acknowledgement": null
+          }
+        ],
+        "audit": []
+      }
+    },
+    {
+      "id": 3,
+      "type": "result",
+      "success": true,
+      "result": {
+        "context": {
+          "id": "01M57NNDBN296RYY3Y4QQYTWNB",
+          "parent_id": null,
+          "user_id": "b8907e5bb1674961bc13a8220e860c4b"
+        },
+        "response": {
+          "operation": {
+            "request_id": "4bd522139480a07f0f31ac3cacf8d96e",
+            "alert_id": "9a88a227b7dd4bd5a568e83dc7f656af",
+            "actor_user_id": "b8907e5bb1674961bc13a8220e860c4b",
+            "action": "acknowledge",
+            "expected_revision": 0,
+            "revision": 1,
+            "occurred_at": "2026-10-18T14:11:47.189269+00:00",
+            "outcome": "acknowledged"
+          },
+          "snapshot": {
+            "schema_version": 1,
+            "revision": 1,
+            "source_revision": 1,
+            "available": true,
+            "error": null,
+            "alerts": [
+              {
+                "id": "9a88a227b7dd4bd5a568e83dc7f656af",
+                "rule_id": "framework-temperature",
+                "entity_id": "sensor.framework_temperature",
+                "name": "Isolated temperature fixture",
+                "severity": "warning",
+                "status": "acknowledged",
+                "opened_at": "2026-10-18T14:11:47.081828+00:00",
+                "updated_at": "2026-10-18T14:11:47.081828+00:00",
+                "resolved_at": null,
+                "value": 36.0,
+                "reason": "condition_met",
+                "action_status": "none",
+                "condition_status": "active",
+                "acknowledgement": {
+                  "actor_user_id": "b8907e5bb1674961bc13a8220e860c4b",
+                  "acknowledged_at": "2026-10-18T14:11:47.189269+00:00",
+                  "request_id": "4bd522139480a07f0f31ac3cacf8d96e"
+                }
+              }
+            ],
+            "audit": [
+              {
+                "request_id": "4bd522139480a07f0f31ac3cacf8d96e",
+                "alert_id": "9a88a227b7dd4bd5a568e83dc7f656af",
+                "actor_user_id": "b8907e5bb1674961bc13a8220e860c4b",
+                "action": "acknowledge",
+                "expected_revision": 0,
+                "revision": 1,
+                "occurred_at": "2026-10-18T14:11:47.189269+00:00",
+                "outcome": "acknowledged"
+              }
+            ]
+          },
+          "replayed": false
+        }
+      }
+    },
+    {
+      "id": 4,
+      "type": "result",
+      "success": true,
+      "result": {
+        "context": {
+          "id": "01M57NNDCBD8XK011KCEPBJ338",
+          "parent_id": null,
+          "user_id": "b8907e5bb1674961bc13a8220e860c4b"
+        },
+        "response": {
+          "operation": {
+            "request_id": "ffffffffffffffffffffffffffffffff",
+            "alert_id": "9a88a227b7dd4bd5a568e83dc7f656af",
+            "actor_user_id": "b8907e5bb1674961bc13a8220e860c4b",
+            "action": "acknowledge",
+            "expected_revision": 1,
+            "revision": 2,
+            "occurred_at": "2026-10-18T14:11:47.211481+00:00",
+            "outcome": "already_acknowledged"
+          },
+          "snapshot": {
+            "schema_version": 1,
+            "revision": 2,
+            "source_revision": 1,
+            "available": true,
+            "error": null,
+            "alerts": [
+              {
+                "id": "9a88a227b7dd4bd5a568e83dc7f656af",
+                "rule_id": "framework-temperature",
+                "entity_id": "sensor.framework_temperature",
+                "name": "Isolated temperature fixture",
+                "severity": "warning",
+                "status": "acknowledged",
+                "opened_at": "2026-10-18T14:11:47.081828+00:00",
+                "updated_at": "2026-10-18T14:11:47.081828+00:00",
+                "resolved_at": null,
+                "value": 36.0,
+                "reason": "condition_met",
+                "action_status": "none",
+                "condition_status": "active",
+                "acknowledgement": {
+                  "actor_user_id": "b8907e5bb1674961bc13a8220e860c4b",
+                  "acknowledged_at": "2026-10-18T14:11:47.189269+00:00",
+                  "request_id": "4bd522139480a07f0f31ac3cacf8d96e"
+                }
+              }
+            ],
+            "audit": [
+              {
+                "request_id": "4bd522139480a07f0f31ac3cacf8d96e",
+                "alert_id": "9a88a227b7dd4bd5a568e83dc7f656af",
+                "actor_user_id": "b8907e5bb1674961bc13a8220e860c4b",
+                "action": "acknowledge",
+                "expected_revision": 0,
+                "revision": 1,
+                "occurred_at": "2026-10-18T14:11:47.189269+00:00",
+                "outcome": "acknowledged"
+              },
+              {
+                "request_id": "ffffffffffffffffffffffffffffffff",
+                "alert_id": "9a88a227b7dd4bd5a568e83dc7f656af",
+                "actor_user_id": "b8907e5bb1674961bc13a8220e860c4b",
+                "action": "acknowledge",
+                "expected_revision": 1,
+                "revision": 2,
+                "occurred_at": "2026-10-18T14:11:47.211481+00:00",
+                "outcome": "already_acknowledged"
+              }
+            ]
+          },
+          "replayed": false
+        }
+      }
+    },
+    {
+      "id": 5,
+      "type": "result",
+      "success": true,
+      "result": {
+        "context": {
+          "id": "01M57NNDD3ZRHT1VRJP8T6AWFR",
+          "parent_id": null,
+          "user_id": "b8907e5bb1674961bc13a8220e860c4b"
+        },
+        "response": {
+          "operation": {
+            "request_id": "4bd522139480a07f0f31ac3cacf8d96e",
+            "alert_id": "9a88a227b7dd4bd5a568e83dc7f656af",
+            "actor_user_id": "b8907e5bb1674961bc13a8220e860c4b",
+            "action": "acknowledge",
+            "expected_revision": 0,
+            "revision": 1,
+            "occurred_at": "2026-10-18T14:11:47.189269+00:00",
+            "outcome": "acknowledged"
+          },
+          "snapshot": {
+            "schema_version": 1,
+            "revision": 2,
+            "source_revision": 1,
+            "available": true,
+            "error": null,
+            "alerts": [
+              {
+                "id": "9a88a227b7dd4bd5a568e83dc7f656af",
+                "rule_id": "framework-temperature",
+                "entity_id": "sensor.framework_temperature",
+                "name": "Isolated temperature fixture",
+                "severity": "warning",
+                "status": "acknowledged",
+                "opened_at": "2026-10-18T14:11:47.081828+00:00",
+                "updated_at": "2026-10-18T14:11:47.081828+00:00",
+                "resolved_at": null,
+                "value": 36.0,
+                "reason": "condition_met",
+                "action_status": "none",
+                "condition_status": "active",
+                "acknowledgement": {
+                  "actor_user_id": "b8907e5bb1674961bc13a8220e860c4b",
+                  "acknowledged_at": "2026-10-18T14:11:47.189269+00:00",
+                  "request_id": "4bd522139480a07f0f31ac3cacf8d96e"
+                }
+              }
+            ],
+            "audit": [
+              {
+                "request_id": "4bd522139480a07f0f31ac3cacf8d96e",
+                "alert_id": "9a88a227b7dd4bd5a568e83dc7f656af",
+                "actor_user_id": "b8907e5bb1674961bc13a8220e860c4b",
+                "action": "acknowledge",
+                "expected_revision": 0,
+                "revision": 1,
+                "occurred_at": "2026-10-18T14:11:47.189269+00:00",
+                "outcome": "acknowledged"
+              },
+              {
+                "request_id": "ffffffffffffffffffffffffffffffff",
+                "alert_id": "9a88a227b7dd4bd5a568e83dc7f656af",
+                "actor_user_id": "b8907e5bb1674961bc13a8220e860c4b",
+                "action": "acknowledge",
+                "expected_revision": 1,
+                "revision": 2,
+                "occurred_at": "2026-10-18T14:11:47.211481+00:00",
+                "outcome": "already_acknowledged"
+              }
+            ]
+          },
+          "replayed": true
+        }
+      }
+    }
+  ],
+  "card_states": [
+    {
+      "action": "init",
+      "card": "one",
+      "result": {
+        "snapshot": {
+          "schema_version": 1,
+          "revision": 0,
+          "source_revision": 1,
+          "available": true,
+          "error": null,
+          "alerts": [
+            {
+              "id": "9a88a227b7dd4bd5a568e83dc7f656af",
+              "rule_id": "framework-temperature",
+              "entity_id": "sensor.framework_temperature",
+              "name": "Isolated temperature fixture",
+              "severity": "warning",
+              "status": "active",
+              "opened_at": "2026-10-18T14:11:47.081828+00:00",
+              "updated_at": "2026-10-18T14:11:47.081828+00:00",
+              "resolved_at": null,
+              "value": 36,
+              "reason": "condition_met",
+              "action_status": "none",
+              "condition_status": "active",
+              "acknowledgement": null
+            }
+          ],
+          "audit": []
+        },
+        "error": null,
+        "pending": false,
+        "gate": false,
+        "acknowledged": false,
+        "resolved": true,
+        "privileged": true,
+        "draft": null,
+        "markup": "<section id=\"alerting\" class=\"alerting\" aria-label=\"管理員持久告警\"><h3>持久告警 · 管理員</h3>\n      <p class=\"scope-note\">後端持久規則與告警紀錄，與上方即時設備健康狀態分開；確認不代表條件恢復；尚不提供靜音、延後或手動解除。</p>\n      \n      \n      \n      \n      <p>已儲存版本 1</p>\n      <button type=\"button\" id=\"new-rule\" >新增規則（預設停用）</button>\n      \n      <h4>規則 (1)</h4>\n      <ul class=\"rule-list\"><li><strong>Isolated temperature fixture</strong> · framework-temperature · sensor.framework_temperature · 啟用<br>above · 門檻 35 · 正常範圍 —–— · 持續 0 秒 · 冷卻 60 秒 · warning<br>無通知動作（仍產生持久告警）<div class=\"rule-actions\"><button id=\"edit-rule-0\" type=\"button\" data-rule-edit=\"0\" >編輯</button><button id=\"delete-rule-0\" type=\"button\" data-rule-delete=\"0\" >刪除</button></div></li></ul>\n      \n      <h4>作用中持久告警</h4><ul><li>Isolated temperature fixture · sensor.framework_temperature · warning · 值 36<br>紀錄 9a88a227b7dd4bd5a568e83dc7f656af · 規則 framework-temperature<br>開始 2026-10-18T14:11:47.081828+00:00 · 更新 2026-10-18T14:11:47.081828+00:00 · 解除 —<br>原因 condition_met · 通知結果 none<p>待確認</p>\n      <div class=\"rule-actions\"><button id=\"ack-9a88a227b7dd4bd5a568e83dc7f656af\" type=\"button\" data-ack-id=\"9a88a227b7dd4bd5a568e83dc7f656af\" >確認告警</button></div></li></ul><h4>已解除持久告警</h4><ul><li>無紀錄</li></ul>\n    </section>"
+      }
+    },
+    {
+      "action": "click",
+      "card": "one",
+      "result": {
+        "snapshot": {
+          "schema_version": 1,
+          "revision": 2,
+          "source_revision": 1,
+          "available": true,
+          "error": null,
+          "alerts": [
+            {
+              "id": "9a88a227b7dd4bd5a568e83dc7f656af",
+              "rule_id": "framework-temperature",
+              "entity_id": "sensor.framework_temperature",
+              "name": "Isolated temperature fixture",
+              "severity": "warning",
+              "status": "acknowledged",
+              "opened_at": "2026-10-18T14:11:47.081828+00:00",
+              "updated_at": "2026-10-18T14:11:47.081828+00:00",
+              "resolved_at": null,
+              "value": 36,
+              "reason": "condition_met",
+              "action_status": "none",
+              "condition_status": "active",
+              "acknowledgement": {
+                "actor_user_id": "b8907e5bb1674961bc13a8220e860c4b",
+                "acknowledged_at": "2026-10-18T14:11:47.189269+00:00",
+                "request_id": "4bd522139480a07f0f31ac3cacf8d96e"
+              }
+            }
+          ],
+          "audit": [
+            {
+              "request_id": "4bd522139480a07f0f31ac3cacf8d96e",
+              "alert_id": "9a88a227b7dd4bd5a568e83dc7f656af",
+              "actor_user_id": "b8907e5bb1674961bc13a8220e860c4b",
+              "action": "acknowledge",
+              "expected_revision": 0,
+              "revision": 1,
+              "occurred_at": "2026-10-18T14:11:47.189269+00:00",
+              "outcome": "acknowledged"
+            },
+            {
+              "request_id": "ffffffffffffffffffffffffffffffff",
+              "alert_id": "9a88a227b7dd4bd5a568e83dc7f656af",
+              "actor_user_id": "b8907e5bb1674961bc13a8220e860c4b",
+              "action": "acknowledge",
+              "expected_revision": 1,
+              "revision": 2,
+              "occurred_at": "2026-10-18T14:11:47.211481+00:00",
+              "outcome": "already_acknowledged"
+            }
+          ]
+        },
+        "error": null,
+        "pending": false,
+        "gate": false,
+        "acknowledged": true,
+        "resolved": true,
+        "privileged": true,
+        "draft": null,
+        "markup": "<section id=\"alerting\" class=\"alerting\" aria-label=\"管理員持久告警\"><h3>持久告警 · 管理員</h3>\n      <p class=\"scope-note\">後端持久規則與告警紀錄，與上方即時設備健康狀態分開；確認不代表條件恢復；尚不提供靜音、延後或手動解除。</p>\n      \n      \n      \n      \n      <p>已儲存版本 1</p>\n      <button type=\"button\" id=\"new-rule\" >新增規則（預設停用）</button>\n      \n      <h4>規則 (1)</h4>\n      <ul class=\"rule-list\"><li><strong>Isolated temperature fixture</strong> · framework-temperature · sensor.framework_temperature · 啟用<br>above · 門檻 35 · 正常範圍 —–— · 持續 0 秒 · 冷卻 60 秒 · warning<br>無通知動作（仍產生持久告警）<div class=\"rule-actions\"><button id=\"edit-rule-0\" type=\"button\" data-rule-edit=\"0\" >編輯</button><button id=\"delete-rule-0\" type=\"button\" data-rule-delete=\"0\" >刪除</button></div></li></ul>\n      \n      <h4>作用中持久告警</h4><ul><li>Isolated temperature fixture · sensor.framework_temperature · warning · 值 36<br>紀錄 9a88a227b7dd4bd5a568e83dc7f656af · 規則 framework-temperature<br>開始 2026-10-18T14:11:47.081828+00:00 · 更新 2026-10-18T14:11:47.081828+00:00 · 解除 —<br>原因 condition_met · 通知結果 none<p>已確認（條件仍作用中） · b8907e5bb1674961bc13a8220e860c4b · 2026-10-18T14:11:47.189269+00:00</p>\n      </li></ul><h4>已解除持久告警</h4><ul><li>無紀錄</li></ul>\n    </section>"
+      }
+    }
+  ],
+  "durable_envelope": {
+    "version": 1,
+    "minor_version": 1,
+    "key": "uninus_device_monitor.operations",
+    "data": {
+      "schema_version": 1,
+      "revision": 2,
+      "acknowledgements": {
+        "9a88a227b7dd4bd5a568e83dc7f656af": {
+          "actor_user_id": "b8907e5bb1674961bc13a8220e860c4b",
+          "acknowledged_at": "2026-10-18T14:11:47.189269+00:00",
+          "request_id": "4bd522139480a07f0f31ac3cacf8d96e"
+        }
+      },
+      "audit": [
+        {
+          "request_id": "4bd522139480a07f0f31ac3cacf8d96e",
+          "alert_id": "9a88a227b7dd4bd5a568e83dc7f656af",
+          "actor_user_id": "b8907e5bb1674961bc13a8220e860c4b",
+          "action": "acknowledge",
+          "expected_revision": 0,
+          "revision": 1,
+          "occurred_at": "2026-10-18T14:11:47.189269+00:00",
+          "outcome": "acknowledged"
+        },
+        {
+          "request_id": "ffffffffffffffffffffffffffffffff",
+          "alert_id": "9a88a227b7dd4bd5a568e83dc7f656af",
+          "actor_user_id": "b8907e5bb1674961bc13a8220e860c4b",
+          "action": "acknowledge",
+          "expected_revision": 1,
+          "revision": 2,
+          "occurred_at": "2026-10-18T14:11:47.211481+00:00",
+          "outcome": "already_acknowledged"
+        }
+      ]
+    }
+  }
+}

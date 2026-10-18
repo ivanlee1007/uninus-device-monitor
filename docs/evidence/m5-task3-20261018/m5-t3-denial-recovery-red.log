@@ -1,0 +1,28 @@
+✔ M5 M4 alerting denial revokes a pending acknowledgement across both admin feeds (18.4602ms)
+✔ M5 M4 denial without a write blocks new writes and quarantines late reads (7.6174ms)
+✔ M5 M4 generic transport errors retain operations access and existing M4 retry behavior (6.0677ms)
+✖ M5 M4 denial recovery requires an authorization transition and retains the old unsettled write gate (8.1936ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 3
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 136.7145
+
+✖ failing tests:
+
+test at tests\card.operations.test.cjs:517:1
+✖ M5 M4 denial recovery requires an authorization transition and retains the old unsettled write gate (8.1936ms)
+  AssertionError [ERR_ASSERTION]: connection: recovery requires a fresh operations snapshot
+      at TestContext.<anonymous> (C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\card.operations.test.cjs:537:14)
+      at async Test.run (node:internal/test_runner/test:1404:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

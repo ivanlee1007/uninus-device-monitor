@@ -1,0 +1,90 @@
+[
+  {
+    "name": "old operations read resolve after scope",
+    "pass": true
+  },
+  {
+    "name": "old operations read reject after scope",
+    "pass": true
+  },
+  {
+    "name": "old operations read resolve after role",
+    "pass": true
+  },
+  {
+    "name": "old operations read reject after role",
+    "pass": true
+  },
+  {
+    "name": "old operations read resolve after user",
+    "pass": true
+  },
+  {
+    "name": "old operations read reject after user",
+    "pass": true
+  },
+  {
+    "name": "old operations read resolve after connection",
+    "pass": true
+  },
+  {
+    "name": "old operations read reject after connection",
+    "pass": true
+  },
+  {
+    "name": "strict id suffix \"\\n\"",
+    "pass": true
+  },
+  {
+    "name": "strict id suffix \"\\r\"",
+    "pass": true
+  },
+  {
+    "name": "strict id suffix \"\\r\\n\"",
+    "pass": true
+  },
+  {
+    "name": "strict id suffix \" \"",
+    "pass": true
+  },
+  {
+    "name": "strict rule_id suffix \"\\n\"",
+    "pass": true
+  },
+  {
+    "name": "strict rule_id suffix \"\\r\"",
+    "pass": true
+  },
+  {
+    "name": "strict rule_id suffix \"\\r\\n\"",
+    "pass": true
+  },
+  {
+    "name": "strict rule_id suffix \" \"",
+    "pass": true
+  },
+  {
+    "name": "strict entity_id suffix \"\\n\"",
+    "pass": true
+  },
+  {
+    "name": "strict entity_id suffix \"\\r\"",
+    "pass": true
+  },
+  {
+    "name": "strict entity_id suffix \"\\r\\n\"",
+    "pass": true
+  },
+  {
+    "name": "strict entity_id suffix \" \"",
+    "pass": true
+  },
+  {
+    "name": "ack actor_user_id trailing LF",
+    "pass": true
+  },
+  {
+    "name": "ack request_id trailing LF",
+    "pass": true
+  }
+]
