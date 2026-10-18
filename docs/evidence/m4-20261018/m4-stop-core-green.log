@@ -1,0 +1,11 @@
+test_actual_core_timer_registration_is_removed_on_shutdown (test_runtime.RealCoreRuntimeTests.test_actual_core_timer_registration_is_removed_on_shutdown) ... ok
+test_core_swallowed_write_error_cannot_authorize_notification (test_runtime.RealCoreRuntimeTests.test_core_swallowed_write_error_cannot_authorize_notification) ... ok
+test_direct_core_stop_cleans_once_listener_without_dispatch (test_runtime.RealCoreRuntimeTests.test_direct_core_stop_cleans_once_listener_without_dispatch) ... ok
+test_real_state_events_store_service_and_restart_without_replay (test_runtime.RealCoreRuntimeTests.test_real_state_events_store_service_and_restart_without_replay) ... ok
+test_real_store_corrupt_json_remains_unavailable_across_restart (test_runtime.RealCoreRuntimeTests.test_real_store_corrupt_json_remains_unavailable_across_restart) ... ok
+test_real_websocket_dispatch_enforces_permissions_revision_and_readback (test_runtime.RealCoreRuntimeTests.test_real_websocket_dispatch_enforces_permissions_revision_and_readback) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.478s
+
+OK

@@ -1,0 +1,152 @@
+# M4 durable alerting implementation contract
+
+Status: implementation acceptance contract, not a completion claim.
+
+## Scope and original requirements
+
+Issue #5 remains authoritative: persistent numeric above/below/range rules, duration,
+cooldown, safe restart, approved HA service actions and Card save/readback. M4 also
+provides durable deduplicated alert records; acknowledgement, snooze, retention/export
+and operator workflow remain M5. No live deployment or physical actions are authorized
+by development alone.
+
+## Shared wire contract (schema_version 1)
+
+Administrator-only WebSocket commands (all error responses are explicit failures):
+
+- `uninus_device_monitor/alerting`: no arguments. Returns
+  `{schema_version: 1, revision: integer, available: boolean, error: string|null,
+  rules: [Rule], alerts: [Alert], allowed_actions: [string]}`.
+- `uninus_device_monitor/save_rule`: `{expected_revision: integer, rule: Rule}`.
+  Returns the full authoritative alerting snapshot after durable save.
+- `uninus_device_monitor/delete_rule`: `{expected_revision: integer, rule_id: string}`.
+  Returns the full authoritative snapshot after durable save.
+
+Read and mutations require administrator permission. `revision` is a CONFIGURATION
+revision: only an actual rule save/change or delete advances it. Telemetry values,
+alert transitions, action completion and restart bookkeeping persist without advancing
+this configuration revision, so a changing sensor cannot prevent rule editing.
+Mutations enforce revision comparison; stale configuration clients receive a conflict
+instead of silently overwriting changes. An identical idempotent rule save returns the
+same revision and complete authoritative rule. The frontend confirms full rule equality,
+not only its ID, before claiming a successful save. Snapshot read sequence guards still
+prevent pre-write reads from replacing a newer write, even with equal revisions.
+All human text length bounds count Unicode code points (Python `len`, JavaScript
+`Array.from(text).length`), not UTF-16 code units; truncate only on code-point boundaries.
+No raw exception strings, attributes, credentials or arbitrary service errors cross
+this boundary. An unavailable store must never look like a healthy empty alert list.
+
+Rule fields (no additional fields accepted):
+
+```
+{
+  "id": "temperature-high",            // [a-z0-9_\-], 1..64
+  "name": "High temperature",          // plain text, 1..120
+  "entity_id": "sensor.temperature",  // valid lowercase HA entity ID
+  "enabled": false,                   // required boolean; UI defaults disabled
+  "operator": "above",               // above | below | range
+  "threshold": 35,                    // finite number for above/below; null for range
+  "minimum": null,                    // finite number for range; otherwise null
+  "maximum": null,                    // range requires minimum < maximum
+  "duration_seconds": 60,             // finite integer 0..86400 (not boolean)
+  "cooldown_seconds": 300,            // finite integer 0..604800 (not boolean)
+  "severity": "warning",             // warning | critical
+  "action": null                      // optional approved notification action below
+}
+```
+
+`above` and `below` are strict comparisons; `range` means OUTSIDE the inclusive
+normal range: value < minimum OR value > maximum. Non-numeric, non-finite,
+unknown/unavailable/missing states interrupt the pending duration and do NOT resolve
+an active alert. Disabled/deleted/edited rules explicitly resolve old active alerts
+with a reason; pending timers are invalidated. State continuity across HA downtime
+is unproven: reset pending duration at startup, retain active alerts and cooldown;
+do not replay actions for restored active alerts. Expose interrupted input honestly.
+
+Action shape: `{service: "persistent_notification.create", data: {message: "...",
+title: "..."}}`. Initial positive allowlist contains ONLY
+`persistent_notification.create`; no arbitrary `domain.service`, templates, scripts,
+scenes, remote URLs or actuator targets. Message required 1..1000 and optional title
+1..120, plain strings. Deny high-risk domains additionally and reject unknown data
+keys. This is a deliberate safe initial supported subset, not unrestricted automation.
+Only an administrator can enable an action rule. All rules without action still
+produce durable alerts.
+
+Alert public fields:
+
+```
+{
+ "id": "stable-generated-id", "rule_id": "temperature-high",
+ "entity_id": "sensor.temperature", "name": "High temperature",
+ "severity": "warning", "status": "active", // active | resolved
+ "opened_at": "UTC ISO timestamp", "updated_at": "UTC ISO timestamp",
+ "resolved_at": null, "value": 36.0,
+ "reason": "condition_met", // includes source_unavailable, recovered, rule_changed, rule_deleted
+ "action_status": "none" // none | suppressed | pending | succeeded | failed | interrupted
+}
+```
+
+No acknowledging/snoozing controls in this M4 UI. Rule ID is alert dedupe identity
+while active; repeated samples update the same alert rather than creating duplicates.
+Recovery resolves the active record. A new breach after recovery creates a new record;
+notification attempts during cooldown are suppressed. Save intent/state BEFORE action
+execution. On save failure, no action; never automatically retry uncertain actions
+after restart. Persist action completion and expose failure without service internals.
+
+- Health snapshots and numeric alerts remain separate; availability alone is not process safety.
+- Pending duration uses observed monotonic time; notification cooldown uses the actual
+  execution clock after durable intent save. Delayed I/O and queued recovery/rebreach
+  cannot consume cooldown before the first action attempt. An unfinished intent stores
+  a conservative UTC anchor and restores at most one full cooldown without replay.
+- Rule generations are scoped to the edited/deleted rule; unrelated saves/deletes
+  preserve continuously breached duration and unaffected queued observations. Lifecycle
+  pause/resume invalidates pre-pause dispatch even if persistence was awaiting I/O.
+- Active alert identity (entity, name, severity) must match its enabled rule; corrupt
+  cross-record relationships fail closed. Resolved history retains original identity.
+
+## Runtime and lifecycle
+
+HA Store uses versioned validated data and atomic writes. Restore malformed or
+unsupported data fail-closed without overwriting it; treat a missing store separately
+from damaged storage. Serialize mutations/evaluations through a lock. Rule changes,
+time callbacks, evaluation, unload and action dispatch must not race stale actions.
+Use HA state events plus a bounded periodic tick so duration expiry and source recovery
+do not require a browser or new sample; cancel listeners/timers at unload and stop.
+Expose a backend summary sensor/feed if feasible within existing config-entry model;
+Card snapshot remains authoritative and does not evaluate numeric rules itself.
+Cap rules/history and preserve active alerts; bounded state scalar/string fields.
+
+## Frontend
+
+Keep A/B/C and existing device detail behavior intact. Add an administrator-only
+alerting section with rule list, create/edit/delete, numeric operator fields, duration,
+cooldown, severity and disabled-by-default enable checkbox. Action opt-in only, with
+an explicit notification-only label. Render durable active/resolved records separately
+from inventory availability, making that semantic distinction visible. Fetch snapshots
+on connection, after writes and at a bounded cadence while connected; stale responses
+cannot overwrite a newer write. Clear administrative data on disconnect, user change
+or permission failure. Never make monitoring inventory depend on alerting availability.
+Save must read authoritative response, show validation/conflict errors and not pretend
+an unsaved configuration succeeded. Escape all text and preserve focus where relevant.
+
+## Verification
+
+TDD vertical slices: observed failing tests followed by passing implementation.
+Pure tests cover strict threshold/range boundaries, duration at exact boundary,
+invalid inputs, cooldown, dedupe/recovery, restart/no replay, corruption/versioning,
+save failure, revisions, action allowlist and service failure containment. Adapter tests
+cover real registration/setup paths where possible, permissions, state/timer scheduling
+and cleanup. Frontend tests cover persisted payload/readback, operator validation,
+admin gate, races, failure states, escaped content and teardown. Real browser geometry
+covers original A/B/C and new form at desktop/4K/430px. Distinguish simulated adapter
+fixtures from real HA tests; no simulated evidence is called Live HA verification.
+
+## Official API references inspected
+
+- Home Assistant Core `homeassistant/helpers/storage.py` (Store async_load/async_save,
+  atomic_writes; current dev source).
+- Core `homeassistant/helpers/event.py` (state tracking and interval callbacks).
+- Home Assistant contributor documentation, Actions in integrations (service registration).
+
+Release/merge and production deployment remain gated by independent review and real HA
+verification. No M4 completion label solely from pure tests or fake HA adapters.

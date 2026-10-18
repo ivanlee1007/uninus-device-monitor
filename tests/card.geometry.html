@@ -319,7 +319,129 @@
         hasRemovalNotice: selectedFailureCard.shadowRoot.textContent.includes("Selected device is no longer available."),
       };
 
+      // Browser-native M4 interactions against a simulated WS persistence boundary.
+      // This is not live Home Assistant or durable-disk verification.
+      let alertStore = { schema_version: 1, revision: 11, available: true, error: null, rules: [], alerts: [], allowed_actions: ["persistent_notification.create"] };
+      const alertCalls = [];
+      let failAlertRead = false;
+      const adminCard = document.createElement("uninus-device-monitor-card");
+      adminCard.setConfig({ refresh_debounce: 0 });
+      adminCard.hass = { states: {}, user: { id: "geometry-admin", is_admin: true }, async callWS(payload) {
+        alertCalls.push(payload);
+        if (payload.type.endsWith("/alerting")) {
+          if (failAlertRead) throw new Error("offline");
+          alertStore = { ...alertStore, alerts: [{ id: "native-poll", rule_id: "native", entity_id: "sensor.temp", name: "輪詢", severity: "warning", status: "active", opened_at: "2026-10-18T00:00:00Z", updated_at: "2026-10-18T00:00:01Z", resolved_at: null, value: alertCalls.length, reason: "condition_met", action_status: "none" }] };
+        }
+        if (payload.type.endsWith("/inventory")) return { ...snapshot, devices: snapshot.devices.map((device, index) => index ? device : { ...device, name: `refresh-${alertCalls.length}` }) };
+        if (payload.type.endsWith("/save_rule")) alertStore = { ...alertStore, revision: alertStore.revision + 1, rules: [{ ...payload.rule }] };
+        if (payload.type.endsWith("/delete_rule")) alertStore = { ...alertStore, revision: alertStore.revision + 1, rules: [] };
+        return structuredClone(alertStore);
+      } };
+      mount.append(adminCard);
+      const settle = () => new Promise(resolve => setTimeout(resolve, 0));
+      await settle();
+      const q = selector => adminCard.shadowRoot.querySelector(selector);
+      const setField = (field, value) => {
+        const input = q(`#rule-${field}`);
+        if (!input) throw new Error(`Missing native form field ${field}`);
+        input.value = value;
+        input.dispatchEvent(new Event(input.tagName === "SELECT" ? "change" : "input", { bubbles: true }));
+      };
+      q("#new-rule")?.click();
+      const defaultDisabled = q("#rule-enabled")?.checked === false;
+      const defaultNoAction = q("#rule-action_opt_in")?.checked === false;
+      const numericPersistence = [];
+      for (const refresh of ["poll", "states"]) {
+        const form = q("#rule-form");
+        const number = q("#rule-threshold");
+        number.focus(); number.select();
+        document.execCommand("insertText", false, "-");
+        const beforeBad = number.validity.badInput;
+        const update = async () => {
+          if (refresh === "poll") await adminCard._loadAlerting();
+          else { adminCard.hass = { ...adminCard._hass, states: {} }; await settle(); await settle(); }
+        };
+        await update();
+        const keptMinus = q("#rule-form") === form && q("#rule-threshold") === number && number.validity.badInput && number.value === "";
+        document.execCommand("insertText", false, "5");
+        const negative = q("#rule-threshold").value;
+        number.select(); document.execCommand("insertText", false, "12");
+        document.execCommand("insertText", false, "e");
+        const exponentBadBefore = number.validity.badInput;
+        await update();
+        const exponentBadAfter = q("#rule-threshold") === number && number.validity.badInput;
+        document.execCommand("insertText", false, "-");
+        await update();
+        document.execCommand("insertText", false, "2");
+        const exponent = q("#rule-threshold").value;
+        number.select(); document.execCommand("insertText", false, "1234");
+        getSelection().modify("move", "backward", "character");
+        getSelection().modify("move", "backward", "character");
+        await update();
+        document.execCommand("insertText", false, "9");
+        const caretValue = q("#rule-threshold").value;
+        numericPersistence.push({ refresh, beforeBad, keptMinus, negative, exponentBadBefore, exponentBadAfter, exponent, caretValue, sameForm: q("#rule-form") === form, sameInput: q("#rule-threshold") === number });
+      }
+      setField("id", "browser-range");
+      setField("name", '<img src=x onerror="window.__alertXss=1">');
+      setField("entity_id", "sensor.browser_temperature");
+      setField("operator", "range");
+      setField("minimum", "-5.5");
+      setField("maximum", "25");
+      setField("duration_seconds", "0");
+      setField("cooldown_seconds", "300");
+      setField("severity", "critical");
+      q("#rule-action_opt_in").click();
+      setField("message", "m".repeat(1000));
+      setField("title", "t".repeat(120));
+      const nativeName = q("#rule-name");
+      nativeName.focus(); nativeName.setSelectionRange(2, 7, "backward");
+      await adminCard._loadAlerting();
+      const draftPreserved = q("#rule-name").value === '<img src=x onerror="window.__alertXss=1">'
+        && adminCard.shadowRoot.activeElement === q("#rule-name") && q("#rule-name").selectionStart === 2 && q("#rule-name").selectionEnd === 7;
+      const formResults = [];
+      for (const view of ["A", "B", "C"]) {
+        q(`button[data-view="${view}"]`).click();
+        const section = q("#alerting");
+        const sectionRect = section.getBoundingClientRect();
+        const controls = [...section.querySelectorAll("input,select,button")];
+        const outside = controls.filter(control => {
+          const rect = (control.type === "checkbox" ? control.closest("label") : control).getBoundingClientRect();
+          return rect.width <= 0 || rect.height < 24 || rect.left < sectionRect.left - 1 || rect.right > sectionRect.right + 1;
+        }).map(control => control.id);
+        formResults.push({ view, sectionOverflow: overflow(section), formOverflow: overflow(q("#rule-form")), fieldsetOverflow: overflow(q("#rule-form fieldset")), outside, fieldCount: q("#rule-form").querySelectorAll("[data-rule-field]").length });
+      }
+      q("#save-rule").click();
+      await settle();
+      const nativeSavePayload = alertCalls.find(call => call.type.endsWith("/save_rule"));
+      const persistedReadback = q(".rule-list")?.textContent.includes("<img src=x") === true && adminCard._alertSnapshot?.revision === 12;
+      const noInjectedElement = adminCard.shadowRoot.querySelector("#alerting img") === null && !window.__alertXss;
+      q("button[data-rule-edit]")?.click();
+      const editReadback = q("#rule-minimum")?.value === "-5.5" && q("#rule-message")?.value.length === 1000 && q("#rule-name")?.value === nativeSavePayload.rule.name;
+      q("#cancel-rule")?.click();
+      q("button[data-rule-delete]")?.click();
+      const noEarlyDelete = !alertCalls.some(call => call.type.endsWith("/delete_rule"));
+      q("#confirm-delete")?.click();
+      await settle();
+      const nativeDeletePayload = alertCalls.find(call => call.type.endsWith("/delete_rule"));
+      const deletedReadback = adminCard._alertSnapshot?.rules.length === 0 && adminCard._alertSnapshot?.revision === 13;
+      const purgeResults = [];
+      for (const mode of ["failure", "permission", "disconnect"]) {
+        q("#new-rule")?.click();
+        setField("name", "sensitive-draft");
+        const oldForm = q("#rule-form");
+        if (mode === "failure") { failAlertRead = true; await adminCard._loadAlerting(); failAlertRead = false; }
+        if (mode === "permission") adminCard.hass = { ...adminCard._hass, user: { id: "viewer", is_admin: false } };
+        if (mode === "disconnect") adminCard.remove();
+        purgeResults.push({ mode, purged: !q("#rule-form") && !oldForm.isConnected && adminCard._ruleDraft === null && !adminCard.shadowRoot.textContent.includes("sensitive-draft") });
+        if (mode === "failure") await adminCard._loadAlerting();
+        if (mode === "permission") { adminCard.hass = { ...adminCard._hass, user: { id: "geometry-admin", is_admin: true } }; await settle(); }
+      }
+      const alertingBehavior = { purgeResults, numericPersistence, defaultDisabled, defaultNoAction, draftPreserved, formResults, nativeSavePayload, persistedReadback, noInjectedElement, editReadback, noEarlyDelete, nativeDeletePayload, deletedReadback };
+      adminCard.remove();
+
       document.documentElement.dataset.geometry = btoa(JSON.stringify({
+        alertingBehavior,
         viewport: { width: innerWidth, height: innerHeight },
         documentClientWidth: document.documentElement.clientWidth,
         mountWidth: mount.getBoundingClientRect().width,

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>M4 非管理員實機驗收</title>
+<style>body{font:16px system-ui;margin:20px;color:#17212b;background:#f6f8fa}button,a{font:inherit}button{padding:10px 16px;margin:8px 8px 8px 0}pre{background:white;padding:14px;border:1px solid #ccd3dc;white-space:pre-wrap;overflow-wrap:anywhere}iframe{width:100%;height:520px;border:1px solid #ccd3dc;background:white}p{line-height:1.6}.status{font-weight:700}</style></head>
+<body><h1>M4 非管理員實機驗收</h1>
+<p>此頁不讀取或保存密碼、Token。使用下方真正 Home Assistant 頁面的既有登入及原生 WebSocket 連線。僅接受指定的 c003 非管理員；管理員或其他帳號會停止測試。</p>
+<p id="status" class="status">等待下方 HA 頁面完成載入…</p>
+<button id="run" disabled>執行非管理員權限驗收</button><a href="/lovelace">需要登入時，開啟同站台 HA</a>
+<pre id="result">尚未執行；不是通過。</pre>
+<iframe id="ha" title="真正 HA Lovelace 非管理員卡片" src="/udm-m4-permission-20261018/gate"></iframe>
+<script type="module">
+import { auditPermissions } from './m4-permission-audit.mjs';
+const EXPECTED_ORIGIN = 'http://192.168.1.223:8123';
+const EXPECTED_USER_ID = '6eff1120f10c4a08abf7dba6861c08c4';
+const frame = document.querySelector('#ha');
+const run = document.querySelector('#run');
+const status = document.querySelector('#status');
+const result = document.querySelector('#result');
+function find(root, tag) {
+  const direct = root.querySelector(tag);
+  if (direct) return direct;
+  for (const node of root.querySelectorAll('*')) {
+    if (node.shadowRoot) { const found = find(node.shadowRoot, tag); if (found) return found; }
+  }
+  return null;
+}
+function context() {
+  if (location.origin !== EXPECTED_ORIGIN) return null;
+  try { return frame.contentDocument?.querySelector('home-assistant')?.hass ?? null; }
+  catch { return null; }
+}
+const poll = setInterval(() => {
+  const hass = context();
+  if (!hass?.connected) return;
+  const card = find(frame.contentDocument, 'uninus-device-monitor-card');
+  if (!card?._snapshot) return;
+  clearInterval(poll);
+  status.textContent = '真正 HA 與出貨 Card 已載入；請執行驗收。';
+  run.disabled = false;
+}, 600);
+run.addEventListener('click', async () => {
+  run.disabled = true;
+  status.textContent = '驗收中…';
+  try {
+    const hass = context();
+    if (!hass) throw Error('HA context unavailable');
+    const report = await auditPermissions(hass, EXPECTED_USER_ID);
+    const card = find(frame.contentDocument, 'uninus-device-monitor-card');
+    const nativeCard = {
+      present: !!card,
+      schemaVersion: card?._snapshot?.schema_version ?? null,
+      adminSectionAbsent: !!card && !card.shadowRoot.querySelector('.alerting'),
+      ruleFormAbsent: !!card && !card.shadowRoot.querySelector('#rule-form'),
+      administrativeSnapshotAbsent: !!card && card._alertSnapshot == null,
+    };
+    const passed = report.passed && nativeCard.present && nativeCard.schemaVersion === 2
+      && nativeCard.adminSectionAbsent && nativeCard.ruleFormAbsent && nativeCard.administrativeSnapshotAbsent;
+    const final = { timestamp: new Date().toISOString(), origin: location.origin,
+      requestedLogin: 'c003', boundary: 'Real HA iframe, native Lovelace shipping Card, actual authenticated HA WebSocket',
+      ...report, nativeCard, passed };
+    result.textContent = JSON.stringify(final, null, 2);
+    status.textContent = passed ? 'PASS：非管理員身分、三項後端拒絕、可讀 inventory 與原生 Card 隱藏管理區均通過。' : 'FAIL：未通過。不得合併。';
+  } catch { result.textContent = JSON.stringify({passed:false,reason:'probe_failed'}, null, 2); status.textContent = 'FAIL：驗收中斷。'; }
+  finally { run.disabled = false; }
+});
+</script></body></html>

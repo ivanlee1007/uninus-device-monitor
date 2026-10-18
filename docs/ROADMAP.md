@@ -1,6 +1,6 @@
 # Roadmap
 
-> 現況：**M0–M3 已完成實作並通過指定 Live HA gate。** 持久告警仍未實作。
+> 現況：**M0–M4 已完成實作並通過指定 Live HA gate。M5 操作工作流與 M6 正式發行仍未完成。** M4 原始規則需求與安全邊界見 [M4_CONTRACT](M4_CONTRACT.md)，實機與清理證據見 [M4_LIVE_20261018](M4_LIVE_20261018.md)。
 
 本路線圖對齊既有 GitHub Milestones **M0–M6** 與 Issues **#1–#7**；一個 issue 對應一個階段。本文件只記錄工程範圍與驗收契約，不代表後續階段已完成。
 
@@ -80,17 +80,26 @@
 
 ## M4 — Durable alerting（Issue #5）
 
+> 0.5.0 已於指定 HA 2026.10.2 完成隔離實機驗收；持久規則、無 Dashboard 判定、通知／冷卻、重啟不重播、管理員／c003 非管理員權限、雙 client 衝突、停止／重載及 served bytes 均具證據。停止 once-listener 缺陷已修正；測試資料及臨時頁面已清理。M4 不包含 M5 的確認／靜音／人工解除與 M6 發行。
+
 ### 範圍
-- versioned HA Store schema、migration、重啟恢復
+- 持久化可設定規則：`above`／`below`／`range`（正常區間外）、嚴格邊界、持續時間與冷卻時間
+- 規則與告警分開建模；versioned HA Store、資料驗證、重啟恢復與損毀 fail-closed
 - alert identity/deduplication、severity、opened/updated/resolved 狀態機
-- acknowledge/resolve/snooze services 與 backend feed entity
-- evaluator → policy → store 的完整測試
+- 後端 state event＋週期性 tick，不依賴 Dashboard 開啟
+- 管理員限定規則讀寫、Card 設定讀回、revision conflict 防覆寫
+- 核准 HA Service 執行；初版只允許 `persistent_notification.create`，正向 allowlist 加高風險 denylist，禁止實體設備控制
+- evaluator → policy → durable store → action 的完整測試；確認／靜音／人工解除移至 M5
 
 ### 驗收條件
-- 重啟後 active/resolved/acknowledged 狀態可復原
-- 重複訊號不建立重複 active alert，來源恢復後依 policy 正確結案
-- service schema、runtime validation、services.yaml 一致
-- corruption/migration 測試 fail safe，不把讀取失敗偽裝成「無告警」
+- 規則條件、持續時間、冷卻時間及 Card 儲存後讀回均有端到端測試
+- 關閉所有 Dashboard 後，後端仍可持續判定並產生告警
+- 重啟保留 active/resolved 及冷卻資訊；中斷期間不假定條件持續，不重送不確定動作
+- 重複訊號不建立重複 active alert；有效正常值才依 policy 結案，來源失聯不能假裝恢復
+- 規則更新／刪除／停用與動作並發不會執行舊設定；失敗的持久化不得觸發動作
+- WebSocket schema、runtime validation 與已宣告服務一致；拒絕未核准 domain.service 和 data。M4 規則 CRUD 走管理員 WebSocket，沒有額外宣告不存在的 HA service
+- corruption/version 測試 fail safe，不把讀取失敗偽裝成「無告警」或覆寫原始資料
+- 指定 Live HA 以隔離 fixture 驗證安裝、重啟、設定讀回、無瀏覽器觸發及安全通知；未通過不得關閉 M4
 
 ### 風險
 - migration/corruption 可能造成告警遺失或誤清除。

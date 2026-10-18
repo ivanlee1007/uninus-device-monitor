@@ -1,0 +1,32 @@
+test_direct_core_stop_cleans_once_listener_without_dispatch (test_runtime.RealCoreRuntimeTests.test_direct_core_stop_cleans_once_listener_without_dispatch) ... FAIL
+
+======================================================================
+FAIL: test_direct_core_stop_cleans_once_listener_without_dispatch (test_runtime.RealCoreRuntimeTests.test_direct_core_stop_cleans_once_listener_without_dispatch)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\AppData\Roaming\uv\python\cpython-3.14-windows-x86_64-none\Lib\asyncio\runners.py", line 127, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\ivanl\AppData\Roaming\uv\python\cpython-3.14-windows-x86_64-none\Lib\asyncio\base_events.py", line 719, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\ha_framework\test_runtime.py", line 261, in test_direct_core_stop_cleans_once_listener_without_dispatch
+    with self.assertNoLogs("homeassistant.core", level="ERROR"):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ivanl\AppData\Roaming\uv\python\cpython-3.14-windows-x86_64-none\Lib\unittest\_log.py", line 75, in __exit__
+    self._raiseFailure(
+    ~~~~~~~~~~~~~~~~~~^
+        "Unexpected logs found: {!r}".format(
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            self.watcher.output
+            ^^^^^^^^^^^^^^^^^^^
+        )
+        ^
+    )
+    ^
+AssertionError: Unexpected logs found: ['ERROR:homeassistant.core:Unable to remove unknown job listener (<Job onetime listen homeassistant_stop <function AlertRuntime.async_start.<locals>.stopping at 0x000001A49A68E770> HassJobType.Callback <_OneTimeListener custom_components.uninus_device_monitor.alerting_ha:<function AlertRuntime.async_start.<locals>.stopping at 0x000001A49A68E770>>>, None)\nTraceback (most recent call last):\n  File "C:\\Users\\ivanl\\AppData\\Local\\uv\\cache\\archive-v0\\5aCgAcrITC_TK3wC\\Lib\\site-packages\\homeassistant\\core.py", line 1835, in _async_remove_listener\n    self._listeners[event_type].remove(filterable_job)\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^\nValueError: list.remove(x): x not in list']
+
+----------------------------------------------------------------------
+Ran 1 test in 0.120s
+
+FAILED (failures=1)
