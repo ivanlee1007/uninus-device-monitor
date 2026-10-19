@@ -483,10 +483,17 @@ class PolicyStoreTests(unittest.IsolatedAsyncioTestCase):
     async def test_stopping_during_executor_preflight_still_has_zero_raw_calls(self):
         self.write()
         read = self.adapter._read_bytes
+        stopped = threading.Event()
+
+        def apply_stop():
+            self.hass.set_state(CoreState.stopping)
+            stopped.set()
 
         def stop_during_read():
             result = read()
-            self.hass.loop.call_soon_threadsafe(self.hass.set_state, CoreState.stopping)
+            # Queuing STOP alone does not order it before a completed executor Future.
+            self.hass.loop.call_soon_threadsafe(apply_stop)
+            self.assertTrue(stopped.wait(5), "Core STOP was not applied before preflight returned")
             return result
 
         raw = AsyncMock(wraps=self.adapter.store.async_save)
