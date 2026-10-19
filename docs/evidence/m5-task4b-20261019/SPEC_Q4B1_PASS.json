@@ -1,0 +1,83 @@
+{
+  "verdict": "SPEC PASS",
+  "scope": "unwired Task4B only; not quality approval or actual HA wiring proof",
+  "suite_results": [
+    {
+      "label": "full-complete-3.11.15",
+      "tests": 173,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0
+    },
+    {
+      "label": "focused-3.11.15",
+      "tests": 55,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0
+    },
+    {
+      "label": "original-probes-3.11.15",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0
+    },
+    {
+      "label": "fresh-probes-corrected-3.11.15",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0
+    },
+    {
+      "label": "full-complete-3.14.5",
+      "tests": 173,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0
+    },
+    {
+      "label": "focused-3.14.5",
+      "tests": 55,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0
+    },
+    {
+      "label": "original-probes-3.14.5",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0
+    },
+    {
+      "label": "fresh-probes-corrected-3.14.5",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0
+    }
+  ],
+  "TDD": {
+    "cycles": 6,
+    "original_run_artifacts_checked": 24,
+    "independent_exact_stage_reruns": 24,
+    "each_red_one_behavioral_assertion_no_errors_or_skips": true,
+    "paired_test_bytes_identical_and_final_method_AST_equal": true
+  },
+  "original_defect_before_tests_per_python": 2,
+  "original_defect_before_failures_per_python": 2,
+  "original_defect_after_tests_per_python": 2,
+  "original_defect_after_failures_per_python": 0,
+  "original_quality_files_preserved": 19,
+  "candidate_before_after_identical": {
+    "custom_components/uninus_device_monitor/operation_policy_engine.py": "739e3994ccc3b9b58b02f4d0e16a45baf0cee4d12e59c98247ff6d9275f0858f",
+    "tests/test_operation_policy_engine.py": "89a9da7d7a0aad5f6775952135da4dfebd33e7c70a29274ed12e3a2bef7fece2"
+  },
+  "harness_incidents": [
+    "Initial isolated full-suite copy omitted packaging metadata: 2 FileNotFoundError errors per interpreter; completed identical-byte copy then 173/173 passed, original logs preserved.",
+    "Initial new reviewer probe assumed automatic resume after interrupted maintenance; contract permits quarantine/reload. Corrected only owned supplemental expectation, then 7/7 passed both interpreters. Initial probe bytes/logs preserved; neither incident claimed as production RED."
+  ],
+  "evidence": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\task4b-spec-fresh-yx88borc"
+}

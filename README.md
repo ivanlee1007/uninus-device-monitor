@@ -6,6 +6,8 @@ Home Assistant 裝置監控中心的單一儲存庫，封裝 custom integration 
 
 > **本分支是 M5 開發候選 0.6.0，不是已驗收部署版。** 確認／可信真人 actor 與稽核後端、原生 Card 確認及真 Core wire bridge 已完成本機工程切片與兩階段獨立審查；包含共用授權 ownership、降權／晚到回應隔離及初始化安全。靜音／恢復／完整歷史與整體實機驗收仍未完成，請勿部署至正式站。見 [Task 3 驗證](docs/M5_TASK3_VERIFICATION.md)。
 
+> **Task4A／4B 未接線基礎已通過本機工程雙審核。** 新增純政策及持久 policy／closure／audit 引擎，包含 CAS／重播、固定到期、clock rollback、保存後到期重查與規則靜音 retirement 的內部入口；尚未連接 HA Store／通知 gate／原生服務／Card，不代表已能操作靜音。見 [Task4B 驗證](docs/M5_TASK4B_VERIFICATION.md)。
+
 ## 目前可用內容
 
 - `health.py`：不依賴 Home Assistant 的確定性健康判定器。

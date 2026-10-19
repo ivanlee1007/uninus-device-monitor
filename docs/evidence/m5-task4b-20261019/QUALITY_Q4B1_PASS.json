@@ -1,0 +1,48 @@
+{
+  "passed": true,
+  "security_concerns": [],
+  "logic_errors": [],
+  "suggestions": [],
+  "summary": "QUALITY/SECURITY PASS for the exact unwired Task4B candidate after Q4B-1. Full source/test inspection, original defect reproductions, independent adversarial probes and both Python regression runs found no blocking defect. No repository or prior evidence files were modified.",
+  "reviewed_engine_sha256": "739e3994ccc3b9b58b02f4d0e16a45baf0cee4d12e59c98247ff6d9275f0858f",
+  "reviewed_tests_sha256": "89a9da7d7a0aad5f6775952135da4dfebd33e7c70a29274ed12e3a2bef7fece2",
+  "evidence_directory": "C:/Users/ivanl/.hermes/cache/scratch/task4b-quality-fresh-ozm8v73y",
+  "verification": {
+    "scope": "Independent read-only review of complete new engine/tests against the frozen plan and contract; read fresh SPEC PASS. No fixes, commits, deployment, network, credentials, live HA or browser/device interaction.",
+    "python_results": {
+      "3.11.15": {"focused": 55, "full": 173, "original_probes": 8, "fresh_adversarial": 8, "failures": 0, "errors": 0, "skips": 0},
+      "3.14.5": {"focused": 55, "full": 173, "original_probes": 8, "fresh_adversarial": 8, "failures": 0, "errors": 0, "skips": 0}
+    },
+    "original_q4b1_reproductions": "Both exact original assertion-based reproductions pass on both interpreters, imported through unittest without invoking their overwriting __main__ paths.",
+    "fix_inspection": "Engine lines 408-430 bound settling by entry policy count plus final no-I/O check. Every saving pass removes policies; each next iteration rechecks Source and clock. Post-human-save projection and retirement also settle. Replay receipt is rechecked after preparation and final projection, preventing re-execution after pruning.",
+    "fresh_adversarial_coverage": [
+      "Thirty staggered expiries across all scopes require exactly thirty removal saves while both locks remain held.",
+      "Uncertain second expiry batch preserves the first verified batch and reconciles by explicit reload.",
+      "Source pause after the second batch prevents a third save and hides operable projection.",
+      "Repeated cancellation keeps locks while cancellation-cooperative transport remains pending, then quarantines.",
+      "Raw load-result aliases and nested snapshot aliases cannot mutate committed state.",
+      "Cross-action request fingerprint mismatch rejects before expiry I/O or device lookup.",
+      "Seeded 120-operation reference-model run checks post-await expiry, set/clear, durable documents and reloads.",
+      "Reload below observed high-water but above persisted floor remains quarantined until valid explicit reload."
+    ],
+    "static_checks": {
+      "full_engine_and_tests_read": true,
+      "security_scan": "No dangerous execution, unsafe deserialization, hardcoded credentials, exfiltration or new network paths. Pattern hits for requests refer only to the local audit-receipt dictionary.",
+      "ruff_version": "0.17.1",
+      "ruff_active_scope": "custom_components and tests: passed with --no-cache",
+      "ruff_candidate_format": "Both candidate files already formatted",
+      "compile": "Both complete candidate files parsed and compiled in memory",
+      "git_diff_check": "Passed; existing documentation CRLF warning only",
+      "whole_repository_lint_claimed": false
+    },
+    "integrity": {
+      "candidate_before_after_unchanged": true,
+      "original_quality_evidence_files_checked": 19,
+      "original_quality_evidence_unchanged": true,
+      "repository_status_unchanged": true
+    },
+    "created_files": "Only owned evidence-directory runners, manifests, logs, result JSON, isolated temporary/cache directories and this verdict.",
+    "limitations": "Approval is for the injected, single-canonical-owner, unwired engine only. It does not establish HA filesystem durability, Auth/Registry integration, runtime notification gating, multi-owner CAS or 4C/4D completion. Node/Core/browser gates were not independently rerun in this quality review. Prior TDD provenance was not re-adjudicated.",
+    "tooling_notes": "A broad cached-Ruff executable discovery timed out; a narrowed read-only lookup succeeded. All actual verification runs completed successfully; asyncio slow-task diagnostics were informational."
+  }
+}

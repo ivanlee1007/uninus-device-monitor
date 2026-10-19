@@ -33,6 +33,7 @@ ID 保留現有規則：incident/request/actor 為 32 位小寫 hex；rule `[a-z
 4. Gate awaited I/O 後、handoff 前重查 lifecycle/generation 與 registry binding；最後核對與 service handoff 間不再 await。已開始的服務不能撤銷，muting 成功只涵蓋之後的派送。
 5. Rule mute 取消在 source CAS／目標驗證之後、source config save 之前 verified persist；失敗則拒絕 source mutation。若 policy 已取消而後 source save 失敗，維持取消、記為變更嘗試，不假裝跨檔回滾／成功。來源改變前 crash 可能多通知，但不能讓舊 mute 掩蓋新規則。後續 exact replay 不重建已取消的 policy。
 6. 所有人工作業必須先解析真 AuthManager active、existing、non-system admin，再 runtime／target／Store lookup；不接受 caller actor/context。外部動作仍只用現有安全 notification allowlist。
+7. 每個 policy ledger 同時只能有一個 canonical live engine owner；4C setup／unload／reload 接線須阻止舊、新 runtime 重疊持有寫權。Per-instance asyncio locks 與 injected Store 不提供跨 engine／跨 process CAS，不得把此限制說成已實作分散式鎖。
 
 ## 依序切片與完成界線
 

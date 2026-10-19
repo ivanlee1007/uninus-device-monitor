@@ -109,6 +109,8 @@
 
 > 已從完成驗收的 M4 main 建立 `feature/m5-operations-workflow`。純領域確認／可信 actor 稽核、原生 HA 確認服務／guarded Store，以及原生 Card 確認與實際 Core wire bridge 均完成本機工程切片及兩階段審查，候選版本 0.6.0；靜音、恢復通知、完整歷史與整體實機驗收仍待完成。目前部署維持 M4，不代表 M5 完成。見 [契約](M5_CONTRACT.md)、[Task 3 驗證](M5_TASK3_VERIFICATION.md) 及 [實作計畫](plans/2026-10-18-m5-operations-workflow.md)。
 
+Task4A 純政策及 Task4B durable policy／closure／audit 引擎已通過本機 SPEC→品質安全，仍為 **unwired foundation**。4B 修後 pure173／required Chrome163／兩版 Core各36回歸無 skip；保存後 clock／expiry 缺陷已經真 RED→GREEN 與獨立複審。共同 rule writer、default-deny dispatch gate、真 HA Store/Auth/Registry、新服務／v2 feed 及 Card 操作仍屬後續4C／4D。見 [Task4B 驗證](M5_TASK4B_VERIFICATION.md)。
+
 ### 範圍
 - 告警佇列、確認、靜音、解除、歷史與操作稽核
 - 多使用者/多 client 一致性與 optimistic UI reconciliation

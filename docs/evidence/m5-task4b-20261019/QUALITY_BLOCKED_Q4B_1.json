@@ -1,0 +1,60 @@
+{
+  "passed": false,
+  "security_concerns": [],
+  "logic_errors": [
+    {
+      "id": "Q4B-1",
+      "severity": "medium",
+      "file": "custom_components/uninus_device_monitor/operation_policy_engine.py",
+      "lines": "370-382, 408-426, 455-456, 494-495, 615-623",
+      "title": "Available results reuse a pre-I/O clock sample after persistence awaits",
+      "description": "_now() and the due-policy list are evaluated before awaited Store persistence; _save publishes the verified candidate and _snapshot returns availability without resampling or reconciling time. Source availability is rechecked, but clock validity and newly due policies are not. This violates the frozen requirement to reconcile due expiry before returning an available projection and to quarantine clock regression. The ledger is unwired, so these probes do not demonstrate actual HA notification delivery.",
+      "reproduction": [
+        "At clock 1001, create device policies expiring at 1061 and 1062. Start async_snapshot at 1061. Let its verified expiry save finish at injected clock 1063. The response is available=true, revision=3, clock_floor=1061, with the second now-overdue policy still persisted and returned; its system expiry was not committed.",
+        "Start a new set at clock 1001. Have verified async_save finish with the injected clock at 1000. The response snapshot is available=true although current time is below committed clock_floor=1001 and the observed highwater. Quarantine occurs only on a later public call.",
+        "Run test_post_await_clock.py from the evidence directory with either installed Python 3.11.15 or 3.14.5: two assertion failures, zero errors or skips. run_review.py probes additionally records a set save crossing its own expiry: available=true at 1062 with expiry=1061, one human save and no durable expiry."
+      ],
+      "required_resolution": "Before returning an available post-await result, revalidate trusted time and either durably reconcile newly due policies or fail closed without discarding the verified commit. Keep source-to-policy lock order, fixed TTLs, original receipts, and bounded maintenance. Add regression coverage for time moving across expiry and backwards during persistence."
+    }
+  ],
+  "suggestions": [
+    {
+      "file": "custom_components/uninus_device_monitor/operation_policy_engine.py:258-263",
+      "suggestion": "Document/enforce a single live engine owner per ledger in future 4C wiring. The injected Store contract plus per-instance asyncio lock does not provide inter-instance or inter-process compare-and-swap. This is an integration constraint, not an additional demonstrated in-scope defect."
+    }
+  ],
+  "summary": "Quality/security review FAIL: full engine/tests inspected and existing suites pass, but two independent post-await clock assertions fail on both supported interpreters; no repository fixes, commits, deployment, browser, network, credentials, or device access were performed.",
+  "reviewed_engine_sha256": "64ab3c7c797f7936740144c6c617709c0397482191016e2f550f848650357c3b",
+  "reviewed_tests_sha256": "356cb350ec0eb108d90c1041676bc63300893e6c580b3768bd7f1023d767cb41",
+  "evidence_directory": "C:/Users/ivanl/.hermes/cache/scratch/task4b-quality-p2sd3088",
+  "verification": {
+    "baseline": "345e16f6155d27f53b9e0ed027b8466703a3ad41",
+    "full_source_read": {"engine_lines": 623, "test_lines": 1144, "additional_intent_and_helpers": true},
+    "candidate_hashes_unchanged_before_after": true,
+    "tracked_diff_empty_before_after": true,
+    "concurrent_external_changes": "Final status additionally showed untracked docs/evidence/m5-task4b-20261019/; this reviewer did not create or inspect that concurrently added directory. Reviewed executable hashes remained frozen.",
+    "python_3_11_15": {
+      "focused": {"tests": 40, "failures": 0, "errors": 0, "skips": 0},
+      "full_pure_including_focused": {"tests": 158, "failures": 0, "errors": 0, "skips": 0},
+      "independent_additional": {"tests": 6, "failures": 0, "errors": 0, "skips": 0},
+      "independent_post_await_clock": {"tests": 2, "failures": 2, "errors": 0, "skips": 0}
+    },
+    "python_3_14_5": {
+      "focused": {"tests": 40, "failures": 0, "errors": 0, "skips": 0},
+      "full_pure_including_focused": {"tests": 158, "failures": 0, "errors": 0, "skips": 0},
+      "independent_additional": {"tests": 6, "failures": 0, "errors": 0, "skips": 0},
+      "independent_post_await_clock": {"tests": 2, "failures": 2, "errors": 0, "skips": 0}
+    },
+    "additional_probe_coverage": [
+      "1100-policy expiry with exactly 1100 versus 1099 revisions remaining: atomic one-save success at MAX_REVISION, zero-I/O insufficient-headroom rejection and snapshot quarantine",
+      "Store mutation of its save argument cannot alter published candidate",
+      "Clock quarantine remains latched until explicit reload",
+      "Source pause during independent expiry prevents subsequent rule retirement",
+      "Rejected command cannot prune an evicted closure without a successful commit",
+      "Corrupt retained transitions cannot reanimate a different policy identity"
+    ],
+    "node_core_gates": "Not independently rerun; existing parent results are regression-only and not evidence of this unwired engine's integration.",
+    "syntax": "Both reviewed files parsed successfully with ast.parse; no repository bytecode writes.",
+    "files_created": "Only new scripts, JSON and logs under the owned evidence directory; no repository files modified."
+  }
+}
