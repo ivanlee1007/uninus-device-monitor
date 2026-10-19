@@ -1,0 +1,12 @@
+Get-Item : 找不到 'C:\Program Files\Google\Chrome\Application\chrome.exe' 路徑，因為它不存在。
+位於 線路:1 字元:2
++ (Get-Item 'C:/Program Files/Google/Chrome/Application/chrome.exe').Ve ...
++  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (C:\Program File...tion\chrome.exe:String) [Get-Item], ItemNotFoundExcep 
+   tion
+    + FullyQualifiedErrorId : PathNotFound,Microsoft.PowerShell.Commands.GetItemCommand
+ 
+3.14.7 (main, Sep  1 2026, 14:17:30) [MSC v.1944 64 bit (AMD64)]
+v26.7.0
+
+

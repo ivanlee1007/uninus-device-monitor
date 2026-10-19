@@ -1,0 +1,198 @@
+test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) ... ok
+test_collection_scope_caps_duplicates_and_copies (test_operation_policy.PolicyTests.test_collection_scope_caps_duplicates_and_copies) ... ok
+test_creation_strict_duration_and_preserved_microseconds (test_operation_policy.PolicyTests.test_creation_strict_duration_and_preserved_microseconds) ... ok
+test_internal_context_schema_and_manual_close_eligibility (test_operation_policy.PolicyTests.test_internal_context_schema_and_manual_close_eligibility) ... ok
+test_matching_or_specificity_expiry_and_current_device (test_operation_policy.PolicyTests.test_matching_or_specificity_expiry_and_current_device) ... ok
+test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) ... ok
+test_policy_fixed_positive_integer_expiry_and_utc (test_operation_policy.PolicyTests.test_policy_fixed_positive_integer_expiry_and_utc) ... ok
+test_policy_validated_copy (test_operation_policy.PolicyTests.test_policy_validated_copy) ... ok
+test_projection_strict_flags_device_clock_and_closure_container (test_operation_policy.PolicyTests.test_projection_strict_flags_device_clock_and_closure_container) ... 
+  test_projection_strict_flags_device_clock_and_closure_container (test_operation_policy.PolicyTests.test_projection_strict_flags_device_clock_and_closure_container) (key='acknowledged', value='None') ... FAIL
+  test_projection_strict_flags_device_clock_and_closure_container (test_operation_policy.PolicyTests.test_projection_strict_flags_device_clock_and_closure_container) (key='acknowledged', value='0') ... FAIL
+  test_projection_strict_flags_device_clock_and_closure_container (test_operation_policy.PolicyTests.test_projection_strict_flags_device_clock_and_closure_container) (key='acknowledged', value='1') ... FAIL
+  test_projection_strict_flags_device_clock_and_closure_container (test_operation_policy.PolicyTests.test_projection_strict_flags_device_clock_and_closure_container) (key='acknowledged', value="'true'") ... FAIL
+  test_projection_strict_flags_device_clock_and_closure_container (test_operation_policy.PolicyTests.test_projection_strict_flags_device_clock_and_closure_container) (key='acknowledged', value='[]') ... FAIL
+  test_projection_strict_flags_device_clock_and_closure_container (test_operation_policy.PolicyTests.test_projection_strict_flags_device_clock_and_closure_container) (key='acknowledged', value='{}') ... FAIL
+  test_projection_strict_flags_device_clock_and_closure_container (test_operation_policy.PolicyTests.test_projection_strict_flags_device_clock_and_closure_container) (key='device_id', value='True') ... FAIL
+  test_projection_strict_flags_device_clock_and_closure_container (test_operation_policy.PolicyTests.test_projection_strict_flags_device_clock_and_closure_container) (key='device_id', value='[]') ... FAIL
+  test_projection_strict_flags_device_clock_and_closure_container (test_operation_policy.PolicyTests.test_projection_strict_flags_device_clock_and_closure_container) (key='device_id', value='{}') ... FAIL
+  test_projection_strict_flags_device_clock_and_closure_container (test_operation_policy.PolicyTests.test_projection_strict_flags_device_clock_and_closure_container) (key='device_id', value="'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'") ... FAIL
+  test_projection_strict_flags_device_clock_and_closure_container (test_operation_policy.PolicyTests.test_projection_strict_flags_device_clock_and_closure_container) (key='device_id', value="'abc'") ... FAIL
+  test_projection_strict_flags_device_clock_and_closure_container (test_operation_policy.PolicyTests.test_projection_strict_flags_device_clock_and_closure_container) (key='device_id', value="''") ... FAIL
+  test_projection_strict_flags_device_clock_and_closure_container (test_operation_policy.PolicyTests.test_projection_strict_flags_device_clock_and_closure_container) (key='closures', value='[]') ... FAIL
+  test_projection_strict_flags_device_clock_and_closure_container (test_operation_policy.PolicyTests.test_projection_strict_flags_device_clock_and_closure_container) (key='closures', value='()') ... FAIL
+  test_projection_strict_flags_device_clock_and_closure_container (test_operation_policy.PolicyTests.test_projection_strict_flags_device_clock_and_closure_container) (key='closures', value='True') ... ERROR
+  test_projection_strict_flags_device_clock_and_closure_container (test_operation_policy.PolicyTests.test_projection_strict_flags_device_clock_and_closure_container) (key='closures', value="{'bad': {'actor_user_id': 'cccccccccccccccccccccccccccccccc', 'closed_at': '2026") ... FAIL
+  test_projection_strict_flags_device_clock_and_closure_container (test_operation_policy.PolicyTests.test_projection_strict_flags_device_clock_and_closure_container) (key='closures', value="{'ffffffffffffffffffffffffffffffff': {}}") ... FAIL
+  test_projection_strict_flags_device_clock_and_closure_container (test_operation_policy.PolicyTests.test_projection_strict_flags_device_clock_and_closure_container) (key='closures', value="{'00000000000000000000000000000000': {'actor_user_id': 'cccccccccccccccccccccccc") ... FAIL
+test_workflow_precedence_closure_lookup_and_no_optimistic_recovery (test_operation_policy.PolicyTests.test_workflow_precedence_closure_lookup_and_no_optimistic_recovery) ... ok
+
+======================================================================
+ERROR: test_projection_strict_flags_device_clock_and_closure_container (test_operation_policy.PolicyTests.test_projection_strict_flags_device_clock_and_closure_container) (key='closures', value='True')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 206, in test_projection_strict_flags_device_clock_and_closure_container
+    policy.project_workflow(context(), [], **(dict(now=now) | {key: value}))
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\custom_components\uninus_device_monitor\operation_policy.py", line 57, in project_workflow
+    closed = closures is not None and source["id"] in closures
+                                      ^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: argument of type 'bool' is not a container or iterable
+
+======================================================================
+FAIL: test_projection_strict_flags_device_clock_and_closure_container (test_operation_policy.PolicyTests.test_projection_strict_flags_device_clock_and_closure_container) (key='acknowledged', value='None')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 205, in test_projection_strict_flags_device_clock_and_closure_container
+    with self.subTest(key=key, value=repr(value)[:80]), self.assertRaises(ValidationError):
+                                                        ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_projection_strict_flags_device_clock_and_closure_container (test_operation_policy.PolicyTests.test_projection_strict_flags_device_clock_and_closure_container) (key='acknowledged', value='0')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 205, in test_projection_strict_flags_device_clock_and_closure_container
+    with self.subTest(key=key, value=repr(value)[:80]), self.assertRaises(ValidationError):
+                                                        ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_projection_strict_flags_device_clock_and_closure_container (test_operation_policy.PolicyTests.test_projection_strict_flags_device_clock_and_closure_container) (key='acknowledged', value='1')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 205, in test_projection_strict_flags_device_clock_and_closure_container
+    with self.subTest(key=key, value=repr(value)[:80]), self.assertRaises(ValidationError):
+                                                        ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_projection_strict_flags_device_clock_and_closure_container (test_operation_policy.PolicyTests.test_projection_strict_flags_device_clock_and_closure_container) (key='acknowledged', value="'true'")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 205, in test_projection_strict_flags_device_clock_and_closure_container
+    with self.subTest(key=key, value=repr(value)[:80]), self.assertRaises(ValidationError):
+                                                        ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_projection_strict_flags_device_clock_and_closure_container (test_operation_policy.PolicyTests.test_projection_strict_flags_device_clock_and_closure_container) (key='acknowledged', value='[]')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 205, in test_projection_strict_flags_device_clock_and_closure_container
+    with self.subTest(key=key, value=repr(value)[:80]), self.assertRaises(ValidationError):
+                                                        ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_projection_strict_flags_device_clock_and_closure_container (test_operation_policy.PolicyTests.test_projection_strict_flags_device_clock_and_closure_container) (key='acknowledged', value='{}')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 205, in test_projection_strict_flags_device_clock_and_closure_container
+    with self.subTest(key=key, value=repr(value)[:80]), self.assertRaises(ValidationError):
+                                                        ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_projection_strict_flags_device_clock_and_closure_container (test_operation_policy.PolicyTests.test_projection_strict_flags_device_clock_and_closure_container) (key='device_id', value='True')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 205, in test_projection_strict_flags_device_clock_and_closure_container
+    with self.subTest(key=key, value=repr(value)[:80]), self.assertRaises(ValidationError):
+                                                        ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_projection_strict_flags_device_clock_and_closure_container (test_operation_policy.PolicyTests.test_projection_strict_flags_device_clock_and_closure_container) (key='device_id', value='[]')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 205, in test_projection_strict_flags_device_clock_and_closure_container
+    with self.subTest(key=key, value=repr(value)[:80]), self.assertRaises(ValidationError):
+                                                        ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_projection_strict_flags_device_clock_and_closure_container (test_operation_policy.PolicyTests.test_projection_strict_flags_device_clock_and_closure_container) (key='device_id', value='{}')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 205, in test_projection_strict_flags_device_clock_and_closure_container
+    with self.subTest(key=key, value=repr(value)[:80]), self.assertRaises(ValidationError):
+                                                        ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_projection_strict_flags_device_clock_and_closure_container (test_operation_policy.PolicyTests.test_projection_strict_flags_device_clock_and_closure_container) (key='device_id', value="'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 205, in test_projection_strict_flags_device_clock_and_closure_container
+    with self.subTest(key=key, value=repr(value)[:80]), self.assertRaises(ValidationError):
+                                                        ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_projection_strict_flags_device_clock_and_closure_container (test_operation_policy.PolicyTests.test_projection_strict_flags_device_clock_and_closure_container) (key='device_id', value="'abc'")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 205, in test_projection_strict_flags_device_clock_and_closure_container
+    with self.subTest(key=key, value=repr(value)[:80]), self.assertRaises(ValidationError):
+                                                        ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_projection_strict_flags_device_clock_and_closure_container (test_operation_policy.PolicyTests.test_projection_strict_flags_device_clock_and_closure_container) (key='device_id', value="''")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 205, in test_projection_strict_flags_device_clock_and_closure_container
+    with self.subTest(key=key, value=repr(value)[:80]), self.assertRaises(ValidationError):
+                                                        ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_projection_strict_flags_device_clock_and_closure_container (test_operation_policy.PolicyTests.test_projection_strict_flags_device_clock_and_closure_container) (key='closures', value='[]')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 205, in test_projection_strict_flags_device_clock_and_closure_container
+    with self.subTest(key=key, value=repr(value)[:80]), self.assertRaises(ValidationError):
+                                                        ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_projection_strict_flags_device_clock_and_closure_container (test_operation_policy.PolicyTests.test_projection_strict_flags_device_clock_and_closure_container) (key='closures', value='()')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 205, in test_projection_strict_flags_device_clock_and_closure_container
+    with self.subTest(key=key, value=repr(value)[:80]), self.assertRaises(ValidationError):
+                                                        ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_projection_strict_flags_device_clock_and_closure_container (test_operation_policy.PolicyTests.test_projection_strict_flags_device_clock_and_closure_container) (key='closures', value="{'bad': {'actor_user_id': 'cccccccccccccccccccccccccccccccc', 'closed_at': '2026")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 205, in test_projection_strict_flags_device_clock_and_closure_container
+    with self.subTest(key=key, value=repr(value)[:80]), self.assertRaises(ValidationError):
+                                                        ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_projection_strict_flags_device_clock_and_closure_container (test_operation_policy.PolicyTests.test_projection_strict_flags_device_clock_and_closure_container) (key='closures', value="{'ffffffffffffffffffffffffffffffff': {}}")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 205, in test_projection_strict_flags_device_clock_and_closure_container
+    with self.subTest(key=key, value=repr(value)[:80]), self.assertRaises(ValidationError):
+                                                        ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_projection_strict_flags_device_clock_and_closure_container (test_operation_policy.PolicyTests.test_projection_strict_flags_device_clock_and_closure_container) (key='closures', value="{'00000000000000000000000000000000': {'actor_user_id': 'cccccccccccccccccccccccc")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 205, in test_projection_strict_flags_device_clock_and_closure_container
+    with self.subTest(key=key, value=repr(value)[:80]), self.assertRaises(ValidationError):
+                                                        ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.054s
+
+FAILED (failures=17, errors=1)

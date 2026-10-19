@@ -12,3 +12,6 @@ docs/evidence/m5-task2-20261018/m5-t2-sdk-inspection.log -text whitespace=-blank
 docs/evidence/m5-task3-20261018/** -text whitespace=cr-at-eol
 # Only archived raw terminal logs allow their original trailing spaces/blank EOF.
 docs/evidence/m5-task3-20261018/**/*.log whitespace=-blank-at-eol,-blank-at-eof,cr-at-eol
+# Task4A immutable probe/results and raw terminal evidence.
+docs/evidence/m5-task4a-20261019/** -text whitespace=cr-at-eol
+docs/evidence/m5-task4a-20261019/**/*.log whitespace=-blank-at-eol,-blank-at-eof,cr-at-eol

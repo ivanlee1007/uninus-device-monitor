@@ -1,0 +1,194 @@
+[
+  {
+    "label": "01-red-copy",
+    "path": "C:/Users/ivanl/.hermes/cache/scratch/m5-t4a-ce853eae8f/01-red-copy/raw.log"
+  },
+  {
+    "label": "01-green-copy",
+    "path": "C:/Users/ivanl/.hermes/cache/scratch/m5-t4a-ce853eae8f/01-green-copy/raw.log"
+  },
+  {
+    "label": "02-red-schema",
+    "path": "C:/Users/ivanl/.hermes/cache/scratch/m5-t4a-ce853eae8f/02-red-schema/raw.log"
+  },
+  {
+    "label": "02-red-schema-actual",
+    "path": "C:/Users/ivanl/.hermes/cache/scratch/m5-t4a-ce853eae8f/02-red-schema-actual/raw.log"
+  },
+  {
+    "label": "02-red-schema-behavior",
+    "path": "C:/Users/ivanl/.hermes/cache/scratch/m5-t4a-ce853eae8f/02-red-schema-behavior/raw.log"
+  },
+  {
+    "label": "02-green-schema",
+    "path": "C:/Users/ivanl/.hermes/cache/scratch/m5-t4a-ce853eae8f/02-green-schema/raw.log"
+  },
+  {
+    "label": "03-red-expiry",
+    "path": "C:/Users/ivanl/.hermes/cache/scratch/m5-t4a-ce853eae8f/03-red-expiry/raw.log"
+  },
+  {
+    "label": "03-green-expiry",
+    "path": "C:/Users/ivanl/.hermes/cache/scratch/m5-t4a-ce853eae8f/03-green-expiry/raw.log"
+  },
+  {
+    "label": "04-red-create",
+    "path": "C:/Users/ivanl/.hermes/cache/scratch/m5-t4a-ce853eae8f/04-red-create/raw.log"
+  },
+  {
+    "label": "04-green-create",
+    "path": "C:/Users/ivanl/.hermes/cache/scratch/m5-t4a-ce853eae8f/04-green-create/raw.log"
+  },
+  {
+    "label": "05-red-caps",
+    "path": "C:/Users/ivanl/.hermes/cache/scratch/m5-t4a-ce853eae8f/05-red-caps/raw.log"
+  },
+  {
+    "label": "05-green-caps",
+    "path": "C:/Users/ivanl/.hermes/cache/scratch/m5-t4a-ce853eae8f/05-green-caps/raw.log"
+  },
+  {
+    "label": "06-red-closure",
+    "path": "C:/Users/ivanl/.hermes/cache/scratch/m5-t4a-ce853eae8f/06-red-closure/raw.log"
+  },
+  {
+    "label": "06-green-closure",
+    "path": "C:/Users/ivanl/.hermes/cache/scratch/m5-t4a-ce853eae8f/06-green-closure/raw.log"
+  },
+  {
+    "label": "07-red-context",
+    "path": "C:/Users/ivanl/.hermes/cache/scratch/m5-t4a-ce853eae8f/07-red-context/raw.log"
+  },
+  {
+    "label": "07-green-context",
+    "path": "C:/Users/ivanl/.hermes/cache/scratch/m5-t4a-ce853eae8f/07-green-context/raw.log"
+  },
+  {
+    "label": "08-red-projection",
+    "path": "C:/Users/ivanl/.hermes/cache/scratch/m5-t4a-ce853eae8f/08-red-projection/raw.log"
+  },
+  {
+    "label": "08-green-projection",
+    "path": "C:/Users/ivanl/.hermes/cache/scratch/m5-t4a-ce853eae8f/08-green-projection/raw.log"
+  },
+  {
+    "label": "09-red-precedence",
+    "path": "C:/Users/ivanl/.hermes/cache/scratch/m5-t4a-ce853eae8f/09-red-precedence/raw.log"
+  },
+  {
+    "label": "09-green-precedence",
+    "path": "C:/Users/ivanl/.hermes/cache/scratch/m5-t4a-ce853eae8f/09-green-precedence/raw.log"
+  },
+  {
+    "label": "10-red-boundaries",
+    "path": "C:/Users/ivanl/.hermes/cache/scratch/m5-t4a-ce853eae8f/10-red-boundaries/raw.log"
+  },
+  {
+    "label": "10-green-boundaries",
+    "path": "C:/Users/ivanl/.hermes/cache/scratch/m5-t4a-ce853eae8f/10-green-boundaries/raw.log"
+  },
+  {
+    "label": "11-red-retirement",
+    "path": "C:/Users/ivanl/.hermes/cache/scratch/m5-t4a-ce853eae8f/11-red-retirement/raw.log"
+  },
+  {
+    "label": "11-green-retirement",
+    "path": "C:/Users/ivanl/.hermes/cache/scratch/m5-t4a-ce853eae8f/11-green-retirement/raw.log"
+  },
+  {
+    "label": "12-already-green-supplemental",
+    "path": "C:/Users/ivanl/.hermes/cache/scratch/m5-t4a-ce853eae8f/12-already-green-supplemental/raw.log"
+  },
+  {
+    "label": "12-green-calendar24-fix",
+    "path": "C:/Users/ivanl/.hermes/cache/scratch/m5-t4a-ce853eae8f/12-green-calendar24-fix/raw.log"
+  },
+  {
+    "label": "13-ruff-format",
+    "path": "C:/Users/ivanl/.hermes/cache/scratch/m5-t4a-ce853eae8f/13-ruff-format/raw.log"
+  },
+  {
+    "label": "14-ruff-check",
+    "path": "C:/Users/ivanl/.hermes/cache/scratch/m5-t4a-ce853eae8f/14-ruff-check/raw.log"
+  },
+  {
+    "label": "15-ruff-fix-imports",
+    "path": "C:/Users/ivanl/.hermes/cache/scratch/m5-t4a-ce853eae8f/15-ruff-fix-imports/raw.log"
+  },
+  {
+    "label": "16-full-pure",
+    "path": "C:/Users/ivanl/.hermes/cache/scratch/m5-t4a-ce853eae8f/16-full-pure/raw.log"
+  },
+  {
+    "label": "17-syntax",
+    "path": "C:/Users/ivanl/.hermes/cache/scratch/m5-t4a-ce853eae8f/17-syntax/raw.log"
+  },
+  {
+    "label": "18-pure-import-isolation",
+    "path": "C:/Users/ivanl/.hermes/cache/scratch/m5-t4a-ce853eae8f/18-pure-import-isolation/raw.log"
+  },
+  {
+    "label": "19-node-full",
+    "path": "C:/Users/ivanl/.hermes/cache/scratch/m5-t4a-ce853eae8f/19-node-full/raw.log"
+  },
+  {
+    "label": "20-core-2026.9.1",
+    "path": "C:/Users/ivanl/.hermes/cache/scratch/m5-t4a-ce853eae8f/20-core-2026.9.1/raw.log"
+  },
+  {
+    "label": "21-core-2026.10.2",
+    "path": "C:/Users/ivanl/.hermes/cache/scratch/m5-t4a-ce853eae8f/21-core-2026.10.2/raw.log"
+  },
+  {
+    "label": "22-card-syntax",
+    "path": "C:/Users/ivanl/.hermes/cache/scratch/m5-t4a-ce853eae8f/22-card-syntax/raw.log"
+  },
+  {
+    "label": "23-red-unicode-format-controls",
+    "path": "C:/Users/ivanl/.hermes/cache/scratch/m5-t4a-ce853eae8f/23-red-unicode-format-controls/raw.log"
+  },
+  {
+    "label": "23-green-unicode-format-controls",
+    "path": "C:/Users/ivanl/.hermes/cache/scratch/m5-t4a-ce853eae8f/23-green-unicode-format-controls/raw.log"
+  },
+  {
+    "label": "24-final-focused",
+    "path": "C:/Users/ivanl/.hermes/cache/scratch/m5-t4a-ce853eae8f/24-final-focused/raw.log"
+  },
+  {
+    "label": "25-final-pure",
+    "path": "C:/Users/ivanl/.hermes/cache/scratch/m5-t4a-ce853eae8f/25-final-pure/raw.log"
+  },
+  {
+    "label": "26-final-ruff",
+    "path": "C:/Users/ivanl/.hermes/cache/scratch/m5-t4a-ce853eae8f/26-final-ruff/raw.log"
+  },
+  {
+    "label": "27-final-format",
+    "path": "C:/Users/ivanl/.hermes/cache/scratch/m5-t4a-ce853eae8f/27-final-format/raw.log"
+  },
+  {
+    "label": "28-source-integrity",
+    "path": "C:/Users/ivanl/.hermes/cache/scratch/m5-t4a-ce853eae8f/28-source-integrity/raw.log"
+  },
+  {
+    "label": "29-final-compile",
+    "path": "C:/Users/ivanl/.hermes/cache/scratch/m5-t4a-ce853eae8f/29-final-compile/raw.log"
+  },
+  {
+    "label": "30-git-diff-check",
+    "path": "C:/Users/ivanl/.hermes/cache/scratch/m5-t4a-ce853eae8f/30-git-diff-check/raw.log"
+  },
+  {
+    "label": "31-runtime-versions",
+    "path": "C:/Users/ivanl/.hermes/cache/scratch/m5-t4a-ce853eae8f/31-runtime-versions/raw.log"
+  },
+  {
+    "label": "32-resolved-browser-version",
+    "path": "C:/Users/ivanl/.hermes/cache/scratch/m5-t4a-ce853eae8f/32-resolved-browser-version/raw.log"
+  },
+  {
+    "label": "33-aggregate-verification",
+    "path": "C:/Users/ivanl/.hermes/cache/scratch/m5-t4a-ce853eae8f/33-aggregate-verification/raw.log"
+  }
+]

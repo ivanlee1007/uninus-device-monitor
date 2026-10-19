@@ -52,6 +52,10 @@ Ledger exact keys：`schema_version=1`、`revision`、`acknowledgements`、`audi
 - M4 的 c003 實機拒絕證據不是 M5 服務權限證據；M5 必須另測真正註冊 handler 與實機帳號。
 - 兩版 pinned Core 的實際 native error wire：service 授權拒絕是 `home_assistant_error`／`Unauthorized`（沒有 integration translation），不同於 read-feed 的 `unauthorized`；衝突／無效／不可用是 `service_validation_error` 加 integration translation_key `operation_conflict`／`operation_invalid`／`operation_unavailable`。額外欄位是 `invalid_format`，缺少回覆要求是 homeassistant 的 `service_lacks_response_request`。不應把所有 `home_assistant_error` 都當成權限失效，也不展示 raw exception。完整實際欄位見 [Task 2 驗證](M5_TASK2_VERIFICATION.md)。
 
+## Task 4 分層契約
+
+使用者已允許 backend／Card 實作，且明確選擇「規則編輯或刪除立即終止靜音，重建須重設」。詳細語義、source/policy 跨檔 crash 窗口、UTC 前提、v1 相容及接線順序見 [Task 4 契約](M5_TASK4_CONTRACT.md)。Task 4A 只完成未接線純政策模型與兩階段審查；見 [4A 驗證](M5_TASK4A_VERIFICATION.md)。不能稱作靜音／人工結案已可在 HA 操作。
+
 ## 後續設計門檻
 
 靜音 scope 必須固定 incident／Device Registry ID／rule ID 與優先權；不是把 display name 當 identity。人工解除在數值仍異常時要有明確確認及 rearm 政策。恢復服務跨條件與操作 Store 的 crash window 必須先定義、直接測試，不能宣稱有兩個檔案就天然具有原子交易。系統動作的 actor 應標示 system，M4 舊資料未知操作者就保持 unknown，不補造歷史。

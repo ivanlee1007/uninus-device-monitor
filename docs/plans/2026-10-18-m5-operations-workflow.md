@@ -157,6 +157,8 @@ Mandatory first REDs: loaded admin cache demoted to viewer; old admin in-flight 
 
 ## Task 4: Snooze, mute and deliberate manual resolution
 
+> The user explicitly approved backend AND Card changes for this slice after completing Task3; the previous Card-only restriction is lifted for Task4. Keep Draft PR #13 and Issue #6 open; no merge, deployment, release, live HA changes or physical-device commands. Baseline is reviewed/CI-passing `3a5c71634866c02ed262a915e4c84e5d56b6eb5f`. First reconcile actual Issue #6 and freeze policy semantics, notification linearization/lock ordering, persistence/expiry and old Card/ledger compatibility before implementation. Do not present an unwired policy foundation as delivered mute capability.
+
 - Freeze exact target identities and policy precedence (incident/device/rule); finite expiry persisted; restart honors remaining time without extending it. No mutation of HA automation/device states.
 - Separate condition from workflow; acknowledged/snoozed incidents still deduplicate. Expiry never replays notifications; manual resolution while source remains breached needs explicit confirmation and a defined rearm policy, not a hidden reset.
 - Each behavior has RED/GREEN, actual handler tests, actual Card payload bridge and ordered reviews before moving on.

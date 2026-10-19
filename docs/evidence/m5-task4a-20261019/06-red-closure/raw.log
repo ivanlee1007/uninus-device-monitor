@@ -1,0 +1,391 @@
+test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) ... 
+  test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) (value=None) ... FAIL
+  test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) (value=[]) ... FAIL
+  test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) (value=True) ... FAIL
+  test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) (value={}) ... FAIL
+  test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) (value={'actor_user_id': 'cccccccccccccccccccccccccccccccc', 'closed_at': '2026-10-19T00:00:00+00:00', 'request_id': 'dddddddddddddddddddddddddddddddd', 'reason': ' 人工結案 <literal> ', 'extra': 1}) ... FAIL
+  test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) (missing='actor_user_id') ... FAIL
+  test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) (missing='closed_at') ... FAIL
+  test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) (missing='request_id') ... FAIL
+  test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) (missing='reason') ... FAIL
+  test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) (key='actor_user_id', value=True) ... FAIL
+  test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) (key='actor_user_id', value=None) ... FAIL
+  test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) (key='actor_user_id', value=[]) ... FAIL
+  test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) (key='actor_user_id', value={}) ... FAIL
+  test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) (key='actor_user_id', value='AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA') ... FAIL
+  test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) (key='actor_user_id', value='fffffffffffffffffffffffffffffff') ... FAIL
+  test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) (key='actor_user_id', value='fffffffffffffffffffffffffffffffff') ... FAIL
+  test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) (key='request_id', value=True) ... FAIL
+  test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) (key='request_id', value=None) ... FAIL
+  test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) (key='request_id', value=[]) ... FAIL
+  test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) (key='request_id', value={}) ... FAIL
+  test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) (key='request_id', value='AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA') ... FAIL
+  test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) (key='request_id', value='fffffffffffffffffffffffffffffff') ... FAIL
+  test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) (key='request_id', value='fffffffffffffffffffffffffffffffff') ... FAIL
+  test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) (reason="''") ... FAIL
+  test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) (reason="' '") ... FAIL
+  test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) (reason="'字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字'") ... FAIL
+  test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) (reason='True') ... FAIL
+  test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) (reason='None') ... FAIL
+  test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) (reason='[]') ... FAIL
+  test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) (reason='{}') ... FAIL
+  test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) (reason="'x\\x00'") ... FAIL
+  test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) (reason="'x\\n'") ... FAIL
+  test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) (reason="'x\\x7f'") ... FAIL
+  test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) (reason="'x\\x85'") ... FAIL
+  test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) (reason="'x\\ud800'") ... FAIL
+  test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) (time='2026-02-29T00:00:00Z') ... FAIL
+  test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) (time='2026-10-19T00:00:00.1234567Z') ... FAIL
+  test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) (time=inf) ... FAIL
+test_collection_scope_caps_duplicates_and_copies (test_operation_policy.PolicyTests.test_collection_scope_caps_duplicates_and_copies) ... ok
+test_creation_strict_duration_and_preserved_microseconds (test_operation_policy.PolicyTests.test_creation_strict_duration_and_preserved_microseconds) ... ok
+test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) ... ok
+test_policy_fixed_positive_integer_expiry_and_utc (test_operation_policy.PolicyTests.test_policy_fixed_positive_integer_expiry_and_utc) ... ok
+test_policy_validated_copy (test_operation_policy.PolicyTests.test_policy_validated_copy) ... ok
+
+======================================================================
+FAIL: test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) (value=None)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 107, in test_closure_schema_literal_reason_and_time
+    with self.subTest(value=value), self.assertRaises(ValidationError):
+                                    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) (value=[])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 107, in test_closure_schema_literal_reason_and_time
+    with self.subTest(value=value), self.assertRaises(ValidationError):
+                                    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) (value=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 107, in test_closure_schema_literal_reason_and_time
+    with self.subTest(value=value), self.assertRaises(ValidationError):
+                                    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) (value={})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 107, in test_closure_schema_literal_reason_and_time
+    with self.subTest(value=value), self.assertRaises(ValidationError):
+                                    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) (value={'actor_user_id': 'cccccccccccccccccccccccccccccccc', 'closed_at': '2026-10-19T00:00:00+00:00', 'request_id': 'dddddddddddddddddddddddddddddddd', 'reason': ' 人工結案 <literal> ', 'extra': 1})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 107, in test_closure_schema_literal_reason_and_time
+    with self.subTest(value=value), self.assertRaises(ValidationError):
+                                    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) (missing='actor_user_id')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 111, in test_closure_schema_literal_reason_and_time
+    with self.subTest(missing=key), self.assertRaises(ValidationError):
+                                    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) (missing='closed_at')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 111, in test_closure_schema_literal_reason_and_time
+    with self.subTest(missing=key), self.assertRaises(ValidationError):
+                                    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) (missing='request_id')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 111, in test_closure_schema_literal_reason_and_time
+    with self.subTest(missing=key), self.assertRaises(ValidationError):
+                                    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) (missing='reason')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 111, in test_closure_schema_literal_reason_and_time
+    with self.subTest(missing=key), self.assertRaises(ValidationError):
+                                    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) (key='actor_user_id', value=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 115, in test_closure_schema_literal_reason_and_time
+    with self.subTest(key=key, value=value), self.assertRaises(ValidationError):
+                                             ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) (key='actor_user_id', value=None)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 115, in test_closure_schema_literal_reason_and_time
+    with self.subTest(key=key, value=value), self.assertRaises(ValidationError):
+                                             ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) (key='actor_user_id', value=[])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 115, in test_closure_schema_literal_reason_and_time
+    with self.subTest(key=key, value=value), self.assertRaises(ValidationError):
+                                             ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) (key='actor_user_id', value={})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 115, in test_closure_schema_literal_reason_and_time
+    with self.subTest(key=key, value=value), self.assertRaises(ValidationError):
+                                             ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) (key='actor_user_id', value='AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 115, in test_closure_schema_literal_reason_and_time
+    with self.subTest(key=key, value=value), self.assertRaises(ValidationError):
+                                             ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) (key='actor_user_id', value='fffffffffffffffffffffffffffffff')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 115, in test_closure_schema_literal_reason_and_time
+    with self.subTest(key=key, value=value), self.assertRaises(ValidationError):
+                                             ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) (key='actor_user_id', value='fffffffffffffffffffffffffffffffff')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 115, in test_closure_schema_literal_reason_and_time
+    with self.subTest(key=key, value=value), self.assertRaises(ValidationError):
+                                             ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) (key='request_id', value=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 115, in test_closure_schema_literal_reason_and_time
+    with self.subTest(key=key, value=value), self.assertRaises(ValidationError):
+                                             ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) (key='request_id', value=None)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 115, in test_closure_schema_literal_reason_and_time
+    with self.subTest(key=key, value=value), self.assertRaises(ValidationError):
+                                             ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) (key='request_id', value=[])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 115, in test_closure_schema_literal_reason_and_time
+    with self.subTest(key=key, value=value), self.assertRaises(ValidationError):
+                                             ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) (key='request_id', value={})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 115, in test_closure_schema_literal_reason_and_time
+    with self.subTest(key=key, value=value), self.assertRaises(ValidationError):
+                                             ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) (key='request_id', value='AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 115, in test_closure_schema_literal_reason_and_time
+    with self.subTest(key=key, value=value), self.assertRaises(ValidationError):
+                                             ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) (key='request_id', value='fffffffffffffffffffffffffffffff')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 115, in test_closure_schema_literal_reason_and_time
+    with self.subTest(key=key, value=value), self.assertRaises(ValidationError):
+                                             ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) (key='request_id', value='fffffffffffffffffffffffffffffffff')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 115, in test_closure_schema_literal_reason_and_time
+    with self.subTest(key=key, value=value), self.assertRaises(ValidationError):
+                                             ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) (reason="''")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 118, in test_closure_schema_literal_reason_and_time
+    with self.subTest(reason=repr(value)), self.assertRaisesRegex(ValidationError, "^Invalid policy data$"):
+                                           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) (reason="' '")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 118, in test_closure_schema_literal_reason_and_time
+    with self.subTest(reason=repr(value)), self.assertRaisesRegex(ValidationError, "^Invalid policy data$"):
+                                           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) (reason="'字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字字'")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 118, in test_closure_schema_literal_reason_and_time
+    with self.subTest(reason=repr(value)), self.assertRaisesRegex(ValidationError, "^Invalid policy data$"):
+                                           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) (reason='True')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 118, in test_closure_schema_literal_reason_and_time
+    with self.subTest(reason=repr(value)), self.assertRaisesRegex(ValidationError, "^Invalid policy data$"):
+                                           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) (reason='None')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 118, in test_closure_schema_literal_reason_and_time
+    with self.subTest(reason=repr(value)), self.assertRaisesRegex(ValidationError, "^Invalid policy data$"):
+                                           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) (reason='[]')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 118, in test_closure_schema_literal_reason_and_time
+    with self.subTest(reason=repr(value)), self.assertRaisesRegex(ValidationError, "^Invalid policy data$"):
+                                           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) (reason='{}')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 118, in test_closure_schema_literal_reason_and_time
+    with self.subTest(reason=repr(value)), self.assertRaisesRegex(ValidationError, "^Invalid policy data$"):
+                                           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) (reason="'x\\x00'")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 118, in test_closure_schema_literal_reason_and_time
+    with self.subTest(reason=repr(value)), self.assertRaisesRegex(ValidationError, "^Invalid policy data$"):
+                                           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) (reason="'x\\n'")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 118, in test_closure_schema_literal_reason_and_time
+    with self.subTest(reason=repr(value)), self.assertRaisesRegex(ValidationError, "^Invalid policy data$"):
+                                           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) (reason="'x\\x7f'")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 118, in test_closure_schema_literal_reason_and_time
+    with self.subTest(reason=repr(value)), self.assertRaisesRegex(ValidationError, "^Invalid policy data$"):
+                                           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) (reason="'x\\x85'")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 118, in test_closure_schema_literal_reason_and_time
+    with self.subTest(reason=repr(value)), self.assertRaisesRegex(ValidationError, "^Invalid policy data$"):
+                                           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) (reason="'x\\ud800'")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 118, in test_closure_schema_literal_reason_and_time
+    with self.subTest(reason=repr(value)), self.assertRaisesRegex(ValidationError, "^Invalid policy data$"):
+                                           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) (time='2026-02-29T00:00:00Z')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 122, in test_closure_schema_literal_reason_and_time
+    with self.subTest(time=value), self.assertRaises(ValidationError):
+                                   ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) (time='2026-10-19T00:00:00.1234567Z')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 122, in test_closure_schema_literal_reason_and_time
+    with self.subTest(time=value), self.assertRaises(ValidationError):
+                                   ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) (time=inf)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 122, in test_closure_schema_literal_reason_and_time
+    with self.subTest(time=value), self.assertRaises(ValidationError):
+                                   ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.063s
+
+FAILED (failures=38)

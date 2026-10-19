@@ -1,0 +1,55 @@
+{
+  "24-final-focused": {
+    "exit_code": 0,
+    "sha256": "ef43940f8488c251c8e4d674b163ffde16cedf0bc320ffc19218fd6725dfb991",
+    "tests": 17,
+    "skipped": 0
+  },
+  "25-final-pure": {
+    "exit_code": 0,
+    "sha256": "9268282018680b95e10c339bf526780ad1b49f66cef4cd4f9211d2af656f5c50",
+    "tests": 118,
+    "skipped": 0
+  },
+  "19-node-full": {
+    "exit_code": 0,
+    "sha256": "964334c7e2f83cae0589774ab69de3f1fed9e10e6f1bb0a2ccb629ff5e62f597",
+    "tests": 163,
+    "pass": 163,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  "20-core-2026.9.1": {
+    "exit_code": 0,
+    "sha256": "cdbbb40a795dae8b3b7796438c1cf8171b5e0ce4aa211e73181e1bc9e49c8ef0",
+    "tests": 36,
+    "skipped": 0
+  },
+  "21-core-2026.10.2": {
+    "exit_code": 0,
+    "sha256": "4534c3ef849035c2e975ea1e9b87954b9a32f22b2b9fff492798c03174e83071",
+    "tests": 36,
+    "skipped": 0
+  },
+  "26-final-ruff": {
+    "exit_code": 0,
+    "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+  },
+  "27-final-format": {
+    "exit_code": 0,
+    "sha256": "3bc53bf3e981a98a34a852e175bf9b77af841edea74fca595d9aedcbaf9a4938"
+  },
+  "29-final-compile": {
+    "exit_code": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "30-git-diff-check": {
+    "exit_code": 0,
+    "sha256": "2a2eeeec3d7e18c099a23a8a8ae841b83053d84456bf67d4fa9d76c473eb3de6"
+  },
+  "32-resolved-browser-version": {
+    "exit_code": 0,
+    "sha256": "834a3aade8727b1f5d4f78ce943a5ed23889e5385a0f9db8c2b78aa057caac96"
+  }
+}
