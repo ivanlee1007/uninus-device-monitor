@@ -88,7 +88,13 @@ class VerifiedPolicyStore:
 
     async def _drain(self, operation):
         """Keep caller and adapter locks until every owned I/O has settled."""
-        child = asyncio.create_task(operation)
+        # Register with Core before the first executor submission. Eager start
+        # runs before Core tracks the task and misclassifies that I/O as background.
+        try:
+            child = self.hass.async_create_task(operation, eager_start=False)
+        except BaseException:
+            operation.close()
+            raise
         cancelled = False
         while not child.done():
             try:

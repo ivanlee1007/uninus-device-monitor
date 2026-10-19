@@ -1,8 +1,16 @@
 # M5 Task4C1a Policy Store Verification
 
-**狀態：初版 SPEC 發現同內容寫入故障誤報成功，修正後控制端完整回歸、fresh SPEC 及獨立品質／安全均 PASS；安全與邏輯問題清單為空。精確 head CI 以 Draft PR#13 checks 為準；未接線或部署。沒有放寬同內容寫入契約。** 僅新增 policy 專用 HA Store adapter／真 Core tests，const.py 只增加兩個常數。Source／ack 舊 Store、runtime、API、Card 及4A／4B行為未改。
+**最新狀態：確認的真 STOP Stage2 缺陷已修正，並通過控制端完整聯合回歸及 fresh JOINT SPEC→獨立品質安全雙審。最終四檔hash、115／173／163矩陣及證據見 [聯合驗證](M5_STORE_STOP_JOINT_VERIFICATION.md)。本頁舊批准、重開反例與中間自測均為歷史；提交後精確head CI以PR#13 checks為準，不使用舊e091 checks批准新bytes。仍未接線／部署。**
 
-## 修後候選（SPEC／品質安全均 PASS）
+新缺陷證據：[production-factory調查](evidence/m5-policy-store-stop-20261019/DISCOVERY_CONFIRMED.md)。控制端另於 `policy-stop-parent-red-xb43990o` 原樣重跑兩 pins，每 pin五個 lifetime violations 均重現：實體executor未完時 caller已取消、source／policy／alias鎖釋放，寫入 observer也過早還原，postwrite readback未執行。Engine quarantine不足以修復提前解鎖。修正範圍／雙審門檻見 [STOP correction plan](plans/2026-10-19-m5-policy-store-native-stop-correction.md)。
+
+以下04b7…候選與PASS報告為原始歷史，保留原文／bytes，不替代對新反例及新候選的批准。早期切片只新增policy adapter／tests及兩個常數，並沒有接線；後續GuardedStore的獨立修正亦不豁免政策Store本身的缺陷。
+
+中間歷史記錄（當時尚未聯合獨立審查，現由上方最新狀態取代）：Store SHA `42c76c590558b0325f43c8f3535c62eed76e38d49798f794c3c25af92b03f39c`；新增獨立 `test_policy_store_native_stop.py` SHA `2df265f47774fb52b8492aa5686cc36389efa656b5e89f5dc73d76264991d26b`，12項native cases，原40項整檔不變。使用公開task API＋eager_start=False，並於建立失敗時關閉未啟動coroutine；兩pins112／pure173／Node163案例為實作方結果。另有GuardedStore建立失敗cleanup小修待完成後，才凍結joint矩陣與fresh雙審。
+
+**數字釐清：163是測試案例數，不是Chrome版本要求。** 實作方 `m5-policy-stop-fix-1w55gzvz/REPORT.md` 把Chrome163當版本gate為誤讀；原報告保留不改寫，沒有此新增門檻，也不需升級瀏覽器。要求仍是指定現有Chrome的自有headless測試、163 distinct TAP cases與0 fail/cancel/skip。
+
+## 歷史修後候選（當時雙審 PASS，現因新STOP反例重開）
 
 - Adapter SHA-256 `04b7f657dd7943b4383f6ad9c8a688f4a208659fad3f79f399f63a85bb1d44e4`。
 - Tests SHA-256 `eedfc8de73634a787956d31c380ded9b7da7e8d8d6ff7ee75b48761f4c2f41e3`；const hash 未變。

@@ -21,3 +21,8 @@ docs/evidence/m5-task4b-20261019/**/*.log whitespace=-blank-at-eol,-blank-at-eof
 # Task4C1a immutable snapshots, verdicts and raw evidence only.
 docs/evidence/m5-task4c1a-20261019/** -text whitespace=cr-at-eol
 docs/evidence/m5-task4c1a-20261019/**/*.log whitespace=-blank-at-eol,-blank-at-eof,cr-at-eol
+# Corrective native STOP evidence remains byte-exact; no production exemption.
+docs/evidence/m5-task4c1b0-20261019/** -text whitespace=cr-at-eol
+docs/evidence/m5-task4c1b0-20261019/**/*.log whitespace=-blank-at-eol,-blank-at-eof,cr-at-eol
+docs/evidence/m5-policy-store-stop-20261019/** -text whitespace=cr-at-eol
+docs/evidence/m5-policy-store-stop-20261019/**/*.log whitespace=-blank-at-eol,-blank-at-eof,cr-at-eol

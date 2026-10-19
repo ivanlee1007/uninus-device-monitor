@@ -1,5 +1,7 @@
 # M5 Task4C Runtime Integration Implementation Plan
 
+> Current checkpoint: Store STOP corrective prerequisite (policy plus legacy source/ack) has passed controller joint regression and fresh independent SPEC then quality/security. Final four raw hashes and evidence are in `../M5_STORE_STOP_JOINT_VERIFICATION.md`; publication requires the new exact-head CI, not the old e091 checks. The historical 04b7 adapter below was reopened and corrected to42c76c; subsequent runtime tasks remain unimplemented.
+
 > **For Hermes:** Use subagent-driven-development, strict vertical TDD, independent SPEC then quality. Capture complete source/test bytes before each RED/GREEN execution. Implement only the current sub-slice; parent owns commit/push after reviews and exact-head CI.
 
 **Goal:** Connect the approved policy ledger to verified HA persistence, a single runtime owner, dispatch/rule boundaries and additive authenticated native APIs, without deploying or modifying the Card yet.
@@ -41,6 +43,8 @@ Completed local behavioral TDD, controller regression, fresh SPEC and independen
 **Commands:** `uv run --no-project --offline --python 3.14 --with homeassistant==PIN python -m unittest discover -s tests/ha_framework -q` for PIN2026.9.1 and2026.10.2, with repo/tests PYTHONPATH and explicit `NODE=C:/Users/ivanl/.hermes/tools/node-26.7.0-win32-x64/node.exe`. Also both Python3.11/3.14 full pure173 baseline, Node required Chrome163 baseline (`--test --test-reporter=tap tests/card.test.cjs tests/card.geometry.test.cjs`), active Ruff/format/compile/JSON/JS syntax/whitespace. All logs/cache/profiles/TMPDIR/TEMP/TMP in fresh owned scratch. Whole-repo62 historical diagnostics remain confined to immutable Task3 drivers.
 
 ## Subsequent runtime tasks (NOT YET IMPLEMENTED)
+
+- 4C1b0 and reopened policy STOP prerequisites are implementation/review complete: whole-transaction ownership, repeated-cancel drain, terminal guard, public non-eager framework tracking and creation-error cleanup. Original gaps, baseline controls and all RED/GREEN bytes remain archived. See `../M5_STORE_STOP_JOINT_VERIFICATION.md` for controller115/173/163 gates and separate SPEC/quality verdicts. This does not implement runtime/policy attachment or a temporary notification gate; new exact-head CI remains a publication gate.
 
 - 4C1b/4C2: split Source load from observation/listener startup; install default-deny before earliest tick, load pending→interrupted, reserve/load one policy owner, settle expiry, load ack, then begin observation. Policy failure suppresses only notifications/writes, not condition/recovery/summary. Implement actual decision, not policy.available-only allow.
 - Serialize setup/unload/reload/setup-failure cleanup with one retained lifecycle lock; close admission before draining existing writes; platform unload rejection restores the same owner; remove only identity-matching pointers after completion. entry.runtime_data stays AlertRuntime. No cross-process CAS claim.

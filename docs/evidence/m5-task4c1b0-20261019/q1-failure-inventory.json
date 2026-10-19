@@ -1,0 +1,54 @@
+{
+  "status": "BLOCKED Q1: actual Core STOP cancels background-classified executor; initial SPEC PASS retained as historical verdict, not current approval",
+  "source": "499fe898f4773ccb0264666a5ce829b74ca4bbb1b173b26ee9bd21140470c063",
+  "archives": {
+    "quality-initial-fail": {
+      "sha256": "52ea945542840ce479c85a6f7b1748ed7d0932f4d0150f68517358081bf4d75d",
+      "entries_sha256": {
+        "2026.10.2/baseline-exact-native-stop.log": "bd16b2b412bfc17468c1e398f4ec4c28fbac3a9678f3af57aff2f2e00fb0d843",
+        "2026.10.2/baseline-native-stop.log": "4a97803554413ddec8b7c72121021d63f5f7ef6b6255914e162404a1348b6e41",
+        "2026.10.2/execution.json": "7cfd16f83349f2c3a58909e0e34ac892fdd9e12ea354e5077f548edb3b653931",
+        "2026.10.2/framework.log": "5e8ab5df92d9591c4c14ab97e3c30bbf319016468b4183973545877f011ad4de",
+        "2026.10.2/native-stop.log": "7d4834b0a345e1ea47b7a963b736fb8d91e55e33f112d975fc392c2f84413c63",
+        "2026.10.2/probes.log": "921667e3f6f47055dd882de7b9680f3b8c784a46ea463eb25c0a9cf19c2546f8",
+        "2026.10.2/sdk.log": "89a686f857174b0e5f2f601e404316ec2e0f65b9eacc5b7c1de1840adc3bdb28",
+        "2026.9.1/baseline-exact-native-stop.log": "c97d4406fc5daeb802a2528f829b50a6c960160907f4417806a6e6ee8aa9c565",
+        "2026.9.1/baseline-native-stop.log": "9cce9c219dd9954ee08294c05771f7d6e8bf895dfa6ea0fecdef2adefa717a65",
+        "2026.9.1/execution.json": "271f40fb6c12599b69362f04225fb9a6f0717fa5e7511f0a422018d688b6b683",
+        "2026.9.1/framework.log": "d7dc0f6e5c004c9269018664033a488b79b9220c9bc696b4966a3388ce1a58b3",
+        "2026.9.1/native-stop.log": "1939b4d87e24adb9b87cca178a50d9fd58047bdcb14aadc18dce29412abd49d1",
+        "2026.9.1/probes.log": "4045916ef404d3b77df6e8420558adbb2d55f2c21e48485df9fe11293d025d00",
+        "2026.9.1/sdk.log": "dd3402e75d903d0ed0389ac98c265d01bf43134fa1b37756273a5bddc904fb4d",
+        "baseline-exact-native-stop-execution.json": "bd9902d6fb4efa3351d786d49f5a581cc300a56ac3c1c604c108bbd0495601f4",
+        "baseline-native-stop-execution.json": "ab6975eb501ad66e7d3da6f1264489c89efb3ac6725cb04140f99c6506bccb40",
+        "baseline_alerting_ha.py": "518f8bfd067b34372fc4935e512a3fb9e178c20dda8cff4413c5a1782514b6f1",
+        "baseline_alerting_ha_exact.py": "ea230afc4dcf306debe1ff6dd465513f407f9bb938ce63b677fe66d5a2122102",
+        "execution.json": "4c10979082bcc0d6d41e006dd29d896e319877d826efe140f2f0d4ead5b13e5f",
+        "final-exact-integrity.json": "4d398795cedc4c9d7a726ff4bec248c0c7ef1313f8fddb90fac2eaeafc228a21",
+        "final-fingerprint.json": "89fba052f76ebd869739ab14cd5e83926436c8c933e8b88c0f5bc512d2b5ae29",
+        "final-integrity.json": "a586ac98b0a1a0b07424b75a436be2096f4b79940d9b3143afb11d4b018e5f70",
+        "initial-fingerprint.json": "89fba052f76ebd869739ab14cd5e83926436c8c933e8b88c0f5bc512d2b5ae29",
+        "integrity.json": "fdd2fde3f39827e91f889fdeb0566d302b0b3d9091450b0b534ec92a7b654cec",
+        "native-stop-execution.json": "fca22a9c104df7d1f28708524b1a96d130720b005d76838db3507fbbc209d14e",
+        "REPORT.md": "c7b2eec540bee7a7c03dacab1084b642a1738bd92122504e697ab696bd0ea7df",
+        "run_review.py": "678a81093d78c2e8ae4dd913dd41ba5ec81c3a3324efd2f223e00696747fca82",
+        "test_baseline_exact_native_stop_probe.py": "8e1684dfd800fb9bd53e0c2ab83320399119c4ff036899ba3115abb1cf41f8e9",
+        "test_baseline_native_stop_probe.py": "283b2917ec61d4ff251b1a377c6607251536277d5f90746b845add659fb5dfb6",
+        "test_native_stop_probe.py": "abfffa05fa5a39bfd3e4c9e6bda60e40e76f9b4229c20fb803546df9ba5794a8",
+        "test_quality_probes.py": "006be40b04c922ce9c54f40d3cdc35af4942f33d5a324257a19565e892323065",
+        "verdict.json": "47e10fca1f3e4af69460330392b58019843a87245eb191011b12a3d8d3f4943a",
+        "frozen-candidate/custom_components/uninus_device_monitor/alerting_ha.py": "499fe898f4773ccb0264666a5ce829b74ca4bbb1b173b26ee9bd21140470c063",
+        "frozen-candidate/tests/ha_framework/test_guarded_store_lifecycle.py": "3947f06b7193051382fafd91430f2956fa8e593fc2997fae4a62e8da8bd3c864"
+      }
+    },
+    "q1-parent-red": {
+      "sha256": "5504573bb4013b0ad547d0bffa76033a75e7647818e74e1c243b51eae847df2c",
+      "entries_sha256": {
+        "2026.10.2/raw.log": "b31e7abb295517fb4a5daa823b795f8cd7182abb904975f649df51a8587b52e6",
+        "2026.9.1/raw.log": "5d69861b29d187f9ec06a8bbb5688a8cdb0429a7b2c031a684ec1ec2b4d3d311",
+        "results.json": "ff0c78f6b0d08e6b47e32053f2dca6ef3955ee4cd71b6491a6755a6e6cc830b4",
+        "test_native_stop_probe.py": "abfffa05fa5a39bfd3e4c9e6bda60e40e76f9b4229c20fb803546df9ba5794a8"
+      }
+    }
+  }
+}

@@ -8,7 +8,7 @@ Home Assistant 裝置監控中心的單一儲存庫，封裝 custom integration 
 
 > **Task4A／4B 未接線基礎已通過本機工程雙審核。** 新增純政策及持久 policy／closure／audit 引擎，包含 CAS／重播、固定到期、clock rollback、保存後到期重查與規則靜音 retirement 的內部入口；尚未連接 HA Store／通知 gate／原生服務／Card，不代表已能操作靜音。見 [Task4B 驗證](docs/M5_TASK4B_VERIFICATION.md)。
 
-> **4C1a policy 專用 HA Store 工程切片也已通過雙審核。** 真 Core 驗證 bounded 單 descriptor load、停止／owner 拒寫、原子寫入與獨立 readback、反覆取消 drain，以及同內容寫入仍能偵測原生錯誤。尚未接入 runtime／通知 gate／服務／Card，仍不可部署。見 [4C1a 驗證](docs/M5_TASK4C1A_VERIFICATION.md)。
+> **Store 真 Core STOP 修正已通過控制端聯合回歸及 fresh SPEC／品質安全雙審。** 政策 Store 與 source／ack GuardedStore 改用公開 framework-aware non-eager task ownership，並清理建立失敗的未啟動 coroutine；兩個 Core pins 各115、pure各173及瀏覽器163案例通過。舊FAIL／原始bytes完整保留；提交後精確head CI以PR#13 checks為準。這只完成接線前的Store prerequisite，runtime／通知gate／服務／Card仍未接線，不可部署。見 [聯合驗證](docs/M5_STORE_STOP_JOINT_VERIFICATION.md)。
 
 ## 目前可用內容
 

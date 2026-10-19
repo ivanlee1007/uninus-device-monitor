@@ -51,6 +51,59 @@ class GuardedStore:
         self.store = store
         self.expected_key = expected_key
         self.validator = validator
+        self._operations = set()
+
+    @staticmethod
+    async def _async_wait_owned(tasks):
+        """Wait without cancelling children or shield's late-error callbacks."""
+        pending = set(tasks)
+        cancelled = None
+        while pending:
+            try:
+                _, pending = await asyncio.wait(pending)
+            except asyncio.CancelledError as err:
+                if cancelled is None:
+                    cancelled = err
+        return cancelled
+
+    async def _async_own(self, transaction):
+        create_task = getattr(self.hass, "async_create_task", None)
+        try:
+            if create_task is None:
+                # Dependency-free legacy fakes have no Core task/executor registry.
+                task = asyncio.create_task(transaction)
+            else:
+                # Core must register ownership before even the first executor submit.
+                # Eager start runs the coroutine before Core adds it to its task set.
+                task = create_task(transaction, eager_start=False)
+        except BaseException:
+            transaction.close()
+            raise
+        self._operations.add(task)
+        task.add_done_callback(self._operations.discard)
+        cancelled = await self._async_wait_owned((task,))
+        if cancelled is not None:
+            # Retrieve even a late failure before preserving caller cancellation.
+            try:
+                task.result()
+            except BaseException:
+                pass
+            raise cancelled
+        return task.result()
+
+    async def async_drain(self):
+        """Settle captured I/O, then propagate cancellation; do not close admission."""
+        tasks = tuple(self._operations)
+        cancelled = await self._async_wait_owned(tasks)
+        for task in tasks:
+            # The operation's caller owns its outcome, including late failures.
+            # Also retrieve here when the drain wins the completion scheduling race.
+            try:
+                task.result()
+            except BaseException:
+                pass
+        if cancelled is not None:
+            raise cancelled
 
     def _diagnostics(self):
         path = Path(self.store.path)
@@ -93,6 +146,9 @@ class GuardedStore:
         return existed
 
     async def async_load(self):
+        return await self._async_own(self._async_load_transaction())
+
+    async def _async_load_transaction(self):
         existed = await self.hass.async_add_executor_job(self._preflight)
         result = await self.store.async_load()
         await self.hass.async_add_executor_job(self._diagnostics)
@@ -109,7 +165,18 @@ class GuardedStore:
             raise StorageError("Storage verification failed") from None
 
     async def async_save(self, data):
+        return await self._async_own(self._async_save_transaction(data))
+
+    async def _async_save_transaction(self, data):
         await self.hass.async_add_executor_job(self._diagnostics)
+        state = getattr(self.hass, "state", None)
+        if state is not None:
+            # Lazy import preserves the dependency-free FakeHass boundary.
+            from homeassistant.core import CoreState
+
+            if state in (CoreState.stopping, CoreState.final_write, CoreState.stopped):
+                raise StorageError("Storage unavailable during shutdown")
+        # No yield between the Core-state check and entering native async_save.
         await self.store.async_save(data)
         # Store can swallow WriteError or defer a write during HA shutdown. Never
         # authorize an action based on its return alone (nor on its cached load).

@@ -1,0 +1,38 @@
+{
+  "passed": false,
+  "security_concerns": [],
+  "logic_errors": [
+    {
+      "id": "Q1",
+      "severity": "high",
+      "location": "custom_components/uninus_device_monitor/alerting_ha.py:69-73",
+      "summary": "Raw asyncio child creation changes HA executor tracking; real Core STOP cancels entered native I/O futures and releases the source lock before physical I/O settles.",
+      "mechanism": "The transaction child created at line 70 is absent from hass._tasks. Both pinned SDKs therefore classify its async_add_executor_job futures as background work. Core async_stop Stage 2 directly cancels those futures. The child exits, owned-operation tracking clears, and the source caller releases its lock while the native atomic writer is still running; physical readback verification is skipped.",
+      "reproduction": "On both pins, hold the real native atomic writer, invoke actual hass.async_stop(force=True), and hold STOP Stage 2 open with an event listener. Before releasing the writer: caller_done=true, caller_cancelled=true, source_lock_held=false, executor_finished=false, operations=0, verified=[], core_state=STOPPING, stop_done=false. The same probe passes against byte-exact baseline source on both pins, with background executor count 0 instead of 1 and source lock retained.",
+      "scope": "This violates the explicitly required already-native-write-before-STOP ownership boundary, not a future full-lifecycle requirement. No process destruction, loop destruction, shutdown timeout, SDK edit or global monkeypatch is involved.",
+      "evidence": ["2026.9.1/native-stop.log", "2026.10.2/native-stop.log", "2026.9.1/baseline-exact-native-stop.log", "2026.10.2/baseline-exact-native-stop.log", "2026.9.1/sdk.log", "2026.10.2/sdk.log"]
+    }
+  ],
+  "suggestions": [],
+  "summary": "FAIL: one independently reproduced Core STOP concurrency regression blocks approval despite both 94-test framework suites passing.",
+  "reviewed_hashes": {
+    "baseline_HEAD": "e091aa85b326676dd6430bd7344f431072438851",
+    "custom_components/uninus_device_monitor/alerting_ha.py": "499fe898f4773ccb0264666a5ce829b74ca4bbb1b173b26ee9bd21140470c063",
+    "tests/ha_framework/test_guarded_store_lifecycle.py": "3947f06b7193051382fafd91430f2956fa8e593fc2997fae4a62e8da8bd3c864"
+  },
+  "evidence_directory": "C:/Users/ivanl/.hermes/cache/scratch/m5-quality-review-u7exj9kp",
+  "actual_verification": {
+    "pins": ["2026.9.1", "2026.10.2"],
+    "command_prefix": "uv run --no-project --offline --python 3.14 --with homeassistant==PIN python",
+    "results_each_pin": [
+      {"arguments": "-m unittest discover -s tests/ha_framework -q", "passed": 94, "failed": 0, "skipped": 0, "exit_code": 0},
+      {"arguments": "-m unittest test_quality_probes -v", "passed": 4, "failed": 0, "skipped": 0, "exit_code": 0},
+      {"arguments": "-m unittest test_native_stop_probe -v", "passed": 0, "failed": 1, "skipped": 0, "exit_code": 1},
+      {"arguments": "-m unittest test_baseline_exact_native_stop_probe -v", "passed": 1, "failed": 0, "skipped": 0, "exit_code": 0}
+    ],
+    "neighboring_probes": ["Native load coalescing survives secondary caller cancellation", "Shared native failure identity retained for two callers plus drain", "Multiple independently cancelled drains preserve readback failure and first cancellation arguments", "Queued source mutation remains quarantined after cancelled commit"],
+    "integrity": "120 nonmetadata fingerprint entries unchanged; docs/**, evidence/** and .git/** excluded. Header and AlertRuntime-to-EOF unchanged after canonical EOL comparison; exactly 56 added source lines. Approved PolicyStore/test hashes and both installed SDKs unchanged. Baseline replay source matches git-show bytes exactly.",
+    "artifacts": "REPORT.md, verdict.json, probes, baseline replay source, full raw logs, command/environment/timestamp manifests, before/after fingerprints and integrity records; all created only in reviewer scratch.",
+    "limitations": "No live HA/browser/device/credential access, repository fixes, SDK modifications or publication. Full lifecycle/admission/policy-gate work remains outside approval. Pure/Node/TDD replay and repository-wide Ruff were not rerun. Earlier baseline extraction omitted only its final newline; original evidence retained and byte-exact baseline rerun passed both pins."
+  }
+}

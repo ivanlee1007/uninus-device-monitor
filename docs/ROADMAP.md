@@ -111,7 +111,7 @@
 
 Task4A 純政策及 Task4B durable policy／closure／audit 引擎已通過本機 SPEC→品質安全，仍為 **unwired foundation**。4B 修後 pure173／required Chrome163／兩版 Core各36回歸無 skip；保存後 clock／expiry 缺陷已經真 RED→GREEN 與獨立複審。共同 rule writer、default-deny dispatch gate、真 HA Store/Auth/Registry、新服務／v2 feed 及 Card 操作仍屬後續4C／4D。見 [Task4B 驗證](M5_TASK4B_VERIFICATION.md)。
 
-4C1a policy 專用 native HA Store 已完成 SPEC→品質安全，兩 Core pins framework各76、pure各173、required Chrome163無 skip。這是實體 Store 邊界證據，尚未 wiring；single-owner lifecycle、真正 policy dispatch／共同 writer、Auth／Registry／v2服務與Card仍待後續。見 [4C1a驗證](M5_TASK4C1A_VERIFICATION.md)。
+4C1a舊批准因真Core STOP Stage2反例重開後，政策Store與GuardedStore均已最小修正，控制端聯合兩pins各115／pure各173／瀏覽器163案例及fresh JOINT SPEC→品質安全均PASS。原FAIL、baseline controls與完整RED→GREEN證據保留，提交後另驗精確head CI。尚未wiring；single-owner lifecycle、真正policy dispatch／共同writer、Auth／Registry／v2服務與Card仍待後續。見 [聯合驗證](M5_STORE_STOP_JOINT_VERIFICATION.md)。
 
 ### 範圍
 - 告警佇列、確認、靜音、解除、歷史與操作稽核
