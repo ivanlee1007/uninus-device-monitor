@@ -1,0 +1,17 @@
+{
+  "archive-inventory.json": "a789e196fce3fb1c9f09227820151806168707daa0fdfe92341119a700e9ef87",
+  "corrected-parent.zip": "4580a9d36a936cddda41e5cd3e8c76a6b41646d530b358cb9234fb4bbbedcdb8",
+  "correction.zip": "13fbdac75a15ca08c89b032989896087612cd4a0b9a0485c556721846f1b1e82",
+  "discovery.zip": "c92519cb4df018340412d89f72e7fc2e2037102c1d3902dc9735303488d36883",
+  "initial-implementation.zip": "3b51242c9f2dce4278165eca8dde5b73cbf879c3e2d3b0fbcc41fa5936954b23",
+  "initial-parent.zip": "07acb957208d3f133bc64f4d331a4b479cbf1a139f5bdae6b87b72ceed9b89b0",
+  "initial-tdd-41-phases.zip": "f252afc5594c846f7516042309881a7f45eb84a01ada97c67a7aefca594d25d9",
+  "quality-inventory.json": "5e9552731054df094ca657d0863ad0835d05ec341928cc356e5a683d2e3e5bc6",
+  "quality-pass.zip": "122c1ac4472c2eb21cf7926ee6eec5b41b21e77423bc6c3262b2a472a8b7cfd5",
+  "QUALITY_PASS.md": "91b603a9cee833f4084131a743a8fdcb2c5f8c01e9fae3a38473383c3005f080",
+  "source-normalization.json": "dd9a41d557212fbeab39f31235dc22859cdb5d1917791568919c789b750cb951",
+  "spec-corrected-pass.zip": "8172912e7d10c64759a156232b15d5d144c1eaf2c0b9fbdd9d76ff3eb73b19f4",
+  "spec-initial-blocked.zip": "38ca69965eefb31ca79bfc6b848b04f213241fe782fa2340650c3c37061bf8ae",
+  "SPEC_INITIAL_BLOCKED.md": "a47592226616332b0d70f052402127ea8dc0bd823b75634321d80ac6fa4a19c2",
+  "SPEC_PASS.md": "a0fbe15d512126b2aa37cddd989115e29c4ab4dd711aa19480eb48c610786c61"
+}

@@ -1,0 +1,26 @@
+{
+  "rule": "Normal Git text canonicalization; only const.py differs, solely CRLF to LF. No approval hash silently replaced; source/test adapter bytes preserved exactly.",
+  "files": {
+    "custom_components/uninus_device_monitor/operation_policy_store_ha.py": {
+      "reviewed_worktree_sha256": "04b7f657dd7943b4383f6ad9c8a688f4a208659fad3f79f399f63a85bb1d44e4",
+      "git_blob_sha256": "04b7f657dd7943b4383f6ad9c8a688f4a208659fad3f79f399f63a85bb1d44e4",
+      "byte_identical": true,
+      "only_CRLF_to_LF": true,
+      "ast_identical": true
+    },
+    "tests/ha_framework/test_operation_policy_store.py": {
+      "reviewed_worktree_sha256": "eedfc8de73634a787956d31c380ded9b7da7e8d8d6ff7ee75b48761f4c2f41e3",
+      "git_blob_sha256": "eedfc8de73634a787956d31c380ded9b7da7e8d8d6ff7ee75b48761f4c2f41e3",
+      "byte_identical": true,
+      "only_CRLF_to_LF": true,
+      "ast_identical": true
+    },
+    "custom_components/uninus_device_monitor/const.py": {
+      "reviewed_worktree_sha256": "cf87a960eeb7606442f1063fb6b90b14b64a61af483cab3c21ce578ed768b38a",
+      "git_blob_sha256": "6c7a135dac2c4ea7b04166d81217cf23d54aeee192d1446950176cd87d6f7619",
+      "byte_identical": false,
+      "only_CRLF_to_LF": true,
+      "ast_identical": true
+    }
+  }
+}

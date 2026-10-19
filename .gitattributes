@@ -18,3 +18,6 @@ docs/evidence/m5-task4a-20261019/**/*.log whitespace=-blank-at-eol,-blank-at-eof
 # Task4B immutable archives, verdicts and raw execution evidence only.
 docs/evidence/m5-task4b-20261019/** -text whitespace=cr-at-eol
 docs/evidence/m5-task4b-20261019/**/*.log whitespace=-blank-at-eol,-blank-at-eof,cr-at-eol
+# Task4C1a immutable snapshots, verdicts and raw evidence only.
+docs/evidence/m5-task4c1a-20261019/** -text whitespace=cr-at-eol
+docs/evidence/m5-task4c1a-20261019/**/*.log whitespace=-blank-at-eol,-blank-at-eof,cr-at-eol
