@@ -39,4 +39,6 @@ Git將9個Python／JSON／YAML／Node測試檔案的CRLF正規化成LF；沒有�
 
 本機審查完成後，下一交付gate是新提交／推送的精確head CI與remote artifact bytes，不再做分層重複審查或重播未變更的舊大型歷史鏈。PR#13保留Draft，若CI失敗則保留該失敗並以具體診斷處理，不反覆rerun洗綠。
 
+首次推送`116e00c5ee78490a294fc5da3a58798b1237287d`的新CI：兩個verify工作成功，但兩個ha-framework工作各跑140項、8個新bridge方法因`KeyError: NODE`未啟動而ERROR。已保留原run39361490185／39361496620 logs。根因是本機顯式傳入NODE，但原CI僅setup-node20、未宣告這個變數；只在isolated native step補literal `NODE: node`，不改任何產品檔案、既有測試或安全斷言，也不新增權限或外部輸入插值。使用該環境值的完整本機Core9.1 140項PASS；原失敗與修正證據見`ci-node-env-correction.zip`。修正後仍需新精確head CI，不能以本機綠或舊verify結果取代。
+
 操作方式見 `M5_PROTOTYPE_QUICKSTART.md`。PR13保持Draft、Issue6保持open；不合併、部署、發行或控制實體設備。現場M4不動；隔離可用原型不等於完整M5完成。
