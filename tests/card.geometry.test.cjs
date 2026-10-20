@@ -34,7 +34,10 @@ function measure(browser, width, height) {
     baseHarnessUrl.searchParams.set("cardWidth", String(width));
     const harnessUrl = baseHarnessUrl.href;
     const runAtWindowSize = (windowWidth, windowHeight) => {
+      const proof = process.env.CARD_GEOMETRY_PROOF_DIR;
+      if (proof) fs.mkdirSync(proof, { recursive: true });
       const run = spawnSync(browser, [
+        ...(proof ? [`--screenshot=${path.join(proof, `fallback-${width}.png`)}`] : []),
         "--headless",
         "--disable-gpu",
         "--no-sandbox",
@@ -49,7 +52,12 @@ function measure(browser, width, height) {
       assert.equal(run.status, 0, `browser harness failed: ${run.stderr}`);
       const encoded = run.stdout.match(/data-geometry="([A-Za-z0-9+/=]+)"/)?.[1];
       assert.ok(encoded, `browser harness did not publish geometry: ${run.stdout.slice(0, 500)}`);
-      return JSON.parse(Buffer.from(encoded, "base64").toString("utf8"));
+      const measured = JSON.parse(Buffer.from(encoded, "base64").toString("utf8"));
+      if (proof) {
+        fs.writeFileSync(path.join(proof, `fallback-${width}.html`), run.stdout);
+        fs.writeFileSync(path.join(proof, `fallback-${width}.json`), JSON.stringify(measured, null, 2));
+      }
+      return measured;
     };
 
     let measured = runAtWindowSize(Math.max(500, width), height);
@@ -152,10 +160,10 @@ test("50-device A/B/C views have no horizontal overflow at desktop, 4K, and phon
     for (const field of ["defaultDisabled", "defaultNoAction", "draftPreserved", "persistedReadback", "noInjectedElement", "editReadback", "noEarlyDelete", "deletedReadback"]) {
       assert.equal(m4[field], true, `${width}px M4 ${field}`);
     }
-    assert.deepEqual(m4.nativeSavePayload, { type: "uninus_device_monitor/save_rule", expected_revision: 11, rule: { id: "browser-range", name: '<img src=x onerror="window.__alertXss=1">', entity_id: "sensor.browser_temperature", enabled: false, operator: "range", threshold: null, minimum: -5.5, maximum: 25, duration_seconds: 0, cooldown_seconds: 300, severity: "critical", action: { service: "persistent_notification.create", data: { message: "m".repeat(1000), title: "t".repeat(120) } } } });
+    assert.deepEqual(m4.nativeSavePayload, { type: "uninus_device_monitor/save_rule", expected_revision: 11, rule: { id: "browser-range", name: '<img src=x onerror="window.__alertXss=1">', entity_id: "sensor.browser_temperature", monitored_key: "registry:fixture:sensor.browser_temperature", enabled: false, operator: "range", threshold: null, minimum: -5.5, maximum: 25, duration_seconds: 0, cooldown_seconds: 300, severity: "critical", action: { service: "persistent_notification.create", target: {}, data: { message: "m".repeat(1000), title: "t".repeat(120) } } } });
     assert.deepEqual(m4.nativeDeletePayload, { type: "uninus_device_monitor/delete_rule", expected_revision: 12, rule_id: "browser-range" });
     for (const form of m4.formResults) {
-      assert.deepEqual(form, { view: form.view, sectionOverflow: 0, formOverflow: 0, fieldsetOverflow: 0, outside: [], fieldCount: 13 }, `${width}px M4 form ${form.view} clipped or overflowed`);
+      assert.deepEqual(form, { view: form.view, sectionOverflow: 0, formOverflow: 0, fieldsetOverflow: 0, outside: [], fieldCount: 14 }, `${width}px M4 form ${form.view} clipped or overflowed`);
     }
     assert.deepEqual(measured.searchSelection, {
       start: 2,

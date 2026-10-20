@@ -188,15 +188,23 @@ class OperationEngine:
             "audit": deepcopy(self.document["audit"]) if available else [],
         }
 
-    async def async_snapshot(self):
+    async def async_snapshot(self, *, admission=None):
         async with self.source.lock, self.lock:
+            if admission is not None:
+                await admission()
             return self._snapshot()
 
-    async def async_acknowledge(self, alert_id, expected_revision, request_id, *, actor_user_id):
+    async def async_acknowledge(
+        self, alert_id, expected_revision, request_id, *, actor_user_id, admission=None
+    ):
         for value in (alert_id, request_id, actor_user_id):
             _identifier(value)
         _revision(expected_revision)
         async with self.source.lock, self.lock:
+            # Trusted admission follows every serialization wait and precedes
+            # protected projection, receipt lookup and physical I/O.
+            if admission is not None:
+                await admission()
             if not self.available or not self.source.snapshot()["available"]:
                 raise StorageError("Storage unavailable")
             prior = next((a for a in self.document["audit"] if a["request_id"] == request_id), None)

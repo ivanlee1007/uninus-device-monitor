@@ -1,5 +1,7 @@
 # Roadmap
 
+> **最新優先順序（2026-10-20）：** 先完成管理者的空白起始監控清單、MQTT等來源批次選取後細部增修，以及HA既有service告警。預設全站inventory與僅persistent_notification的舊限制不再是產品目標。既有M0–M6紀錄保留作歷史；新需求依[CURRENT_PRODUCT_GOALS](CURRENT_PRODUCT_GOALS.md)與新實作計畫驗收，不以舊原型CI或階段完成替代。
+
 > 現況：**M0–M4 已完成實作並通過指定 Live HA gate。M5 操作工作流與 M6 正式發行仍未完成。** M4 原始規則需求與安全邊界見 [M4_CONTRACT](M4_CONTRACT.md)，實機與清理證據見 [M4_LIVE_20261018](M4_LIVE_20261018.md)。
 
 本路線圖對齊既有 GitHub Milestones **M0–M6** 與 Issues **#1–#7**；一個 issue 對應一個階段。本文件只記錄工程範圍與驗收契約，不代表後續階段已完成。

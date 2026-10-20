@@ -20,13 +20,47 @@ def rule(**changes):
         severity="warning",
         action=None,
     )
-    return dict(data, **changes)
+    result = dict(data, **changes)
+    result.setdefault("monitored_key", "registry:" + result["entity_id"])
+    if (
+        type(result["action"]) is dict
+        and "service" in result["action"]
+        and "data" in result["action"]
+    ):
+        result["action"] = dict(result["action"])
+        result["action"].setdefault("target", {})
+    return result
+
+
+def selected_document(entity_ids=("sensor.temp", "sensor.other", "sensor.always")):
+    return dict(
+        schema_version=2,
+        revision=0,
+        rules=[],
+        alerts=[],
+        cooldowns={},
+        monitoring={
+            "confirmed": True,
+            "entities": [
+                dict(
+                    key="registry:" + entity_id,
+                    registry_id=entity_id,
+                    entity_id=entity_id,
+                    tombstoned=False,
+                )
+                for entity_id in entity_ids
+            ],
+        },
+        action_owners={},
+    )
 
 
 class MemoryStore:
-    def __init__(self, data=None):
+    def __init__(self, data=None, *, selected=False):
         from copy import deepcopy
 
+        if selected and data is None:
+            data = selected_document()
         self.data = deepcopy(data)
         self.saves = []
         self.fail = False
@@ -50,7 +84,7 @@ class EngineTests(unittest.IsolatedAsyncioTestCase):
         import asyncio
 
         model = load_pure_module("alerting")
-        store = MemoryStore()
+        store = MemoryStore(selected=True)
         clock = [1000, 0]
         attempts = []
 
@@ -94,7 +128,7 @@ class EngineTests(unittest.IsolatedAsyncioTestCase):
         from copy import deepcopy
 
         model = load_pure_module("alerting")
-        store = MemoryStore()
+        store = MemoryStore(selected=True)
         engine = model.AlertEngine(store)
         await engine.async_load()
         await engine.async_save_rule(rule(), 0)
@@ -128,7 +162,7 @@ class EngineTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_restart_future_utc_anchor_is_bounded_to_one_cooldown_without_replay(self):
         model = load_pure_module("alerting")
-        store = MemoryStore()
+        store = MemoryStore(selected=True)
         calls = []
 
         async def dispatch(action):
@@ -158,7 +192,7 @@ class EngineTests(unittest.IsolatedAsyncioTestCase):
         model = load_pure_module("alerting")
         for operation in ("save", "delete", "repeated"):
             with self.subTest(operation=operation):
-                engine = model.AlertEngine(MemoryStore())
+                engine = model.AlertEngine(MemoryStore(selected=True))
                 await engine.async_load()
                 await engine.async_save_rule(rule(duration_seconds=10), 0)
                 await engine.async_save_rule(rule(id="other", enabled=False), 1)
@@ -178,7 +212,7 @@ class EngineTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_unrelated_rule_mutation_keeps_current_unavailable_status(self):
         model = load_pure_module("alerting")
-        engine = model.AlertEngine(MemoryStore())
+        engine = model.AlertEngine(MemoryStore(selected=True))
         await engine.async_load()
         await engine.async_save_rule(rule(), 0)
         await engine.async_evaluate({"sensor.temp": "11"}, 100, 0)
@@ -199,7 +233,7 @@ class EngineTests(unittest.IsolatedAsyncioTestCase):
                 async def dispatch(action, calls=calls):
                     calls.append(action)
 
-                engine = model.AlertEngine(MemoryStore(), dispatch)
+                engine = model.AlertEngine(MemoryStore(selected=True), dispatch)
                 await engine.async_load()
                 action = {"service": "persistent_notification.create", "data": {"message": "Hot"}}
                 await engine.async_save_rule(rule(action=action), 0)
@@ -217,7 +251,7 @@ class EngineTests(unittest.IsolatedAsyncioTestCase):
         model = load_pure_module("alerting")
         for during_io in (False, True):
             with self.subTest(during_io=during_io):
-                store = MemoryStore()
+                store = MemoryStore(selected=True)
                 engine = model.AlertEngine(store)
                 await engine.async_load()
                 await engine.async_save_rule(rule(duration_seconds=10), 0)
@@ -256,7 +290,7 @@ class EngineTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_telemetry_and_action_completion_keep_configuration_revision(self):
         model = load_pure_module("alerting")
-        store = MemoryStore()
+        store = MemoryStore(selected=True)
 
         async def dispatch(action):
             self.assertEqual(1, store.data["revision"])
@@ -285,7 +319,7 @@ class EngineTests(unittest.IsolatedAsyncioTestCase):
         import asyncio
 
         model = load_pure_module("alerting")
-        store = MemoryStore()
+        store = MemoryStore(selected=True)
         calls = []
 
         async def dispatch(action):
@@ -315,7 +349,7 @@ class EngineTests(unittest.IsolatedAsyncioTestCase):
         from unittest.mock import patch
 
         with patch.object(model, "MAX_RULES", 2), patch.object(model, "MAX_ALERTS", 3):
-            engine = model.AlertEngine(MemoryStore())
+            engine = model.AlertEngine(MemoryStore(selected=True))
             await engine.async_load()
             await engine.async_save_rule(rule(id="always", entity_id="sensor.always"), 0)
             await engine.async_save_rule(rule(), 1)
@@ -342,7 +376,7 @@ class EngineTests(unittest.IsolatedAsyncioTestCase):
             calls.append(action)
             raise RuntimeError("credential-secret")
 
-        store = MemoryStore()
+        store = MemoryStore(selected=True)
         engine = model.AlertEngine(store, failing)
         await engine.async_load()
         action = {"service": "persistent_notification.create", "data": {"message": "Hot"}}
@@ -375,7 +409,7 @@ class EngineTests(unittest.IsolatedAsyncioTestCase):
         from copy import deepcopy
 
         model = load_pure_module("alerting")
-        store = MemoryStore()
+        store = MemoryStore(selected=True)
         calls = []
 
         async def dispatch(action):
@@ -405,7 +439,7 @@ class EngineTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(3, len(restarted.snapshot()["alerts"]))
         valid = deepcopy(store.data)
         mutations = [
-            dict(schema_version=2),
+            dict(schema_version=3),
             dict(schema_version=True),
             dict(revision=True),
             dict(extra="secret"),
@@ -427,7 +461,7 @@ class EngineTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_notification_intent_saved_before_dispatch_and_cooldown(self):
         model = load_pure_module("alerting")
-        store = MemoryStore()
+        store = MemoryStore(selected=True)
         calls = []
 
         async def dispatch(action):
@@ -460,7 +494,7 @@ class EngineTests(unittest.IsolatedAsyncioTestCase):
         import asyncio
 
         model = load_pure_module("alerting")
-        store = MemoryStore()
+        store = MemoryStore(selected=True)
         engine = model.AlertEngine(store)
         await engine.async_load()
         results = await asyncio.gather(
@@ -493,7 +527,7 @@ class EngineTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_duration_dedupe_recovery_and_runtime_pending(self):
         model = load_pure_module("alerting")
-        store = MemoryStore()
+        store = MemoryStore(selected=True)
         engine = model.AlertEngine(store)
         await engine.async_load()
         await engine.async_save_rule(rule(duration_seconds=5), 0)
@@ -523,14 +557,15 @@ class EngineTests(unittest.IsolatedAsyncioTestCase):
 
 
 class RuleTests(unittest.TestCase):
-    def test_dangerous_domains_stay_denied_if_allowlist_is_accidentally_expanded(self):
-        from unittest.mock import patch
-
+    def test_literal_service_structure_is_not_a_production_allowlist(self):
         model = load_pure_module("alerting")
-        action = {"service": "switch.turn_on", "data": {"message": "unsafe"}}
-        with patch.object(model, "ALLOWED_ACTIONS", ["switch.turn_on"]):
+        for service in ("switch.turn_on", "script.notify_owner", "notify.mobile"):
+            action = {"service": service, "target": {}, "data": {"message": "literal"}}
+            self.assertEqual(action, model.validate_rule(rule(action=action))["action"])
+        # Registration, native schema and human Auth are verified by Core tests.
+        for service in ("switch.*", "Switch.turn_on", "shell/command"):
             with self.assertRaises(model.ValidationError):
-                model.validate_rule(rule(action=action))
+                model.validate_rule(rule(action={"service": service, "data": {}}))
 
     def test_rejects_deeply_nested_input_before_copying_it(self):
         model = load_pure_module("alerting")
@@ -562,7 +597,7 @@ class RuleTests(unittest.TestCase):
             dict(
                 action={
                     "service": "persistent_notification.create",
-                    "data": {"message": "x" * 1001},
+                    "data": {"message": "x" * 16385},
                 }
             ),
             dict(
@@ -574,7 +609,7 @@ class RuleTests(unittest.TestCase):
             dict(
                 action={
                     "service": "persistent_notification.create",
-                    "data": {"message": "https://example.invalid"},
+                    "data": {"message": "{{ forbidden_url_template }}"},
                 }
             ),
             dict(operator="range", threshold=None, minimum=8, maximum=8),
@@ -592,7 +627,7 @@ class RuleTests(unittest.TestCase):
         ):
             self.assertEqual(rule(**changes), model.validate_rule(rule(**changes)))
 
-    def test_strict_numeric_rule_and_notification_only_validation(self):
+    def test_strict_numeric_rule_and_literal_action_validation(self):
         model = load_pure_module("alerting")
         self.assertEqual(rule(), model.validate_rule(rule()))
         for patch in [
@@ -604,11 +639,12 @@ class RuleTests(unittest.TestCase):
             dict(id="../hot"),
             dict(entity_id="Sensor.X"),
             dict(extra="secret"),
-            dict(action={"service": "switch.turn_on", "data": {}}),
+            dict(action={"service": "switch.*", "data": {}}),
             dict(
                 action={
                     "service": "persistent_notification.create",
-                    "data": {"message": "x", "target": "x"},
+                    "target": {"message": "collision"},
+                    "data": {"message": "x"},
                 }
             ),
             dict(name="{{ secret }}"),
@@ -618,6 +654,7 @@ class RuleTests(unittest.TestCase):
         allowed = {
             "service": "persistent_notification.create",
             "data": {"message": "Warning", "title": "Hot"},
+            "target": {},
         }
         self.assertEqual(allowed, model.validate_rule(rule(action=allowed))["action"])
         above = model.validate_rule(rule())

@@ -60,7 +60,12 @@ class RuleNotificationsCoreTests(unittest.IsolatedAsyncioTestCase):
 
         self.hass.services.async_register("persistent_notification", "create", notification)
         await self.setup_runtime()
-        await self.entry.runtime_data.async_save_rule(rule(cooldown_seconds=0), 0)
+        from scope_fixtures import seed_scope
+
+        await seed_scope(self.hass, self.entry.runtime_data.engine)
+        await self.entry.runtime_data.async_save_rule(
+            rule(cooldown_seconds=0), 0, owner_id=self.admin.id
+        )
 
     async def sample(self, state):
         self.hass.states.async_set(rule()["entity_id"], state)
@@ -94,7 +99,9 @@ class RuleNotificationsCoreTests(unittest.IsolatedAsyncioTestCase):
         await self.sample("37")
         self.assertEqual(1, len(self.calls))
         source = self.entry.runtime_data.engine
-        await self.entry.runtime_data.async_save_rule(rule(cooldown_seconds=0, threshold=34), 1)
+        await self.entry.runtime_data.async_save_rule(
+            rule(cooldown_seconds=0, threshold=34), 1, owner_id=self.admin.id
+        )
         with self.assertRaises(ServiceValidationError) as caught:
             await self.control(
                 "pause_rule_notifications", revision=2, source_revision=1, request_id="c" * 32
@@ -323,7 +330,9 @@ class RuleNotificationsCoreTests(unittest.IsolatedAsyncioTestCase):
             await self.control("pause_rule_notifications")
         self.assertEqual("operation_unavailable", caught.exception.translation_key)
         with self.assertRaises(StorageError):
-            await runtime.async_save_rule(rule(cooldown_seconds=0, threshold=34), 1)
+            await runtime.async_save_rule(
+                rule(cooldown_seconds=0, threshold=34), 1, owner_id=self.admin.id
+            )
         self.assertEqual(1, runtime.engine.document["revision"])
         self.assertEqual([], self.calls)
         self.assertEqual("{invalid", path.read_text())
@@ -375,7 +384,9 @@ class RuleNotificationsCoreTests(unittest.IsolatedAsyncioTestCase):
         source_before = Path(runtime.engine.store.store.path).read_bytes()
         with patch.object(policy.store, "async_save", side_effect=OSError("isolated retirement")):
             with self.assertRaises(StorageError):
-                await runtime.async_save_rule(rule(cooldown_seconds=0, threshold=34), 1)
+                await runtime.async_save_rule(
+                    rule(cooldown_seconds=0, threshold=34), 1, owner_id=self.admin.id
+                )
         self.assertEqual(source_before, Path(runtime.engine.store.store.path).read_bytes())
         self.assertEqual(1, runtime.engine.document["revision"])
         await policy.async_load()
@@ -383,7 +394,9 @@ class RuleNotificationsCoreTests(unittest.IsolatedAsyncioTestCase):
             runtime.engine.store, "async_save", side_effect=OSError("isolated source")
         ):
             with self.assertRaises(StorageError):
-                await runtime.async_save_rule(rule(cooldown_seconds=0, threshold=34), 1)
+                await runtime.async_save_rule(
+                    rule(cooldown_seconds=0, threshold=34), 1, owner_id=self.admin.id
+                )
         self.assertEqual({}, policy.document["policies"])
         self.assertEqual("retire_rule", policy.document["audit"][-1]["action"])
         self.assertEqual(
@@ -531,7 +544,7 @@ class RuleNotificationsCoreTests(unittest.IsolatedAsyncioTestCase):
 
         await self.prepare()
         runtime = self.entry.runtime_data
-        await runtime.async_save_rule(rule(cooldown_seconds=60), 1)
+        await runtime.async_save_rule(rule(cooldown_seconds=60), 1, owner_id=self.admin.id)
         clock = [runtime.wall_time() + 10, 0]
         runtime.wall_time = lambda: clock[0]
         runtime.monotonic = lambda: clock[1]
@@ -562,14 +575,14 @@ class RuleNotificationsCoreTests(unittest.IsolatedAsyncioTestCase):
         await self.prepare()
         runtime = self.entry.runtime_data
         definition = rule(cooldown_seconds=0, duration_seconds=10)
-        await runtime.async_save_rule(definition, 1)
+        await runtime.async_save_rule(definition, 1, owner_id=self.admin.id)
         elapsed = [0]
         runtime.monotonic = lambda: elapsed[0]
         await self.sample("36")
         self.assertEqual({rule()["id"]: 0}, runtime.engine.pending)
         before = runtime.engine.observation_generation()
         await self.control("pause_rule_notifications")
-        await runtime.async_save_rule(definition, 2)
+        await runtime.async_save_rule(definition, 2, owner_id=self.admin.id)
         self.assertEqual(2, runtime.engine.document["revision"])
         self.assertEqual({rule()["id"]: 0}, runtime.engine.pending)
         self.assertEqual(before, runtime.engine.observation_generation())
@@ -585,7 +598,7 @@ class RuleNotificationsCoreTests(unittest.IsolatedAsyncioTestCase):
         await self.control("pause_rule_notifications")
         pending_before = dict(runtime.engine.pending)
         generation_before = runtime.engine.observation_generation()
-        await runtime.async_save_rule(rule(cooldown_seconds=0), 1)
+        await runtime.async_save_rule(rule(cooldown_seconds=0), 1, owner_id=self.admin.id)
         self.assertEqual({}, policy.document["policies"])
         self.assertEqual(1, runtime.engine.document["revision"])
         self.assertEqual(pending_before, runtime.engine.pending)
@@ -595,12 +608,14 @@ class RuleNotificationsCoreTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(replay["replayed"])
         self.assertEqual([], replay["snapshot"]["policies"])
         await self.control("pause_rule_notifications", revision=2, request_id="b" * 32)
-        await runtime.async_save_rule(rule(cooldown_seconds=0, threshold=34), 1)
+        await runtime.async_save_rule(
+            rule(cooldown_seconds=0, threshold=34), 1, owner_id=self.admin.id
+        )
         self.assertEqual({}, policy.document["policies"])
         await self.control("pause_rule_notifications", revision=4, request_id="c" * 32)
-        await runtime.async_delete_rule(rule()["id"], 2)
+        await runtime.async_delete_rule(rule()["id"], 2, owner_id=self.admin.id)
         self.assertEqual({}, policy.document["policies"])
-        await runtime.async_save_rule(rule(cooldown_seconds=0), 3)
+        await runtime.async_save_rule(rule(cooldown_seconds=0), 3, owner_id=self.admin.id)
         await self.sample("36")
         self.assertEqual(1, len(self.calls))
         replay = await self.control(

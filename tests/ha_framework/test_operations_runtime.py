@@ -63,7 +63,12 @@ class OperationsCoreTests(unittest.IsolatedAsyncioTestCase):
 
     async def active_alert(self):
         runtime = self.entry.runtime_data
-        await runtime.async_save_rule(rule(action=None), 0)
+        from scope_fixtures import seed_scope
+
+        owner = await seed_scope(self.hass, runtime.engine)
+        if not hasattr(self, "admin"):
+            self.admin = owner
+        await runtime.async_save_rule(rule(action=None), 0, owner_id=self.admin.id)
         self.hass.states.async_set("sensor.framework_temperature", "36")
         await self.hass.async_block_till_done()
         return runtime.engine.snapshot()["alerts"][0]["id"]

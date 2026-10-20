@@ -504,6 +504,7 @@ class OperationPolicyEngine:
         *,
         actor_user_id,
         expected_source_revision=None,
+        admission=None,
     ):
         target = dict(scope=scope, target_id=target_id)
         _target(target)
@@ -513,6 +514,9 @@ class OperationPolicyEngine:
         _identifier(actor_user_id)
         parameters = dict(duration_seconds=duration_seconds)
         async with self.source.lock, self.lock:
+            # _prepare can persist expiry maintenance: authorize before it.
+            if admission is not None:
+                await admission()
             prior, now = await self._prepare(
                 "set_suppression",
                 target,
@@ -556,6 +560,7 @@ class OperationPolicyEngine:
         *,
         actor_user_id,
         expected_source_revision=None,
+        admission=None,
     ):
         target = dict(scope=scope, target_id=target_id)
         _target(target)
@@ -563,6 +568,8 @@ class OperationPolicyEngine:
         _identifier(request_id)
         _identifier(actor_user_id)
         async with self.source.lock, self.lock:
+            if admission is not None:
+                await admission()
             prior, now = await self._prepare(
                 "clear_suppression",
                 target,
@@ -688,6 +695,8 @@ class OperationPolicyEngine:
                 self.error = self.error or "maintenance_unavailable"
         return self._snapshot()
 
-    async def async_snapshot(self):
+    async def async_snapshot(self, *, admission=None):
         async with self.source.lock, self.lock:
+            if admission is not None:
+                await admission()
             return await self._projection()

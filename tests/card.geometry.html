@@ -148,6 +148,9 @@
       },
     };
 
+    // This fixture explicitly selects its known inventory and editor target, never hass.states.
+    const selectedIds = [...snapshot.devices.flatMap(device => device.entities.map(entity => entity.entity_id)), ...snapshot.orphan_entities.map(entity => entity.entity_id), "sensor.browser_temperature"];
+    const selectedMonitoring = () => ({schema_version:2,revision:1,available:true,error:null,confirmed:true,entities:selectedIds.map(entity_id=>({key:`registry:fixture:${entity_id}`,registry_id:`fixture:${entity_id}`,entity_id,name:entity_id,device_id:null,source_domains:["mqtt"],missing:false,disabled:false,tombstoned:false}))});
     const card = document.createElement("uninus-device-monitor-card");
     const requestedWidth = Number(new URLSearchParams(location.search).get("cardWidth"));
     const mount = document.querySelector("#mount");
@@ -156,7 +159,7 @@
       mount.style.maxWidth = "100%";
     }
     card.setConfig({ default_view: "A", storage_key: "geometry-contract" });
-    card.hass = { states: {}, async callWS() { return snapshot; } };
+    card.hass = { states: {}, async callWS(payload) { return payload.type.endsWith("/monitoring") ? selectedMonitoring() : snapshot; } };
     mount.append(card);
 
     const overflow = (element) => element ? Math.max(0, element.scrollWidth - element.clientWidth) : null;
@@ -281,7 +284,8 @@
       initialFailureCard.setConfig({});
       initialFailureCard.hass = {
         states: {},
-        async callWS() {
+        async callWS(payload) {
+          if (payload.type.endsWith("/monitoring")) return selectedMonitoring();
           initialFailureCalls += 1;
           if (initialFailureCalls === 1) throw new Error("inventory offline");
           return snapshot;
@@ -301,7 +305,8 @@
       selectedFailureCard.setConfig({});
       selectedFailureCard.hass = {
         states: {},
-        async callWS() {
+        async callWS(payload) {
+          if (payload.type.endsWith("/monitoring")) return selectedMonitoring();
           if (selectedFailure) throw new Error("inventory offline");
           return snapshot;
         },
@@ -321,13 +326,16 @@
 
       // Browser-native M4 interactions against a simulated WS persistence boundary.
       // This is not live Home Assistant or durable-disk verification.
-      let alertStore = { schema_version: 1, revision: 11, available: true, error: null, rules: [], alerts: [], allowed_actions: ["persistent_notification.create"] };
+      let alertStore = { schema_version: 2, revision: 11, available: true, error: null, rules: [], alerts: [], action_mode: "registered_services", authorized_rule_ids: [] };
       const alertCalls = [];
       let failAlertRead = false;
       const adminCard = document.createElement("uninus-device-monitor-card");
       adminCard.setConfig({ refresh_debounce: 0 });
       adminCard.hass = { states: {}, user: { id: "geometry-admin", is_admin: true }, async callWS(payload) {
         alertCalls.push(payload);
+        if (payload.type.endsWith("/monitoring")) return selectedMonitoring();
+        if (payload.type.endsWith("/action_services")) return {services:[{service:"persistent_notification.create",name:"Persistent notification",description:"Registered fixture",fields:{},target:{},schema_checked:true,supports_response:"none"}]};
+        if (payload.type.endsWith("/validate_action")) return {valid:true,schema_checked:true};
         if (payload.type.endsWith("/alerting")) {
           if (failAlertRead) throw new Error("offline");
           alertStore = { ...alertStore, alerts: [{ id: "native-poll", rule_id: "native", entity_id: "sensor.temp", name: "輪詢", severity: "warning", status: "active", opened_at: "2026-10-18T00:00:00Z", updated_at: "2026-10-18T00:00:01Z", resolved_at: null, value: alertCalls.length, reason: "condition_met", action_status: "none" }] };
@@ -384,7 +392,7 @@
       }
       setField("id", "browser-range");
       setField("name", '<img src=x onerror="window.__alertXss=1">');
-      setField("entity_id", "sensor.browser_temperature");
+      setField("monitored_key", "registry:fixture:sensor.browser_temperature");
       setField("operator", "range");
       setField("minimum", "-5.5");
       setField("maximum", "25");
@@ -392,8 +400,7 @@
       setField("cooldown_seconds", "300");
       setField("severity", "critical");
       q("#rule-action_opt_in").click();
-      setField("message", "m".repeat(1000));
-      setField("title", "t".repeat(120));
+      setField("action-data", JSON.stringify({message:"m".repeat(1000),title:"t".repeat(120)}));
       const nativeName = q("#rule-name");
       nativeName.focus(); nativeName.setSelectionRange(2, 7, "backward");
       await adminCard._loadAlerting();
@@ -417,7 +424,7 @@
       const persistedReadback = q(".rule-list")?.textContent.includes("<img src=x") === true && adminCard._alertSnapshot?.revision === 12;
       const noInjectedElement = adminCard.shadowRoot.querySelector("#alerting img") === null && !window.__alertXss;
       q("button[data-rule-edit]")?.click();
-      const editReadback = q("#rule-minimum")?.value === "-5.5" && q("#rule-message")?.value.length === 1000 && q("#rule-name")?.value === nativeSavePayload.rule.name;
+      const editReadback = q("#rule-minimum")?.value === "-5.5" && JSON.parse(q("#rule-action-data")?.value || "{}").message?.length === 1000 && q("#rule-name")?.value === nativeSavePayload.rule.name;
       q("#cancel-rule")?.click();
       q("button[data-rule-delete]")?.click();
       const noEarlyDelete = !alertCalls.some(call => call.type.endsWith("/delete_rule"));

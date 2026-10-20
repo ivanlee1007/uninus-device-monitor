@@ -5,12 +5,12 @@ from __future__ import annotations
 import asyncio
 import json
 import time
+from copy import deepcopy
 from dataclasses import dataclass
 from datetime import timedelta
 from pathlib import Path
 
 from .alerting import (
-    ALLOWED_ACTIONS,
     AlertEngine,
     ConflictError,
     StorageError,
@@ -197,6 +197,10 @@ class AlertRuntime:
         self.engine = AlertEngine(
             store, self._dispatch, execution_clock=lambda: (self.wall_time(), self.monotonic())
         )
+        self.engine.dispatch_metadata = True
+        self.invalid_identity_keys = set()
+        self.admitting_identity_rows = []
+        self.engine.selection_guard = self._identity_valid
         self.unsubscribers = []
         self.tasks = set()
         self.listeners = set()
@@ -207,18 +211,144 @@ class AlertRuntime:
         self.operations_engine = None
         self.policy_engine = None
 
-    async def _dispatch(self, action):
-        # Defense in depth: no provider-selected domain, service, targets or templates.
+    async def _dispatch(self, action, *, rule_id=None, generation=None, incident_id=None):
+        from homeassistant.core import Context, SupportsResponse
+
+        from .action_services_ha import registered_action
+        from .monitoring_ha import trusted_admin
+
+        engine = self.engine
+        owner = engine.document["action_owners"].get(rule_id)
+        user = await trusted_admin(self.hass, owner)
+        if engine.notification_gate is not None:
+            allowed = await engine.notification_gate(
+                dict(
+                    incident_id=incident_id,
+                    rule_id=rule_id,
+                    entity_id=next(
+                        (r["entity_id"] for r in engine.document["rules"] if r["id"] == rule_id),
+                        None,
+                    ),
+                    generation=generation,
+                )
+            )
+            if allowed is not True:
+                raise ValidationError("Notification dispatch denied")
+        # A deleted AuthManager user object can retain its old active/admin flags.
+        # Reload after the awaited policy gate, not just before it.
+        gate = engine.notification_gate
+        policy = self.policy_engine
+        policy_document = getattr(policy, "document", None)
+        user = await trusted_admin(self.hass, owner)
+        policy_changed = (
+            engine.notification_gate is not gate
+            or self.policy_engine is not policy
+            or getattr(policy, "document", None) is not policy_document
+            or not getattr(policy, "available", True)
+            or engine.lock.locked()
+        )
+        rule = next((r for r in engine.document["rules"] if r["id"] == rule_id), None)
+        from homeassistant.core import CoreState
+
         if (
-            action["service"] != "persistent_notification.create"
-            or self.engine.stopped
-            or self.engine.paused
+            policy_changed
+            or self.hass.state in (CoreState.stopping, CoreState.final_write, CoreState.stopped)
+            or engine.stopped
+            or engine.paused
+            or not engine.available
+            or rule is None
+            or not rule["enabled"]
+            or not engine.rule_selected(rule)
+            or generation != engine.observation_generation().get(rule_id)
+            or engine.document["action_owners"].get(rule_id) != owner
+            or not user.is_active
+            or not user.is_admin
+            or user.system_generated
         ):
             raise ValidationError("Notification dispatch denied")
+        action, _, response_mode = registered_action(self.hass, action)
+        domain, service = action["service"].split(".")
+        # No yield separates final authority/identity/schema checks from native handoff.
         async with asyncio.timeout(15):
             await self.hass.services.async_call(
-                "persistent_notification", "create", action["data"], blocking=True
+                domain,
+                service,
+                deepcopy(action["data"]),
+                target=deepcopy(action["target"]),
+                blocking=True,
+                context=Context(user_id=owner),
+                return_response=response_mode is SupportsResponse.ONLY,
             )
+
+    def _identity_valid(self, rule):
+        from .monitoring_ha import registry_entry
+
+        key = rule.get("monitored_key")
+        if key in self.invalid_identity_keys:
+            return False
+        row = next(
+            (row for row in self.engine.document["monitoring"]["entities"] if row["key"] == key),
+            None,
+        )
+        if row is None or row["tombstoned"]:
+            return False
+        entry = registry_entry(self.hass, row)
+        if row["registry_id"] is not None:
+            return (
+                entry is not None
+                and entry.disabled_by is None
+                and entry.entity_id == rule["entity_id"]
+            )
+        from homeassistant.helpers import entity_registry as er
+
+        return er.async_get(self.hass).async_get(row["entity_id"]) is None
+
+    async def async_refresh_identities(self):
+        from homeassistant.helpers import entity_registry as er
+
+        from .monitoring_ha import registry_entry
+
+        async with self.engine.lock:
+            if not self.engine.available or self.engine.stopped or self.engine.paused:
+                return
+            document = deepcopy(self.engine.document)
+            changed = set()
+            for row in document["monitoring"]["entities"]:
+                if row["tombstoned"]:
+                    continue
+                entry = registry_entry(self.hass, row)
+                missing = row["key"] in self.invalid_identity_keys
+                if row["registry_id"] is not None:
+                    missing = missing or entry is None
+                else:
+                    missing = (
+                        missing or er.async_get(self.hass).async_get(row["entity_id"]) is not None
+                    )
+                if missing:
+                    row["tombstoned"] = True
+                    changed.add(row["key"])
+                elif entry is not None and row["entity_id"] != entry.entity_id:
+                    row["entity_id"] = entry.entity_id
+                    changed.add(row["key"])
+            if not changed:
+                return
+            rows = {row["key"]: row for row in document["monitoring"]["entities"]}
+            for rule in document["rules"]:
+                if rule["monitored_key"] in changed:
+                    self.engine.next_rule_generation += 1
+                    self.engine.rule_generations[rule["id"]] = self.engine.next_rule_generation
+                    self.engine.pending.pop(rule["id"], None)
+                    row = rows[rule["monitored_key"]]
+                    if not row["tombstoned"]:
+                        rule["entity_id"] = row["entity_id"]
+                        for alert in document["alerts"]:
+                            if alert["rule_id"] == rule["id"] and alert["status"] == "active":
+                                alert["entity_id"] = row["entity_id"]
+            if document["revision"] >= 2**53 - 2:
+                raise StorageError("Monitoring unavailable")
+            document["revision"] += 1
+            await self.engine._publish(document)
+            self._notify()
 
     def _states(self):
         return {
@@ -226,6 +356,7 @@ class AlertRuntime:
             if (state := self.hass.states.get(r["entity_id"])) is None
             else state.state
             for r in self.engine.document["rules"]
+            if self.engine.rule_selected(r)
         }
 
     def _notify(self):
@@ -311,6 +442,7 @@ class AlertRuntime:
             return
         self.tick_running = True
         try:
+            await self.async_refresh_identities()
             worker = self._enqueue(self._states(), self.wall_time(), self.monotonic())
             if worker is not None:
                 await asyncio.shield(worker)
@@ -331,6 +463,23 @@ class AlertRuntime:
 
         @callback
         def state_changed(event):
+            entity_id = event.data.get("entity_id")
+            if event.data.get("new_state") is None:
+                catalogs = self.hass.data.get(DOMAIN, {}).get("monitoring_catalogs")
+                if catalogs is not None:
+                    catalogs.invalidate_state(entity_id)
+                for row in (
+                    self.engine.document["monitoring"]["entities"] + self.admitting_identity_rows
+                ):
+                    if row["registry_id"] is None and row["entity_id"] == entity_id:
+                        self.invalid_identity_keys.add(row["key"])
+                        for rule in self.engine.document["rules"]:
+                            if rule["monitored_key"] == row["key"]:
+                                self.engine.next_rule_generation += 1
+                                self.engine.rule_generations[rule["id"]] = (
+                                    self.engine.next_rule_generation
+                                )
+                                self.engine.pending.pop(rule["id"], None)
             if (
                 self.engine.stopped
                 or self.engine.paused
@@ -362,15 +511,50 @@ class AlertRuntime:
         )
         await self._tick(None)
 
-    async def async_save_rule(self, rule, expected_revision):
+    async def _admit_rule_mutation(self, user_id):
+        """Called with source.lock held, before policy or source configuration effects.
+
+        All policy entry points are source-first. Drain the policy lock before
+        reloading authority; its subsequent retirement acquisition cannot queue
+        behind another admitted policy operation while we retain source.lock.
+        Once admitted, physical policy/source I/O is not rolled back on revocation.
+        """
+        from .monitoring_ha import trusted_admin
+
+        if self.policy_engine is not None:
+            async with self.policy_engine.lock:
+                await trusted_admin(self.hass, user_id)
+        else:
+            await trusted_admin(self.hass, user_id)
+
+    async def async_save_rule(self, rule, expected_revision, *, owner_id=None):
+        from .monitoring_ha import trusted_admin
+
+        user = await trusted_admin(self.hass, owner_id)
+        await self.async_refresh_identities()
+        await trusted_admin(self.hass, owner_id)
+        from .action_services_ha import registered_action
+        from .alerting import validate_rule
+
+        rule = validate_rule(rule)
+        rule["action"], _, _ = registered_action(self.hass, rule["action"])
         try:
-            return await self.engine.async_save_rule(rule, expected_revision)
+            return await self.engine.async_save_rule(
+                rule, expected_revision, owner_id=user.id,
+                admission=lambda: self._admit_rule_mutation(user.id),
+            )
         finally:
             self._notify()
 
-    async def async_delete_rule(self, rule_id, expected_revision):
+    async def async_delete_rule(self, rule_id, expected_revision, *, owner_id=None):
+        from .monitoring_ha import trusted_admin
+
+        user = await trusted_admin(self.hass, owner_id)
         try:
-            return await self.engine.async_delete_rule(rule_id, expected_revision)
+            return await self.engine.async_delete_rule(
+                rule_id, expected_revision,
+                admission=lambda: self._admit_rule_mutation(user.id),
+            )
         finally:
             self._notify()
 
@@ -419,21 +603,24 @@ def async_register_alerting_websocket(hass):
     from homeassistant.components import websocket_api
 
     async def handle(hass, connection, msg, operation):
-        if not connection.user.is_admin:
-            connection.send_error(msg["id"], "unauthorized", "Administrator required")
-            return
+        from homeassistant.exceptions import Unauthorized
+
+        from .monitoring_ha import trusted_admin
+
         try:
+            user = await trusted_admin(hass, connection.user.id)
             runtime = hass.data.get(DOMAIN, {}).get("alerting_runtime")
             if operation == "alerting":
                 snapshot = (
                     {
-                        "schema_version": 1,
+                        "schema_version": 2,
                         "revision": 0,
                         "available": False,
                         "error": "not_loaded",
                         "rules": [],
                         "alerts": [],
-                        "allowed_actions": list(ALLOWED_ACTIONS),
+                        "action_mode": "registered_services",
+                        "authorized_rule_ids": [],
                     }
                     if runtime is None
                     else runtime.engine.snapshot()
@@ -442,12 +629,16 @@ def async_register_alerting_websocket(hass):
                 if runtime is None:
                     raise StorageError("Alerting is not loaded")
                 if operation == "save_rule":
-                    snapshot = await runtime.async_save_rule(msg["rule"], msg["expected_revision"])
+                    snapshot = await runtime.async_save_rule(
+                        msg["rule"], msg["expected_revision"], owner_id=user.id
+                    )
                 else:
                     snapshot = await runtime.async_delete_rule(
-                        msg["rule_id"], msg["expected_revision"]
+                        msg["rule_id"], msg["expected_revision"], owner_id=user.id
                     )
             connection.send_result(msg["id"], snapshot)
+        except Unauthorized:
+            connection.send_error(msg["id"], "unauthorized", "Administrator required")
         except ConflictError:
             connection.send_error(msg["id"], "conflict", "Revision conflict; refresh before saving")
         except (ValidationError, KeyError, TypeError, ValueError, OverflowError):

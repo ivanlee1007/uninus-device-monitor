@@ -27,7 +27,7 @@ class LatestStore:
 
 class PolicyEngineTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
-        self.source = model.AlertEngine(MemoryStore())
+        self.source = model.AlertEngine(MemoryStore(selected=True))
         await self.source.async_load()
         await self.source.async_save_rule(rule(), 0)
         await self.source.async_evaluate({"sensor.temp": "11"}, 1000, 0)

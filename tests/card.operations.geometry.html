@@ -17,9 +17,12 @@
   let operations = {schema_version:1,revision:0,source_revision:0,available:true,error:null,alerts:[one,two].map(id=>({...source(id),condition_status:"active",acknowledgement:null})),audit:[]};
   let failed = false, finish, emitted=[];
   const inventory={schema_version:2,devices:[],orphan_entities:[],areas:[]};
+  const monitoring=()=>({schema_version:2,revision:1,available:true,error:null,confirmed:true,entities:[{key:"registry:fixture-temperature",registry_id:"fixture-temperature",entity_id:source(one).entity_id,name:"Temperature",device_id:null,source_domains:["mqtt"],missing:false,disabled:false,tombstoned:false}]});
   const hass={user:{id:actor,is_admin:true},states:{},async callWS(payload){
+    if(payload.type.endsWith("/monitoring"))return monitoring();
+    if(payload.type.endsWith("/action_services"))return {services:[]};
     if(payload.type.endsWith("/inventory"))return structuredClone(inventory);
-    if(payload.type.endsWith("/alerting"))return {schema_version:1,revision:0,available:true,error:null,rules:[],alerts:[source(one),source(two)],allowed_actions:[]};
+    if(payload.type.endsWith("/alerting"))return {schema_version:2,revision:0,available:true,error:null,rules:[],alerts:[source(one),source(two)],action_mode:"registered_services",authorized_rule_ids:[]};
     if(payload.type.endsWith("/operations")){if(failed)throw {code:"internal_error",message:"<img onerror=alert(1)>"};return structuredClone(operations);}
     if(payload.type.endsWith("/rule_notifications"))return {schema_version:1,revision:0,source_revision:0,available:true,error:null,clock_floor:"1970-01-01T00:00:00+00:00",policies:[],closures:{},audit:[]};
     emitted.push(payload);

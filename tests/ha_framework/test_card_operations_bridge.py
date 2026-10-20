@@ -66,6 +66,18 @@ class CardOperationsBridgeTests(unittest.IsolatedAsyncioTestCase):
         )
         self.operations = await self.setup_runtime()
         self.incident = await self.active_alert()
+        # Register fixture descriptions through Core's public metadata API, so the
+        # Card's new service-discovery read does not depend on an unbootstrapped loader.
+        from homeassistant.helpers import service as service_helper
+
+        for domain, services in self.hass.services.async_services().items():
+            for name in services:
+                service_helper.async_set_service_schema(
+                    self.hass,
+                    domain,
+                    name,
+                    {"name": name, "description": "Isolated bridge fixture", "fields": {}},
+                )
         self.connection, self.output = self.connect(self.admin)
         node = os.environ.get("NODE") or shutil.which("node")
         self.assertIsNotNone(node, "Node 20+ required for shipped Card boundary proof")
@@ -184,7 +196,11 @@ class CardOperationsBridgeTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(result["privileged"])
         self.assertIn("權限", result["error"])
         self.assertEqual(0, self.operations.document["revision"])
-        wire = [w for w in self.native_wires if not w["success"]][-1]
+        wire = [
+            wire
+            for payload, wire in zip(self.emitted, self.native_wires, strict=True)
+            if payload["type"] == "call_service" and not wire["success"]
+        ][-1]
         self.assertEqual("home_assistant_error", wire["error"]["code"])
         self.assertEqual("Unauthorized", wire["error"]["message"])
 
@@ -194,9 +210,14 @@ class CardOperationsBridgeTests(unittest.IsolatedAsyncioTestCase):
 
         async def replay(payload, wire):
             self.assertTrue(wire["success"], wire)
-            newer = {**payload, "service_data": {
-                "alert_id": self.incident, "expected_revision": 1, "request_id": "f" * 32
-            }}
+            newer = {
+                **payload,
+                "service_data": {
+                    "alert_id": self.incident,
+                    "expected_revision": 1,
+                    "request_id": "f" * 32,
+                },
+            }
             self.assertTrue((await self.dispatch(newer))["success"])
             return await self.dispatch(payload)
 

@@ -79,9 +79,9 @@ class FakeShadowRoot {
       control.id = `device-${decodedDeviceId}`;
       this.controls.push(control);
     }
-    if (value.includes('id="device-detail"')) {
+    for (const match of value.matchAll(/<dialog\b[^>]*id="([^"]+)"[^>]*>/g)) {
       const dialog = new FakeDialog();
-      dialog.id = "device-detail";
+      dialog.id = match[1];
       this.controls.push(dialog);
     }
     for (const id of ["device-filter", "status-filter", "sort-order", "retry-inventory"]) {
@@ -148,6 +148,8 @@ function installHarness() {
   const storage = new Map();
   global.HTMLElement = FakeHTMLElement;
   global.document = { activeElement: null };
+  global.requestAnimationFrame = callback => setTimeout(callback, 0);
+  global.cancelAnimationFrame = clearTimeout;
   global.window = {
     customCards: [],
     localStorage: {

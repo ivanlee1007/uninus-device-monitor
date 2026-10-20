@@ -1,5 +1,7 @@
 # M5 可用原型：範圍收斂與實作計畫
 
+> **已由2026-10-20新產品目標取代當期優先順序。** 本文件保留舊原型的實作與證據語境，不再阻擋管理者監控清單、MQTT等來源選取及HA既有service告警；新開發以[CURRENT_PRODUCT_GOALS](../CURRENT_PRODUCT_GOALS.md)為準。舊原型部署授權不等於自動部署新行為，歷史CI／審查不代表新目標通過。
+
 > For Hermes: use existing implementation, behavior-first changes and focused independent SPEC then quality. User explicitly permits reducing functionality to reach a usable prototype and forbids further scope expansion. Do not restart foundational design or reconstruct old evidence chains.
 
 **Goal:** Deliver a working administrator workflow: acknowledge an alert, pause that alert's rule notifications for one hour, cancel that pause, and inspect basic actor/time/result records.

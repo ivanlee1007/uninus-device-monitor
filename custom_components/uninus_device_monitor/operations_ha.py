@@ -31,13 +31,19 @@ def async_register_operations_service(hass):
     async def acknowledge(call):
         try:
             user_id = call.context.user_id
-            user = None if user_id is None else await hass.auth.async_get_user(user_id)
-            if user is None or user.system_generated or not user.is_active or not user.is_admin:
-                raise Unauthorized(context=call.context)
+
+            async def admission():
+                user = None if user_id is None else await hass.auth.async_get_user(user_id)
+                if user is None or user.system_generated or not user.is_active or not user.is_admin:
+                    raise Unauthorized(context=call.context)
+
+            await admission()  # Reject before protected runtime/target lookup.
             engine = hass.data.get(DOMAIN, {}).get("operations_engine")
             if engine is None:
                 raise StorageError("Operations unavailable")
-            result = await engine.async_acknowledge(**call.data, actor_user_id=user.id)
+            result = await engine.async_acknowledge(
+                **call.data, actor_user_id=user_id, admission=admission
+            )
             # A pause/stop may occur while the confirmed write is in flight.
             # Keep the commit for idempotent retry, but never advertise it as usable.
             snapshot = result.get("snapshot")
@@ -90,14 +96,18 @@ def async_register_operations_websocket(hass):
     """Expose only the read projection, after the administrator check."""
     import voluptuous as vol
     from homeassistant.components import websocket_api
+    from homeassistant.exceptions import Unauthorized
 
     @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/operations"})
     @websocket_api.async_response
     async def operations(hass, connection, msg):
-        if not connection.user.is_admin:
-            connection.send_error(msg["id"], "unauthorized", "Administrator required")
-            return
+        async def admission():
+            user = await hass.auth.async_get_user(connection.user.id)
+            if user is None or user.system_generated or not user.is_active or not user.is_admin:
+                raise Unauthorized()
+
         try:
+            await admission()
             engine = hass.data.get(DOMAIN, {}).get("operations_engine")
             snapshot = (
                 {
@@ -110,9 +120,11 @@ def async_register_operations_websocket(hass):
                     "audit": [],
                 }
                 if engine is None
-                else await engine.async_snapshot()
+                else await engine.async_snapshot(admission=admission)
             )
             connection.send_result(msg["id"], snapshot)
+        except Unauthorized:
+            connection.send_error(msg["id"], "unauthorized", "Administrator required")
         except Exception:
             connection.send_error(msg["id"], "internal_error", "Operations request failed")
 

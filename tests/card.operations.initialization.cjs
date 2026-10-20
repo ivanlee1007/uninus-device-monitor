@@ -2,6 +2,7 @@
 // Shared actual-Card lifecycle scenarios: Node DOM transport / owned real Chrome.
 async function runInitializationCases({ create, mount, unmount, turn, unhandled }) {
   const rows = [], actor = "a".repeat(32);
+  const monitoring = () => ({schema_version:2,revision:1,available:true,error:null,confirmed:true,entities:[{key:"registry:fixture:safe",registry_id:"fixture:safe",entity_id:"sensor.safe",name:"Safe",device_id:null,source_domains:["mqtt"],missing:false,disabled:false,tombstoned:false}]});
   const inventory = () => ({ schema_version: 2, devices: [], orphan_entities: [], areas: [] });
   const check = (condition, message) => { if (!condition) throw new Error(message); };
   const denials = [
@@ -15,6 +16,7 @@ async function runInitializationCases({ create, mount, unmount, turn, unhandled 
       states: { "sensor.safe": { state: "1", attributes: { friendly_name: "NEVER-REVIVE" } } },
       callWS(payload) {
         calls.push({ ...payload, configured: Boolean(card._config) });
+        if (payload.type.endsWith("/monitoring")) return Promise.resolve(monitoring());
         return payload.type.endsWith("/alerting") ? Promise.reject(denial)
           : payload.type.endsWith("/inventory") ? Promise.resolve(inventory()) : Promise.reject(new Error("transport"));
       } };
@@ -44,7 +46,7 @@ async function runInitializationCases({ create, mount, unmount, turn, unhandled 
     row.unhandled = unhandled.slice(start); row.calls = calls; rows.push(row);
   }
   // Supplementary initialization-order coverage, NOT additional RED evidence.
-  const alerting = () => ({ schema_version: 1, revision: 0, available: true, error: null, rules: [], alerts: [], allowed_actions: [] });
+  const alerting = () => ({ schema_version: 2, revision: 0, available: true, error: null, rules: [], alerts: [], action_mode: "registered_services", authorized_rule_ids: [] });
   const operations = () => ({ schema_version: 1, revision: 0, source_revision: 0, available: true, error: null, alerts: [], audit: [] });
   async function scenario(name, body) {
     const card = create(), start = unhandled.length, row = { name, coverage: "supplementary (not RED)" };
@@ -57,6 +59,7 @@ async function runInitializationCases({ create, mount, unmount, turn, unhandled 
     await scenario(`${admin ? "admin" : "viewer"} public order ${order}`, async card => {
       const calls = [], hass = { user: { id: actor, is_admin: admin }, connection: { connected: true }, states: {}, callWS(payload) {
         calls.push({ ...payload, configured: Boolean(card._config) });
+        if (payload.type.endsWith("/monitoring")) return Promise.resolve(monitoring());
         return Promise.resolve(payload.type.endsWith("/inventory") ? inventory() : payload.type.endsWith("/alerting") ? alerting() : operations());
       } };
       for (const stage of order) {
@@ -69,7 +72,7 @@ async function runInitializationCases({ create, mount, unmount, turn, unhandled 
       check(JSON.stringify(card._snapshot) === JSON.stringify(inventory()), "fresh ordinary inventory expected");
       check(card._legacyAuthoritySafe && card._deniedIdentity === null, "initial binding must not revoke safe initialization");
       check(card._canOperate() === admin, "configured role capability");
-      if (!admin) check(calls.every(p => p.type.endsWith("/inventory")), "viewer privileged request");
+      if (!admin) check(calls.every(p => p.type.endsWith("/inventory") || p.type.endsWith("/monitoring")), "viewer privileged request");
       check(calls.filter(p => p.type.endsWith("/inventory")).length === 1, "bounded initial inventory read");
       const count = calls.length;
       for (let i = 0; i < 10; i++) { card.hass = { ...hass }; card.setConfig({}); }
@@ -81,6 +84,7 @@ async function runInitializationCases({ create, mount, unmount, turn, unhandled 
       const calls = [], rejects = [];
       const hass = { user: { id: actor, is_admin: true }, connection: { connected: true }, states: {}, callWS(payload) {
         calls.push({ ...payload, configured: Boolean(card._config) });
+        if (payload.type.endsWith("/monitoring")) return Promise.resolve(monitoring());
         if (payload.type.endsWith("/alerting")) {
           if (timing === "during-first-config") return Promise.reject(denial);
           if (timing === "stale-after-first-config" && card._config) return Promise.resolve(alerting());
@@ -97,7 +101,7 @@ async function runInitializationCases({ create, mount, unmount, turn, unhandled 
       check(card._canOperate() === !denied && card._legacyAuthoritySafe === !denied, "denial capability/legacy state");
       check(JSON.stringify(card._snapshot) === JSON.stringify(inventory()), "fresh ordinary inventory after denial");
       check(!calls.some(p => p.type.endsWith("/inventory") && !p.configured), "preconfig inventory dispatch");
-      check(calls.filter(p => p.type.endsWith("/inventory")).length === (denied ? 2 : 1), "bounded post-config replacement read");
+      check(calls.filter(p => p.type.endsWith("/inventory")).length === (denied && timing === "after-first-config" ? 2 : 1), "bounded post-config replacement read");
       if (denied) check(card._alertTimer === null && card._operationsTimer === null, "denial pollers must stop");
       const count = calls.length;
       for (let i = 0; i < 10; i++) { card.hass = { ...hass }; card.setConfig({}); }
@@ -107,6 +111,7 @@ async function runInitializationCases({ create, mount, unmount, turn, unhandled 
   for (const admin of [false, true]) await scenario(`preconfig disconnect/remount ${admin ? "admin" : "viewer"}`, async card => {
     const calls = [], hass = { user: { id: actor, is_admin: admin }, connection: { connected: true }, states: {}, callWS(payload) {
       calls.push({ ...payload, configured: Boolean(card._config) });
+        if (payload.type.endsWith("/monitoring")) return Promise.resolve(monitoring());
       return Promise.resolve(payload.type.endsWith("/inventory") ? inventory() : payload.type.endsWith("/alerting") ? alerting() : operations());
     } };
     card.hass = hass; mount(card); await turn(); unmount(card);

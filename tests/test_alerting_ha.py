@@ -10,7 +10,20 @@ from types import ModuleType, SimpleNamespace
 from unittest.mock import patch
 
 from pure_module_loader import load_pure_module
-from test_alerting import MemoryStore, rule
+from test_alerting import MemoryStore, rule, selected_document
+
+
+class ExplicitScopeFixture:
+    def setUp(self):
+        self.module_patch = patch.dict(sys.modules, FakeHass().modules())
+        self.module_patch.start()
+        self.addCleanup(self.module_patch.stop)
+
+
+def selected_runtime(adapter, hass, store=None):
+    runtime = adapter.AlertRuntime(hass, store)
+    runtime.engine.document = selected_document()
+    return runtime
 
 
 def module(name, **attributes):
@@ -32,7 +45,30 @@ class FakeHass:
             get=lambda eid: SimpleNamespace(state=self.values[eid]) if eid in self.values else None
         )
         self.bus = SimpleNamespace(async_listen=self.listen, async_listen_once=self.listen_once)
-        self.services = SimpleNamespace(async_call=self.call)
+        self.services = SimpleNamespace(
+            async_call=self.call,
+            async_services=lambda: {
+                "persistent_notification": {
+                    "create": SimpleNamespace(schema=None, supports_response="none")
+                }
+            },
+        )
+        self.user = SimpleNamespace(
+            id="fixture-owner", is_admin=True, is_active=True, system_generated=False
+        )
+
+        async def get_user(user_id):
+            return self.user if user_id == self.user.id else None
+
+        self.auth = SimpleNamespace(async_get_user=get_user)
+        self.state = "running"
+        rows = {
+            eid: SimpleNamespace(id=eid, entity_id=eid, disabled_by=None)
+            for eid in ("sensor.temp", "sensor.other", "sensor.always")
+        }
+        self.registry = SimpleNamespace(
+            entities=SimpleNamespace(get_entry=rows.get), async_get=rows.get
+        )
         self.interval = None
 
     def listen(self, event, callback):
@@ -82,7 +118,25 @@ class FakeHass:
     def modules(self):
         return {
             "homeassistant": module("homeassistant"),
-            "homeassistant.core": module("homeassistant.core", callback=lambda fn: fn),
+            "homeassistant.core": module(
+                "homeassistant.core",
+                callback=lambda fn: fn,
+                Context=lambda **kwargs: SimpleNamespace(**kwargs),
+                SupportsResponse=SimpleNamespace(ONLY="only", OPTIONAL="optional"),
+                CoreState=SimpleNamespace(
+                    stopping="stopping", final_write="final_write", stopped="stopped"
+                ),
+            ),
+            "homeassistant.exceptions": module(
+                "homeassistant.exceptions", Unauthorized=type("Unauthorized", (Exception,), {})
+            ),
+            "homeassistant.helpers.config_validation": module(
+                "homeassistant.helpers.config_validation", TARGET_SERVICE_FIELDS={}
+            ),
+            "voluptuous": module("voluptuous", Schema=lambda fields: lambda data: data),
+            "homeassistant.helpers.entity_registry": module(
+                "homeassistant.helpers.entity_registry", async_get=lambda hass: hass.registry
+            ),
             "homeassistant.const": module(
                 "homeassistant.const",
                 EVENT_STATE_CHANGED="state_changed",
@@ -95,12 +149,12 @@ class FakeHass:
         }
 
 
-class RuntimeBoundaryTests(unittest.IsolatedAsyncioTestCase):
+class RuntimeBoundaryTests(ExplicitScopeFixture, unittest.IsolatedAsyncioTestCase):
     async def test_once_stop_listener_is_not_unsubscribed_twice(self):
         adapter = load_pure_module("alerting_ha")
         hass = FakeHass()
         with patch.dict(sys.modules, hass.modules()):
-            runtime = adapter.AlertRuntime(hass, MemoryStore())
+            runtime = selected_runtime(adapter, hass, MemoryStore(selected=True))
             await runtime.async_start()
             runtime.subscribe(lambda: None)
             await hass.listeners["stop"](SimpleNamespace())
@@ -118,14 +172,14 @@ class RuntimeBoundaryTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_runtime_cooldown_anchors_dispatch_after_blocked_intent(self):
         adapter = load_pure_module("alerting_ha")
-        hass, store = FakeHass(), MemoryStore()
-        runtime = adapter.AlertRuntime(hass, store)
+        hass, store = FakeHass(), MemoryStore(selected=True)
+        runtime = selected_runtime(adapter, hass, store)
         clock = [1000, 0]
         runtime.wall_time = lambda: clock[0]
         runtime.monotonic = lambda: clock[1]
         await runtime.engine.async_load()
         action = {"service": "persistent_notification.create", "data": {"message": "Hot"}}
-        await runtime.async_save_rule(rule(action=action), 0)
+        await runtime.async_save_rule(rule(action=action), 0, owner_id=hass.user.id)
         entered, release = asyncio.Event(), asyncio.Event()
         save = store.async_save
         attempts = []
@@ -158,9 +212,9 @@ class RuntimeBoundaryTests(unittest.IsolatedAsyncioTestCase):
         adapter = load_pure_module("alerting_ha")
         hass = FakeHass()
         with patch.dict(sys.modules, hass.modules()):
-            runtime = adapter.AlertRuntime(hass, MemoryStore())
+            runtime = selected_runtime(adapter, hass, MemoryStore(selected=True))
             await runtime.async_start()
-            await runtime.async_save_rule(rule(duration_seconds=5), 0)
+            await runtime.async_save_rule(rule(duration_seconds=5), 0, owner_id=hass.user.id)
             runtime.monotonic = lambda: 0
             await hass.interval(None)
             await runtime.engine.lock.acquire()
@@ -193,11 +247,11 @@ class RuntimeBoundaryTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_pause_resume_during_intent_io_invalidates_old_dispatch(self):
         adapter = load_pure_module("alerting_ha")
-        hass, store = FakeHass(), MemoryStore()
-        runtime = adapter.AlertRuntime(hass, store)
+        hass, store = FakeHass(), MemoryStore(selected=True)
+        runtime = selected_runtime(adapter, hass, store)
         await runtime.engine.async_load()
         action = {"service": "persistent_notification.create", "data": {"message": "Hot"}}
-        await runtime.async_save_rule(rule(action=action), 0)
+        await runtime.async_save_rule(rule(action=action), 0, owner_id=hass.user.id)
         entered, release = asyncio.Event(), asyncio.Event()
         save = store.async_save
 
@@ -221,12 +275,12 @@ class RuntimeBoundaryTests(unittest.IsolatedAsyncioTestCase):
     async def test_pause_during_intent_save_drains_without_dispatch_or_replay_on_resume(self):
         adapter = load_pure_module("alerting_ha")
         hass = FakeHass()
-        store = MemoryStore()
+        store = MemoryStore(selected=True)
         with patch.dict(sys.modules, hass.modules()):
-            runtime = adapter.AlertRuntime(hass, store)
+            runtime = selected_runtime(adapter, hass, store)
             await runtime.async_start()
             action = {"service": "persistent_notification.create", "data": {"message": "Hot"}}
-            await runtime.async_save_rule(rule(action=action), 0)
+            await runtime.async_save_rule(rule(action=action), 0, owner_id=hass.user.id)
             save = store.async_save
             entered, release = asyncio.Event(), asyncio.Event()
 
@@ -256,11 +310,11 @@ class RuntimeBoundaryTests(unittest.IsolatedAsyncioTestCase):
     async def test_event_storm_uses_one_bounded_worker_and_retains_input_transitions(self):
         adapter = load_pure_module("alerting_ha")
         hass = FakeHass()
-        store = MemoryStore()
+        store = MemoryStore(selected=True)
         with patch.dict(sys.modules, hass.modules()):
-            runtime = adapter.AlertRuntime(hass, store)
+            runtime = selected_runtime(adapter, hass, store)
             await runtime.async_start()
-            await runtime.async_save_rule(rule(), 0)
+            await runtime.async_save_rule(rule(), 0, owner_id=hass.user.id)
             await hass.interval(None)
             original = runtime.engine.snapshot()["alerts"][0]["id"]
             await runtime.engine.lock.acquire()
@@ -308,11 +362,15 @@ class RuntimeBoundaryTests(unittest.IsolatedAsyncioTestCase):
         for operation in ("save", "delete"):
             for during_io in (False, True):
                 with self.subTest(operation=operation, during_io=during_io):
-                    hass, store = FakeHass(), MemoryStore()
-                    runtime = adapter.AlertRuntime(hass, store)
+                    hass, store = FakeHass(), MemoryStore(selected=True)
+                    runtime = selected_runtime(adapter, hass, store)
                     await runtime.engine.async_load()
-                    await runtime.async_save_rule(rule(duration_seconds=10), 0)
-                    await runtime.async_save_rule(rule(id="other", enabled=False), 1)
+                    await runtime.async_save_rule(
+                        rule(duration_seconds=10), 0, owner_id=hass.user.id
+                    )
+                    await runtime.async_save_rule(
+                        rule(id="other", enabled=False), 1, owner_id=hass.user.id
+                    )
                     entered, release = asyncio.Event(), asyncio.Event()
                     save = store.async_save
 
@@ -324,10 +382,10 @@ class RuntimeBoundaryTests(unittest.IsolatedAsyncioTestCase):
                     store.async_save = blocked
                     await runtime.engine.lock.acquire()
                     mutation = asyncio.create_task(
-                        runtime.async_delete_rule("other", 2)
+                        runtime.async_delete_rule("other", 2, owner_id=hass.user.id)
                         if operation == "delete"
                         else runtime.async_save_rule(
-                            rule(id="other", enabled=False, threshold=20), 2
+                            rule(id="other", enabled=False, threshold=20), 2, owner_id=hass.user.id
                         )
                     )
                     await asyncio.sleep(0)
@@ -351,9 +409,9 @@ class RuntimeBoundaryTests(unittest.IsolatedAsyncioTestCase):
         adapter = load_pure_module("alerting_ha")
         hass = FakeHass()
         with patch.dict(sys.modules, hass.modules()):
-            runtime = adapter.AlertRuntime(hass, MemoryStore())
+            runtime = selected_runtime(adapter, hass, MemoryStore(selected=True))
             await runtime.async_start()
-            await runtime.async_save_rule(rule(duration_seconds=10), 0)
+            await runtime.async_save_rule(rule(duration_seconds=10), 0, owner_id=hass.user.id)
             runtime.monotonic = lambda: 0
             hass.listeners["state_changed"](
                 SimpleNamespace(
@@ -361,7 +419,7 @@ class RuntimeBoundaryTests(unittest.IsolatedAsyncioTestCase):
                 )
             )
             # No event-loop yield: mutation commits before the queued callback task runs.
-            await runtime.async_save_rule(rule(duration_seconds=5), 1)
+            await runtime.async_save_rule(rule(duration_seconds=5), 1, owner_id=hass.user.id)
             await hass.drain()
             runtime.monotonic = lambda: 10
             await hass.interval(None)
@@ -416,16 +474,21 @@ class RuntimeBoundaryTests(unittest.IsolatedAsyncioTestCase):
                 )
             }
             with patch.dict(sys.modules, modules):
-                runtime = adapter.AlertRuntime(hass)
+                runtime = selected_runtime(adapter, hass)
                 await runtime.async_start()
                 action = {"service": "persistent_notification.create", "data": {"message": "Hot"}}
-                await runtime.async_save_rule(rule(action=action), 0)
+                await runtime.async_save_rule(rule(action=action), 0, owner_id=hass.user.id)
                 await hass.interval(None)
                 self.assertEqual(
                     [
                         (
                             ("persistent_notification", "create", {"message": "Hot"}),
-                            {"blocking": True},
+                            {
+                                "blocking": True,
+                                "target": {},
+                                "context": unittest.mock.ANY,
+                                "return_response": False,
+                            },
                         )
                     ],
                     hass.calls,
@@ -433,7 +496,7 @@ class RuntimeBoundaryTests(unittest.IsolatedAsyncioTestCase):
                 saved = runtime.engine.snapshot()
                 self.assertEqual("succeeded", saved["alerts"][0]["action_status"])
                 await runtime.async_shutdown()
-                restarted = adapter.AlertRuntime(hass)
+                restarted = selected_runtime(adapter, hass)
                 await restarted.async_start()
                 self.assertEqual(saved, restarted.engine.snapshot())
                 self.assertEqual(1, len(hass.calls), "Restored active actions cannot replay")
@@ -443,8 +506,8 @@ class RuntimeBoundaryTests(unittest.IsolatedAsyncioTestCase):
     async def test_shutdown_waits_for_mutation_and_snapshot_cannot_claim_available(self):
         adapter = load_pure_module("alerting_ha")
         hass = FakeHass()
-        store = MemoryStore()
-        runtime = adapter.AlertRuntime(hass, store)
+        store = MemoryStore(selected=True)
+        runtime = selected_runtime(adapter, hass, store)
         await runtime.engine.async_load()
         entered, release = asyncio.Event(), asyncio.Event()
         save = store.async_save
@@ -455,7 +518,7 @@ class RuntimeBoundaryTests(unittest.IsolatedAsyncioTestCase):
             await save(data)
 
         store.async_save = paused
-        mutation = asyncio.create_task(runtime.async_save_rule(rule(), 0))
+        mutation = asyncio.create_task(runtime.async_save_rule(rule(), 0, owner_id=hass.user.id))
         await entered.wait()
         shutdown = asyncio.create_task(runtime.async_shutdown())
         await asyncio.sleep(0)
@@ -470,9 +533,9 @@ class RuntimeBoundaryTests(unittest.IsolatedAsyncioTestCase):
         adapter = load_pure_module("alerting_ha")
         hass = FakeHass()
         with patch.dict(sys.modules, hass.modules()):
-            runtime = adapter.AlertRuntime(hass, MemoryStore())
+            runtime = selected_runtime(adapter, hass, MemoryStore(selected=True))
             await runtime.async_start()
-            await runtime.async_save_rule(rule(duration_seconds=5), 0)
+            await runtime.async_save_rule(rule(duration_seconds=5), 0, owner_id=hass.user.id)
             with patch.object(runtime, "monotonic", return_value=10):
                 hass.listeners["state_changed"](
                     SimpleNamespace(
@@ -500,7 +563,7 @@ class RuntimeBoundaryTests(unittest.IsolatedAsyncioTestCase):
             self.assertFalse(hass.tasks)
 
 
-class SensorBoundaryTests(unittest.IsolatedAsyncioTestCase):
+class SensorBoundaryTests(ExplicitScopeFixture, unittest.IsolatedAsyncioTestCase):
     async def test_summary_sensor_exposes_counts_not_private_rules_and_unsubscribes(self):
         class SensorEntity:
             async def async_added_to_hass(self):
@@ -514,9 +577,9 @@ class SensorBoundaryTests(unittest.IsolatedAsyncioTestCase):
 
         hass = FakeHass()
         adapter = load_pure_module("alerting_ha")
-        runtime = adapter.AlertRuntime(hass, MemoryStore())
+        runtime = selected_runtime(adapter, hass, MemoryStore(selected=True))
         await runtime.engine.async_load()
-        await runtime.async_save_rule(rule(), 0)
+        await runtime.async_save_rule(rule(), 0, owner_id=hass.user.id)
         await runtime.engine.async_evaluate({"sensor.temp": "11"}, 100, 0)
         modules = {
             "homeassistant.components.sensor": module(
@@ -546,7 +609,7 @@ class SensorBoundaryTests(unittest.IsolatedAsyncioTestCase):
             self.assertFalse(entity.available)
 
 
-class InitBoundaryTests(unittest.IsolatedAsyncioTestCase):
+class InitBoundaryTests(ExplicitScopeFixture, unittest.IsolatedAsyncioTestCase):
     async def test_actual_setup_registers_and_entry_lifecycle_owns_runtime(self):
         from unittest.mock import AsyncMock, Mock
 
@@ -558,7 +621,7 @@ class InitBoundaryTests(unittest.IsolatedAsyncioTestCase):
 
         modules["voluptuous"] = module(
             "voluptuous",
-            Schema=lambda data: data,
+            Schema=lambda data: lambda payload: payload,
             Required=lambda key: key,
             Optional=lambda key, **kwargs: key,
             All=identity,
@@ -574,7 +637,12 @@ class InitBoundaryTests(unittest.IsolatedAsyncioTestCase):
         modules["homeassistant.core"].HomeAssistant = object
         modules["homeassistant.core"].ServiceCall = object
         modules["homeassistant.core"].SupportsResponse = SimpleNamespace(ONLY="only")
-        cv = module("homeassistant.helpers.config_validation", entity_id=str, boolean=bool)
+        cv = module(
+            "homeassistant.helpers.config_validation",
+            entity_id=str,
+            boolean=bool,
+            TARGET_SERVICE_FIELDS={},
+        )
         modules["homeassistant.helpers"].config_validation = cv
         modules["homeassistant.helpers.config_validation"] = cv
         modules["homeassistant.util"] = module(
@@ -591,11 +659,11 @@ class InitBoundaryTests(unittest.IsolatedAsyncioTestCase):
         with patch.dict(sys.modules, modules):
             bootstrap = load_pure_module("__init__")
             adapter = load_pure_module("alerting_ha")
-            runtime = adapter.AlertRuntime(hass, MemoryStore())
+            runtime = selected_runtime(adapter, hass, MemoryStore(selected=True))
 
             async def create_rule_notifications(hass, runtime):
                 # Pure lifecycle fixture only: native tests own Auth and Store proof.
-                policy = SimpleNamespace(source=runtime.engine)
+                policy = SimpleNamespace(source=runtime.engine, lock=asyncio.Lock())
                 runtime.policy_engine = policy
                 hass.data["uninus_device_monitor"]["rule_notifications_engine"] = policy
 
@@ -613,6 +681,13 @@ class InitBoundaryTests(unittest.IsolatedAsyncioTestCase):
 
             with (
                 patch.object(bootstrap, "async_register_inventory_websocket") as inventory,
+                patch.object(
+                    load_pure_module("monitoring_ha"), "async_register_monitoring_websocket"
+                ),
+                patch.object(
+                    load_pure_module("action_services_ha"),
+                    "async_register_action_services_websocket",
+                ),
                 patch.object(bootstrap, "async_register_alerting_websocket") as alerting,
                 patch.object(bootstrap, "async_register_operations_service"),
                 patch.object(bootstrap, "async_register_operations_websocket"),
@@ -659,7 +734,7 @@ class InitBoundaryTests(unittest.IsolatedAsyncioTestCase):
                 self.assertIs(interval, hass.interval)
                 self.assertEqual(sensor_listeners, runtime.listeners)
                 action = {"service": "persistent_notification.create", "data": {"message": "Hot"}}
-                await runtime.async_save_rule(rule(action=action), 0)
+                await runtime.async_save_rule(rule(action=action), 0, owner_id=hass.user.id)
                 await hass.interval(None)
                 self.assertEqual(1, len(hass.calls), "Restored runtime must evaluate and dispatch")
                 self.assertTrue(sensor_updates)
@@ -670,7 +745,7 @@ class InitBoundaryTests(unittest.IsolatedAsyncioTestCase):
                 self.assertFalse(hass.listeners)
 
 
-class WebsocketBoundaryTests(unittest.IsolatedAsyncioTestCase):
+class WebsocketBoundaryTests(ExplicitScopeFixture, unittest.IsolatedAsyncioTestCase):
     async def test_admin_guard_first_authoritative_mutations_and_safe_errors(self):
         adapter = load_pure_module("alerting_ha")
         model = load_pure_module("alerting")
@@ -689,14 +764,19 @@ class WebsocketBoundaryTests(unittest.IsolatedAsyncioTestCase):
             async_response=lambda fn: fn,
             async_register_command=lambda *args: None,
         )
-        vol = module("voluptuous", Required=lambda key: key, Optional=lambda key, **kw: key)
+        vol = module(
+            "voluptuous",
+            Required=lambda key: key,
+            Optional=lambda key, **kw: key,
+            Schema=lambda fields: lambda data: data,
+        )
         hass = FakeHass()
-        runtime = adapter.AlertRuntime(hass, MemoryStore())
+        runtime = selected_runtime(adapter, hass, MemoryStore(selected=True))
         await runtime.engine.async_load()
         hass.data["uninus_device_monitor"] = {"alerting_runtime": runtime}
         results, errors = [], []
         connection = SimpleNamespace(
-            user=SimpleNamespace(is_admin=False),
+            user=hass.user,
             send_result=lambda *args: results.append(args),
             send_error=lambda *args: errors.append(args),
         )
@@ -706,11 +786,12 @@ class WebsocketBoundaryTests(unittest.IsolatedAsyncioTestCase):
             "voluptuous": vol,
         }
         with patch.dict(sys.modules, modules):
+            connection.user.is_admin = False
             adapter.async_register_alerting_websocket(hass)
             self.assertEqual(3, len(commands))
             for name, handler in commands.items():
                 # No rule/revision: permission check must precede accessing either.
-                await handler(SimpleNamespace(), connection, {"id": 1, "type": name})
+                await handler(hass, connection, {"id": 1, "type": name})
                 self.assertEqual("unauthorized", errors[-1][1])
             self.assertFalse(results)
             connection.user.is_admin = True
@@ -745,14 +826,14 @@ class WebsocketBoundaryTests(unittest.IsolatedAsyncioTestCase):
             self.assertIsInstance(runtime.engine, model.AlertEngine)
 
 
-class StorageBoundaryTests(unittest.IsolatedAsyncioTestCase):
+class StorageBoundaryTests(ExplicitScopeFixture, unittest.IsolatedAsyncioTestCase):
     async def test_same_config_revision_requires_full_action_intent_disk_equality(self):
         import json
 
         adapter = load_pure_module("alerting_ha")
         model = load_pure_module("alerting")
         hass = FakeHass()
-        store = MemoryStore()
+        store = MemoryStore(selected=True)
         configured = model.AlertEngine(store)
         await configured.async_load()
         action = {"service": "persistent_notification.create", "data": {"message": "Hot"}}
@@ -770,7 +851,7 @@ class StorageBoundaryTests(unittest.IsolatedAsyncioTestCase):
                 ),
                 encoding="utf8",
             )
-            runtime = adapter.AlertRuntime(hass, adapter.GuardedStore(hass, store))
+            runtime = selected_runtime(adapter, hass, adapter.GuardedStore(hass, store))
             await runtime.engine.async_load()
             # The provider updates its cache but silently fails to persist the intent.
             with self.assertRaises(model.StorageError):
@@ -791,11 +872,11 @@ class StorageBoundaryTests(unittest.IsolatedAsyncioTestCase):
         model = load_pure_module("alerting")
         hass = FakeHass()
         with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR")) as directory:
-            store = MemoryStore()
+            store = MemoryStore(selected=True)
             store.path = str(Path(directory) / "test.store")
             store.key = "uninus_device_monitor.alerting"
             guarded = adapter.GuardedStore(hass, store)
-            data = {"schema_version": 1, "revision": 0, "rules": [], "alerts": [], "cooldowns": {}}
+            data = selected_document()
             # Core can log an I/O error and return None without raising.
             with self.assertRaises(model.StorageError):
                 await guarded.async_save(data)

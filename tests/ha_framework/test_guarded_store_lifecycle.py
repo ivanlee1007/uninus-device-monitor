@@ -24,6 +24,14 @@ class GuardedStoreLifecycleTests(unittest.IsolatedAsyncioTestCase):
         self.hass = HomeAssistant(self.directory.name)
         self.runtime = AlertRuntime(self.hass)
         await self.runtime.engine.async_load()
+        from scope_fixtures import seed_scope
+
+        self.admin = await seed_scope(self.hass, self.runtime.engine, persist=False)
+
+        async def notification(call):
+            pass
+
+        self.hass.services.async_register("persistent_notification", "create", notification)
         self.guarded = self.runtime.engine.store
         self.raw = self.guarded.store
         self.loop = asyncio.get_running_loop()
@@ -71,7 +79,7 @@ class GuardedStoreLifecycleTests(unittest.IsolatedAsyncioTestCase):
             patch.object(self.guarded, "_verify_saved", verify),
         ):
             caller = self.hass.async_create_task(
-                self.runtime.async_save_rule(rule(), 0), eager_start=False
+                self.runtime.async_save_rule(rule(), 0, owner_id=self.admin.id), eager_start=False
             )
             stop = drain = None
             try:
@@ -191,7 +199,7 @@ class GuardedStoreLifecycleTests(unittest.IsolatedAsyncioTestCase):
         original = self.guarded._diagnostics
         with patch.object(self.raw, "async_save", wraps=self.raw.async_save) as native:
             await self._actual_stop_at_boundary(
-                lambda: self.runtime.async_save_rule(rule(), 0),
+                lambda: self.runtime.async_save_rule(rule(), 0, owner_id=self.admin.id),
                 self.guarded,
                 lambda barrier: patch.object(
                     self.guarded, "_diagnostics", lambda: barrier(original)
@@ -205,7 +213,7 @@ class GuardedStoreLifecycleTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(self.runtime.engine.snapshot()["available"])
 
     async def test_actual_stop_first_load_preflight_remains_owned(self):
-        await self.runtime.async_save_rule(rule(), 0)
+        await self.runtime.async_save_rule(rule(), 0, owner_id=self.admin.id)
         original = self.guarded._preflight
         await self._actual_stop_at_boundary(
             self.runtime.engine.async_load,
@@ -219,7 +227,7 @@ class GuardedStoreLifecycleTests(unittest.IsolatedAsyncioTestCase):
     async def test_actual_stop_physical_readback_finishes_before_cancelled_return(self):
         original = self.guarded._verify_saved
         await self._actual_stop_at_boundary(
-            lambda: self.runtime.async_save_rule(rule(), 0),
+            lambda: self.runtime.async_save_rule(rule(), 0, owner_id=self.admin.id),
             self.guarded,
             lambda barrier: patch.object(
                 self.guarded, "_verify_saved", lambda data: barrier(original, data)
@@ -234,7 +242,7 @@ class GuardedStoreLifecycleTests(unittest.IsolatedAsyncioTestCase):
             async_create_operations_engine,
         )
 
-        await self.runtime.async_save_rule(rule(action=None), 0)
+        await self.runtime.async_save_rule(rule(action=None), 0, owner_id=self.admin.id)
         await self.runtime.engine.async_evaluate({"sensor.framework_temperature": "36"}, 1000, 1000)
         source = self.runtime.engine.snapshot()
         operations = await async_create_operations_engine(self.hass, self.runtime.engine)
@@ -326,7 +334,9 @@ class GuardedStoreLifecycleTests(unittest.IsolatedAsyncioTestCase):
             patch.object(self.raw, "_write_prepared_data", blocked),
             patch.object(self.guarded, "_verify_saved", verify),
         ):
-            caller = asyncio.create_task(self.runtime.async_save_rule(rule(), 0))
+            caller = asyncio.create_task(
+                self.runtime.async_save_rule(rule(), 0, owner_id=self.admin.id)
+            )
             drain = None
             try:
                 await asyncio.wait_for(entered.wait(), 5)
@@ -475,7 +485,7 @@ class GuardedStoreLifecycleTests(unittest.IsolatedAsyncioTestCase):
             async_create_operations_engine,
         )
 
-        await self.runtime.async_save_rule(rule(action=None), 0)
+        await self.runtime.async_save_rule(rule(action=None), 0, owner_id=self.admin.id)
         await self.runtime.engine.async_evaluate({"sensor.framework_temperature": "36"}, 1000, 1000)
         source = self.runtime.engine.snapshot()
         operations = await async_create_operations_engine(self.hass, self.runtime.engine)
@@ -802,7 +812,7 @@ class GuardedStoreLifecycleTests(unittest.IsolatedAsyncioTestCase):
             )
 
     async def test_cancelled_load_preflight_retains_source_lock_until_transaction_finishes(self):
-        await self.runtime.async_save_rule(rule(), 0)
+        await self.runtime.async_save_rule(rule(), 0, owner_id=self.admin.id)
         entered = asyncio.Event()
         release = threading.Event()
         original = self.guarded._preflight

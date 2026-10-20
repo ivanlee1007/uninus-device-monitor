@@ -181,7 +181,7 @@ class RuleNotificationsCardWireTests(unittest.IsolatedAsyncioTestCase):
         await self.start_bridge()
         await self.init_card()
         await self.command("click", rule=rule()["id"])
-        await self.entry.runtime_data.async_delete_rule(rule()["id"], 1)
+        await self.entry.runtime_data.async_delete_rule(rule()["id"], 1, owner_id=self.admin.id)
         result = await self.command("reload")
         self.assertEqual([], result["snapshot"]["policies"])
         self.assertEqual(2, result["snapshot"]["source_revision"])
@@ -193,7 +193,7 @@ class RuleNotificationsCardWireTests(unittest.IsolatedAsyncioTestCase):
         await self.start_bridge()
         await self.init_card("original")
         await self.command("click", "original", rule=rule()["id"])
-        await self.entry.runtime_data.async_delete_rule(rule()["id"], 1)
+        await self.entry.runtime_data.async_delete_rule(rule()["id"], 1, owner_id=self.admin.id)
         existing = await self.command("reload", "original")
         actions = ["set_suppression", "retire_rule"]
         self.assertEqual(actions, [row["action"] for row in existing["snapshot"]["audit"]])

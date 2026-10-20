@@ -59,6 +59,11 @@ async def async_setup(hass: HomeAssistant, config: dict[str, Any]) -> bool:
             )
         ]
     )
+    from .action_services_ha import async_register_action_services_websocket
+    from .monitoring_ha import async_register_monitoring_websocket
+
+    async_register_action_services_websocket(hass)
+    async_register_monitoring_websocket(hass)
     async_register_inventory_websocket(hass)
     async_register_alerting_websocket(hass)
     async_register_operations_service(hass)
@@ -66,7 +71,43 @@ async def async_setup(hass: HomeAssistant, config: dict[str, Any]) -> bool:
     async_register_rule_notifications(hass)
 
     async def async_evaluate_health(call: ServiceCall) -> dict[str, Any]:
+        from homeassistant.auth.permissions.const import POLICY_READ
+        from homeassistant.exceptions import ServiceValidationError
+
+        from .monitoring_ha import registry_entry
+
         entity_id = call.data[ATTR_ENTITY_ID]
+        runtime = hass.data.get(DOMAIN, {}).get("alerting_runtime")
+        user = (
+            None
+            if not call.context.user_id
+            else await hass.auth.async_get_user(call.context.user_id)
+        )
+        permitted = (
+            user is not None
+            and user.is_active
+            and user.permissions.check_entity(entity_id, POLICY_READ)
+        )
+        selected = False
+        if (
+            permitted
+            and runtime is not None
+            and runtime.engine.available
+            and not runtime.engine.stopped
+            and not runtime.engine.paused
+            and runtime.engine.document["monitoring"]["confirmed"]
+        ):
+            for row in runtime.engine.document["monitoring"]["entities"]:
+                if row["tombstoned"] or row["key"] in runtime.invalid_identity_keys:
+                    continue
+                entry = registry_entry(hass, row)
+                if row["registry_id"] is not None and entry is None:
+                    continue
+                if (entry.entity_id if entry is not None else row["entity_id"]) == entity_id:
+                    selected = True
+                    break
+        if not selected:
+            raise ServiceValidationError("Entity is not monitored or unavailable")
         state = hass.states.get(entity_id)
         assessment = evaluate_health(
             state=None if state is None else state.state,

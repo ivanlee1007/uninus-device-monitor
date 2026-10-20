@@ -39,9 +39,10 @@ jobs:
       - name: Card syntax
         run: node --check custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js
       - name: Card contract tests
-        run: node --test tests/card.test.cjs
+        run: node --test tests/card.test.cjs tests/card.selected-scope.test.cjs
       - name: Card browser geometry tests
-        run: node --test tests/card.geometry.test.cjs
+        # Node 20 needs this flag for the test-only CDP WebSocket client.
+        run: node --experimental-websocket --test tests/card.geometry.test.cjs tests/card.selected-scope.browser.test.cjs
         env:
           CHROME_PATH: ${{ steps.chrome.outputs.path }}
           BROWSER_PATH_ONLY: "1"

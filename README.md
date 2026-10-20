@@ -1,5 +1,7 @@
 # UNiNUS Device Monitoring Center
 
+> **2026-10-20 最新產品目標（優先於下方歷史階段描述）：** 預設不監控任何 Entity；由管理者保存及增修監控清單，可先選入 MQTT 等來源類別再逐項調整；告警除預設 persistent notification 外，須能選用 HA 已註冊的 service／參數。這三項正在開發，現有0.6.0尚未完整符合。見[目前產品目標與驗收](docs/CURRENT_PRODUCT_GOALS.md)。
+
 Home Assistant 裝置監控中心的單一儲存庫，封裝 custom integration 與單張 custom Lovelace card。
 
 > **已驗收基準：M0–M4，main 0.5.0；尚未正式 HACS 發行。** Card 的即時 A/B/C inventory 與持久數值告警分開呈現。M4 提供管理員規則、持續判定、儲存與通知安全子集；確認／靜音／人工解除／稽核屬 [M5](docs/M5_CONTRACT.md)，目前於開發分支實作中，尚未完成或部署。M6 安裝／升級／回滾與正式發行仍待完成。具體證據見 [M4 實機驗收](docs/M4_LIVE_20261018.md)。

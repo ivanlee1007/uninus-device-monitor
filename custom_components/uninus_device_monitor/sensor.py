@@ -20,23 +20,34 @@ class AlertSummarySensor(SensorEntity):
 
     @property
     def available(self):
-        return self.runtime.engine.available and not self.runtime.engine.stopped
+        engine = self.runtime.engine
+        return (
+            engine.available
+            and not engine.stopped
+            and not engine.paused
+            and engine.document["monitoring"]["confirmed"]
+        )
 
     @property
     def native_value(self):
-        return sum(a["status"] == "active" for a in self.runtime.engine.document["alerts"])
+        engine = self.runtime.engine
+        selected = {rule["id"] for rule in engine.document["rules"] if engine.rule_selected(rule)}
+        return sum(
+            a["status"] == "active" and a["rule_id"] in selected for a in engine.document["alerts"]
+        )
 
     @property
     def extra_state_attributes(self):
         engine = self.runtime.engine
         return {
-            "schema_version": 1,
+            "schema_version": 2,
             "revision": engine.document["revision"],
             "rule_count": len(engine.document["rules"]),
             "resolved_count": sum(a["status"] == "resolved" for a in engine.document["alerts"]),
             "pending_count": len(engine.pending),
             "interrupted_rule_count": len(engine.interrupted),
-            "error": engine.error,
+            "error": engine.error
+            or (None if engine.document["monitoring"]["confirmed"] else "unconfigured"),
         }
 
     async def async_added_to_hass(self):

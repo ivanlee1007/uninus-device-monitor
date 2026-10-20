@@ -2,10 +2,11 @@
 const assert = require("node:assert/strict");
 const { test } = require("node:test");
 const { Card } = require("./card-harness.cjs").installHarness();
+const { selectedMonitoring, actionServices } = require("./card-selected-fixtures.cjs");
 const actor = "a".repeat(32), incident = "b".repeat(32), at = "2026-10-18T00:00:00+00:00";
 const sourceAlert = () => ({ id: incident, rule_id: "temperature", entity_id: "sensor.temperature", name: "Temperature", severity: "critical", status: "active", opened_at: at, updated_at: at, resolved_at: null, value: 36, reason: "condition_met", action_status: "none" });
 const feed = () => ({ schema_version: 1, revision: 0, source_revision: 0, available: true, error: null, alerts: [{ ...sourceAlert(), condition_status: "active", acknowledgement: null }], audit: [] });
-const alerting = () => ({ schema_version: 1, revision: 0, available: true, error: null, rules: [], alerts: [sourceAlert()], allowed_actions: [] });
+const alerting = () => ({ schema_version: 2, revision: 0, available: true, error: null, rules: [], alerts: [sourceAlert()], action_mode: "registered_services", authorized_rule_ids: [] });
 const inventory = { schema_version: 2, devices: [], orphan_entities: [], areas: [] };
 const tick = () => new Promise(resolve => setImmediate(resolve));
 function nativeResult(payload, snapshot = feed()) {
@@ -20,6 +21,9 @@ async function setup(mutate, options = {}) {
   card.setConfig({});
   const hass = { user: { id: actor, is_admin: true }, connection: { connected: true }, states: {}, async callWS(payload) {
     calls.push(payload);
+    if (payload.type.endsWith("/monitoring")) return selectedMonitoring();
+    if (payload.type.endsWith("/action_services")) return actionServices();
+    if (payload.type.endsWith("/validate_action")) return { valid: true, schema_checked: true };
     if (payload.type.endsWith("/inventory")) return inventory;
     if (payload.type.endsWith("/alerting")) return alerting();
     if (payload.type.endsWith("/operations")) return options.read ? options.read() : feed();
@@ -339,6 +343,7 @@ test("M5 user replacement invalidates permission-filtered inventory and its late
   const card = new Card(), inventoryReads = [];
   card.setConfig({});
   const hass = { user: { id: actor, is_admin: true }, states: {}, callWS(payload) {
+    if (payload.type.endsWith("/monitoring")) return Promise.resolve(selectedMonitoring());
     if (payload.type.endsWith("/inventory")) return new Promise(resolve => inventoryReads.push(resolve));
     return Promise.resolve(payload.type.endsWith("/alerting") ? alerting() : feed());
   } };
@@ -347,6 +352,7 @@ test("M5 user replacement invalidates permission-filtered inventory and its late
   try {
     card.hass = { ...hass, user: { id: "c".repeat(32), is_admin: true } };
     assert.equal(card._snapshot, null, "identity switch must quarantine old permission-filtered data synchronously");
+    await tick();
     assert.equal(inventoryReads.length, 2);
     inventoryReads[1]({ ...inventory, current_marker: "new user" }); await tick();
     inventoryReads[0]({ ...inventory, private_marker: "prior user" }); await tick();
@@ -368,12 +374,16 @@ test("M5 audit timestamp ordering preserves microseconds rather than truncating 
 
 test("M5 viewers make zero privileged read or mutation requests", async () => {
   const calls = [], card = new Card(); card.setConfig({});
-  const hass = { user: { id: actor, is_admin: false }, states: {}, async callWS(payload) { calls.push(payload); return inventory; } };
+  const hass = { user: { id: actor, is_admin: false }, states: {}, async callWS(payload) {
+    calls.push(payload);
+    if (payload.type.endsWith("/monitoring")) return selectedMonitoring();
+    return inventory;
+  } };
   card.hass = hass; card.connectedCallback();
   try {
     for (let i = 0; i < 10; i++) { card.hass = { ...hass }; await card._loadOperations(); await card._acknowledgeAlert(incident); }
     await tick();
-    assert.equal(calls.filter(p => p.type !== "uninus_device_monitor/inventory").length, 0);
+    assert.deepEqual(calls.map(p => p.type), ["uninus_device_monitor/monitoring", "uninus_device_monitor/inventory"]);
     assert.equal(card.shadowRoot.querySelectorAll("button[data-ack-id]").length, 0);
     assert.equal(card._operationsTimer, null);
   } finally { card.disconnectedCallback(); }
@@ -444,7 +454,7 @@ test("M5 M4 alerting denial revokes a pending acknowledgement across both admin 
     assert.equal(card._operationsFlight, owner, "native write remains unsettled, not canceled");
     assert.equal(owner.timeout, null);
     assert.equal(card._alertTimer, null); assert.equal(card._operationsTimer, null);
-    assert.ok(card._snapshot, "non-admin inventory remains usable");
+    await tick(); assert.ok(card._snapshot, "non-admin selected inventory remains usable after monitoring");
     assert.equal(card._canOperate(), false); assert.match(card.shadowRoot.innerHTML, /權限/);
     const before = calls.length;
     for (let i = 0; i < 20; i++) card.hass = { ...card._hass };
@@ -571,14 +581,18 @@ for (const command of ["save_rule", "delete_rule"]) {
       const { card, calls, hass } = await setup(payload => new Promise(resolve => { settle = () => resolve(nativeResult(payload)); }));
       try {
         card._newRule(); card._ruleDraft.name = "private unsaved draft";
-        const staleButton = card.shadowRoot.querySelector(`#ack-${incident}`);
-        const writing = staleButton.click(), owner = card._operationsPending;
-        assert.ok(owner); assert.ok(card._alertTimer); assert.ok(card._operationsTimer);
+        assert.ok(card._alertTimer); assert.ok(card._operationsTimer);
+        let rejectMutation;
         card.hass = { ...hass, callWS(payload) {
-          if (payload.type === `uninus_device_monitor/${command}`) { calls.push(payload); return Promise.reject({ code, message: "private denial" }); }
+          if (payload.type === `uninus_device_monitor/${command}`) { calls.push(payload); return new Promise((_resolve, reject) => { rejectMutation = reject; }); }
           return hass.callWS(payload);
         } };
-        await card._mutateAlerting(command, command === "save_rule" ? { rule: { id: "temperature" } } : { rule_id: "temperature" }, 0);
+        // Start M4 before the native flight: new M4 dispatch is gated while a native promise is unresolved.
+        const mutation = card._mutateAlerting(command, command === "save_rule" ? { rule: { id: "temperature", action: null } } : { rule_id: "temperature" }, 0);
+        const staleButton = card.shadowRoot.querySelector(`#ack-${incident}`);
+        const writing = staleButton.click(), owner = card._operationsPending;
+        assert.ok(owner); assert.ok(card._operationsTimer);
+        rejectMutation({ code, message: "private denial" }); await mutation; await tick();
         assert.ok(calls.some(p => p.type === `uninus_device_monitor/${command}`));
         assert.equal(card._operationsSnapshot, null, "M4 mutation denial must purge M5 data");
         assert.equal(card._alertSnapshot, null); assert.equal(card._ruleDraft, null); assert.equal(card._ruleRevision, null);
@@ -604,7 +618,7 @@ for (const command of ["save_rule", "delete_rule"]) {
           if (payload.type === `uninus_device_monitor/${command}`) return Promise.reject({ code });
           return hass.callWS(payload);
         } };
-        await card._mutateAlerting(command, { rule_id: "temperature" }, 0);
+        await card._mutateAlerting(command, command === "save_rule" ? { rule: { id: "temperature", action: null } } : { rule_id: "temperature" }, 0);
         await card._acknowledgeAlert(incident);
         assert.equal(calls.filter(p => p.type === "call_service").length, 0);
         assert.equal(card._deniedIdentity, actor);
@@ -630,7 +644,7 @@ for (const code of ["unauthorized", "forbidden"]) {
         if (payload.type.endsWith("/alerting")) return new Promise(resolve => { finishAlert = resolve; });
         return hass.callWS(payload);
       } };
-      card._queueRefresh(true); const oldInventory = finishInventory;
+      card._queueRefresh(true); await tick(); const oldInventory = finishInventory;
       const oldAlert = card._loadAlerting();
       card._hass = { ...card._hass, callWS(payload) {
         calls.push(payload);
@@ -665,10 +679,10 @@ test("M5 shared authority: generic M4 mutation failures preserve independent ope
     try {
       card._newRule(); const inventoryBefore = card._snapshot, opsBefore = card._operationsSnapshot;
       card.hass = { ...hass, callWS(payload) { return payload.type.endsWith(`/${command}`) ? Promise.reject(failure) : hass.callWS(payload); } };
-      await card._mutateAlerting(command, { rule_id: "temperature" }, 0);
+      await card._mutateAlerting(command, command === "save_rule" ? { rule: { id: "temperature", action: null } } : { rule_id: "temperature" }, 0);
       assert.equal(card._snapshot, inventoryBefore); assert.equal(card._operationsSnapshot, opsBefore);
       assert.equal(card._deniedIdentity, null); assert.equal(card._canOperate(), true);
-      assert.equal(card._ruleDraft, null); assert.equal(card._alertSnapshot, null);
+      assert.ok(card._ruleDraft, "failed save keeps draft and original CAS"); assert.ok(card._alertSnapshot);
       assert.ok(card._alertTimer); assert.ok(card._operationsTimer);
     } finally { card.disconnectedCallback(); }
   }
@@ -685,7 +699,7 @@ test("M5 shared authority: old M4 mutation success cannot restore after operatio
         if (payload.type.endsWith("/operations")) return Promise.reject({ code: "forbidden" });
         return hass.callWS(payload);
       } };
-      const mutation = card._mutateAlerting(command, { rule_id: "temperature" }, 0);
+      const mutation = card._mutateAlerting(command, command === "save_rule" ? { rule: { id: "temperature", action: null } } : { rule_id: "temperature" }, 0);
       await card._loadOperations();
       const response = alerting(); response.revision = 1; finish(response); await mutation;
       assert.equal(card._alertSnapshot, null); assert.equal(card._operationsSnapshot, null); assert.equal(card._ruleDraft, null);
@@ -696,14 +710,14 @@ test("M5 shared authority: old M4 mutation success cannot restore after operatio
   }
 });
 
-test("M5 shared authority: ordinary permission-reduced viewer inventory is usable and generic failures retain legacy behavior", async () => {
+test("M5 shared authority: ordinary permission-reduced selected inventory is usable and generic failures remain closed", async () => {
   const { card, hass } = await setup();
   try {
     card.hass = { ...hass, user: { id: actor, is_admin: false } }; await tick();
     card._queueRefresh(true); await tick();
     assert.ok(card._snapshot); assert.equal(card._snapshot.devices.length, 0); assert.equal(card._deniedIdentity, null);
     card.setConfig({ entity_ids: ["sensor.private"] }); await tick();
-    card.hass = { ...card._hass, callWS() { return Promise.reject(new Error("transport")); } };
+    card.hass = { ...card._hass, callWS(payload) { if (payload.type.endsWith("/monitoring")) return selectedMonitoring(); return Promise.reject(new Error("transport")); } };
     card._queueRefresh(true); await tick();
     assert.equal(card._source, "inventory"); assert.equal(card._snapshot, null); assert.equal(card._deniedIdentity, null);
   } finally { card.disconnectedCallback(); }
@@ -729,7 +743,8 @@ for (const inflight of [false, true]) test(`ownership role demotion automaticall
     assert.equal(card._snapshot, null, "synchronously purge former administrator cache");
     assert.equal(card._selectedDeviceId, null);
     assert.ok(card._generation > generation, "automatic role transition invalidates inventory ownership");
-    assert.equal(reads, 2, "fresh viewer inventory dispatched without manual refresh");
+    await tick();
+    assert.equal(reads, 2, "fresh viewer inventory dispatched after monitoring without manual refresh");
     finishViewer(inventory); await tick();
     finishAdmin?.(privateInventory()); await tick();
     assert.deepEqual(card._snapshot, inventory);
@@ -762,7 +777,6 @@ for (const boundary of ["transport", "offline", "scope", "detach"]) test(`owners
   const { card, hass, calls } = await setup(payload => new Promise(resolve => { settleWrite = () => resolve(nativeResult(payload)); }));
   try {
     card._newRule();
-    const writing = card._acknowledgeAlert(incident), pending = card._operationsPending;
     card.hass = { ...hass, callWS(payload) {
       if (payload.type.endsWith("/inventory")) return new Promise(resolve => { finishInventory = resolve; });
       if (payload.type.endsWith("/alerting")) return new Promise(resolve => { finishAlert = resolve; });
@@ -770,9 +784,11 @@ for (const boundary of ["transport", "offline", "scope", "detach"]) test(`owners
       if (payload.type.endsWith("/delete_rule")) return new Promise(resolve => { finishMutation = resolve; });
       return hass.callWS(payload);
     } };
-    card._queueRefresh(true); const oldInventory = finishInventory;
+    card._queueRefresh(true); await tick(); const oldInventory = finishInventory;
     const oldAlert = card._loadAlerting(), oldOps = card._loadOperations();
     const oldMutation = card._mutateAlerting("delete_rule", { rule_id: "temperature" }, 0);
+    const writing = card._acknowledgeAlert(incident), pending = card._operationsPending;
+    assert.ok(pending, "pending native request overlaps an already-dispatched M4 mutation");
     const oldAlertResult = finishAlert, oldOpsResult = finishOps;
     const generation = card._generation;
     if (boundary === "transport") card.hass = { ...hass, connection: { connected: true } };
@@ -783,7 +799,7 @@ for (const boundary of ["transport", "offline", "scope", "detach"]) test(`owners
     assert.equal(card._ruleDraft, null, "all privileged drafts share authority");
     assert.equal(card._operationsPending, null); assert.equal(card._operationsFlight, pending);
     // For scope/detach the current transport still uses deferred reads: resolve only fresh owners.
-    if (boundary === "scope" || boundary === "detach") { finishInventory(inventory); finishAlert(alerting()); finishOps(feed()); }
+    if (boundary === "scope" || boundary === "detach") { await tick(); finishInventory(inventory); finishAlert(alerting()); finishOps(feed()); }
     await tick();
     await card._acknowledgeAlert(incident);
     assert.equal(calls.filter(p => p.type === "call_service").length, 1);
@@ -806,7 +822,7 @@ test("ownership admin denial quarantines inventory but allows one fresh ordinary
       return hass.callWS(payload);
     } };
     card._snapshot = privateInventory(); card._render(); card._selectedDeviceId = "private";
-    card._queueRefresh(true); const stale = finish;
+    card._queueRefresh(true); await tick(); const stale = finish;
     await card._loadOperations();
     assert.equal(card._snapshot, null); assert.equal(card._selectedDeviceId, null);
     assert.equal(reads, 2, "one bounded new capability-appropriate inventory read");
@@ -832,7 +848,7 @@ test("ownership semantic scope and stable hass updates retain native editor and 
 
 test("ownership initial hass before config captures configured scope without a second transition", async () => {
   const card = new Card(); let reads = 0;
-  const hass = { user: { id: actor, is_admin: false }, states: {}, connection: { connected: true }, callWS() { reads++; return Promise.resolve(inventory); } };
+  const hass = { user: { id: actor, is_admin: false }, states: {}, connection: { connected: true }, callWS(payload) { if (payload.type.endsWith("/monitoring")) return selectedMonitoring(); reads++; return Promise.resolve(inventory); } };
   try {
     card.hass = hass; card.setConfig({ area_ids: ["a"] }); await tick();
     const epoch = card._authorityEpoch; card.hass = { ...hass }; await tick();
@@ -858,7 +874,7 @@ for (const change of ["promotion", "inplace-role", "different-user"]) test(`owne
 test("ownership failed fresh inventory does not retry on identical hass assignments", async () => {
   const { card, hass } = await setup(); let reads = 0;
   try {
-    const viewer = { ...hass, user: { id: actor, is_admin: false }, callWS() { reads++; return Promise.reject(new Error("offline inventory")); } };
+    const viewer = { ...hass, user: { id: actor, is_admin: false }, callWS(payload) { if (payload.type.endsWith("/monitoring")) return selectedMonitoring(); reads++; return Promise.reject(new Error("offline inventory")); } };
     card.hass = viewer; await tick();
     for (let i = 0; i < 10; i++) { card.hass = { ...viewer }; await tick(); }
     assert.equal(reads, 1, "identical authority/state assignments must not form an automatic retry loop");
@@ -877,37 +893,37 @@ test("ownership a genuinely new scope replaces denied capability context", async
 });
 
 const initialSafeStates = () => ({ "sensor.safe": { state: "21", attributes: { friendly_name: "INITIAL-SAFE-ENTITY" } } });
-for (const failure of ["transport", "unknown_command"]) test(`initial binding hass-before-config preserves safe legacy fallback: ${failure}`, async () => {
+for (const failure of ["transport", "unknown_command"]) test(`initial binding hass-before-config fails closed without legacy fallback: ${failure}`, async () => {
   const card = new Card(); let reads = 0;
-  const hass = { user: { id: actor, is_admin: false }, connection: { connected: true }, states: initialSafeStates(), callWS() {
+  const hass = { user: { id: actor, is_admin: false }, connection: { connected: true }, states: initialSafeStates(), callWS(payload) { if (payload.type.endsWith("/monitoring")) return selectedMonitoring();
     reads++; return Promise.reject(failure === "transport" ? new Error("transport") : { code: "unknown_command" });
   } };
   try {
     card.hass = hass;
     card.setConfig({ entity_ids: ["sensor.safe"] }); await tick();
-    assert.equal(card._source, "legacy", "first scope binding is not permission revocation");
-    assert.match(card.shadowRoot.innerHTML, /INITIAL-SAFE-ENTITY/);
-    assert.ok(card._snapshot);
+    assert.notEqual(card._source, "legacy", "selected scope is never replaced by cached states");
+    assert.doesNotMatch(card.shadowRoot.innerHTML, /INITIAL-SAFE-ENTITY/);
+    assert.equal(card._snapshot, null);
     const epoch = card._authorityEpoch;
     for (let i = 0; i < 10; i++) { card.hass = { ...hass }; card.setConfig({ entity_ids: ["sensor.safe"] }); }
     await tick(); assert.equal(reads, 1); assert.equal(card._authorityEpoch, epoch);
   } finally { card.disconnectedCallback(); }
 });
 
-for (const failure of ["transport", "unknown_command"]) test(`initial binding config-before-hass retains matching safe fallback: ${failure}`, async () => {
+for (const failure of ["transport", "unknown_command"]) test(`initial binding config-before-hass rejects cached-state fallback: ${failure}`, async () => {
   const card = new Card();
   try {
     card.setConfig({ entity_ids: ["sensor.safe"] });
-    card.hass = { user: { id: actor, is_admin: false }, connection: { connected: true }, states: initialSafeStates(), callWS() {
+    card.hass = { user: { id: actor, is_admin: false }, connection: { connected: true }, states: initialSafeStates(), callWS(payload) { if (payload.type.endsWith("/monitoring")) return selectedMonitoring();
       return Promise.reject(failure === "transport" ? new Error("transport") : { code: "unknown_command" });
     } }; await tick();
-    assert.equal(card._source, "legacy"); assert.match(card.shadowRoot.innerHTML, /INITIAL-SAFE-ENTITY/);
+    assert.notEqual(card._source, "legacy"); assert.equal(card._snapshot, null); assert.doesNotMatch(card.shadowRoot.innerHTML, /INITIAL-SAFE-ENTITY/);
   } finally { card.disconnectedCallback(); }
 });
 
 for (const boundary of ["role", "user", "transport", "connection", "connected", "prior-revocation"]) test(`initial binding cannot hide pre-config authority change: ${boundary}`, async () => {
   const card = new Card();
-  const hass = { user: { id: actor, is_admin: true }, connection: { connected: true }, states: initialSafeStates(), callWS() { return Promise.reject(new Error("transport")); } };
+  const hass = { user: { id: actor, is_admin: true }, connection: { connected: true }, states: initialSafeStates(), callWS(payload) { if (payload.type.endsWith("/monitoring")) return selectedMonitoring(); return Promise.reject(new Error("transport")); } };
   try {
     card.hass = hass;
     if (boundary === "role") hass.user.is_admin = false;
@@ -925,7 +941,7 @@ for (const boundary of ["role", "user", "transport", "connection", "connected", 
 
 test("initial binding preserves prior denial latch and notice without retry or legacy revival", async () => {
   const card = new Card(); let reads = 0;
-  const hass = { user: { id: actor, is_admin: true }, connection: { connected: true }, states: initialSafeStates(), callWS() { reads++; return Promise.reject(new Error("transport")); } };
+  const hass = { user: { id: actor, is_admin: true }, connection: { connected: true }, states: initialSafeStates(), callWS(payload) { if (payload.type.endsWith("/monitoring")) return selectedMonitoring(); reads++; return Promise.reject(new Error("transport")); } };
   try {
     card.hass = hass;
     // Exercise the common denial transition used by genuine inventory auth errors.
@@ -942,10 +958,10 @@ test("initial binding preserves prior denial latch and notice without retry or l
 
 for (const boundary of ["scope", "demotion", "promotion", "reconnect"]) test(`initial binding exception does not weaken later revocation: ${boundary}`, async () => {
   const card = new Card();
-  const hass = { user: { id: actor, is_admin: boundary === "demotion" }, connection: { connected: true }, states: initialSafeStates(), callWS() { return Promise.reject(new Error("transport")); } };
+  const hass = { user: { id: actor, is_admin: boundary === "demotion" }, connection: { connected: true }, states: initialSafeStates(), callWS(payload) { if (payload.type.endsWith("/monitoring")) return selectedMonitoring(); return Promise.reject(new Error("transport")); } };
   try {
     card.hass = hass; card.setConfig({ entity_ids: ["sensor.safe"] }); await tick();
-    assert.equal(card._source, "legacy");
+    assert.notEqual(card._source, "legacy"); assert.equal(card._snapshot, null);
     if (boundary === "scope") card.setConfig({ entity_ids: ["sensor.safe"], area_ids: ["new-scope"] });
     if (boundary === "demotion" || boundary === "promotion") { hass.user.is_admin = !hass.user.is_admin; card.hass = hass; }
     if (boundary === "reconnect") { hass.connection.connected = false; card.hass = hass; hass.connection.connected = true; card.hass = hass; }

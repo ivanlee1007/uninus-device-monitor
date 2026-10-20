@@ -65,9 +65,13 @@ def async_register_rule_notifications(hass):
     async def control(call):
         try:
             user_id = call.context.user_id
-            user = None if user_id is None else await hass.auth.async_get_user(user_id)
-            if user is None or user.system_generated or not user.is_active or not user.is_admin:
-                raise Unauthorized(context=call.context)
+
+            async def admission():
+                user = None if user_id is None else await hass.auth.async_get_user(user_id)
+                if user is None or user.system_generated or not user.is_active or not user.is_admin:
+                    raise Unauthorized(context=call.context)
+
+            await admission()  # Retain authorization before runtime/target lookup.
             _revision(call.data["expected_source_revision"])
             engine = hass.data.get(DOMAIN, {}).get("rule_notifications_engine")
             if engine is None:
@@ -78,7 +82,8 @@ def async_register_rule_notifications(hass):
                 expected_revision=call.data["expected_revision"],
                 expected_source_revision=call.data["expected_source_revision"],
                 request_id=call.data["request_id"],
-                actor_user_id=user.id,
+                actor_user_id=user_id,
+                admission=admission,
             )
             if call.service == "pause_rule_notifications":
                 result = await engine.async_set_suppression(duration_seconds=3600, **arguments)
@@ -117,11 +122,13 @@ def async_register_rule_notifications(hass):
     @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/rule_notifications"})
     @websocket_api.async_response
     async def snapshot(hass, connection, msg):
-        user = await hass.auth.async_get_user(connection.user.id)
-        if user is None or user.system_generated or not user.is_active or not user.is_admin:
-            connection.send_error(msg["id"], "unauthorized", "Administrator required")
-            return
+        async def admission():
+            user = await hass.auth.async_get_user(connection.user.id)
+            if user is None or user.system_generated or not user.is_active or not user.is_admin:
+                raise Unauthorized()
+
         try:
+            await admission()
             engine = hass.data.get(DOMAIN, {}).get("rule_notifications_engine")
             result = (
                 dict(
@@ -136,9 +143,11 @@ def async_register_rule_notifications(hass):
                     audit=[],
                 )
                 if engine is None
-                else await engine.async_snapshot()
+                else await engine.async_snapshot(admission=admission)
             )
             connection.send_result(msg["id"], result)
+        except Unauthorized:
+            connection.send_error(msg["id"], "unauthorized", "Administrator required")
         except Exception:
             connection.send_error(msg["id"], "internal_error", "Operations request failed")
 

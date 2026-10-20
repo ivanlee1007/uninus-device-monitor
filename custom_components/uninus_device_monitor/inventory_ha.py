@@ -131,7 +131,6 @@ def async_register_inventory_websocket(hass: Any) -> None:
     from homeassistant.components import websocket_api
     from homeassistant.helpers import area_registry as ar
     from homeassistant.helpers import device_registry as dr
-    from homeassistant.helpers import entity_registry as er
     from homeassistant.helpers import label_registry as lr
 
     from .const import CONF_AREA_IDS, CONF_DEVICE_IDS, CONF_LABEL_IDS, WS_TYPE_INVENTORY
@@ -143,41 +142,88 @@ def async_register_inventory_websocket(hass: Any) -> None:
             vol.Optional(CONF_DEVICE_IDS): [str],
             vol.Optional(CONF_AREA_IDS): [str],
             vol.Optional(CONF_LABEL_IDS): [str],
+            vol.Optional("entity_ids"): [str],
         }
     )
     @websocket_api.async_response
     async def websocket_inventory(
         hass: Any, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
     ) -> None:
+        from homeassistant.exceptions import Unauthorized
+
+        from .const import DOMAIN
+        from .monitoring_ha import trusted_user
+
+        try:
+            user = await trusted_user(hass, connection.user.id)
+        except Unauthorized:
+            connection.send_error(msg["id"], "unauthorized", "Active user required")
+            return
+        runtime = hass.data.get(DOMAIN, {}).get("alerting_runtime")
+        if (
+            runtime is None
+            or not runtime.engine.available
+            or runtime.engine.paused
+            or runtime.engine.stopped
+            or not runtime.engine.document["monitoring"]["confirmed"]
+        ):
+            connection.send_result(msg["id"], build_inventory())
+            return
+        from .monitoring_ha import registry_entry, source_domains
+
         device_registry = dr.async_get(hass)
-        entity_registry = er.async_get(hass)
         area_registry = ar.async_get(hass)
         label_registry = lr.async_get(hass)
-        registry_data = select_visible_registry_data(
-            devices=[
-                entry_to_dict(entry, _DEVICE_FIELDS) for entry in device_registry.devices.values()
-            ],
-            entities=[
-                entry_to_dict(entry, _ENTITY_FIELDS) for entry in entity_registry.entities.values()
-            ],
-            areas=[entry_to_dict(entry, _AREA_FIELDS) for entry in area_registry.areas.values()],
-            labels=[
-                entry_to_dict(entry, _LABEL_FIELDS) for entry in label_registry.labels.values()
-            ],
-            can_read_entity=lambda entity_id: connection.user.permissions.check_entity(
-                entity_id, POLICY_READ
-            ),
-            include_all=connection.user.is_admin,
-        )
-        visible_entity_ids = {entry["entity_id"] for entry in registry_data["entities"]}
+        entities, states, devices, areas, labels = [], [], {}, {}, {}
+        device_domains = {}
+        for row in runtime.engine.document["monitoring"]["entities"]:
+            if row["tombstoned"] or row["key"] in runtime.invalid_identity_keys:
+                continue
+            entry = registry_entry(hass, row)
+            if row["registry_id"] is not None and entry is None:
+                continue
+            entity_id = entry.entity_id if entry is not None else row["entity_id"]
+            if "entity_ids" in msg and entity_id not in msg["entity_ids"]:
+                continue
+            if not user.permissions.check_entity(entity_id, POLICY_READ):
+                continue
+            entity = (
+                entry_to_dict(entry, _ENTITY_FIELDS)
+                if entry is not None
+                else {"entity_id": entity_id}
+            )
+            entities.append(entity)
+            state = hass.states.get(entity_id)
+            if state is not None:
+                states.extend(project_visible_states([state], {entity_id}))
+            device_id = entity.get("device_id")
+            if (
+                device_id is not None
+                and (device := device_registry.async_get(device_id)) is not None
+            ):
+                devices[device_id] = entry_to_dict(
+                    device, tuple(field for field in _DEVICE_FIELDS if field != "config_entries")
+                )
+                device_domains.setdefault(device_id, set()).update(source_domains(hass, entry))
+            for item in (entity, devices.get(device_id, {})):
+                area_id = item.get("area_id")
+                if area_id and (area := area_registry.async_get_area(area_id)) is not None:
+                    areas[area_id] = entry_to_dict(area, _AREA_FIELDS)
+                for label_id in item.get("labels") or ():
+                    if (label := label_registry.async_get_label(label_id)) is not None:
+                        labels[label_id] = entry_to_dict(label, _LABEL_FIELDS)
+        for device_id, device in devices.items():
+            device["integration_domains"] = sorted(device_domains.get(device_id, ()))
+        for area in areas.values():
+            for label_id in area.get("labels") or ():
+                if (label := label_registry.async_get_label(label_id)) is not None:
+                    labels[label_id] = entry_to_dict(label, _LABEL_FIELDS)
         snapshot = build_inventory(
-            devices=project_integration_domains(
-                registry_data["devices"], hass.config_entries.async_get_entry
-            ),
-            entities=registry_data["entities"],
-            areas=registry_data["areas"],
-            labels=registry_data["labels"],
-            states=project_visible_states(hass.states.async_all(), visible_entity_ids),
+            devices=devices.values(),
+            entities=entities,
+            areas=areas.values(),
+            labels=labels.values(),
+            states=states,
             device_ids=msg.get(CONF_DEVICE_IDS),
             area_ids=msg.get(CONF_AREA_IDS),
             label_ids=msg.get(CONF_LABEL_IDS),

@@ -24,6 +24,10 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
     this._authorityEpoch = 0;
     this._legacyAuthoritySafe = true;
     this._detached = false;
+    this._monitoring = null;
+    this._monitoringDraft = null;
+    this._scopeFlight = null;
+    this._actionServices = null;
     this._snapshot = null;
     this._loading = false;
     this._error = null;
@@ -138,12 +142,19 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
   _invalidateAuthority({ revokeLegacy = true } = {}) {
     // A fresh inventory cannot prove cached hass.states permission-safe.
     if (revokeLegacy) this._legacyAuthoritySafe = false;
+    if (this._resizeFrame !== undefined) cancelAnimationFrame(this._resizeFrame);
+    this._resizeFrame = undefined;
     this._authorityEpoch += 1;
     clearTimeout(this._refreshTimer);
     this._refreshTimer = null;
     this._refreshNeeded = false;
     this._generation += 1;
     this._activeGeneration = null;
+    this._monitoring = null;
+    this._monitoringDraft = null;
+    this._actionServices = null;
+    this._actionServicesRead = null;
+    this._actionServicesError = null;
     this._snapshot = null;
     this._loading = false;
     this._source = "inventory";
@@ -183,6 +194,7 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
     if (!this._config) return;
     if (first || changed) this._queueRefresh(true);
     else if (statesChanged) this._queueRefresh(false);
+    this._installNativeActionHandlers();
 
   }
 
@@ -195,8 +207,14 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
         const width = entries?.[0]?.contentRect?.width ?? this.getBoundingClientRect?.().width ?? 0;
         const compact = width > 0 && width < 560;
         if (compact !== this._compact) {
-          this._compact = compact;
-          this._render(true);
+          const epoch = this._authorityEpoch;
+          if (this._resizeFrame !== undefined) cancelAnimationFrame(this._resizeFrame);
+          this._resizeFrame = requestAnimationFrame(() => {
+            this._resizeFrame = undefined;
+            if (!this._ownsAuthority(epoch) || compact === this._compact) return;
+            this._compact = compact;
+            this._render(true);
+          });
         }
       });
       this._resizeObserver.observe(this);
@@ -316,7 +334,7 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
       require(text(alert.name, 120) && ["warning", "critical"].includes(alert.severity));
       require(typeof alert.value === "number" && Number.isFinite(alert.value));
       require(utc(alert.opened_at) && utc(alert.updated_at));
-      require(["condition_met", "source_unavailable", "recovered", "rule_changed", "rule_deleted"].includes(alert.reason));
+      require(["condition_met", "source_unavailable", "recovered", "rule_changed", "rule_deleted", "not_monitored", "source_identity_changed"].includes(alert.reason));
       require(["none", "pending", "succeeded", "failed", "suppressed", "interrupted"].includes(alert.action_status));
       require(["active", "resolved"].includes(alert.condition_status));
       require(alert.condition_status === "resolved" ? utc(alert.resolved_at) : alert.resolved_at === null);
@@ -769,37 +787,113 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
     this._alertTimer?.unref?.();
   }
 
+  _staticJSON(value, maxBytes = 16384, maxNodes = 512, staticOnly = true) {
+    let nodes = 0;
+    const visit = (item, depth) => {
+      if (++nodes > maxNodes || depth > 8) throw new Error("JSON 過深或節點過多。");
+      if (item === null || typeof item === "boolean") return;
+      if (typeof item === "number" && Number.isFinite(item)) return;
+      if (typeof item === "string" && (!staticOnly || !["{{", "{%", "{#"].some(token => item.includes(token)))) return;
+      if (Array.isArray(item)) { item.forEach(child => visit(child, depth + 1)); return; }
+      if (item && typeof item === "object" && Object.getPrototypeOf(item) === Object.prototype) {
+        for (const [key, child] of Object.entries(item)) { visit(key, depth + 1); visit(child, depth + 1); }
+        return;
+      }
+      throw new Error("僅接受有限數值的靜態 JSON，不支援 Jinja 模板。");
+    };
+    visit(value, 0);
+    if (new TextEncoder().encode(JSON.stringify(value)).length > maxBytes) throw new Error("JSON 超過大小限制。");
+    return value;
+  }
+
+  _checkedAction(value) {
+    if (value === null) return null;
+    if (!value || typeof value !== "object" || Array.isArray(value)
+      || !Object.keys(value).every(key => ["service", "target", "data"].includes(key))
+      || typeof value.service !== "string" || !/^[a-z_][a-z0-9_]*\.[a-z_][a-z0-9_]*$/.test(value.service)) throw new Error("服務格式無效。");
+    const target = Object.hasOwn(value, "target") ? value.target : {}, data = value.data;
+    if (!target || typeof target !== "object" || Array.isArray(target) || !data || typeof data !== "object" || Array.isArray(data)
+      || Object.keys(target).some(key => Object.hasOwn(data, key))) throw new Error("Target / Data 須為 JSON 物件且不可有重複欄位。");
+    return this._staticJSON({ service: value.service, target, data });
+  }
+
+  async _loadActionServices() {
+    if (!this._canAlert() || this._actionServicesRead) return;
+    const owner = { epoch: this._authorityEpoch };
+    this._actionServicesRead = owner;
+    try {
+      const result = await this._hass.callWS({ type: "uninus_device_monitor/action_services" });
+      if (!this._ownsAuthority(owner.epoch) || !this._canAlert() || this._actionServicesRead !== owner) return;
+      if (!this._exact(result, ["services"]) || !Array.isArray(result.services) || result.services.length > 5000
+        || new Set(result.services.map(row => row?.service)).size !== result.services.length
+        || !result.services.every(row => this._exact(row, ["service", "name", "description", "fields", "target", "schema_checked", "supports_response"])
+          && typeof row.service === "string" && /^[a-z_][a-z0-9_]*\.[a-z_][a-z0-9_]*$/.test(row.service)
+          && typeof row.name === "string" && row.name.length <= 512 && typeof row.description === "string" && row.description.length <= 8192
+          && row.fields !== null && typeof row.fields === "object" && !Array.isArray(row.fields)
+          && (row.target === null || typeof row.target === "object" && !Array.isArray(row.target))
+          && typeof row.schema_checked === "boolean" && ["none", "optional", "only"].includes(row.supports_response))) throw new Error("Invalid service catalog");
+      for (const row of result.services) this._staticJSON({ fields: row.fields, target: row.target }, 65536, 4096, false);
+      this._actionServices = JSON.parse(JSON.stringify(result.services));
+      this._actionServicesError = null;
+    } catch (error) {
+      if (!this._ownsAuthority(owner.epoch) || this._actionServicesRead !== owner) return;
+      const mapped = this._operationError(error);
+      if (mapped.kind === "denied") { this._denyOperations(mapped.message); return; }
+      this._actionServices = null;
+      this._actionServicesError = "無法讀取註冊服務；不會執行動作。請重新讀取。";
+    } finally {
+      if (this._actionServicesRead === owner) this._actionServicesRead = null;
+      if (this._ownsAuthority(owner.epoch)) this._render(true);
+    }
+  }
+
+  _actionEditor() {
+    const draft = this._ruleDraft;
+    if (!draft?.action_opt_in) return "";
+    const native = customElements.get("ha-service-picker") && customElements.get("ha-service-control");
+    const meta = this._actionServices?.find(row => row.service === draft.service);
+    return `<div class="action-editor"><p>警告：非通知服務可能操作實際設備。探索、驗證及儲存不會執行服務；不提供 Test / Run。</p>
+      ${this._actionServicesError ? `<p role="alert">${this._escape(this._actionServicesError)}</p><button type="button" id="retry-action-services">重讀服務</button>` : ''}
+      <p id="action-metadata">${meta ? `${this._escape(meta.name)} · ${this._escape(meta.description)} · ${meta.schema_checked ? '有原生結構驗證' : '服務沒有註冊 schema；結構未檢查'} · response: ${meta.supports_response}` : '請選擇目前已註冊的服務。'}。動態條件與實際執行結果不由此預覽保證；儲存的是管理員授權委派。</p>
+      ${native ? '<ha-service-picker id="rule-service-picker"></ha-service-picker><ha-service-control id="rule-service-control" hide-picker></ha-service-control>' : `<p>原生 HA 服務控制項尚未載入；使用靜態 JSON 編輯 Target / Data（單一來源）。</p><label>註冊服務<select id="rule-service" data-rule-field="service"><option value="">請選擇服務</option>${(this._actionServices ?? []).map(row => `<option value="${this._escape(row.service)}" ${row.service === draft.service ? 'selected' : ''}>${this._escape(row.name || row.service)} · ${this._escape(row.service)}</option>`).join('')}</select></label><label>Target JSON<textarea id="rule-action-target" data-rule-field="target_json">${this._escape(draft.target_json ?? '{}')}</textarea></label><label>Data JSON<textarea id="rule-action-data" data-rule-field="data_json">${this._escape(draft.data_json ?? '{}')}</textarea></label>`}</div>`;
+  }
+
   _acceptAlertSnapshot(snapshot) {
     const record = value => value !== null && typeof value === "object" && !Array.isArray(value);
     const text = (value, max) => typeof value === "string" && Array.from(value).length > 0 && Array.from(value).length <= max;
     const plainText = (value, max) => text(value, max) && value.trim().length > 0
       && !/[\u0000-\u001f]/.test(value) && !["{{", "{%", "://"].some(token => value.includes(token));
-    const ruleKeys = ["id", "name", "entity_id", "enabled", "operator", "threshold", "minimum", "maximum", "duration_seconds", "cooldown_seconds", "severity", "action"];
+    const v2 = snapshot?.schema_version === 2;
+    const ruleKeys = ["id", "name", "entity_id", "enabled", "operator", "threshold", "minimum", "maximum", "duration_seconds", "cooldown_seconds", "severity", "action", ...(v2 ? ["monitored_key"] : [])];
     const number = value => typeof value === "number" && Number.isFinite(value);
     const seconds = (value, max) => Number.isInteger(value) && value >= 0 && value <= max;
-    const action = value => value === null || record(value) && value.service === "persistent_notification.create"
+    const action = value => { try { if (v2) { this._checkedAction(value); return true; } } catch (_error) { return false; } return value === null || record(value) && value.service === "persistent_notification.create"
       && Object.keys(value).every(key => ["service", "data"].includes(key)) && record(value.data)
       && Object.keys(value.data).every(key => ["message", "title"].includes(key))
-      && plainText(value.data.message, 1000) && (!Object.hasOwn(value.data, "title") || plainText(value.data.title, 120));
+      && plainText(value.data.message, 1000) && (!Object.hasOwn(value.data, "title") || plainText(value.data.title, 120)); };
     const rule = value => record(value) && Object.keys(value).length === ruleKeys.length
       && ruleKeys.every(key => Object.hasOwn(value, key)) && typeof value.id === "string" && /^[a-z0-9_-]{1,64}$/.test(value.id)
       && plainText(value.name, 120) && text(value.entity_id, 255) && /^[a-z_][a-z0-9_]*\.[a-z0-9_]+$/.test(value.entity_id)
       && typeof value.enabled === "boolean" && ["above", "below", "range"].includes(value.operator)
       && (value.operator === "range" ? value.threshold === null && number(value.minimum) && number(value.maximum) && value.minimum < value.maximum : number(value.threshold) && value.minimum === null && value.maximum === null)
       && seconds(value.duration_seconds, 86400) && seconds(value.cooldown_seconds, 604800)
-      && ["warning", "critical"].includes(value.severity) && action(value.action);
+      && ["warning", "critical"].includes(value.severity) && action(value.action)
+      && (!v2 || value.monitored_key === null || text(value.monitored_key, 512));
     const alert = value => record(value) && text(value.id, 128) && text(value.rule_id, 64)
       && text(value.entity_id, 256) && text(value.name, 120) && ["warning", "critical"].includes(value.severity)
       && ["active", "resolved"].includes(value.status) && text(value.opened_at, 64) && text(value.updated_at, 64)
       && (value.resolved_at === null || text(value.resolved_at, 64)) && (value.value === null || number(value.value))
       && text(value.reason, 128) && ["none", "suppressed", "pending", "succeeded", "failed", "interrupted"].includes(value.action_status);
-    if (!record(snapshot) || snapshot.schema_version !== 1 || !Number.isSafeInteger(snapshot.revision)
+    if (!record(snapshot) || ![1, 2].includes(snapshot.schema_version) || !Number.isSafeInteger(snapshot.revision)
       || snapshot.revision < 0 || snapshot.available !== true || snapshot.error !== null
       || !Array.isArray(snapshot.rules) || snapshot.rules.length > 100 || !snapshot.rules.every(rule)
       || new Set(snapshot.rules.map(value => value.id)).size !== snapshot.rules.length
       || !Array.isArray(snapshot.alerts) || snapshot.alerts.length > 500 || !snapshot.alerts.every(alert)
-      || !Array.isArray(snapshot.allowed_actions) || snapshot.allowed_actions.length > 16
-      || !snapshot.allowed_actions.every(value => text(value, 128))) {
+      || (v2 ? !this._exact(snapshot, ["schema_version", "revision", "rules", "alerts", "available", "error", "action_mode", "authorized_rule_ids"])
+        || snapshot.action_mode !== "registered_services" || !Array.isArray(snapshot.authorized_rule_ids)
+        || snapshot.authorized_rule_ids.length > 100 || new Set(snapshot.authorized_rule_ids).size !== snapshot.authorized_rule_ids.length
+        || !snapshot.authorized_rule_ids.every(id => snapshot.rules.some(rule => rule.id === id))
+        : !Array.isArray(snapshot.allowed_actions) || snapshot.allowed_actions.length > 16 || !snapshot.allowed_actions.every(value => text(value, 128)))) {
       throw new Error("Invalid alerting snapshot");
     }
     // Configuration-only revision: equal revisions can carry newer alert telemetry.
@@ -828,11 +922,12 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
       ${this._alertNotice ? `<p role="status">${this._alertText(this._alertNotice)}</p>` : ""}
       ${!snapshot ? `<p role="status">告警資料${this._alertError ? "無法使用" : "載入中"}，不是空白健康清單。</p><button type="button" id="retry-alerting">重讀告警</button>` : `
       <p>已儲存版本 ${snapshot.revision}</p>
-      <button type="button" id="new-rule" ${this._alertWriting ? "disabled" : ""}>新增規則（預設停用）</button>
+      <button type="button" id="new-rule" ${!this._canWriteRules() || !this._selectedRuleRows().length || this._alertWriting ? "disabled" : ""}>新增規則（預設停用）</button>
+      ${snapshot.schema_version === 1 ? '<p>舊版後端：規則唯讀。需要 monitoring v2 / registered_services 新版後端才能新增或編輯設定。</p>' : ''}
       ${this._ruleEditor()}
       <h4>規則 (${snapshot.rules.length})</h4>
       ${this._ruleNotificationsHistory()}
-      <ul class="rule-list">${snapshot.rules.map((rule, index) => `<li><strong>${this._alertText(rule.name, 120)}</strong> · ${this._alertText(rule.id, 64)} · ${this._alertText(rule.entity_id)} · ${rule.enabled === true ? "啟用" : "停用"}<br>${this._alertText(rule.operator)} · 門檻 ${this._alertText(rule.threshold)} · 正常範圍 ${this._alertText(rule.minimum)}–${this._alertText(rule.maximum)} · 持續 ${this._alertText(rule.duration_seconds)} 秒 · 冷卻 ${this._alertText(rule.cooldown_seconds)} 秒 · ${this._alertText(rule.severity)}<br>${rule.action ? `僅通知 ${this._alertText(rule.action.service)} · ${this._alertText(rule.action.data?.message, 1000)} · ${this._alertText(rule.action.data?.title, 120)}` : "無通知動作（仍產生持久告警）"}${this._ruleNotificationsContent(rule)}<div class="rule-actions"><button id="edit-rule-${index}" type="button" data-rule-edit="${index}" ${this._alertWriting ? "disabled" : ""}>編輯</button><button id="delete-rule-${index}" type="button" data-rule-delete="${index}" ${this._alertWriting ? "disabled" : ""}>刪除</button></div></li>`).join("") || "<li>無規則</li>"}</ul>
+      <ul class="rule-list">${snapshot.rules.map((rule, index) => `<li><strong>${this._alertText(rule.name, 120)}</strong> · ${this._alertText(rule.id, 64)} · ${this._alertText(rule.entity_id)} · ${!this._selectedRuleRows().some(row => row.key === rule.monitored_key && row.entity_id === rule.entity_id) ? '來源已暫停（未監控／身分待確認）；保留規則及歷史' : rule.enabled === true ? '啟用' : '停用'}<br>${this._alertText(rule.operator)} · 門檻 ${this._alertText(rule.threshold)} · 正常範圍 ${this._alertText(rule.minimum)}–${this._alertText(rule.maximum)} · 持續 ${this._alertText(rule.duration_seconds)} 秒 · 冷卻 ${this._alertText(rule.cooldown_seconds)} 秒 · ${this._alertText(rule.severity)}<br>${rule.action ? `服務 ${this._alertText(rule.action.service)} · ${snapshot.authorized_rule_ids?.includes(rule.id) ? '已儲存管理員授權委派（不代表實際設備執行成功）' : '尚無已儲存授權委派'} · ${this._alertText(rule.action.data?.message, 1000)} · ${this._alertText(rule.action.data?.title, 120)}` : "無通知動作（仍產生持久告警）"}${this._ruleNotificationsContent(rule)}<div class="rule-actions"><button id="edit-rule-${index}" type="button" data-rule-edit="${index}" ${!this._canWriteRules() || this._alertWriting ? "disabled" : ""}>編輯</button><button id="delete-rule-${index}" type="button" data-rule-delete="${index}" ${!this._canWriteRules() || this._alertWriting ? "disabled" : ""}>刪除</button></div></li>`).join("") || "<li>無規則</li>"}</ul>
       ${this._deleteCandidate ? `<p role="alert">確定刪除規則 ${this._alertText(this._deleteCandidate.id, 64)}？舊作用中告警將由後端解除。</p><button id="confirm-delete" type="button" ${this._alertWriting ? "disabled" : ""}>確定刪除</button><button id="cancel-delete" type="button" ${this._alertWriting ? "disabled" : ""}>取消刪除</button>` : ""}
       ${["active", "resolved"].map(status => `<h4>${status === "active" ? "作用中" : "已解除"}持久告警</h4><ul>${this._persistentAlerts().filter(alert => (alert.condition_status ?? alert.status) === status).map(alert => `<li>${this._alertText(alert.name, 120)} · ${this._alertText(alert.entity_id)} · ${this._alertText(alert.severity)} · 值 ${this._alertText(alert.value)}<br>紀錄 ${this._alertText(alert.id, 128)} · 規則 ${this._alertText(alert.rule_id, 64)}<br>開始 ${this._alertText(alert.opened_at)} · 更新 ${this._alertText(alert.updated_at)} · 解除 ${this._alertText(alert.resolved_at)}<br>原因 ${this._alertText(alert.reason)} · 通知結果 ${this._alertText(alert.action_status)}${this._operationAlertContent(alert)}</li>`).join("") || "<li>無紀錄</li>"}</ul>`).join("")}`}
     </section>`;
@@ -846,27 +941,38 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
     this._alertNotice = null;
   }
 
+  _selectedRuleRows() {
+    return this._monitoring?.confirmed ? this._monitoring.entities.filter(row => !row.missing && !row.tombstoned && !row.disabled) : [];
+  }
+
+  _canWriteRules() {
+    return this._canAlert() && this._alertSnapshot?.schema_version === 2 && this._monitoring?.available === true
+      && this._monitoring.confirmed && !this._scopeFlight && !this._alertFlight;
+  }
+
   _newRule() {
-    if (!this._canAlert() || !this._alertSnapshot || this._alertWriting) return;
-    this._ruleDraft = { id: "", name: "", entity_id: "", enabled: false, operator: "above", threshold: "", minimum: "", maximum: "", duration_seconds: "60", cooldown_seconds: "300", severity: "warning", action_opt_in: false, message: "", title: "" };
+    if (!this._canWriteRules() || this._alertWriting || !this._selectedRuleRows().length) return;
+    this._ruleDraft = { id: "", name: "", entity_id: "", monitored_key: "", enabled: false, operator: "above", threshold: "", minimum: "", maximum: "", duration_seconds: "60", cooldown_seconds: "300", severity: "warning", action_opt_in: false, service: "persistent_notification.create", target_json: "{}", data_json: JSON.stringify({ message: "", title: "" }) };
     this._ruleRevision = this._alertSnapshot.revision;
     this._editingRuleId = null;
     this._deleteCandidate = null;
     this._alertNotice = null;
     this._render();
+    this._loadActionServices();
     this.shadowRoot.querySelector("#rule-id")?.focus();
   }
 
   _editRule(index) {
-    if (!this._canAlert() || !this._alertSnapshot || this._alertWriting) return;
+    if (!this._canWriteRules() || this._alertWriting) return;
     const rule = this._alertSnapshot.rules[index];
     if (!rule) return;
-    this._ruleDraft = { id: rule.id, name: rule.name, entity_id: rule.entity_id, enabled: rule.enabled, operator: rule.operator, threshold: rule.threshold ?? "", minimum: rule.minimum ?? "", maximum: rule.maximum ?? "", duration_seconds: rule.duration_seconds, cooldown_seconds: rule.cooldown_seconds, severity: rule.severity, action_opt_in: rule.action !== null, message: rule.action?.data?.message ?? "", title: rule.action?.data?.title ?? "" };
+    this._ruleDraft = { id: rule.id, name: rule.name, entity_id: rule.entity_id, monitored_key: rule.monitored_key ?? "", enabled: rule.enabled, operator: rule.operator, threshold: rule.threshold ?? "", minimum: rule.minimum ?? "", maximum: rule.maximum ?? "", duration_seconds: rule.duration_seconds, cooldown_seconds: rule.cooldown_seconds, severity: rule.severity, action_opt_in: rule.action !== null, service: rule.action?.service ?? "persistent_notification.create", target_json: JSON.stringify(rule.action?.target ?? {}, null, 2), data_json: JSON.stringify(rule.action?.data ?? { message: "" }, null, 2) };
     this._ruleRevision = this._alertSnapshot.revision;
     this._editingRuleId = rule.id;
     this._deleteCandidate = null;
     this._alertNotice = null;
     this._render();
+    if (!this._actionServices && !this._actionServicesError) this._loadActionServices();
     this.shadowRoot.querySelector("#rule-name")?.focus();
   }
 
@@ -875,20 +981,24 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
     if (!draft) return "";
     const input = (field, label, type = "text", limit = 120) => `<label>${label}<input id="rule-${field}" data-rule-field="${field}" type="${type}" ${field === "id" && this._editingRuleId ? "readonly" : ""} ${type === "text" ? "" : 'step="any"'} value="${this._escape(draft[field] ?? "")}"></label>`;
     return `<form id="rule-form"><fieldset ${this._alertWriting ? "disabled" : ""}><legend>規則編輯 · 版本 ${this._ruleRevision}</legend><div class="rule-fields">
-      ${input("id", "規則 ID", "text", 64)}${input("name", "名稱")}${input("entity_id", "Entity ID", "text", 255)}
+      ${input("id", "規則 ID", "text", 64)}${input("name", "名稱")}
+      <label>已選監控 Entity<select id="rule-monitored_key" data-rule-field="monitored_key"><option value="">請選擇目前監控 Entity</option>${this._selectedRuleRows().map(row => `<option value="${this._escape(row.key)}" ${draft.monitored_key === row.key ? 'selected' : ''}>${this._escape(row.name)} · ${this._escape(row.entity_id)}</option>`).join('')}</select></label>
       <label>比較方式<select id="rule-operator" data-rule-field="operator">${[["above", "高於（嚴格 >）"], ["below", "低於（嚴格 <）"], ["range", "超出含端點正常範圍（< 最小 或 > 最大）"]].map(([value, label]) => `<option value="${value}" ${draft.operator === value ? "selected" : ""}>${this._escape(label)}</option>`).join("")}</select></label>
       ${draft.operator === "range" ? input("minimum", "正常最小值", "number") + input("maximum", "正常最大值", "number") : input("threshold", "門檻", "number")}
       ${input("duration_seconds", "持續秒數（0–86400）", "number")}${input("cooldown_seconds", "冷卻秒數（0–604800）", "number")}
       <label>嚴重性<select id="rule-severity" data-rule-field="severity"><option value="warning" ${draft.severity === "warning" ? "selected" : ""}>warning</option><option value="critical" ${draft.severity === "critical" ? "selected" : ""}>critical</option></select></label>
       <label class="rule-check"><input id="rule-enabled" data-rule-field="enabled" type="checkbox" ${draft.enabled ? "checked" : ""}>啟用規則（停用仍會儲存）</label>
-      <label class="rule-check"><input id="rule-action_opt_in" data-rule-field="action_opt_in" type="checkbox" ${draft.action_opt_in ? "checked" : ""}>選擇加入通知動作 · 僅 persistent_notification.create；不控制設備</label>
-      ${draft.action_opt_in ? input("message", "通知訊息（必填）", "text", 1000) + input("title", "通知標題（選填）") : ""}
+      <label class="rule-check"><input id="rule-action_opt_in" data-rule-field="action_opt_in" type="checkbox" ${draft.action_opt_in ? "checked" : ""}>選擇加入註冊 HA 服務動作（預設 persistent_notification.create）</label>
+      ${this._actionEditor()}
       </div><button type="submit" id="save-rule">${this._alertWriting ? "儲存中…" : "儲存規則"}</button><button type="button" id="cancel-rule">取消編輯</button></fieldset></form>`;
   }
 
   async _saveRule() {
-    if (!this._canAlert() || !this._alertSnapshot || !this._ruleDraft || this._alertWriting) return;
+    if (!this._canWriteRules() || !this._ruleDraft || this._alertWriting) return;
     const draft = this._ruleDraft;
+    const selected = this._selectedRuleRows().find(row => row.key === draft.monitored_key);
+    if (!selected) { this._alertError = "請選擇目前監控的 Entity；舊規則來源已暫停。"; this._render(); return; }
+    draft.entity_id = selected.entity_id;
     try {
       this._validateRuleDraft(draft);
     } catch (error) {
@@ -897,12 +1007,15 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
       this._render();
       return;
     }
-    const rule = { id: draft.id, name: draft.name, entity_id: draft.entity_id, enabled: draft.enabled, operator: draft.operator, threshold: draft.operator === "range" ? null : Number(draft.threshold), minimum: draft.operator === "range" ? Number(draft.minimum) : null, maximum: draft.operator === "range" ? Number(draft.maximum) : null, duration_seconds: Number(draft.duration_seconds), cooldown_seconds: Number(draft.cooldown_seconds), severity: draft.severity, action: draft.action_opt_in ? { service: "persistent_notification.create", data: { message: draft.message, ...(draft.title ? { title: draft.title } : {}) } } : null };
+    const rule = { id: draft.id, name: draft.name, entity_id: draft.entity_id, enabled: draft.enabled, operator: draft.operator, threshold: draft.operator === "range" ? null : Number(draft.threshold), minimum: draft.operator === "range" ? Number(draft.minimum) : null, maximum: draft.operator === "range" ? Number(draft.maximum) : null, duration_seconds: Number(draft.duration_seconds), cooldown_seconds: Number(draft.cooldown_seconds), severity: draft.severity, action: draft.action_opt_in ? this._checkedAction({ service: draft.service, target: JSON.parse(draft.target_json), data: JSON.parse(draft.data_json) }) : null };
+    rule.monitored_key = selected.key;
     return this._mutateAlerting("save_rule", { rule }, this._ruleRevision);
   }
 
   async _mutateAlerting(command, fields, revision) {
-    if (!this._canAlert() || !this._alertSnapshot || this._alertWriting) return;
+    if (!this._canWriteRules() || this._alertWriting || this._operationsFlight) return;
+    const flight = { epoch: this._authorityEpoch, monitoringRevision: this._monitoring.revision };
+    this._alertFlight = flight;
     this._alertWriting = true;
     this._alertNotice = null;
     this._alertError = null;
@@ -912,6 +1025,12 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
     const sequence = ++this._alertSequence;
     this._render();
     try {
+      if (command === "save_rule" && fields.rule.action !== null) {
+        const validated = await this._hass.callWS({ type: "uninus_device_monitor/validate_action", action: fields.rule.action });
+        if (sequence !== this._alertSequence || !this._ownsAuthority(epoch) || !this._canAlert()) return;
+        if (!this._exact(validated, ["valid", "schema_checked"]) || validated.valid !== true || typeof validated.schema_checked !== "boolean") throw new Error("Unconfirmed validation");
+      }
+      if (!this._ownsAuthority(epoch) || !this._canAlert() || flight.monitoringRevision !== this._monitoring?.revision) throw new Error("Monitoring selection changed");
       const snapshot = await this._hass.callWS({ type: `uninus_device_monitor/${command}`, expected_revision: revision, ...fields });
       if (sequence !== this._alertSequence || !this._ownsAuthority(epoch) || !this._canAlert()) return;
       // Compare the complete persisted rule, independent of object key order.
@@ -934,14 +1053,16 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
       if (sequence !== this._alertSequence || !this._ownsAuthority(epoch) || !this._canAlert()) return;
       const mapped = this._operationError(error);
       if (mapped.kind === "denied") { this._denyOperations(mapped.message); return; }
-      this._alertSnapshot = null;
-      this._resetRuleEditor();
+      // Retain the operator's original draft and CAS on conflict/validation or
+      // storage uncertainty. A fresh read cannot authorize that old draft.
       const code = error?.code ?? error?.error?.code;
-      this._alertError = ["conflict", "revision_conflict"].includes(code)
-        ? "版本衝突：其他更新已儲存。請重讀並重新編輯；本次未儲存。"
-        : code === "validation_error" ? "伺服器驗證失敗，本次未儲存。請重讀並檢查規則。"
-          : "儲存失敗，未確認持久儲存。請重讀後重試。";
+      this._alertNotice = ["conflict", "revision_conflict"].includes(code)
+        ? "版本衝突：草稿及原版本已保留。請取消後重讀並重新編輯；本次未確認儲存。"
+        : ["catalog_expired", "selection_changed"].includes(code) ? "Entity 身分已變更；請人工重新確認，草稿不會自動改綁。"
+          : code === "validation_error" ? "伺服器驗證失敗，草稿保留；本次未確認儲存。"
+            : "儲存失敗，未確認持久儲存；草稿及原版本保留。";
     } finally {
+      if (this._alertFlight === flight) this._alertFlight = null;
       if (sequence === this._alertSequence && this._ownsAuthority(epoch)) {
         this._alertWriting = false;
         this._render();
@@ -970,13 +1091,65 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
     require(["warning", "critical"].includes(draft.severity), "嚴重性無效。");
     require(typeof draft.action_opt_in === "boolean", "通知選項無效。");
     if (draft.action_opt_in) {
-      require(this._alertSnapshot?.allowed_actions.includes("persistent_notification.create"), "伺服器目前不允許通知動作。");
-      require(text(draft.message, 1000), "通知訊息須為 1–1000 字。");
-      require(draft.title === "" || text(draft.title, 120), "通知標題須為 1–120 字或留空。");
+      require(draft.action_invalid !== true, "請修正原生服務編輯器的無效內容，避免送出舊值。");
+      require(this._actionServices?.some(row => row.service === draft.service), "請選擇目前已註冊服務。");
+      this._checkedAction({ service: draft.service, target: JSON.parse(draft.target_json), data: JSON.parse(draft.data_json) });
     }
   }
 
+  _installNativeActionHandlers() {
+    const picker = this.shadowRoot.querySelector('#rule-service-picker');
+    const control = this.shadowRoot.querySelector('#rule-service-control');
+    const draft = this._ruleDraft;
+    if (!picker || !control || !draft || !this._canAlert()) return;
+    picker.hass = this._hass; control.hass = this._hass;
+    picker.disabled = this._alertWriting || Boolean(this._alertFlight || this._scopeFlight);
+    control.disabled = picker.disabled; control.narrow = this._compact;
+    if (picker._actionBound) return;
+    picker._actionBound = true;
+    const epoch = this._authorityEpoch;
+    const owns = () => this._ownsAuthority(epoch) && this._canAlert() && this._ruleDraft === draft && !this._alertWriting
+      && !this._alertFlight && !this._scopeFlight && this.shadowRoot.querySelector('#rule-service-picker') === picker
+      && this.shadowRoot.querySelector('#rule-service-control') === control;
+    const value = () => ({ action: draft.service, target: JSON.parse(draft.target_json), data: JSON.parse(draft.data_json) });
+    picker.value = draft.service;
+    try { control.value = value(); } catch (_error) { control.value = { action: draft.service, target: {}, data: {} }; }
+    picker.addEventListener('value-changed', event => {
+      if (!owns() || event.target !== picker || typeof event.detail?.value !== 'string') return;
+      const service = event.detail.value;
+      if (service === draft.service) return;
+      draft.service = service;
+      draft.target_json = '{}'; draft.data_json = '{}'; draft.action_invalid = false;
+      control.value = value();
+      const meta = this._actionServices?.find(row => row.service === service);
+      const label = this.shadowRoot.querySelector('#action-metadata');
+      if (label) label.textContent = `${meta?.name ?? service} · ${meta?.description ?? ''} · ${meta?.schema_checked ? '有原生結構驗證' : '結構未檢查'}；動態條件與實際執行結果不由預覽保證。儲存的是管理員授權委派。`;
+    });
+    control.addEventListener('value-changed', event => {
+      if (!owns() || event.target !== control) return;
+      if (event.detail?.isValid === false) { draft.action_invalid = true; return; }
+      const updated = event.detail?.value;
+      // Service identity belongs to the picker. Ignore initialization empties
+      // and bubbled selector events; explicit target/data clears remain valid.
+      if (!updated || updated.action !== draft.service) return;
+      try {
+        const action = this._checkedAction({ service: draft.service, target: updated.target ?? {}, data: updated.data ?? {} });
+        draft.target_json = JSON.stringify(action.target, null, 2);
+        draft.data_json = JSON.stringify(action.data, null, 2);
+        draft.action_invalid = false;
+      } catch (_error) {
+        draft.action_invalid = true;
+        // Retain the invalid submitted content for correction, never silently
+        // substitute the previously valid action behind the visible control.
+        try { draft.target_json = JSON.stringify(updated.target ?? {}, null, 2); draft.data_json = JSON.stringify(updated.data ?? {}, null, 2); } catch (_serializeError) { /* invalid flag still blocks Save */ }
+        this._alertError = '服務內容不是有效靜態 JSON；未送出。';
+      }
+    });
+  }
+
   _installAlertHandlers() {
+    this._installNativeActionHandlers();
+    this.shadowRoot.querySelector('#retry-action-services')?.addEventListener('click', () => this._loadActionServices());
     this.shadowRoot.querySelectorAll("button[data-ack-id]").forEach(button => button.addEventListener("click", () => this._acknowledgeAlert(button.dataset.ackId)));
     this.shadowRoot.querySelector("#retry-operations")?.addEventListener("click", () => this._loadOperations());
     for (const rule of this._alertSnapshot?.rules ?? []) this.shadowRoot.querySelector(`#rule-notifications-${rule.id}`)?.addEventListener("click", () => this._changeRuleNotifications(rule.id));
@@ -1017,6 +1190,175 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
     try { window.localStorage?.setItem(this._storageKey, view); } catch (_error) { /* storage is optional */ }
   }
 
+  _exact(value, keys) {
+    return value !== null && typeof value === "object" && !Array.isArray(value)
+      && Object.keys(value).length === keys.length && keys.every(key => Object.hasOwn(value, key));
+  }
+
+  _validateMonitoringRows(rows) {
+    const text = (value, max = 255) => typeof value === "string" && value.length > 0 && value.length <= max && !/[\u0000-\u001f]/.test(value);
+    if (!Array.isArray(rows) || rows.length > 5000 || new Set(rows.map(row => row?.key)).size !== rows.length
+      || !rows.every(row => this._exact(row, ["key", "registry_id", "entity_id", "name", "device_id", "source_domains", "missing", "disabled", "tombstoned"])
+        && text(row.key, 512) && (row.registry_id === null || text(row.registry_id, 512))
+        && text(row.entity_id) && /^[a-z_][a-z0-9_]*\.[a-z0-9_]+$/.test(row.entity_id) && text(row.name, 256)
+        && (row.device_id === null || text(row.device_id, 512))
+        && [row.missing, row.disabled, row.tombstoned].every(value => typeof value === "boolean")
+        && Array.isArray(row.source_domains) && row.source_domains.length <= 100
+        && row.source_domains.every(value => text(value, 128))
+        && JSON.stringify([...new Set(row.source_domains)].sort()) === JSON.stringify(row.source_domains))) throw new Error("Invalid monitoring entities");
+    return JSON.parse(JSON.stringify(rows));
+  }
+
+  _validateMonitoring(snapshot) {
+    if (!this._exact(snapshot, ["schema_version", "revision", "available", "error", "confirmed", "entities"])
+      || snapshot.schema_version !== 2 || !Number.isSafeInteger(snapshot.revision) || snapshot.revision < 0
+      || typeof snapshot.available !== "boolean" || typeof snapshot.confirmed !== "boolean"
+      || (snapshot.available ? snapshot.error !== null : typeof snapshot.error !== "string")) throw new Error("需要支援 monitoring v2 的新版後端；未載入全域設備。");
+    const entities = this._validateMonitoringRows(snapshot.entities);
+    if (!snapshot.available) throw new Error("監控設定無法使用；未載入全域設備。");
+    return { ...snapshot, entities };
+  }
+
+  async _openMonitoring() {
+    if (!this._canAlert() || !this._monitoring || this._scopeFlight || this._monitoringDraft) return;
+    const draft = { revision: this._monitoring.revision, keys: new Set(this._monitoring.entities.map(row => row.key)),
+      retained: this._monitoring.entities, rows: [], catalogId: null, complete: false, search: "", source: "mqtt", error: null };
+    const epoch = this._authorityEpoch;
+    this._monitoringDraft = draft;
+    this._render();
+    const cursors = new Set(), rows = [], keys = new Set();
+    let cursor = null, total = null;
+    try {
+      do {
+        const request = { type: "uninus_device_monitor/monitoring_catalog", ...(draft.catalogId ? { catalog_id: draft.catalogId, cursor } : {}) };
+        const page = await this._hass.callWS(request);
+        if (!this._ownsAuthority(epoch) || !this._canAlert() || this._monitoringDraft !== draft) return;
+        if (!this._exact(page, ["catalog_id", "rows", "total", "next_cursor", "complete"])
+          || typeof page.catalog_id !== "string" || !page.catalog_id || page.catalog_id.length > 512
+          || !Number.isSafeInteger(page.total) || page.total < 0 || page.total > 5000
+          || typeof page.complete !== "boolean" || !(page.next_cursor === null || typeof page.next_cursor === "string" && page.next_cursor.length > 0)
+          || page.complete !== (page.next_cursor === null)
+          || draft.catalogId !== null && draft.catalogId !== page.catalog_id
+          || total !== null && total !== page.total) throw new Error("目錄不完整或身分已變更；請取消後重新開啟。");
+        const checked = this._validateMonitoringRows(page.rows);
+        if (checked.length > 200 || !page.complete && checked.length === 0) throw new Error("目錄頁面無效。");
+        for (const row of checked) {
+          if (keys.has(row.key)) throw new Error("目錄包含重複身分；請重新開啟。");
+          keys.add(row.key); rows.push(row);
+        }
+        if (rows.length > page.total || rows.length > 5000 || page.next_cursor !== null && cursors.has(page.next_cursor)) throw new Error("目錄計數無效。");
+        draft.catalogId = page.catalog_id; total = page.total; cursor = page.next_cursor;
+        if (cursor !== null) cursors.add(cursor);
+      } while (cursor !== null);
+      if (rows.length !== total) throw new Error("目錄尚未完整載入；無法全選。");
+      draft.rows = [...rows, ...draft.retained.filter(row => !keys.has(row.key))];
+      draft.complete = true;
+    } catch (error) {
+      if (!this._ownsAuthority(epoch) || this._monitoringDraft !== draft) return;
+      const mapped = this._operationError(error);
+      if (mapped.kind === "denied") { this._denyOperations(mapped.message); return; }
+      draft.error = "目錄無法完整載入；請取消後重新開啟。";
+    }
+    if (this._ownsAuthority(epoch) && this._monitoringDraft === draft) this._render(true);
+  }
+
+  _monitoringRows() {
+    const draft = this._monitoringDraft;
+    if (!draft) return [];
+    return draft.rows.filter(row => (draft.source === "all" || draft.source === "unknown" ? draft.source === "all" || row.source_domains.length === 0 : row.source_domains.includes(draft.source))
+      && `${row.name} ${row.entity_id}`.toLowerCase().includes(draft.search.toLowerCase()));
+  }
+
+  _toggleMonitoringKey(key, selected) {
+    const draft = this._monitoringDraft;
+    if (!this._canAlert() || !draft?.complete || this._scopeFlight || !draft.rows.some(row => row.key === key)) return;
+    if (selected) draft.keys.add(key); else draft.keys.delete(key);
+    this._render();
+  }
+
+  _monitoringEditor() {
+    const draft = this._monitoringDraft;
+    if (!draft || !this._canAlert()) return "";
+    const rows = this._monitoringRows();
+    const disabled = !draft.complete || this._scopeFlight ? "disabled" : "";
+    const sources = [...new Set(["mqtt", ...draft.rows.flatMap(row => row.source_domains)])].sort();
+    return `<dialog id="monitoring-editor" aria-labelledby="monitoring-title"><div class="dialog-content alerting">
+      <h3 id="monitoring-title">整合監控設定 · 選擇 Entity</h3><p>此 Save 會變更整合的監控清單，不是 Lovelace 顯示篩選。來源全選只加入這次目錄的 Entity；未來新增 MQTT 不會自動加入。</p>
+      ${draft.error ? `<p role="alert">${this._escape(draft.error)}</p>` : ''}
+      <p role="status">${draft.complete ? `已完整載入目錄；已選 ${draft.keys.size} 個` : '正在完整載入目錄；全選暫不可用。'}</p>
+      <div class="rule-fields"><label>來源<select id="monitoring-source"><option value="all" ${draft.source === 'all' ? 'selected' : ''}>全部來源</option>${sources.map(source => `<option value="${this._escape(source)}" ${draft.source === source ? 'selected' : ''}>${this._escape(source)}</option>`).join('')}<option value="unknown" ${draft.source === 'unknown' ? 'selected' : ''}>來源未知（手動選擇）</option></select></label>
+      <label>搜尋 Entity<input id="monitoring-search" type="search" value="${this._escape(draft.search)}"></label></div>
+      <button id="select-source" type="button" ${disabled}>選擇全部 ${rows.length} 個（目前來源及搜尋）</button><button id="clear-source" type="button" ${disabled}>取消目前來源及搜尋的選擇</button>
+      <p>來源未知／state-only Entity 可手動選擇；缺乏 Registry 穩定識別，重新建立或更名可能需要重新確認身分。缺失的既選 Entity 仍保留，可切換全部來源移除。</p>
+      <ul class="catalog-list">${rows.map(row => `<li><label><input type="checkbox" id="monitoring-row-${draft.rows.indexOf(row)}" ${draft.keys.has(row.key) ? 'checked' : ''} ${disabled}>${this._escape(row.name)} · <code>${this._escape(row.entity_id)}</code> · ${this._escape(row.source_domains.join(', ') || '來源未知')} ${row.missing || row.tombstoned ? '（缺失／已移除，保留身分）' : ''} ${row.disabled ? '（停用）' : ''}</label></li>`).join('')}</ul>
+      <div><button id="save-monitoring" type="button" ${disabled}>儲存監控清單</button><button id="cancel-monitoring" type="button" ${this._scopeFlight ? 'disabled' : ''}>取消</button></div></div></dialog>`;
+  }
+
+  _installMonitoringHandlers() {
+    this.shadowRoot.querySelector('#manage-monitoring')?.addEventListener('click', () => this._openMonitoring());
+    const dialog = this.shadowRoot.querySelector('#monitoring-editor');
+    if (!dialog) return;
+    if (!dialog.open) dialog.showModal?.();
+    if (dialog._monitoringBound) return;
+    dialog._monitoringBound = true;
+    dialog._catalogComplete = this._monitoringDraft.complete;
+    const draft = this._monitoringDraft;
+    const owns = () => this._canAlert() && this._monitoringDraft === draft && this.shadowRoot.querySelector('#monitoring-editor') === dialog && !this._scopeFlight;
+    const cancel = () => { if (!owns()) return; this._monitoringDraft = null; this._render(); this.shadowRoot.querySelector('#manage-monitoring')?.focus(); };
+    dialog.addEventListener('cancel', event => { event.preventDefault(); cancel(); });
+    this.shadowRoot.querySelector('#cancel-monitoring')?.addEventListener('click', cancel);
+    this.shadowRoot.querySelector('#monitoring-source')?.addEventListener('change', event => { if (owns()) { draft.source = event.currentTarget.value; this._render(); } });
+    this.shadowRoot.querySelector('#monitoring-search')?.addEventListener('input', event => { if (owns()) { draft.search = event.currentTarget.value; this._render(); } });
+    this.shadowRoot.querySelector('#select-source')?.addEventListener('click', () => { if (!owns() || !draft.complete) return; for (const row of this._monitoringRows()) draft.keys.add(row.key); this._render(); });
+    this.shadowRoot.querySelector('#clear-source')?.addEventListener('click', () => { if (!owns() || !draft.complete) return; for (const row of this._monitoringRows()) draft.keys.delete(row.key); this._render(); });
+    for (const [index, row] of draft.rows.entries()) this.shadowRoot.querySelector(`#monitoring-row-${index}`)?.addEventListener('change', event => { if (owns()) this._toggleMonitoringKey(row.key, event.currentTarget.checked); });
+    this.shadowRoot.querySelector('#save-monitoring')?.addEventListener('click', () => this._saveMonitoring());
+  }
+
+  async _saveMonitoring() {
+    const draft = this._monitoringDraft;
+    if (!this._canAlert() || !draft?.complete || this._scopeFlight || this._alertFlight || this._operationsFlight) return;
+    const flight = { epoch: this._authorityEpoch, draft };
+    const keys = [...draft.keys].sort();
+    if (keys.length > 5000) { draft.error = "選擇數量過多；未送出。"; this._render(); return; }
+    this._scopeFlight = flight;
+    draft.error = null;
+    this._render();
+    try {
+      const result = await this._hass.callWS({ type: "uninus_device_monitor/save_monitoring", expected_revision: draft.revision,
+        entity_keys: keys, ...(draft.catalogId ? { catalog_id: draft.catalogId } : {}) });
+      if (!this._ownsAuthority(flight.epoch) || !this._canAlert() || this._monitoringDraft !== draft) return;
+      const snapshot = this._validateMonitoring(result);
+      if (snapshot.revision !== draft.revision + 1 || !snapshot.confirmed
+        || JSON.stringify(snapshot.entities.map(row => row.key).sort()) !== JSON.stringify(keys)) throw new Error("Unconfirmed monitoring save");
+      this._monitoring = snapshot;
+      this._monitoringDraft = null;
+      this._snapshot = null;
+      this._generation += 1;
+      // Scope changes also change source revision; an existing rule/pause draft
+      // deliberately retains its original CAS, never silently rebased here.
+      this._queueRefresh(true);
+      this._loadAlerting();
+    } catch (error) {
+      if (!this._ownsAuthority(flight.epoch) || this._monitoringDraft !== draft) return;
+      const mapped = this._operationError(error);
+      if (mapped.kind === "denied") { this._denyOperations(mapped.message); return; }
+      const code = error?.error?.code ?? error?.code;
+      draft.error = ["conflict", "revision_conflict"].includes(code) ? "版本衝突：草稿及原版本保留，請取消後重讀並重新確認。"
+        : ["catalog_expired", "selection_changed"].includes(code) ? "目錄過期或 Entity 身分變更：草稿保留，請取消後重新開啟並人工確認；不會自動替換身分。"
+          : "未確認持久儲存；草稿保留，請重讀設定後再試。";
+    } finally {
+      if (this._scopeFlight === flight) this._scopeFlight = null;
+      if (this._ownsAuthority(flight.epoch)) this._render();
+    }
+  }
+
+  _monitoringContent() {
+    return `<section class="alerting" aria-label="整合監控設定"><h3>監控 Entity</h3>
+      ${!this._monitoring?.confirmed || !this._monitoring.entities.length ? '<p>尚未選擇監控 Entity；請由管理員選擇監控清單。這不是全域健康狀態。</p>' : `<p>已選擇 ${this._monitoring.entities.length} 個 Entity；卡片篩選只會縮小此清單。</p>`}
+      ${this._canAlert() ? '<button id="manage-monitoring" type="button">管理監控清單（整合設定）</button>' : ''}</section>`;
+  }
+
   _inventoryReady() {
     return Boolean(this._config && this._hass) && !this._inventoryDenied
       && this._ownsAuthority(this._authorityEpoch);
@@ -1055,13 +1397,22 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
     }
     const epoch = this._authorityEpoch;
     this._activeGeneration = generation;
+    let monitoringRead = true;
     this._loading = !this._snapshot;
     this._error = null;
     this._render(true);
     try {
       if (typeof this._hass?.callWS !== "function") throw new Error("hass.callWS is unavailable");
+      const monitoring = this._validateMonitoring(await this._hass.callWS({ type: "uninus_device_monitor/monitoring" }));
+      if (generation !== this._generation || !this._ownsAuthority(epoch)) return;
+      this._monitoring = monitoring;
+      monitoringRead = false;
+      if (!monitoring.confirmed || monitoring.entities.length === 0) {
+        this._snapshot = null;
+        return;
+      }
       const payload = { type: INVENTORY_COMMAND };
-      for (const field of ["device_ids", "area_ids", "label_ids"]) {
+      for (const field of ["device_ids", "area_ids", "label_ids", "entity_ids"]) {
         if (this._config[field].length) payload[field] = [...this._config[field]];
       }
       const snapshot = await this._hass.callWS(payload);
@@ -1081,13 +1432,10 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
       if (this._selectedDeviceId !== null) {
         this._dismissDeviceDetail("Selected device is no longer available.");
       }
-      this._error = error instanceof Error ? error.message : String(error);
-      if (this._config.entity_ids.length && this._legacyAuthoritySafe) {
-        this._snapshot = this._legacySnapshot();
-        this._source = "legacy";
-      } else {
-        this._snapshot = null;
-      }
+      this._error = monitoringRead ? "監控設定無法讀取；需要支援 monitoring v2 的新版後端。未載入全域設備，請重讀或更新後端。" : "所選監控設備快照無法讀取，請重試。";
+      // Never substitute cached states or a global inventory for selected-scope authority.
+      this._snapshot = null;
+      this._monitoring = null;
     } finally {
       if (this._activeGeneration === generation) this._activeGeneration = null;
       if (generation === this._generation && this._ownsAuthority(epoch)) {
@@ -1393,6 +1741,7 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
 
   _content(devices) {
     if (this._loading) return '<div class="state-message" role="status"><span class="spinner" aria-hidden="true"></span>Loading / 載入設備快照…</div>';
+    if (this._monitoring && (!this._monitoring.confirmed || !this._monitoring.entities.length)) return '<div class="state-message" role="status">尚未選擇監控 Entity；請在整合監控設定中選擇 Entity。</div>';
     if (!this._snapshot) return `<div class="state-message error" role="alert"><strong>WebSocket error</strong><span>${this._escape(this._error ?? "Inventory unavailable")}</span><button id="retry-inventory" type="button">重試</button></div>`;
     if (!devices.length && !(this._view === "C" && this._snapshot.orphan_entities.length)) return '<div class="state-message" role="status">沒有符合條件的設備 / No matching devices</div>';
     if (this._view === "B") return this._zones(devices);
@@ -1552,13 +1901,17 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
         <main id="monitor-view"${this._config.allow_view_switch ? ` role="tabpanel" aria-labelledby="monitor-tab-${this._view}"` : ""} aria-live="polite">${this._content(devices)}</main>
         <dialog id="device-detail" aria-labelledby="device-detail-title"></dialog>
         ${this._permissionNotice ? `<p class="source-warning" role="alert">${this._escape(this._permissionNotice)}</p>` : ""}
+        ${this._monitoringContent()}
+        ${this._monitoringEditor()}
         ${this._alertingContent()}
       </ha-card>`;
     const selectedDevice = this._selectedDeviceId === null ? null : this._findDevice(this._selectedDeviceId);
     const dialogContent = selectedDevice && this._snapshot?.schema_version === 2 ? this._dialogContent(selectedDevice) : null;
     if (markup === this._renderedMarkup && dialogContent === this._renderedDialogContent) return;
     const renderState = this._captureRenderState();
-    const form = background && this._canAlert() && this._alertSnapshot && this._ruleDraft
+    const monitoringDialog = background && this._canAlert() && this._monitoringDraft?.complete && !this._scopeFlight
+      && this.shadowRoot.querySelector('#monitoring-editor');
+    const form = monitoringDialog?._catalogComplete ? monitoringDialog : background && this._canAlert() && this._alertSnapshot && this._ruleDraft
       && !this._alertWriting && this.shadowRoot.querySelector("#rule-form");
     const activeInForm = form?.contains?.(this.shadowRoot.activeElement);
     if (form && typeof document.createElement === "function") {
@@ -1619,6 +1972,7 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
     this.shadowRoot.querySelector("#retry-inventory")?.addEventListener("click", () => this._queueRefresh(true));
     this.shadowRoot.querySelector("#retry-alerting")?.addEventListener("click", () => this._loadAlerting());
     this._installAlertHandlers();
+    this._installMonitoringHandlers();
     if (!activeInForm) this._restoreRenderState(renderState);
     // Restore synchronously after focus, including slotted/shadow ancestors.
     // Never schedule a later restoration that can override new user scrolling.

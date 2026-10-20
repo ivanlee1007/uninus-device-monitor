@@ -140,7 +140,7 @@ class OperationsTests(unittest.IsolatedAsyncioTestCase):
         async def dispatch(action):
             calls.append(action)
 
-        source = model.AlertEngine(MemoryStore(), dispatch)
+        source = model.AlertEngine(MemoryStore(selected=True), dispatch)
         await source.async_load()
         await source.async_save_rule(
             rule(action={"service": "persistent_notification.create", "data": {"message": "Hot"}}),
@@ -468,7 +468,7 @@ class OperationsTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(1, len(self.store.saves))
 
     async def asyncSetUp(self):
-        self.source = model.AlertEngine(MemoryStore())
+        self.source = model.AlertEngine(MemoryStore(selected=True))
         await self.source.async_load()
         await self.source.async_save_rule(rule(), 0)
         await self.source.async_evaluate({"sensor.temp": "11"}, 1000, 0)
