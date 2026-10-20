@@ -42,11 +42,16 @@ jobs:
         run: node --test tests/card.test.cjs tests/card.selected-scope.test.cjs
       - name: Card browser geometry tests
         # Node 20 needs this flag for the test-only CDP WebSocket client.
-        run: node --experimental-websocket --test tests/card.geometry.test.cjs tests/card.selected-scope.browser.test.cjs
+        run: |
+          mkdir -p "$TMPDIR"
+          node --experimental-websocket --test tests/card.geometry.test.cjs tests/card.selected-scope.browser.test.cjs
         env:
           CHROME_PATH: ${{ steps.chrome.outputs.path }}
           BROWSER_PATH_ONLY: "1"
           REQUIRE_BROWSER: "1"
+          TMPDIR: ${{ runner.temp }}/uninus-device-monitor-browser-tests
+          TEMP: ${{ runner.temp }}/uninus-device-monitor-browser-tests
+          TMP: ${{ runner.temp }}/uninus-device-monitor-browser-tests
 
   ha-framework:
     runs-on: ubuntu-latest
