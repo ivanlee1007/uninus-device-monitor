@@ -26,3 +26,8 @@ docs/evidence/m5-task4c1b0-20261019/** -text whitespace=cr-at-eol
 docs/evidence/m5-task4c1b0-20261019/**/*.log whitespace=-blank-at-eol,-blank-at-eof,cr-at-eol
 docs/evidence/m5-policy-store-stop-20261019/** -text whitespace=cr-at-eol
 docs/evidence/m5-policy-store-stop-20261019/**/*.log whitespace=-blank-at-eol,-blank-at-eof,cr-at-eol
+# Reduced usable-prototype evidence only; production/test rules remain intact.
+docs/evidence/m5-prototype-20261020/** -text whitespace=cr-at-eol
+docs/evidence/m5-prototype-20261020/**/*.log whitespace=-blank-at-eol,-blank-at-eof,cr-at-eol
+# Preserve the initial failed review report's original final blank line only.
+docs/evidence/m5-prototype-20261020/SPEC_INITIAL_FAIL.md whitespace=-blank-at-eof,cr-at-eol

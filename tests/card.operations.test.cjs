@@ -23,6 +23,7 @@ async function setup(mutate, options = {}) {
     if (payload.type.endsWith("/inventory")) return inventory;
     if (payload.type.endsWith("/alerting")) return alerting();
     if (payload.type.endsWith("/operations")) return options.read ? options.read() : feed();
+    if (payload.type.endsWith("/rule_notifications")) return { schema_version: 1, revision: 0, source_revision: 0, available: true, error: null, clock_floor: "1970-01-01T00:00:00+00:00", policies: [], closures: {}, audit: [] };
     return mutate ? mutate(payload) : nativeResult(payload);
   } };
   card.hass = hass; card.connectedCallback(); await tick();

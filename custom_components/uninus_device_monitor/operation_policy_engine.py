@@ -430,12 +430,23 @@ class OperationPolicyEngine:
         raise StorageError("Storage unavailable") from None
 
     async def _prepare(
-        self, action, target, parameters, expected_revision, request_id, actor_user_id
+        self,
+        action,
+        target,
+        parameters,
+        expected_revision,
+        request_id,
+        actor_user_id,
+        expected_source_revision=None,
     ):
         self._admit()
         prior = self._receipt(
             action, target, parameters, expected_revision, request_id, actor_user_id
         )
+        if prior is None and expected_source_revision is not None:
+            _revision(expected_source_revision)
+            if expected_source_revision != self.source.document["revision"]:
+                raise ConflictError("Source revision conflict; refresh before saving") from None
         now = await self._settle()
         self._admit()
         if prior is not None:
@@ -484,7 +495,15 @@ class OperationPolicyEngine:
         return dict(operation=deepcopy(row), snapshot=snapshot, replayed=replayed)
 
     async def async_set_suppression(
-        self, scope, target_id, duration_seconds, expected_revision, request_id, *, actor_user_id
+        self,
+        scope,
+        target_id,
+        duration_seconds,
+        expected_revision,
+        request_id,
+        *,
+        actor_user_id,
+        expected_source_revision=None,
     ):
         target = dict(scope=scope, target_id=target_id)
         _target(target)
@@ -495,7 +514,13 @@ class OperationPolicyEngine:
         parameters = dict(duration_seconds=duration_seconds)
         async with self.source.lock, self.lock:
             prior, now = await self._prepare(
-                "set_suppression", target, parameters, expected_revision, request_id, actor_user_id
+                "set_suppression",
+                target,
+                parameters,
+                expected_revision,
+                request_id,
+                actor_user_id,
+                expected_source_revision,
             )
             if prior is not None:
                 return await self._result(prior, replayed=True)
@@ -523,7 +548,14 @@ class OperationPolicyEngine:
             return await self._result(row)
 
     async def async_clear_suppression(
-        self, scope, target_id, expected_revision, request_id, *, actor_user_id
+        self,
+        scope,
+        target_id,
+        expected_revision,
+        request_id,
+        *,
+        actor_user_id,
+        expected_source_revision=None,
     ):
         target = dict(scope=scope, target_id=target_id)
         _target(target)
@@ -532,7 +564,13 @@ class OperationPolicyEngine:
         _identifier(actor_user_id)
         async with self.source.lock, self.lock:
             prior, now = await self._prepare(
-                "clear_suppression", target, {}, expected_revision, request_id, actor_user_id
+                "clear_suppression",
+                target,
+                {},
+                expected_revision,
+                request_id,
+                actor_user_id,
+                expected_source_revision,
             )
             if prior is not None:
                 return await self._result(prior, replayed=True)

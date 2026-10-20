@@ -1661,5 +1661,256 @@ test("M4 actual Python AlertEngine accepts card submissions and renders persiste
   assert.equal(calls.filter(call => call.rule).length, 2, "only actual form submits mutate rules");
 });
 
+// Rule-only prototype fixtures mirror the registered native wire shape. The
+// actual Core roundtrip is separately exercised in test_rule_notifications_card_wire.py.
+const ruleActor = "a".repeat(32), ruleIncident = "b".repeat(32);
+const ruleAt = "2026-10-20T00:00:00.000001+00:00";
+const rulePolicyFeed = () => ({ schema_version: 1, revision: 0, source_revision: 1,
+  available: true, error: null, clock_floor: "1970-01-01T00:00:00+00:00", policies: [], closures: {}, audit: [] });
+function rulePolicyResult(payload, prior = rulePolicyFeed()) {
+  const next = structuredClone(prior), data = payload.service_data;
+  const paused = payload.service === "pause_rule_notifications";
+  const operation = { request_id: data.request_id, actor_kind: "human", actor_user_id: ruleActor,
+    action: paused ? "set_suppression" : "clear_suppression", target: { scope: "rule", target_id: data.rule_id },
+    parameters: paused ? { duration_seconds: 3600 } : {}, expected_revision: data.expected_revision,
+    revision: data.expected_revision + 1, occurred_at: ruleAt, outcome: paused ? "set" : "cleared" };
+  next.revision = operation.revision; next.clock_floor = ruleAt; next.audit.push(operation);
+  next.policies = paused ? [{ policy_id: data.request_id, scope: "rule", target_id: data.rule_id,
+    actor_user_id: ruleActor, created_at: ruleAt, expires_at: "2026-10-20T01:00:00.000001+00:00", request_id: data.request_id }] : [];
+  return { context: { id: "synthetic-rule-context", parent_id: null, user_id: ruleActor },
+    response: { operation, snapshot: next, replayed: false } };
+}
+async function prototypeRuleCard(options = {}) {
+  const card = new Card(), calls = [];
+  const source = { id: ruleIncident, rule_id: "temperature", entity_id: "sensor.temperature", name: "Temperature",
+    severity: "warning", status: "active", opened_at: ruleAt, updated_at: ruleAt, resolved_at: null,
+    value: 36, reason: "condition_met", action_status: "succeeded" };
+  let stored = rulePolicyFeed();
+  const hass = { user: { id: ruleActor, is_admin: true }, connection: { connected: true }, states: {}, async callWS(payload) {
+    calls.push(payload);
+    if (payload.type.endsWith("/inventory")) return snapshot;
+    if (payload.type.endsWith("/alerting")) return alertSnapshot({ revision: 1, rules: [persistedRule({ id: "temperature" })], alerts: [source] });
+    if (payload.type.endsWith("/operations")) return { schema_version: 1, revision: 0, source_revision: 1,
+      available: true, error: null, alerts: [{ ...source, condition_status: "active", acknowledgement: null }], audit: [] };
+    if (payload.type.endsWith("/rule_notifications")) return options.read ? options.read() : structuredClone(stored);
+    if (options.write) return options.write(payload);
+    const result = rulePolicyResult(payload, stored); stored = result.response.snapshot; return result;
+  } };
+  card.setConfig({}); card.hass = hass; card.connectedCallback(); await waitForAsyncWork();
+  return { card, calls, hass };
+}
+
+test("rule prototype actual buttons use fixed four-key CAS wire and authoritative pause/cancel state", async () => {
+  const { card, calls } = await prototypeRuleCard();
+  try {
+    await card.shadowRoot.querySelector("#rule-notifications-temperature").click();
+    let writes = calls.filter(p => p.type === "call_service");
+    assert.equal(writes.length, 1);
+    assert.equal(writes[0].service, "pause_rule_notifications");
+    assert.deepEqual(Object.keys(writes[0].service_data).sort(), ["expected_revision", "expected_source_revision", "request_id", "rule_id"]);
+    assert.equal(writes[0].service_data.expected_source_revision, 1);
+    assert.equal(writes[0].service_data.expected_revision, 0);
+    assert.match(writes[0].service_data.request_id, /^[a-f0-9]{32}$/);
+    assert.match(card.shadowRoot.innerHTML, /此規則通知已暫停至 2026-10-20T01:00:00.000001\+00:00/);
+    assert.match(card.shadowRoot.innerHTML, /未來新告警的通知，已送出的通知不會撤回/);
+    assert.match(card.shadowRoot.innerHTML, /既有作用中告警不會重複通知/);
+    await card.shadowRoot.querySelector("#rule-notifications-temperature").click();
+    writes = calls.filter(p => p.type === "call_service");
+    assert.equal(writes[1].service, "resume_rule_notifications");
+    assert.equal(writes[1].service_data.expected_revision, 1);
+    assert.notEqual(writes[0].service_data.request_id, writes[1].service_data.request_id);
+    assert.equal(card._ruleNotificationsSnapshot.policies.length, 0);
+    assert.match(card.shadowRoot.innerHTML, /此規則通知未暫停/);
+    assert.equal(card._operationsSnapshot.alerts[0].status, "active", "pause/cancel never acknowledges or resolves");
+    await card._changeRuleNotifications("other-rule");
+    assert.equal(calls.filter(p => p.type === "call_service").length, 2, "no off-scope target or extra feature action");
+  } finally { card.disconnectedCallback(); }
+});
+
+test("fresh zero-rule policy read preserves readiness, authority and pending guards", async () => {
+  const card = new Card(), calls = [];
+  const hass = { user: { id: ruleActor, is_admin: true }, connection: { connected: true }, states: {}, async callWS(payload) {
+    calls.push(payload);
+    if (payload.type.endsWith("/inventory")) return snapshot;
+    if (payload.type.endsWith("/alerting")) return alertSnapshot({ revision: 1, rules: [], alerts: [] });
+    if (payload.type.endsWith("/operations")) return { schema_version: 1, revision: 0, source_revision: 1, available: true, error: null, alerts: [], audit: [] };
+    if (payload.type.endsWith("/rule_notifications")) return rulePolicyFeed();
+    throw new Error("Unexpected route");
+  } };
+  try {
+    await card._loadRuleNotifications();
+    card.hass = hass; await card._loadRuleNotifications();
+    assert.equal(calls.length, 0, "no config or mount means no privileged reads");
+    card.setConfig({}); card.connectedCallback(); await waitForAsyncWork();
+    assert.equal(card._alertSnapshot.rules.length, 0);
+    assert.deepEqual(card._ruleNotificationsSnapshot, rulePolicyFeed(), "empty rules must not hide a fresh feed");
+    const reads = () => calls.filter(p => p.type.endsWith("/rule_notifications")).length;
+    const before = reads();
+    card._operationsFlight = { rule: "deleted-rule" };
+    await card._loadRuleNotifications(); assert.equal(reads(), before);
+    card._operationsFlight = null;
+    const alert = card._alertSnapshot; card._alertSnapshot = null;
+    await card._loadRuleNotifications(); assert.equal(reads(), before);
+    card._alertSnapshot = alert;
+    hass.user.is_admin = false; card.hass = hass; await waitForAsyncWork();
+    await card._loadRuleNotifications(); assert.equal(reads(), before);
+    card.disconnectedCallback(); await card._loadRuleNotifications(); assert.equal(reads(), before);
+  } finally { card.disconnectedCallback(); }
+});
+
+test("rule prototype generic/unsupported reads stay feature-local and leave acknowledgement usable", async () => {
+  const { card, calls } = await prototypeRuleCard({ read: () => { throw { code: "unknown_command", message: "<img onerror=private()>" }; } });
+  try {
+    assert.equal(card._ruleNotificationsSnapshot, null);
+    assert.match(card._ruleNotificationsError, /無法使用/);
+    assert.ok(card._operationsSnapshot);
+    assert.ok(card._alertSnapshot);
+    assert.ok(card._snapshot);
+    assert.match(card.shadowRoot.innerHTML, /id="rule-notifications-temperature"[^>]*disabled/);
+    assert.doesNotMatch(card.shadowRoot.innerHTML, /private\(\)|<img/);
+    const before = calls.length;
+    for (let i = 0; i < 8; i++) { card.setConfig({}); card.hass = { ...card._hass }; }
+    await waitForAsyncWork();
+    assert.equal(calls.length, before, "no immediate generic-error retry storm");
+    await card.shadowRoot.querySelector(`#ack-${ruleIncident}`).click();
+    assert.equal(calls.filter(p => p.service === "acknowledge_alert").length, 1);
+  } finally { card.disconnectedCallback(); }
+});
+
+test("rule prototype late policy denial and success cannot cross authority scope or demotion", async () => {
+  let rejectRead, resolveRead;
+  const { card, calls, hass } = await prototypeRuleCard({ read: () => new Promise((resolve, reject) => { resolveRead = resolve; rejectRead = reject; }) });
+  try {
+    const obsoleteReject = rejectRead;
+    card.setConfig({ entity_ids: ["sensor.temperature"] });
+    await waitForAsyncWork();
+    obsoleteReject({ code: "forbidden" }); await waitForAsyncWork();
+    assert.equal(card._canOperate(), true, "old-scope denial cannot revoke current authority");
+    resolveRead(rulePolicyFeed()); await waitForAsyncWork();
+    assert.ok(card._ruleNotificationsSnapshot);
+    const reading = card._loadRuleNotifications(), staleResolve = resolveRead;
+    hass.user.is_admin = false; card.hass = hass;
+    staleResolve(rulePolicyFeed()); await reading;
+    assert.equal(card._ruleNotificationsSnapshot, null);
+    assert.equal(card._operationsSnapshot, null);
+    assert.doesNotMatch(card.shadowRoot.innerHTML, /rule-notifications-temperature/);
+    assert.equal(calls.filter(p => p.type === "call_service").length, 0);
+  } finally { card.disconnectedCallback(); }
+});
+
+test("rule prototype current read denial revokes sibling writers and does not auto-retry", async () => {
+  let denied = false;
+  const { card, calls } = await prototypeRuleCard({ read: () => { if (denied) throw { error: { code: "forbidden" } }; return rulePolicyFeed(); } });
+  try {
+    denied = true; await card._loadRuleNotifications();
+    assert.equal(card._ruleNotificationsSnapshot, null);
+    assert.equal(card._operationsSnapshot, null);
+    assert.equal(card._alertSnapshot, null);
+    assert.equal(card._canOperate(), false);
+    assert.equal(card._operationsTimer, null);
+    assert.equal(card._alertTimer, null);
+    const count = calls.filter(p => !p.type.endsWith("/inventory")).length;
+    await card._loadRuleNotifications(); await card._acknowledgeAlert(ruleIncident); await card._changeRuleNotifications("temperature");
+    card.setConfig({}); card.hass = { ...card._hass }; await waitForAsyncWork();
+    assert.equal(calls.filter(p => !p.type.endsWith("/inventory")).length, count);
+  } finally { card.disconnectedCallback(); }
+});
+
+test("rule prototype pending native promise gates pause and acknowledgement across timeout and disconnect", async () => {
+  const originalSet = global.setTimeout, originalClear = global.clearTimeout;
+  let settle;
+  const state = await prototypeRuleCard({ write: payload => new Promise(resolve => { settle = () => resolve(rulePolicyResult(payload)); }) });
+  const { card, calls } = state;
+  try {
+    global.setTimeout = (callback, delay) => ({ callback, delay, unref() {} });
+    global.clearTimeout = () => {};
+    const writing = card.shadowRoot.querySelector("#rule-notifications-temperature").click();
+    const owner = card._operationsFlight;
+    assert.equal(owner.timeout.delay, 10000);
+    assert.equal(card._ruleNotificationsSnapshot.policies.length, 0, "no optimistic paused state");
+    owner.timeout.callback();
+    assert.match(card._ruleNotificationsError, /逾時/);
+    await card._changeRuleNotifications("temperature"); await card._acknowledgeAlert(ruleIncident);
+    assert.equal(calls.filter(p => p.type === "call_service").length, 1);
+    card.disconnectedCallback();
+    assert.equal(owner.timeout, null);
+    assert.equal(card._operationsFlight, owner);
+    global.setTimeout = originalSet; global.clearTimeout = originalClear;
+    card.connectedCallback(); await waitForAsyncWork();
+    await card._changeRuleNotifications("temperature"); await card._acknowledgeAlert(ruleIncident);
+    assert.equal(calls.filter(p => p.type === "call_service").length, 1);
+    settle(); await writing;
+    assert.equal(card._operationsFlight, null);
+    assert.equal(card._ruleNotificationsSnapshot, null, "obsolete success cannot repopulate after reconnect");
+    await card._loadRuleNotifications();
+    assert.ok(card._ruleNotificationsSnapshot, "fresh read enables new explicit intent");
+  } finally { global.setTimeout = originalSet; global.clearTimeout = originalClear; card.disconnectedCallback(); }
+});
+
+test("rule prototype validates bounded exact records, calendar UTC and microsecond ordering before rendering", () => {
+  const card = new Card(), payload = { service: "pause_rule_notifications", service_data: { rule_id: "temperature", expected_revision: 0, request_id: "c".repeat(32) } };
+  const valid = rulePolicyResult(payload).response.snapshot;
+  for (const corrupt of [
+    s => { s.extra = true; }, s => { s.revision = true; }, s => { s.source_revision = -1; },
+    s => { s.available = false; s.error = "storage_unavailable"; }, s => { s.clock_floor = "2026-02-30T00:00:00+00:00"; },
+    s => { s.policies[0].target_id = '<img src=x>'; }, s => { s.policies[0].scope = "device"; },
+    s => { s.policies[0].expires_at = "2026-10-20T00:00:00.000000+00:00"; },
+    s => { s.policies[0].expires_at = "2026-10-20T01:00:00.000002+00:00"; },
+    s => { s.policies.push(structuredClone(s.policies[0])); }, s => { s.audit[0].actor_user_id = "unknown"; },
+    s => { s.audit[0].parameters.duration_seconds = "3600"; }, s => { s.audit[0].action = "<script>"; },
+    s => { s.audit[0].target.extra = true; }, s => { s.audit[0].occurred_at = "2026-10-20T00:00:00.000002+00:00"; },
+    s => { s.audit[0].expected_revision = false; }, s => { s.audit = []; },
+  ]) {
+    const input = structuredClone(valid); corrupt(input);
+    assert.throws(() => card._validateRuleNotifications(input), /Invalid rule notifications snapshot/, String(corrupt));
+  }
+  assert.deepEqual(card._validateRuleNotifications(valid), valid);
+  assert.notEqual(card._validateRuleNotifications(valid), valid);
+});
+
+test("rule prototype recent history shows only newest five actor/time/results without extra writes", async () => {
+  const { card, calls } = await prototypeRuleCard();
+  try {
+    for (let i = 0; i < 7; i++) await card.shadowRoot.querySelector("#rule-notifications-temperature").click();
+    const current = structuredClone(card._ruleNotificationsSnapshot);
+    current.audit.forEach((row, index) => { row.occurred_at = `2026-10-20T00:00:0${index}.000001+00:00`; });
+    current.clock_floor = current.audit.at(-1).occurred_at;
+    card._acceptRuleNotifications(current); card._render(true);
+    const history = card._ruleNotificationsHistory();
+    assert.equal((history.match(/<li>/g) ?? []).length, 5);
+    assert.equal((history.match(new RegExp(ruleActor, "g")) ?? []).length, 5);
+    assert.ok(history.indexOf(current.audit[6].occurred_at) < history.indexOf(current.audit[2].occurred_at));
+    assert.ok(!history.includes(current.audit[0].occurred_at));
+    assert.ok(!history.includes(current.audit[1].occurred_at));
+    assert.match(history, /已暫停/); assert.match(history, /已取消/);
+    assert.equal(calls.filter(p => p.type === "call_service").length, 7);
+    assert.doesNotMatch(history, /export|dashboard|手動解除/);
+  } finally { card.disconnectedCallback(); }
+});
+
+test("rule prototype reuses existing completion poll and retains healthy buttons during background read", async () => {
+  let resolveRead, deferred = false;
+  const { card, calls } = await prototypeRuleCard({ read: () => deferred ? new Promise(resolve => { resolveRead = resolve; }) : rulePolicyFeed() });
+  const originalSet = global.setTimeout, originalClear = global.clearTimeout;
+  try {
+    const button = card.shadowRoot.querySelector("#rule-notifications-temperature");
+    deferred = true;
+    const reading = card._loadRuleNotifications();
+    assert.equal(card.shadowRoot.querySelector("#rule-notifications-temperature"), button);
+    assert.doesNotMatch(card._ruleNotificationsContent({ id: "temperature" }), /disabled/);
+    await card._loadRuleNotifications();
+    assert.equal(calls.filter(p => p.type.endsWith("/rule_notifications")).length, 2, "coalesce background reads");
+    resolveRead(rulePolicyFeed()); await reading;
+    deferred = false;
+    global.setTimeout = (callback, delay) => ({ callback, delay, unref() {} }); global.clearTimeout = () => {};
+    card._scheduleOperationsPoll();
+    const timer = card._operationsTimer;
+    assert.equal(timer.delay, 30000);
+    timer.callback(); await new Promise(resolve => setImmediate(resolve));
+    assert.equal(calls.filter(p => p.type.endsWith("/rule_notifications")).length, 3);
+    assert.equal(card._ruleNotificationsTimer, undefined, "no extra recurring policy timer");
+  } finally { global.setTimeout = originalSet; global.clearTimeout = originalClear; card.disconnectedCallback(); }
+});
+
 // Keep M5 included in the existing dependency-free Card contract gate.
 require("./card.operations.test.cjs");

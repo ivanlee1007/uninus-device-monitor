@@ -107,11 +107,11 @@
 
 ## M5 — Operations workflow（Issue #6）
 
-> 已從完成驗收的 M4 main 建立 `feature/m5-operations-workflow`。純領域確認／可信 actor 稽核、原生 HA 確認服務／guarded Store，以及原生 Card 確認與實際 Core wire bridge 均完成本機工程切片及兩階段審查，候選版本 0.6.0；靜音、恢復通知、完整歷史與整體實機驗收仍待完成。目前部署維持 M4，不代表 M5 完成。見 [契約](M5_CONTRACT.md)、[Task 3 驗證](M5_TASK3_VERIFICATION.md) 及 [實作計畫](plans/2026-10-18-m5-operations-workflow.md)。
+> **當期已限縮為可用原型，不再擴充完整M5。** 候選0.6.0只包含既有告警確認、規則通知固定暫停1小時／取消及最近最多5筆基本紀錄。Backend owner／真實通知gate／規則退休／原生HA Auth與服務／Store／出貨Card已隔離串接。初次SPEC提出的「刪最後規則後新開Card讀不到保留紀錄」已最小修復並由另一個獨立context重驗；17檔凍結候選SPEC PASS，完整Node／required Chrome172 PASS、兩Core完整各140 PASS。整體獨立品質安全審查亦已通過；新精確head CI以PR#13檢查為準；部署仍維持M4，PR#13 Draft／Issue#6 Open，不代表完整M5或現場驗收完成。
 
-Task4A 純政策及 Task4B durable policy／closure／audit 引擎已通過本機 SPEC→品質安全，仍為 **unwired foundation**。4B 修後 pure173／required Chrome163／兩版 Core各36回歸無 skip；保存後 clock／expiry 缺陷已經真 RED→GREEN 與獨立複審。共同 rule writer、default-deny dispatch gate、真 HA Store/Auth/Registry、新服務／v2 feed 及 Card 操作仍屬後續4C／4D。見 [Task4B 驗證](M5_TASK4B_VERIFICATION.md)。
+原型操作見[快速說明](M5_PROTOTYPE_QUICKSTART.md)，當期範圍與延期項以[可用原型計畫](plans/2026-10-19-m5-usable-prototype.md)優先，證據與未完成gate見[原型驗證](M5_PROTOTYPE_VERIFICATION.md)。Task4A／4B及Store STOP基礎已完成並被本原型重用，歷史紀錄保留於[Task4B](M5_TASK4B_VERIFICATION.md)及[Store聯合驗證](M5_STORE_STOP_JOINT_VERIFICATION.md)，不重新開發或作分層重複交付。
 
-4C1a舊批准因真Core STOP Stage2反例重開後，政策Store與GuardedStore均已最小修正，控制端聯合兩pins各115／pure各173／瀏覽器163案例及fresh JOINT SPEC→品質安全均PASS。原FAIL、baseline controls與完整RED→GREEN證據保留，提交後另驗精確head CI。尚未wiring；single-owner lifecycle、真正policy dispatch／共同writer、Auth／Registry／v2服務與Card仍待後續。見 [聯合驗證](M5_STORE_STOP_JOINT_VERIFICATION.md)。
+**以下為完整M5的原始範圍／後續backlog，不作本次限縮原型的新增gate。** 設備／incident獨立scope、自訂TTL、人工結案、恢復通知、進階歷史／匯出及M6延期。
 
 ### 範圍
 - 告警佇列、確認、靜音、解除、歷史與操作稽核

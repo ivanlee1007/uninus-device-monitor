@@ -75,6 +75,10 @@ Reuse existing authority epochs, pending mutation gates, ack UI and native call_
 
 Verify shipped button payload -> real registered Core/Auth -> existing verified Store -> native response -> actual Card state. Refresh/reopen retains state; cancellation/revocation/stale replies do not show false success. One normal desktop and one narrow Card geometry check is enough supplemental UI evidence; existing automated geometry suite still runs, no new exhaustive screenshot campaign.
 
+## Execution boundary — one prototype delivery slice
+
+Backend and Card are two file-disjoint workstreams of the same prototype, not separately published foundation milestones. After the fixed wire contract and real backend native acceptance are available, their isolated worktrees may progress concurrently. Integrate their outputs, run the actual Card/Core bridge and full regression once, then perform joint independent SPEC followed by quality/security and exact-head CI. No implementer self-approval, early unreviewed publication, or repetitive layer-by-layer historical replay. The CI test-only unblock remains a completed separate prerequisite.
+
 ## Completion boundary
 
 Prototype is usable only when the above end-to-end controls work, exact current CI passes and the isolated native/Card acceptance is recorded. Tests/reviews remain required but bounded to changed contracts; no repetitive replay of already-audited historical chains or expanding adversarial matrices without a concrete new blocker. Record actual commands/counts and known limitations once. Evidence completeness is not a separate feature.

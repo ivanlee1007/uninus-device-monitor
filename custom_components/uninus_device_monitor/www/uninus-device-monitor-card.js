@@ -42,6 +42,11 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
     this._suppressedDialogCloses = new WeakSet();
     this._operationsSnapshot = null;
     this._operationsError = null;
+    this._ruleNotificationsSnapshot = null;
+    this._ruleNotificationsError = null;
+    this._ruleNotificationsRead = null;
+    this._ruleNotificationsFloor = 0;
+    this._ruleNotificationsSourceFloor = 0;
     this._deniedIdentity = null;
     this._inventoryDenied = false;
     this._permissionNotice = null;
@@ -116,6 +121,7 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
     this._render();
     if (this._hass && (previousScope === null || previousScope !== this._scopeKey(this._config))) this._queueRefresh(true);
     if (this._canOperate() && !this._operationsSnapshot && !this._operationsRead && !this._operationsTimer) this._loadOperations();
+    if (previousScope !== this._scopeKey(this._config) && this._canOperate() && !this._ruleNotificationsSnapshot && !this._ruleNotificationsRead) this._loadRuleNotifications();
   }
 
   _scopeKey(config) {
@@ -245,7 +251,7 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
     this._clearAlerting();
     this._adminIdentity = identity;
     this._render();
-    if (identity !== null) { this._loadAlerting(); this._loadOperations(); }
+    if (identity !== null) { this._loadAlerting(); this._loadOperations(); this._loadRuleNotifications(); }
   }
 
   async _loadAlerting() {
@@ -259,6 +265,7 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
       if (sequence !== this._alertSequence || !this._ownsAuthority(epoch) || !this._canAlert()) return;
       this._acceptAlertSnapshot(snapshot);
       this._alertError = null;
+      if (!this._ruleNotificationsSnapshot && !this._ruleNotificationsRead && !this._ruleNotificationsError) this._loadRuleNotifications();
     } catch (error) {
       if (sequence !== this._alertSequence || !this._ownsAuthority(epoch) || !this._canAlert()) return;
       const mapped = this._operationError(error);
@@ -421,6 +428,11 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
   }
 
   _clearOperations() {
+    this._ruleNotificationsSnapshot = null;
+    this._ruleNotificationsError = null;
+    this._ruleNotificationsRead = null;
+    this._ruleNotificationsFloor = 0;
+    this._ruleNotificationsSourceFloor = 0;
     if (this._operationsPending) {
       clearTimeout(this._operationsPending.timeout);
       this._operationsPending.timeout = null;
@@ -456,6 +468,7 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
       if (!this._ownsOperation(owner) || this._operationsTimer !== timer) return;
       this._operationsTimer = null;
       this._loadOperations();
+      this._loadRuleNotifications();
     }, 30000);
     this._operationsTimer = timer;
     timer?.unref?.();
@@ -484,6 +497,180 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
         this._render(true);
         this._scheduleOperationsPoll();
       }
+    }
+  }
+
+  _validateRuleNotifications(snapshot) {
+    const require = value => { if (!value) throw new Error("Invalid rule notifications snapshot"); };
+    const exact = (value, keys) => value !== null && typeof value === "object" && !Array.isArray(value)
+      && Object.keys(value).length === keys.length && keys.every(key => Object.hasOwn(value, key));
+    const id = value => typeof value === "string" && /^[a-f0-9]{32}$/.test(value);
+    const rule = value => typeof value === "string" && /^[a-z0-9_-]{1,64}$/.test(value);
+    const revision = value => Number.isSafeInteger(value) && value >= 0 && value <= 2 ** 53 - 2;
+    const utc = value => typeof value === "string" && /^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d{1,6})?(?:Z|\+00:00)$/.test(value)
+      && Number.isFinite(Date.parse(value)) && Date.parse(value) >= 0 && Date.parse(value) <= 253402300799000
+      && new Date(value).toISOString().slice(0, 19) === value.slice(0, 19);
+    const time = value => value.slice(0, 19) + "." + (value.match(/\.(\d+)/)?.[1] ?? "").padEnd(6, "0");
+    require(exact(snapshot, ["schema_version", "revision", "source_revision", "available", "error", "clock_floor", "policies", "closures", "audit"]));
+    require(snapshot.schema_version === 1 && revision(snapshot.revision) && revision(snapshot.source_revision));
+    require(snapshot.available === true && snapshot.error === null && utc(snapshot.clock_floor));
+    require(Array.isArray(snapshot.policies) && snapshot.policies.length <= 1100
+      && exact(snapshot.closures, []) && Array.isArray(snapshot.audit) && snapshot.audit.length === Math.min(snapshot.revision, 500));
+    // This prototype accepts only rule policy records. Other policy capabilities
+    // fail closed locally and never affect the older acknowledgement feature.
+    const targets = new Set(), requests = new Set();
+    for (const policy of snapshot.policies) {
+      require(exact(policy, ["policy_id", "scope", "target_id", "actor_user_id", "created_at", "expires_at", "request_id"]));
+      require(id(policy.policy_id) && policy.policy_id === policy.request_id && id(policy.actor_user_id)
+        && policy.scope === "rule" && rule(policy.target_id) && !targets.has(policy.target_id));
+      require(utc(policy.created_at) && utc(policy.expires_at) && time(policy.created_at) <= time(snapshot.clock_floor)
+        && time(policy.expires_at) > time(snapshot.clock_floor));
+      const duration = (Date.parse(policy.expires_at) - Date.parse(policy.created_at)) / 1000;
+      require(Number.isInteger(duration) && duration >= 60 && duration <= 604800
+        && time(policy.created_at).slice(20) === time(policy.expires_at).slice(20));
+      targets.add(policy.target_id);
+    }
+    let previous = "";
+    for (const [index, row] of snapshot.audit.entries()) {
+      require(exact(row, ["request_id", "actor_kind", "actor_user_id", "action", "target", "parameters", "expected_revision", "revision", "occurred_at", "outcome"]));
+      require(revision(row.revision) && row.revision === snapshot.revision - snapshot.audit.length + index + 1
+        && row.expected_revision === row.revision - 1 && utc(row.occurred_at)
+        && time(row.occurred_at) >= previous && time(row.occurred_at) <= time(snapshot.clock_floor));
+      require(exact(row.target, ["scope", "target_id"]) && row.target.scope === "rule" && rule(row.target.target_id));
+      if (row.actor_kind === "human") {
+        require(id(row.request_id) && id(row.actor_user_id) && !requests.has(row.request_id));
+        requests.add(row.request_id);
+        if (row.action === "set_suppression") require(row.outcome === "set" && exact(row.parameters, ["duration_seconds"])
+          && Number.isInteger(row.parameters.duration_seconds) && row.parameters.duration_seconds >= 60 && row.parameters.duration_seconds <= 604800);
+        else require(row.action === "clear_suppression" && ["cleared", "already_clear"].includes(row.outcome) && exact(row.parameters, []));
+      } else {
+        require(row.actor_kind === "system" && row.request_id === null && row.actor_user_id === null);
+        if (row.action === "expire_suppression") require(row.outcome === "expired" && exact(row.parameters, ["policy_id", "expires_at"])
+          && id(row.parameters.policy_id) && utc(row.parameters.expires_at) && time(row.parameters.expires_at) <= time(row.occurred_at));
+        else require(row.action === "retire_rule" && row.outcome === "retired" && exact(row.parameters, ["cause"]) && row.parameters.cause === "rule_write_attempt");
+      }
+      previous = time(row.occurred_at);
+    }
+    return JSON.parse(JSON.stringify(snapshot));
+  }
+
+  _acceptRuleNotifications(snapshot) {
+    const accepted = this._validateRuleNotifications(snapshot);
+    if (accepted.revision < this._ruleNotificationsFloor || accepted.source_revision < this._ruleNotificationsSourceFloor
+      || accepted.source_revision < (this._alertSnapshot?.revision ?? 0)) throw new Error("Stale rule notifications snapshot");
+    this._ruleNotificationsFloor = accepted.revision;
+    this._ruleNotificationsSourceFloor = accepted.source_revision;
+    this._ruleNotificationsSnapshot = accepted;
+  }
+
+  async _loadRuleNotifications() {
+    if (!this._canOperate() || !this._alertSnapshot
+      || this._ruleNotificationsRead || this._operationsFlight?.rule) return;
+    const owner = this._operationOwner();
+    this._ruleNotificationsRead = owner;
+    try {
+      const snapshot = await this._hass.callWS({ type: "uninus_device_monitor/rule_notifications" });
+      if (!this._ownsOperation(owner) || this._ruleNotificationsRead !== owner) return;
+      this._acceptRuleNotifications(snapshot);
+      this._ruleNotificationsError = null;
+    } catch (error) {
+      if (!this._ownsOperation(owner) || this._ruleNotificationsRead !== owner) return;
+      const mapped = this._operationError(error);
+      if (mapped.kind === "denied") { this._denyOperations(mapped.message); return; }
+      this._ruleNotificationsSnapshot = null;
+      this._ruleNotificationsError = "此規則通知暫停資料無法使用；請重讀。";
+    } finally {
+      if (this._ownsOperation(owner) && this._ruleNotificationsRead === owner) {
+        this._ruleNotificationsRead = null;
+        this._render(true);
+      }
+    }
+  }
+
+  _ruleNotificationsContent(rule) {
+    if (!this._canOperate()) return "";
+    const snapshot = this._ruleNotificationsSnapshot;
+    const policy = snapshot?.policies.find(item => item.target_id === rule.id);
+    const ready = snapshot && snapshot.source_revision === this._alertSnapshot?.revision;
+    return `<p>${policy ? `此規則通知已暫停至 ${this._alertText(policy.expires_at)}` : ready ? "此規則通知未暫停" : "此規則通知暫停狀態無法使用"}</p>
+      <div class="rule-actions"><button id="rule-notifications-${rule.id}" data-rule-notifications="${rule.id}" type="button" ${!ready || this._operationsFlight || this._alertWriting ? "disabled" : ""}>${policy ? "取消暫停" : "暫停此規則通知1小時"}</button></div>`;
+  }
+
+  _ruleNotificationsHistory() {
+    if (!this._canOperate()) return "";
+    const labels = { set_suppression: "暫停此規則通知", clear_suppression: "取消暫停", expire_suppression: "暫停到期", retire_rule: "規則變更取消暫停" };
+    const results = { set: "已暫停", cleared: "已取消", already_clear: "原已取消", expired: "已到期", retired: "已撤銷" };
+    return `${this._ruleNotificationsError ? `<p role="alert">${this._alertText(this._ruleNotificationsError)}</p>` : ""}
+      <button type="button" id="retry-rule-notifications">重讀通知暫停資料</button>
+      <h4>最近規則通知操作（最多5筆）</h4><ul>${(this._ruleNotificationsSnapshot?.audit ?? []).slice(-5).reverse().map(row => `<li>${this._alertText(row.target.target_id)} · ${labels[row.action]} · ${row.actor_kind === "system" ? "系統" : this._alertText(row.actor_user_id)} · ${this._alertText(row.occurred_at)} · ${results[row.outcome]}</li>`).join("") || "<li>無可用紀錄</li>"}</ul>`;
+  }
+
+  _newOperationRequest() {
+    const bytes = new Uint8Array(16);
+    globalThis.crypto.getRandomValues(bytes);
+    return Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("");
+  }
+
+  async _changeRuleNotifications(ruleId) {
+    const snapshot = this._ruleNotificationsSnapshot;
+    if (!this._canOperate() || this._operationsFlight || this._alertWriting || !snapshot
+      || snapshot.source_revision !== this._alertSnapshot?.revision || !this._alertSnapshot.rules.some(rule => rule.id === ruleId)) return;
+    let request;
+    try { request = this._newOperationRequest(); }
+    catch (_error) { this._ruleNotificationsError = "無法安全產生請求識別碼；未送出。"; this._render(true); return; }
+    const paused = snapshot.policies.some(policy => policy.target_id === ruleId);
+    const owner = { ...this._operationOwner(), rule: ruleId, request, revision: snapshot.revision, sourceRevision: snapshot.source_revision,
+      action: paused ? "clear_suppression" : "set_suppression" };
+    this._operationsFlight = this._operationsPending = owner;
+    this._ruleNotificationsRead = null;
+    owner.timeout = setTimeout(() => {
+      if (!this._ownsOperation(owner) || this._operationsPending !== owner) return;
+      owner.timeout = null;
+      this._ruleNotificationsSnapshot = null;
+      this._ruleNotificationsError = "通知暫停等待逾時；後端仍可能完成。不會自動重送。";
+      this._render(true);
+    }, 10000);
+    owner.timeout?.unref?.();
+    this._render(true);
+    try {
+      const result = await this._hass.callWS({ type: "call_service", domain: "uninus_device_monitor", service: paused ? "resume_rule_notifications" : "pause_rule_notifications",
+        service_data: { rule_id: ruleId, expected_source_revision: owner.sourceRevision, expected_revision: owner.revision, request_id: request }, return_response: true });
+      if (!this._ownsOperation(owner) || this._operationsPending !== owner) return;
+      const response = result?.response, operation = response?.operation;
+      const checked = this._validateRuleNotifications(response?.snapshot);
+      const durable = checked.audit.find(row => row.request_id === request);
+      if (!result.context || Object.keys(result).sort().join() !== "context,response" || result.context.user_id !== owner.user
+        || typeof result.context.id !== "string" || result.context.id.length < 1 || result.context.id.length > 64
+        || Object.keys(result.context).sort().join() !== "id,parent_id,user_id"
+        || !(result.context.parent_id === null || typeof result.context.parent_id === "string" && result.context.parent_id.length <= 64)
+        || Object.keys(response).sort().join() !== "operation,replayed,snapshot" || typeof response.replayed !== "boolean"
+        || !durable || !operation || Object.keys(operation).length !== Object.keys(durable).length
+        || !Object.keys(durable).every(key => JSON.stringify(operation[key]) === JSON.stringify(durable[key]))
+        || operation.actor_user_id !== owner.user || operation.action !== owner.action || operation.target.target_id !== ruleId
+        || operation.expected_revision !== owner.revision || operation.revision !== owner.revision + 1
+        || operation.action === "set_suppression" && operation.parameters.duration_seconds !== 3600
+        || !response.replayed && checked.revision !== operation.revision) throw new Error("Unconfirmed rule notification operation");
+      this._acceptRuleNotifications(checked);
+      this._ruleNotificationsError = null;
+    } catch (error) {
+      if (!this._ownsOperation(owner) || this._operationsPending !== owner) return;
+      const mapped = this._operationError(error);
+      if (mapped.kind === "denied") { this._denyOperations(mapped.message); return; }
+      this._ruleNotificationsSnapshot = null;
+      this._ruleNotificationsError = mapped.kind === "conflict" ? "版本衝突：請檢查重讀狀態後再操作；不會自動重送。" : "通知暫停未確認儲存；請重讀。";
+      if (mapped.kind === "conflict") {
+        // The dispatched promise has settled. Release only our flight for the
+        // read; no second write is generated and other owners remain gated.
+        if (this._operationsFlight === owner) this._operationsFlight = null;
+        await this._loadRuleNotifications();
+        if (this._ownsOperation(owner)) this._ruleNotificationsError = "版本衝突：已重讀；請檢查後再次操作，不會自動重送。";
+      }
+    } finally {
+      clearTimeout(owner.timeout);
+      owner.timeout = null;
+      if (this._operationsFlight === owner) this._operationsFlight = null;
+      if (this._operationsPending === owner) this._operationsPending = null;
+      if (this._canOperate()) this._render(true);
     }
   }
 
@@ -523,9 +710,7 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
       || !this._operationsSnapshot.alerts.some(alert => alert.id === incident && alert.status === "active")) return;
     let request;
     try {
-      const bytes = new Uint8Array(16);
-      globalThis.crypto.getRandomValues(bytes);
-      request = Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("");
+      request = this._newOperationRequest();
     } catch (_error) {
       this._operationsError = "無法安全產生請求識別碼；未送出確認。";
       this._render(true);
@@ -637,7 +822,7 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
     if (!this._canAlert()) return "";
     const snapshot = this._alertSnapshot;
     return `<section id="alerting" class="alerting" aria-label="管理員持久告警"><h3>持久告警 · 管理員</h3>
-      <p class="scope-note">後端持久規則與告警紀錄，與上方即時設備健康狀態分開；確認不代表條件恢復；尚不提供靜音、延後或手動解除。</p>
+      <p class="scope-note">後端持久規則與告警紀錄，與上方即時設備健康狀態分開；確認不代表條件恢復。暫停僅影響此規則未來新告警的通知，已送出的通知不會撤回；既有作用中告警不會重複通知。不提供手動解除。</p>
       ${this._alertError ? `<p role="alert">${this._alertText(this._alertError)}</p>` : ""}
       ${this._operationsError ? `<p role="alert">${this._alertText(this._operationsError)}</p><button type="button" id="retry-operations">重讀確認資料</button>` : ""}
       ${this._alertNotice ? `<p role="status">${this._alertText(this._alertNotice)}</p>` : ""}
@@ -646,7 +831,8 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
       <button type="button" id="new-rule" ${this._alertWriting ? "disabled" : ""}>新增規則（預設停用）</button>
       ${this._ruleEditor()}
       <h4>規則 (${snapshot.rules.length})</h4>
-      <ul class="rule-list">${snapshot.rules.map((rule, index) => `<li><strong>${this._alertText(rule.name, 120)}</strong> · ${this._alertText(rule.id, 64)} · ${this._alertText(rule.entity_id)} · ${rule.enabled === true ? "啟用" : "停用"}<br>${this._alertText(rule.operator)} · 門檻 ${this._alertText(rule.threshold)} · 正常範圍 ${this._alertText(rule.minimum)}–${this._alertText(rule.maximum)} · 持續 ${this._alertText(rule.duration_seconds)} 秒 · 冷卻 ${this._alertText(rule.cooldown_seconds)} 秒 · ${this._alertText(rule.severity)}<br>${rule.action ? `僅通知 ${this._alertText(rule.action.service)} · ${this._alertText(rule.action.data?.message, 1000)} · ${this._alertText(rule.action.data?.title, 120)}` : "無通知動作（仍產生持久告警）"}<div class="rule-actions"><button id="edit-rule-${index}" type="button" data-rule-edit="${index}" ${this._alertWriting ? "disabled" : ""}>編輯</button><button id="delete-rule-${index}" type="button" data-rule-delete="${index}" ${this._alertWriting ? "disabled" : ""}>刪除</button></div></li>`).join("") || "<li>無規則</li>"}</ul>
+      ${this._ruleNotificationsHistory()}
+      <ul class="rule-list">${snapshot.rules.map((rule, index) => `<li><strong>${this._alertText(rule.name, 120)}</strong> · ${this._alertText(rule.id, 64)} · ${this._alertText(rule.entity_id)} · ${rule.enabled === true ? "啟用" : "停用"}<br>${this._alertText(rule.operator)} · 門檻 ${this._alertText(rule.threshold)} · 正常範圍 ${this._alertText(rule.minimum)}–${this._alertText(rule.maximum)} · 持續 ${this._alertText(rule.duration_seconds)} 秒 · 冷卻 ${this._alertText(rule.cooldown_seconds)} 秒 · ${this._alertText(rule.severity)}<br>${rule.action ? `僅通知 ${this._alertText(rule.action.service)} · ${this._alertText(rule.action.data?.message, 1000)} · ${this._alertText(rule.action.data?.title, 120)}` : "無通知動作（仍產生持久告警）"}${this._ruleNotificationsContent(rule)}<div class="rule-actions"><button id="edit-rule-${index}" type="button" data-rule-edit="${index}" ${this._alertWriting ? "disabled" : ""}>編輯</button><button id="delete-rule-${index}" type="button" data-rule-delete="${index}" ${this._alertWriting ? "disabled" : ""}>刪除</button></div></li>`).join("") || "<li>無規則</li>"}</ul>
       ${this._deleteCandidate ? `<p role="alert">確定刪除規則 ${this._alertText(this._deleteCandidate.id, 64)}？舊作用中告警將由後端解除。</p><button id="confirm-delete" type="button" ${this._alertWriting ? "disabled" : ""}>確定刪除</button><button id="cancel-delete" type="button" ${this._alertWriting ? "disabled" : ""}>取消刪除</button>` : ""}
       ${["active", "resolved"].map(status => `<h4>${status === "active" ? "作用中" : "已解除"}持久告警</h4><ul>${this._persistentAlerts().filter(alert => (alert.condition_status ?? alert.status) === status).map(alert => `<li>${this._alertText(alert.name, 120)} · ${this._alertText(alert.entity_id)} · ${this._alertText(alert.severity)} · 值 ${this._alertText(alert.value)}<br>紀錄 ${this._alertText(alert.id, 128)} · 規則 ${this._alertText(alert.rule_id, 64)}<br>開始 ${this._alertText(alert.opened_at)} · 更新 ${this._alertText(alert.updated_at)} · 解除 ${this._alertText(alert.resolved_at)}<br>原因 ${this._alertText(alert.reason)} · 通知結果 ${this._alertText(alert.action_status)}${this._operationAlertContent(alert)}</li>`).join("") || "<li>無紀錄</li>"}</ul>`).join("")}`}
     </section>`;
@@ -793,6 +979,8 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
   _installAlertHandlers() {
     this.shadowRoot.querySelectorAll("button[data-ack-id]").forEach(button => button.addEventListener("click", () => this._acknowledgeAlert(button.dataset.ackId)));
     this.shadowRoot.querySelector("#retry-operations")?.addEventListener("click", () => this._loadOperations());
+    for (const rule of this._alertSnapshot?.rules ?? []) this.shadowRoot.querySelector(`#rule-notifications-${rule.id}`)?.addEventListener("click", () => this._changeRuleNotifications(rule.id));
+    this.shadowRoot.querySelector("#retry-rule-notifications")?.addEventListener("click", () => this._loadRuleNotifications());
     this.shadowRoot.querySelectorAll("button[data-rule-edit]").forEach(button => button.addEventListener("click", () => this._editRule(Number(button.dataset.ruleEdit))));
     this.shadowRoot.querySelectorAll("button[data-rule-delete]").forEach(button => button.addEventListener("click", () => {
       if (!this._canAlert() || this._alertWriting || !this._alertSnapshot) return;

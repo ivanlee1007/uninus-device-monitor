@@ -592,14 +592,41 @@ class InitBoundaryTests(unittest.IsolatedAsyncioTestCase):
             bootstrap = load_pure_module("__init__")
             adapter = load_pure_module("alerting_ha")
             runtime = adapter.AlertRuntime(hass, MemoryStore())
+
+            async def create_rule_notifications(hass, runtime):
+                # Pure lifecycle fixture only: native tests own Auth and Store proof.
+                policy = SimpleNamespace(source=runtime.engine)
+                runtime.policy_engine = policy
+                hass.data["uninus_device_monitor"]["rule_notifications_engine"] = policy
+
+                async def allow_current_owner(_context):
+                    data = hass.data["uninus_device_monitor"]
+                    return (
+                        data.get("alerting_runtime") is runtime
+                        and data.get("rule_notifications_engine") is policy
+                        and not runtime.engine.stopped
+                        and not runtime.engine.paused
+                    )
+
+                runtime.engine.notification_gate = allow_current_owner
+                return policy
+
             with (
                 patch.object(bootstrap, "async_register_inventory_websocket") as inventory,
                 patch.object(bootstrap, "async_register_alerting_websocket") as alerting,
                 patch.object(bootstrap, "async_register_operations_service"),
                 patch.object(bootstrap, "async_register_operations_websocket"),
-                patch.object(bootstrap, "async_create_operations_engine", new=AsyncMock(
-                    return_value=SimpleNamespace(source=runtime.engine)
-                )),
+                patch.object(bootstrap, "async_register_rule_notifications"),
+                patch.object(
+                    bootstrap,
+                    "async_create_rule_notifications",
+                    new=AsyncMock(side_effect=create_rule_notifications),
+                ),
+                patch.object(
+                    bootstrap,
+                    "async_create_operations_engine",
+                    new=AsyncMock(return_value=SimpleNamespace(source=runtime.engine, store=None)),
+                ),
                 patch.object(bootstrap, "AlertRuntime", return_value=runtime),
             ):
                 self.assertTrue(await bootstrap.async_setup(hass, {}))

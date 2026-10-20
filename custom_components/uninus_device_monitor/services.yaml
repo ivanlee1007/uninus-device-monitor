@@ -53,3 +53,70 @@ acknowledge_alert:
       required: true
       selector:
         text: {}
+
+pause_rule_notifications:
+  name: Pause rule notifications for one hour
+  description: >-
+    Administrator-only, response-only action. Requires return_response=true.
+    Pause this rule for exactly 3600 seconds; observations and summaries continue.
+  fields:
+    rule_id:
+      name: Rule ID
+      required: true
+      selector:
+        text: {}
+    expected_source_revision:
+      name: Expected source configuration revision
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 9007199254740990
+          mode: box
+    expected_revision:
+      name: Expected notification policy revision
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 9007199254740990
+          mode: box
+    request_id:
+      name: Request ID
+      required: true
+      selector:
+        text: {}
+
+
+resume_rule_notifications:
+  name: Resume rule notifications
+  description: >-
+    Administrator-only, response-only action. Requires return_response=true.
+    Clear the rule pause; future incidents still respect existing cooldown.
+  fields:
+    rule_id:
+      name: Rule ID
+      required: true
+      selector:
+        text: {}
+    expected_source_revision:
+      name: Expected source configuration revision
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 9007199254740990
+          mode: box
+    expected_revision:
+      name: Expected notification policy revision
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 9007199254740990
+          mode: box
+    request_id:
+      name: Request ID
+      required: true
+      selector:
+        text: {}

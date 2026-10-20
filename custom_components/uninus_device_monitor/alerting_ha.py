@@ -204,6 +204,8 @@ class AlertRuntime:
         self.pending_observations = {}
         self.worker = None
         self.sequence = 0
+        self.operations_engine = None
+        self.policy_engine = None
 
     async def _dispatch(self, action):
         # Defense in depth: no provider-selected domain, service, targets or templates.
@@ -315,12 +317,17 @@ class AlertRuntime:
         finally:
             self.tick_running = False
 
-    async def async_start(self):
+    async def async_prepare(self):
+        """Load durable source before any observation subscriptions start."""
+        await self.engine.async_load()
+
+    async def async_start(self, *, prepared=False):
         from homeassistant.const import EVENT_HOMEASSISTANT_STOP, EVENT_STATE_CHANGED
         from homeassistant.core import callback
         from homeassistant.helpers.event import async_track_time_interval
 
-        await self.engine.async_load()
+        if not prepared:
+            await self.async_prepare()
 
         @callback
         def state_changed(event):
@@ -391,7 +398,14 @@ class AlertRuntime:
         if tasks:
             await asyncio.gather(*tasks, return_exceptions=True)
         async with self.engine.lock:
-            pass  # Also drain mutations started by WebSocket handlers.
+            pass  # Also drains source-first policy/ack commands and their owned I/O.
+        stores = [self.engine.store]
+        if self.operations_engine is not None:
+            stores.append(self.operations_engine.store)
+        for store in stores:
+            drain = getattr(store, "async_drain", None)
+            if drain is not None:
+                await drain()
 
     async def async_shutdown(self):
         self.stop()

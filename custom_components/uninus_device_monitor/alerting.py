@@ -240,6 +240,8 @@ class AlertEngine:
     def __init__(self, store, dispatch=None, *, execution_clock=None):
         self.store = store
         self.dispatch = dispatch
+        self.notification_gate = None
+        self.retire_rule_pause = None
         # Optional (UTC seconds, monotonic seconds) processing clock. Legacy pure
         # callers can continue driving both clocks with their evaluation arguments.
         self.execution_clock = execution_clock
@@ -375,6 +377,10 @@ class AlertEngine:
             document = deepcopy(self.document)
             existing = next((r for r in document["rules"] if r["id"] == rule["id"]), None)
             _require(existing is not None or len(document["rules"]) < MAX_RULES)
+            _require(existing == rule or document["revision"] < 2**53 - 2)
+            if self.retire_rule_pause is not None:
+                await self.retire_rule_pause(rule["id"])
+                self._check_revision(expected_revision)
             if existing == rule:
                 return self.snapshot()
             self._resolve(document, rule["id"], "rule_changed")
@@ -393,6 +399,10 @@ class AlertEngine:
             self._check_revision(expected_revision)
             document = deepcopy(self.document)
             _require(any(r["id"] == rule_id for r in document["rules"]))
+            _require(document["revision"] < 2**53 - 2)
+            if self.retire_rule_pause is not None:
+                await self.retire_rule_pause(rule_id)
+                self._check_revision(expected_revision)
             self._resolve(document, rule_id, "rule_deleted")
             document["rules"] = [r for r in document["rules"] if r["id"] != rule_id]
             document["cooldowns"].pop(rule_id, None)
@@ -516,20 +526,44 @@ class AlertEngine:
             if document != self.document:
                 await self._publish(document)
             for alert_id, rid, action in actions:
+                invalidated = (
+                    self.stopped
+                    or self.paused
+                    or generation.get(rid) != self.observation_generation().get(rid)
+                )
+                allowed = True
+                if not invalidated and self.notification_gate is not None:
+                    alert = next(a for a in self.document["alerts"] if a["id"] == alert_id)
+                    try:
+                        allowed = (
+                            await self.notification_gate(
+                                {
+                                    "incident_id": alert_id,
+                                    "rule_id": rid,
+                                    "entity_id": alert["entity_id"],
+                                    "generation": generation.get(rid),
+                                }
+                            )
+                            is True
+                        )
+                    except Exception:
+                        allowed = False
+                    # Policy maintenance yields; invalidation still wins. No await
+                    # may separate this final check from dispatcher entry.
+                    invalidated = (
+                        self.stopped
+                        or self.paused
+                        or generation.get(rid) != self.observation_generation().get(rid)
+                    )
                 attempt_wall, attempt_mono = (
                     (wall_time, monotonic_time)
                     if self.execution_clock is None
                     else self.execution_clock()
                 )
                 self.cooldown_started[rid] = attempt_mono
-                invalidated = (
-                    self.stopped
-                    or self.paused
-                    or generation.get(rid) != self.observation_generation().get(rid)
-                )
-                status = "interrupted" if invalidated else "succeeded"
+                status = "interrupted" if invalidated else "succeeded" if allowed else "suppressed"
                 try:
-                    if not invalidated:
+                    if not invalidated and allowed:
                         if self.dispatch is None:
                             raise RuntimeError("No notification dispatcher")
                         await self.dispatch(deepcopy(action))

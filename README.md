@@ -4,11 +4,11 @@ Home Assistant 裝置監控中心的單一儲存庫，封裝 custom integration 
 
 > **已驗收基準：M0–M4，main 0.5.0；尚未正式 HACS 發行。** Card 的即時 A/B/C inventory 與持久數值告警分開呈現。M4 提供管理員規則、持續判定、儲存與通知安全子集；確認／靜音／人工解除／稽核屬 [M5](docs/M5_CONTRACT.md)，目前於開發分支實作中，尚未完成或部署。M6 安裝／升級／回滾與正式發行仍待完成。具體證據見 [M4 實機驗收](docs/M4_LIVE_20261018.md)。
 
-> **本分支是 M5 開發候選 0.6.0，不是已驗收部署版。** 確認／可信真人 actor 與稽核後端、原生 Card 確認及真 Core wire bridge 已完成本機工程切片與兩階段獨立審查；包含共用授權 ownership、降權／晚到回應隔離及初始化安全。靜音／恢復／完整歷史與整體實機驗收仍未完成，請勿部署至正式站。見 [Task 3 驗證](docs/M5_TASK3_VERIFICATION.md)。
+> **本分支是 M5 開發候選 0.6.0，不是已驗收部署版。** 當期已收斂為：既有告警確認、此規則通知固定暫停1小時／取消，以及最近最多5筆基本紀錄。Backend→實際通知gate→原生HA服務／Store→出貨Card已完成隔離串接，並通過聯合規格與獨立品質安全審查；新提交的CI以PR#13檢查為準。尚未部署或完成指定現場驗收，請勿部署至正式站。見[原型使用說明](docs/M5_PROTOTYPE_QUICKSTART.md)與[候選驗證](docs/M5_PROTOTYPE_VERIFICATION.md)。
 
-> **Task4A／4B 未接線基礎已通過本機工程雙審核。** 新增純政策及持久 policy／closure／audit 引擎，包含 CAS／重播、固定到期、clock rollback、保存後到期重查與規則靜音 retirement 的內部入口；尚未連接 HA Store／通知 gate／原生服務／Card，不代表已能操作靜音。見 [Task4B 驗證](docs/M5_TASK4B_VERIFICATION.md)。
+> **不擴充當期範圍。** 設備／incident獨立scope、自訂TTL、人工結案、恢復通知、進階歷史／匯出及M6留在backlog；PR#13仍為Draft，完整M5 Issue仍開啟。當期範圍以[原型計畫](docs/plans/2026-10-19-m5-usable-prototype.md)優先。
 
-> **Store 真 Core STOP 修正已通過控制端聯合回歸及 fresh SPEC／品質安全雙審。** 政策 Store 與 source／ack GuardedStore 改用公開 framework-aware non-eager task ownership，並清理建立失敗的未啟動 coroutine；兩個 Core pins 各115、pure各173及瀏覽器163案例通過。舊FAIL／原始bytes完整保留；提交後精確head CI以PR#13 checks為準。這只完成接線前的Store prerequisite，runtime／通知gate／服務／Card仍未接線，不可部署。見 [聯合驗證](docs/M5_STORE_STOP_JOINT_VERIFICATION.md)。
+> 既有Task4A／4B引擎與Store STOP修正已完成各自工程審查，現在由原型重用，不再作未接線切片反覆開發。歷史限制與原始FAIL保持保留：[Task4B](docs/M5_TASK4B_VERIFICATION.md)、[Store聯合驗證](docs/M5_STORE_STOP_JOINT_VERIFICATION.md)。舊綠CI不能批准新的未提交候選。
 
 ## 目前可用內容
 
