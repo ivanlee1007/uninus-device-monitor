@@ -2,6 +2,8 @@
 
 > **最新優先順序（2026-10-20）：** 先完成管理者的空白起始監控清單、MQTT等來源批次選取後細部增修，以及HA既有service告警。預設全站inventory與僅persistent_notification的舊限制不再是產品目標。既有M0–M6紀錄保留作歷史；新需求依[CURRENT_PRODUCT_GOALS](CURRENT_PRODUCT_GOALS.md)與新實作計畫驗收，不以舊原型CI或階段完成替代。
 
+> **交付更新（2026-10-21）：** 三項新要求已實作並完成獨立審查與d625459 exact-head CI；使用者已另行授權新版隔離 `.223` 部署／重啟與完整驗收，目前正在修復實機搜尋失焦及完成剩餘使用流程／清理。詳見[最新交付狀態](SELECTED_MONITORING_DEVELOPMENT.md)。以下各階段的舊部署、測試計數與「尚待」僅作歷史，不覆蓋此更新；未merge/release，延期範圍不變。
+
 > 現況：**M0–M4 已完成實作並通過指定 Live HA gate。M5 操作工作流與 M6 正式發行仍未完成。** M4 原始規則需求與安全邊界見 [M4_CONTRACT](M4_CONTRACT.md)，實機與清理證據見 [M4_LIVE_20261018](M4_LIVE_20261018.md)。
 
 本路線圖對齊既有 GitHub Milestones **M0–M6** 與 Issues **#1–#7**；一個 issue 對應一個階段。本文件只記錄工程範圍與驗收契約，不代表後續階段已完成。
@@ -111,7 +113,7 @@
 
 > **當期已限縮為可用原型，不再擴充完整M5。** 候選0.6.0只包含既有告警確認、規則通知固定暫停1小時／取消及最近最多5筆基本紀錄。Backend owner／真實通知gate／規則退休／原生HA Auth與服務／Store／出貨Card已隔離串接。初次SPEC提出的「刪最後規則後新開Card讀不到保留紀錄」已最小修復並由另一個獨立context重驗；17檔凍結候選SPEC PASS，完整Node／required Chrome172 PASS、兩Core完整各140 PASS。整體獨立品質安全審查亦已通過；新精確head CI以PR#13檢查為準；部署仍維持M4，PR#13 Draft／Issue#6 Open，不代表完整M5或現場驗收完成。
 
-原型操作見[快速說明](M5_PROTOTYPE_QUICKSTART.md)，當期範圍與延期項以[可用原型計畫](plans/2026-10-19-m5-usable-prototype.md)優先，證據與未完成gate見[原型驗證](M5_PROTOTYPE_VERIFICATION.md)。Task4A／4B及Store STOP基礎已完成並被本原型重用，歷史紀錄保留於[Task4B](M5_TASK4B_VERIFICATION.md)及[Store聯合驗證](M5_STORE_STOP_JOINT_VERIFICATION.md)，不重新開發或作分層重複交付。
+原型操作見[快速說明](M5_PROTOTYPE_QUICKSTART.md)，當期範圍以[目前產品目標](CURRENT_PRODUCT_GOALS.md)與[新實作計畫](plans/2026-10-20-selected-entities-service-actions.md)優先；舊可用原型計畫與[原型驗證](M5_PROTOTYPE_VERIFICATION.md)僅保留原始保留功能、延期範圍及歷史證據。Task4A／4B及Store STOP基礎已完成並被本原型重用，歷史紀錄保留於[Task4B](M5_TASK4B_VERIFICATION.md)及[Store聯合驗證](M5_STORE_STOP_JOINT_VERIFICATION.md)，不重新開發或作分層重複交付。
 
 **以下為完整M5的原始範圍／後續backlog，不作本次限縮原型的新增gate。** 設備／incident獨立scope、自訂TTL、人工結案、恢復通知、進階歷史／匯出及M6延期。
 

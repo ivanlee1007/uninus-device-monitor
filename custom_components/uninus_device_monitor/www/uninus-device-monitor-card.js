@@ -1299,11 +1299,17 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
     const dialog = this.shadowRoot.querySelector('#monitoring-editor');
     if (!dialog) return;
     if (!dialog.open) dialog.showModal?.();
-    if (dialog._monitoringBound) return;
-    dialog._monitoringBound = true;
-    dialog._catalogComplete = this._monitoringDraft.complete;
     const draft = this._monitoringDraft;
     const owns = () => this._canAlert() && this._monitoringDraft === draft && this.shadowRoot.querySelector('#monitoring-editor') === dialog && !this._scopeFlight;
+    for (const [index, row] of draft.rows.entries()) {
+      const input = this.shadowRoot.querySelector(`#monitoring-row-${index}`);
+      if (!input || input._monitoringBound) continue;
+      input._monitoringBound = true;
+      input.addEventListener('change', event => { if (owns()) this._toggleMonitoringKey(row.key, event.currentTarget.checked); });
+    }
+    if (dialog._monitoringBound) return;
+    dialog._monitoringBound = true;
+    dialog._catalogComplete = draft.complete;
     const cancel = () => { if (!owns()) return; this._monitoringDraft = null; this._render(); this.shadowRoot.querySelector('#manage-monitoring')?.focus(); };
     dialog.addEventListener('cancel', event => { event.preventDefault(); cancel(); });
     this.shadowRoot.querySelector('#cancel-monitoring')?.addEventListener('click', cancel);
@@ -1311,7 +1317,6 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
     this.shadowRoot.querySelector('#monitoring-search')?.addEventListener('input', event => { if (owns()) { draft.search = event.currentTarget.value; this._render(); } });
     this.shadowRoot.querySelector('#select-source')?.addEventListener('click', () => { if (!owns() || !draft.complete) return; for (const row of this._monitoringRows()) draft.keys.add(row.key); this._render(); });
     this.shadowRoot.querySelector('#clear-source')?.addEventListener('click', () => { if (!owns() || !draft.complete) return; for (const row of this._monitoringRows()) draft.keys.delete(row.key); this._render(); });
-    for (const [index, row] of draft.rows.entries()) this.shadowRoot.querySelector(`#monitoring-row-${index}`)?.addEventListener('change', event => { if (owns()) this._toggleMonitoringKey(row.key, event.currentTarget.checked); });
     this.shadowRoot.querySelector('#save-monitoring')?.addEventListener('click', () => this._saveMonitoring());
   }
 
@@ -1909,7 +1914,7 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
     const dialogContent = selectedDevice && this._snapshot?.schema_version === 2 ? this._dialogContent(selectedDevice) : null;
     if (markup === this._renderedMarkup && dialogContent === this._renderedDialogContent) return;
     const renderState = this._captureRenderState();
-    const monitoringDialog = background && this._canAlert() && this._monitoringDraft?.complete && !this._scopeFlight
+    const monitoringDialog = this._canAlert() && this._monitoringDraft?.complete && !this._scopeFlight
       && this.shadowRoot.querySelector('#monitoring-editor');
     const form = monitoringDialog?._catalogComplete ? monitoringDialog : background && this._canAlert() && this._alertSnapshot && this._ruleDraft
       && !this._alertWriting && this.shadowRoot.querySelector("#rule-form");
@@ -1919,6 +1924,32 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
       // an internal edit buffer/caret that cannot be reconstructed from value.
       const template = document.createElement("template");
       template.innerHTML = markup;
+      if (form === monitoringDialog) {
+        // Keep the open modal and its native controls connected while typing.
+        // Reconcile dependent rows/counts too, not just a stale editor shell.
+        const next = template.content.querySelector('#monitoring-editor');
+        for (const selector of ['[role="status"]', '#select-source', '#clear-source', '#save-monitoring', '#cancel-monitoring']) {
+          const current = form.querySelector(selector), replacement = next.querySelector(selector);
+          current.textContent = replacement.textContent;
+          if ('disabled' in current) current.disabled = replacement.disabled;
+        }
+        const error = form.querySelector('[role="alert"]'), nextError = next.querySelector('[role="alert"]');
+        if (nextError) {
+          if (error) error.textContent = nextError.textContent;
+          else form.querySelector('[role="status"]').before(nextError);
+        } else error?.remove();
+        const list = form.querySelector('.catalog-list');
+        const existing = new Map([...list.children].map(item => [item.querySelector('input').id, item]));
+        const wanted = [...next.querySelector('.catalog-list').children];
+        const ids = new Set(wanted.map(item => item.querySelector('input').id));
+        for (const [id, item] of existing) if (!ids.has(id)) item.remove();
+        for (const [index, item] of wanted.entries()) {
+          const input = item.querySelector('input'), current = existing.get(input.id) ?? item;
+          const checkbox = current.querySelector('input');
+          checkbox.checked = input.checked; checkbox.disabled = input.disabled;
+          if (list.children[index] !== current) list.insertBefore(current, list.children[index] ?? null);
+        }
+      }
       const patchAroundForm = (target, source) => {
         const keep = [...target.children].find(child => child === form || child.contains(form));
         const replacement = [...source.children].find(child => keep.id ? child.id === keep.id : child.tagName === keep.tagName);

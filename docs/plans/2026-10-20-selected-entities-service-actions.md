@@ -72,4 +72,4 @@ Node跑新file與現有主入口；Chrome用owned profile/required browser，測
 
 最終全matrix只在共同候選凍結後做：pure3.11/3.14、native兩Core、Node+required Chrome、active Ruff／translation／syntax／diff。不要因測試fixture或CI環境問題重寫產品安全邊界。backend/JS同步前不跑混合WIP的完整native橋接suite冒充final。
 
-parent才決定已授權GitHub draft更新；不自動merge/release/deploy。新目標實機驗收仍需新版部署授權；舊1742原型驗收已暫停並清理owned fixtures，不能當新目標已通過。
+parent才決定已授權GitHub draft更新；不自動merge/release或部署至未授權主機。**2026-10-21進度：新版隔離 `.223` 部署／重啟及臨時fixtures完整實機驗收與清理已獲使用者明確授權，d625459部署與重啟已完成，不再等待同一授權。** Task1／2及整份候選SPEC／獨立quality／出版核對／該head遠端CI已完成；目前只接續實機發現的搜尋焦點最小修補、受影響delta審查／新head驗證、剩餘使用流程及清理。舊1742驗收與其已清理fixtures不充當本輪AQ8實機證據；不重做未變基礎、不追加延期功能，禁止正式 `.222` 與實體設備操作。

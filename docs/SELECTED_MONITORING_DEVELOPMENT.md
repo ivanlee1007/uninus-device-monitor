@@ -1,6 +1,16 @@
 # 指定監控範圍與 service 告警：交付狀態
 
-## 最新狀態（2026-10-20）
+## 最新狀態（2026-10-21）
+
+目前有效產品範圍只有 CURRENT_PRODUCT_GOALS 的三項新要求及明列保留功能；舊全站盤點、僅PN allowlist、完整M5/M6均不重新加入。沿用已保存的實作、審查與測試證據，不從零重做。
+
+- 已出版 `e595b35` 產品實作、`d625459` CI TMPDIR 修正；獨立出版核對完成，後者 push39450094272／PR39450101313 共四 checks SUCCESS。下方原先「待出版／CI」及舊1742部署敘述保留歷史，不作目前狀態。
+- 已獲新版明確授權並在隔離 `.223:8123` 部署 exact23檔，逐檔 SHA、設定檢查、重啟離線／恢復、entry loaded及 served Card bytes 核實。未操作正式站或實體設備。
+- 真實 Card：初始監控空白；主動探索1028個候選，MQTT批次94→逐項減為93→Cancel後 source仍revision0／unconfirmed／空白。真實非管理員 OAuth登入及原生 HA frontend／Card載入成功，探索、保存及私有operations原生 WS均 unauthorized；原管理員登入未受影響。
+- 原生輸入發現搜尋失焦，已完成兩檔最小工作樹修補；實作者證據 `monitoring-focus-repair/REPORT.md`：Node20契約192、browser5（含連續可信鍵盤輸入、游標、刷新／取消／CAS／撤權）及雙Core受影響 shipped-Card bridge各23 PASS。這些是修補工作樹證據，尚待獨立SPEC→quality delta審查與新 exact-head CI；不是已部署／實機通過聲明。
+- **仍須完成**修補部署後指定 Helper保存／重開／持久化、安全service通知及owner撤權、相關保留功能實機驗收，最後清理本輪AQ8帳號、Helper、頁面/resource、通知與loopback。PR#13仍Draft，未merge/release；不追加延期功能或重做未變基礎。
+
+### 以下為2026-10-20整份候選受審時的狀態（以本節上方更新為準）
 
 三項產品要求已實作：預設空白、由管理者明確保存的 Entity 監控集合；主動探索後依 MQTT 等 Entity 整合來源批次選入並細修；預設 persistent_notification，加上管理者明確設定的已註冊 HA service／靜態 target／data。普通 inventory、health、summary 與告警評估限於保存集合，不因未來探索自動擴大。
 
