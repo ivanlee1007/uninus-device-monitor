@@ -134,6 +134,11 @@ async def main() -> int:
     try:
         for _ in range(90):
             time.sleep(2)
+            if proc.poll() is not None:
+                out, _ = proc.communicate()
+                raise SystemExit(
+                    f"hacs gate: HA subprocess exited early rc={proc.returncode}:\n{out[-4000:]}"
+                )
             try:
                 status, _ = http_json("GET", base + "/api/")
                 if status in (200, 401):
@@ -141,7 +146,10 @@ async def main() -> int:
             except Exception:  # noqa: BLE001
                 pass
         else:
-            raise SystemExit("hacs gate: HA did not come up")
+            out, _ = proc.communicate()
+            raise SystemExit(
+                f"hacs gate: HA did not come up:\n{(out or '')[-4000:]}"
+            )
 
         status, body = http_json("POST", base + "/api/onboarding/users", body={
             "name": "Gate Owner", "username": "gateowner",
@@ -299,7 +307,7 @@ async def main() -> int:
         except subprocess.TimeoutExpired:
             proc.kill()
             out, _ = proc.communicate()
-        (cfg.parent / "hass-gate.log").write_text(out or "", encoding="utf-8")
+        (cfg / "hass-gate.log").write_text(out or "", encoding="utf-8")
 
 
 if __name__ == "__main__":
