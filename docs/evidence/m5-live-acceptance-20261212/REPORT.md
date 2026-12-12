@@ -8,7 +8,7 @@
 | 層 | 本地 bytes | .223 served/running | 結論 |
 |---|---|---|---|
 | Card JS | `3e2c21a` sha256 `53386dc8…` | sha256 `53386dc8…`（HTTP 200） | **已部署一致** |
-| Backend `alerting.py` | `3e2c21a`（leading-digit regex 放寬） | 磁碟檔已修復（mtime 2026-12-12 11:14:54 GMT、33191 B、行 157 第二區段 `[a-z0-9_]+`）；live 探針仍 `validation_error` | **檔已部署；待主機層重啟生效**（configurator「Restart」於無 supervisor 之 core 為 no-op） |
+| Backend `alerting.py` | `3e2c21a`（leading-digit regex 放寬） | 磁碟檔已修復（mtime 2026-12-12 11:14:54 GMT、33191 B）；主機層重啟後 leading-digit action save_rule 探針 **ACCEPTED** | **已部署且驗證生效** |
 
 Backend 探針方式：WS `uninus_device_monitor/save_rule`（disabled rule、threshold 9999 不觸發、探測後即刪）。
 
@@ -39,8 +39,9 @@ Backend 探針方式：WS `uninus_device_monitor/save_rule`（disabled rule、th
 
 ## 殘留與發現（後續 slice／用戶動作項）
 
-1. **Backend `alerting.py` 生效待 .223 主機層重啟**：磁碟檔已部署（11:14:54 GMT）；configurator `#modal_restart` 於無 supervisor 之 core installation 為 no-op（確認後 runtime 仍舊碼，已驗證）；需主機 process 重啟（systemd／服務主控台）。重啟後以 leading-digit 探針複驗（應 ACCEPT）。
-2. **YAML 層 Helper 殘留**：`input_number.udm_m5_accept_a/b`（config_entry_id=None、REST 無 config entry → configuration.yaml 定義；REST/WS entry 刪除路徑不適用）。刪除需改 configuration.yaml＋重啟（可與項目 1 同一重啟批次）。值：A=0、B=42。
+1. **Backend `alerting.py` 已驗證生效**：主機層重啟後，leading-digit action 之 save_rule 探針 ACCEPTED（需先將來源注册进監控清單）；configurator `#modal_restart` 於無 supervisor 之 core installation 仍為 no-op，重啟須主機層執行。
+2. **YAML 層 Helper 殘留**：`input_number.udm_m5_accept_a/b`（config_entry_id=None、REST 無 config entry → configuration.yaml 定義；REST/WS entry 刪除路徑不適用）。刪除需改 configuration.yaml＋重啟。值：A=0、B=42。
 3. **發現②（finding-orphan）**：C view orphan 列硬編碼「未知」，不讀 backend health 投影；屬獨立 slice，延後修復。
 4. **環境觀察（非本整合）**：非管理員 session 於 .223 Lovelace 頁面 reproducibly 凍結 renderer（2/2；起於非管理員存取 admin-only dashboard；fallback dashboard 不含本 card）。WS 層拒絕已於非 Lovelace 頁驗證通過。
 5. **舊 alert 記錄**：`udm_live_aq8_create`（resolved）等歷史 alert 記錄仍存於 alerting store（僅記錄、無規則）；未清除（屬歷史證據）。
+6. **探針方法學修正（重要）**：save_rule 之 monitored_key 必須在「當前監控清單」內，否則一律 `validation_error`（與服務名 regex 無關）；save_monitoring 需附新 `catalog_id`，且 catalog 為分頁（200/頁、total 1218），候選列於 `rows`。本輪先前「backend PRE-fix」結論即為這兩點混淆產物，已作废；正確探針序列＝monitoring_catalog → save_monitoring(带 catalog_id) → save_rule 探針 → 還原。
