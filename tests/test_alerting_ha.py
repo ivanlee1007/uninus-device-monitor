@@ -655,6 +655,7 @@ class InitBoundaryTests(ExplicitScopeFixture, unittest.IsolatedAsyncioTestCase):
             async_forward_entry_setups=AsyncMock(),
             async_unload_platforms=AsyncMock(return_value=True),
             async_entries=lambda domain: [entry],
+            async_loaded_entries=lambda domain: [entry],
         )
         entry = SimpleNamespace(entry_id="one", async_on_unload=Mock())
         with patch.dict(sys.modules, modules):

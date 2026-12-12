@@ -73,6 +73,7 @@ class SelectedScopeCardWireTests(unittest.IsolatedAsyncioTestCase):
             async_forward_entry_setups=forward,
             async_unload_platforms=unload,
             async_entries=lambda domain: [self.entry],
+            async_loaded_entries=lambda domain: [self.entry],
             async_get_entry=lambda entry_id: (
                 mqtt_entry if entry_id == mqtt_entry.entry_id else None
             ),

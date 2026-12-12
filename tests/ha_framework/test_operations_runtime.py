@@ -31,6 +31,7 @@ class OperationsCoreTests(unittest.IsolatedAsyncioTestCase):
             async_forward_entry_setups=AsyncMock(),
             async_unload_platforms=AsyncMock(return_value=True),
             async_entries=lambda domain: [self.entry],
+            async_loaded_entries=lambda domain: [self.entry],
         )
         self.entry = SimpleNamespace(
             entry_id="test-entry", async_on_unload=lambda callback: None

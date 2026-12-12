@@ -21,6 +21,9 @@ class ServiceUninstallCoreTests(unittest.IsolatedAsyncioTestCase):
         await self.setup_boundary()
         await self.setup_runtime()
         self.assertTrue(self.hass.services.has_service(DOMAIN, SERVICE_EVALUATE_HEALTH))
+        # Official contract (core PR #138522): during async_unload_entry the
+        # entry state is UNLOAD_IN_PROGRESS, so async_loaded_entries excludes it.
+        self.hass.config_entries.async_loaded_entries = lambda domain: []
         self.assertTrue(await async_unload_entry(self.hass, self.entry))
         self.assertFalse(
             self.hass.services.has_service(DOMAIN, SERVICE_EVALUATE_HEALTH),
@@ -33,18 +36,12 @@ class ServiceUninstallCoreTests(unittest.IsolatedAsyncioTestCase):
         other = type(self.entry)()
         other.entry_id = "other-entry"
         other.async_on_unload = lambda callback: None
-        original = self.hass.config_entries.async_entries
-        self.hass.config_entries.async_entries = lambda domain: [
-            e for e in original(domain) if e is not self.entry
-        ] + [other]
-        try:
-            self.assertTrue(await async_unload_entry(self.hass, self.entry))
-            self.assertTrue(
-                self.hass.services.has_service(DOMAIN, SERVICE_EVALUATE_HEALTH),
-                "service must survive while another config entry remains",
-            )
-        finally:
-            self.hass.config_entries.async_entries = original
+        self.hass.config_entries.async_loaded_entries = lambda domain: [other]
+        self.assertTrue(await async_unload_entry(self.hass, self.entry))
+        self.assertTrue(
+            self.hass.services.has_service(DOMAIN, SERVICE_EVALUATE_HEALTH),
+            "service must survive while another config entry remains",
+        )
 
 
 if __name__ == "__main__":
