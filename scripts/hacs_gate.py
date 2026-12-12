@@ -154,13 +154,13 @@ async def main() -> int:
 
         status, body = http_json("POST", base + "/api/onboarding/users", body={
             "name": "Gate Owner", "username": "gateowner",
-            "password": "Gate-pass-074!", "client_id": "hacs-gate",
+            "password": "Gate-pass-074!", "client_id": "http://127.0.0.1:8123/",
             "language": "en"})
         if status != 200:
             raise SystemExit(f"hacs gate: onboarding failed {status} {body}")
         auth_code = body["auth_code"]
         status, body = http_json("POST", base + "/auth/token", body={
-            "grant_type": "authorization_code", "client_id": "hacs-gate",
+            "grant_type": "authorization_code", "client_id": "http://127.0.0.1:8123/",
             "code": auth_code}, form=True)
         if status != 200:
             raise SystemExit(f"hacs gate: token exchange failed {status} {body}")
