@@ -203,4 +203,14 @@ async def async_unload_entry(hass: HomeAssistant, entry: Any) -> bool:
             data.pop("rule_notifications_engine", None)
         if entry.runtime_data is runtime:
             entry.runtime_data = None
+        remaining = [
+            other
+            for other in hass.config_entries.async_entries(DOMAIN)
+            if getattr(other, "entry_id", None)
+            != getattr(entry, "entry_id", None)
+        ]
+        if not remaining and hass.services.has_service(
+            DOMAIN, SERVICE_EVALUATE_HEALTH
+        ):
+            hass.services.async_remove(DOMAIN, SERVICE_EVALUATE_HEALTH)
         return True
