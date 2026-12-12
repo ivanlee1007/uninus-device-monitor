@@ -190,6 +190,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: Any) -> bool:
         operations = data.get("operations_engine")
         policy = getattr(runtime, "policy_engine", None)
         runtime.pause()
+        unload_ok = False
         try:
             try:
                 await runtime.async_drain()
@@ -203,15 +204,16 @@ async def async_unload_entry(hass: HomeAssistant, entry: Any) -> bool:
                 runtime.resume()
                 return False
             await runtime.async_shutdown()
+            unload_ok = True
         finally:
             # Official contract (core PR #138522 / contributors config-entries
             # blog): during async_unload_entry the entry state is
             # UNLOAD_IN_PROGRESS, so async_loaded_entries excludes the entry
             # being unloaded; an empty list means the last loaded entry is
-            # going away -> release shared resources. Core swallows unload
-            # exceptions (FAILED_UNLOAD) and refused unloads must not orphan
-            # the shared services either, so this runs in finally.
-            if not hass.config_entries.async_loaded_entries(DOMAIN):
+            # going away -> release shared services. Only on a successful
+            # unload: refused/raising unloads keep the entry resumable, so the
+            # services must survive for a later reload.
+            if unload_ok and not hass.config_entries.async_loaded_entries(DOMAIN):
                 for service_name in (
                     SERVICE_EVALUATE_HEALTH,
                     "acknowledge_alert",
