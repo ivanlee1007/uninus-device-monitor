@@ -69,68 +69,6 @@ async def async_setup(hass: HomeAssistant, config: dict[str, Any]) -> bool:
     async_register_operations_service(hass)
     async_register_operations_websocket(hass)
     async_register_rule_notifications(hass)
-
-    async def async_evaluate_health(call: ServiceCall) -> dict[str, Any]:
-        from homeassistant.auth.permissions.const import POLICY_READ
-        from homeassistant.exceptions import ServiceValidationError
-
-        from .monitoring_ha import registry_entry
-
-        entity_id = call.data[ATTR_ENTITY_ID]
-        runtime = hass.data.get(DOMAIN, {}).get("alerting_runtime")
-        user = (
-            None
-            if not call.context.user_id
-            else await hass.auth.async_get_user(call.context.user_id)
-        )
-        permitted = (
-            user is not None
-            and user.is_active
-            and user.permissions.check_entity(entity_id, POLICY_READ)
-        )
-        selected = False
-        if (
-            permitted
-            and runtime is not None
-            and runtime.engine.available
-            and not runtime.engine.stopped
-            and not runtime.engine.paused
-            and runtime.engine.document["monitoring"]["confirmed"]
-        ):
-            for row in runtime.engine.document["monitoring"]["entities"]:
-                if row["tombstoned"] or row["key"] in runtime.invalid_identity_keys:
-                    continue
-                entry = registry_entry(hass, row)
-                if row["registry_id"] is not None and entry is None:
-                    continue
-                if (entry.entity_id if entry is not None else row["entity_id"]) == entity_id:
-                    selected = True
-                    break
-        if not selected:
-            raise ServiceValidationError("Entity is not monitored or unavailable")
-        state = hass.states.get(entity_id)
-        assessment = evaluate_health(
-            state=None if state is None else state.state,
-            last_seen=None if state is None else state.last_updated,
-            now=dt_util.utcnow(),
-            stale_after=timedelta(seconds=call.data[CONF_STALE_AFTER_SECONDS]),
-            warning=call.data[CONF_WARNING],
-        )
-        return {
-            "entity_id": entity_id,
-            "level": assessment.level.value,
-            "reasons": list(assessment.reasons),
-            "persistent_alert_created": False,
-        }
-
-    if not hass.services.has_service(DOMAIN, SERVICE_EVALUATE_HEALTH):
-        hass.services.async_register(
-            DOMAIN,
-            SERVICE_EVALUATE_HEALTH,
-            async_evaluate_health,
-            schema=_SERVICE_SCHEMA,
-            supports_response=SupportsResponse.ONLY,
-        )
     return True
 
 
@@ -168,6 +106,78 @@ async def async_setup_entry(hass: HomeAssistant, entry: Any) -> bool:
                 entry.runtime_data = None
             raise
         entry.async_on_unload(runtime.stop)
+
+        # Idempotent re-registration: async_unload_entry removes these on the
+        # last-entry unload, so a re-add must restore them (has_service guards
+        # make the async_setup process-level fallback a no-op here).
+        async_register_operations_service(hass)
+        async_register_rule_notifications(hass)
+
+        async def async_evaluate_health(call: ServiceCall) -> dict[str, Any]:
+            from homeassistant.auth.permissions.const import POLICY_READ
+            from homeassistant.exceptions import ServiceValidationError
+
+            from .monitoring_ha import registry_entry
+
+            entity_id = call.data[ATTR_ENTITY_ID]
+            runtime = hass.data.get(DOMAIN, {}).get("alerting_runtime")
+            user = (
+                None
+                if not call.context.user_id
+                else await hass.auth.async_get_user(call.context.user_id)
+            )
+            permitted = (
+                user is not None
+                and user.is_active
+                and user.permissions.check_entity(entity_id, POLICY_READ)
+            )
+            selected = False
+            if (
+                permitted
+                and runtime is not None
+                and runtime.engine.available
+                and not runtime.engine.stopped
+                and not runtime.engine.paused
+                and runtime.engine.document["monitoring"]["confirmed"]
+            ):
+                for row in runtime.engine.document["monitoring"]["entities"]:
+                    if row["tombstoned"] or row["key"] in runtime.invalid_identity_keys:
+                        continue
+                    reg_entry = registry_entry(hass, row)
+                    if row["registry_id"] is not None and reg_entry is None:
+                        continue
+                    if (
+                        reg_entry.entity_id
+                        if reg_entry is not None
+                        else row["entity_id"]
+                    ) == entity_id:
+                        selected = True
+                        break
+            if not selected:
+                raise ServiceValidationError("Entity is not monitored or unavailable")
+            state = hass.states.get(entity_id)
+            assessment = evaluate_health(
+                state=None if state is None else state.state,
+                last_seen=None if state is None else state.last_updated,
+                now=dt_util.utcnow(),
+                stale_after=timedelta(seconds=call.data[CONF_STALE_AFTER_SECONDS]),
+                warning=call.data[CONF_WARNING],
+            )
+            return {
+                "entity_id": entity_id,
+                "level": assessment.level.value,
+                "reasons": list(assessment.reasons),
+                "persistent_alert_created": False,
+            }
+
+        if not hass.services.has_service(DOMAIN, SERVICE_EVALUATE_HEALTH):
+            hass.services.async_register(
+                DOMAIN,
+                SERVICE_EVALUATE_HEALTH,
+                async_evaluate_health,
+                schema=_SERVICE_SCHEMA,
+                supports_response=SupportsResponse.ONLY,
+            )
     return True
 
 
@@ -200,11 +210,16 @@ async def async_unload_entry(hass: HomeAssistant, entry: Any) -> bool:
             # being unloaded; an empty list means the last loaded entry is
             # going away -> release shared resources. Core swallows unload
             # exceptions (FAILED_UNLOAD) and refused unloads must not orphan
-            # the shared service either, so this runs in finally.
-            if not hass.config_entries.async_loaded_entries(
-                DOMAIN
-            ) and hass.services.has_service(DOMAIN, SERVICE_EVALUATE_HEALTH):
-                hass.services.async_remove(DOMAIN, SERVICE_EVALUATE_HEALTH)
+            # the shared services either, so this runs in finally.
+            if not hass.config_entries.async_loaded_entries(DOMAIN):
+                for service_name in (
+                    SERVICE_EVALUATE_HEALTH,
+                    "acknowledge_alert",
+                    "pause_rule_notifications",
+                    "resume_rule_notifications",
+                ):
+                    if hass.services.has_service(DOMAIN, service_name):
+                        hass.services.async_remove(DOMAIN, service_name)
         data = hass.data.get(DOMAIN, {})
         if data.get("alerting_runtime") is runtime:
             data.pop("alerting_runtime", None)
