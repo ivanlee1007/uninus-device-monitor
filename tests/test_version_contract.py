@@ -38,7 +38,7 @@ class VersionContractTests(unittest.TestCase):
         )
         runtime_version = ast.literal_eval(const_line.split("=", 1)[1].strip())
 
-        self.assertEqual(manifest_version, "0.7.1")
+        self.assertEqual(manifest_version, "0.7.2")
         self.assertEqual(manifest_version, pyproject_version)
         self.assertEqual(manifest_version, runtime_version)
 
