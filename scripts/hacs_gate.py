@@ -98,7 +98,7 @@ async def main() -> int:
     parser.add_argument("--hacs-zip", default=None)
     parser.add_argument("--release-zip", default=None)
     parser.add_argument("--repo", default="ivanlee1007/uninus-device-monitor")
-    parser.add_argument("--ha-version", default="2026.9.1")
+    parser.add_argument("--ha-version", default="2026.10.4")
     args = parser.parse_args()
 
     cfg = pathlib.Path(args.config)
