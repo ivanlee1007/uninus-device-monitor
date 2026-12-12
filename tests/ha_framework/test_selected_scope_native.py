@@ -481,13 +481,19 @@ class SelectedScopeNativeTests(unittest.IsolatedAsyncioTestCase):
         if "error" not in expired:
             # DIAG: flake capture (line-481 KeyError 'error').
             cat_obj = self.hass.data[DOMAIN]["monitoring_catalogs"]
+            store_probe = "no-raise"
+            try:
+                cat_obj.get(self.connection.user.id, first["catalog_id"])
+            except Exception as exc:  # noqa: BLE001
+                store_probe = type(exc).__name__
             raise AssertionError(
                 "expiry check returned result; diag: "
                 f"same_obj={cat_obj is catalogs} clock={catalogs.clock} "
                 f"items={[(k[:8], v['principal'][:8], v['created']) for k, v in catalogs.items.items()]} "
                 f"data_keys={list(self.hass.data[DOMAIN].keys())} "
                 f"result_keys={sorted(expired.keys())} "
-                f"result_catalog={str(expired.get('result', {}).get('catalog_id'))[:8]}"
+                f"result_catalog={str(expired.get('result', {}).get('catalog_id'))[:8]} "
+                f"store_probe={store_probe} conn_user={getattr(self.connection.user, 'id', None)}"
             )
         self.assertEqual("catalog_expired", expired["error"]["code"])
 
