@@ -40,7 +40,7 @@ Backend 探針方式：WS `uninus_device_monitor/save_rule`（disabled rule、th
 ## 殘留與發現（後續 slice／用戶動作項）
 
 1. **Backend `alerting.py` 已驗證生效**：主機層重啟後，leading-digit action 之 save_rule 探針 ACCEPTED（需先將來源注册进監控清單）；configurator `#modal_restart` 於無 supervisor 之 core installation 仍為 no-op，重啟須主機層執行。
-2. **YAML 層 Helper 殘留**：`input_number.udm_m5_accept_a/b`（config_entry_id=None、REST 無 config entry → configuration.yaml 定義；REST/WS entry 刪除路徑不適用）。刪除需改 configuration.yaml＋重啟。值：A=0、B=42。
+2. **YAML 層 Helper 殘留（已知、接受）**：`input_number.udm_m5_accept_a/b`（config_entry_id=None、REST 無 config entry → 源於 live `/config/configuration.yaml`；File editor 不可達）。**2026-12-12 用戶決策：不刪除，接受為已知殘留**（閒置無害实体；删除步驟仍記錄於項目 8 備查）。值：A=0、B=42。
 3. **發現②（finding-orphan）**：C view orphan 列硬編碼「未知」，不讀 backend health 投影；屬獨立 slice，延後修復。
 4. **環境觀察（非本整合）**：非管理員 session 於 .223 Lovelace 頁面 reproducibly 凍結 renderer（2/2；起於非管理員存取 admin-only dashboard；fallback dashboard 不含本 card）。WS 層拒絕已於非 Lovelace 頁驗證通過。
 5. **舊 alert 記錄**：`udm_live_aq8_create`（resolved）等歷史 alert 記錄仍存於 alerting store（僅記錄、無規則）；未清除（屬歷史證據）。
