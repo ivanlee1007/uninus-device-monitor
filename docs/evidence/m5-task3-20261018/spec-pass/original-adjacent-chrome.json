@@ -1,0 +1,163 @@
+[
+  {
+    "error": {
+      "code": "unauthorized"
+    },
+    "before": {
+      "denied": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "legacySafe": false,
+      "permissionNotice": "管理員權限不足，已清除告警與確認資料。"
+    },
+    "after": {
+      "denied": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "legacySafe": false,
+      "permissionNotice": "管理員權限不足，已清除告警與確認資料。",
+      "source": "inventory",
+      "snapshot": {
+        "schema_version": 2,
+        "devices": [],
+        "orphan_entities": [],
+        "areas": []
+      }
+    },
+    "calls": [
+      {
+        "type": "uninus_device_monitor/alerting"
+      },
+      {
+        "type": "uninus_device_monitor/inventory"
+      }
+    ],
+    "unhandled": []
+  },
+  {
+    "error": {
+      "code": "forbidden"
+    },
+    "before": {
+      "denied": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "legacySafe": false,
+      "permissionNotice": "管理員權限不足，已清除告警與確認資料。"
+    },
+    "after": {
+      "denied": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "legacySafe": false,
+      "permissionNotice": "管理員權限不足，已清除告警與確認資料。",
+      "source": "inventory",
+      "snapshot": {
+        "schema_version": 2,
+        "devices": [],
+        "orphan_entities": [],
+        "areas": []
+      }
+    },
+    "calls": [
+      {
+        "type": "uninus_device_monitor/alerting"
+      },
+      {
+        "type": "uninus_device_monitor/inventory"
+      }
+    ],
+    "unhandled": []
+  },
+  {
+    "error": {
+      "error": {
+        "code": "forbidden"
+      }
+    },
+    "before": {
+      "denied": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "legacySafe": false,
+      "permissionNotice": "管理員權限不足，已清除告警與確認資料。"
+    },
+    "after": {
+      "denied": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "legacySafe": false,
+      "permissionNotice": "管理員權限不足，已清除告警與確認資料。",
+      "source": "inventory",
+      "snapshot": {
+        "schema_version": 2,
+        "devices": [],
+        "orphan_entities": [],
+        "areas": []
+      }
+    },
+    "calls": [
+      {
+        "type": "uninus_device_monitor/alerting"
+      },
+      {
+        "type": "uninus_device_monitor/inventory"
+      }
+    ],
+    "unhandled": []
+  },
+  {
+    "error": {
+      "code": "home_assistant_error",
+      "message": "Unauthorized"
+    },
+    "before": {
+      "denied": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "legacySafe": false,
+      "permissionNotice": "管理員權限不足，已清除告警與確認資料。"
+    },
+    "after": {
+      "denied": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "legacySafe": false,
+      "permissionNotice": "管理員權限不足，已清除告警與確認資料。",
+      "source": "inventory",
+      "snapshot": {
+        "schema_version": 2,
+        "devices": [],
+        "orphan_entities": [],
+        "areas": []
+      }
+    },
+    "calls": [
+      {
+        "type": "uninus_device_monitor/alerting"
+      },
+      {
+        "type": "uninus_device_monitor/inventory"
+      }
+    ],
+    "unhandled": []
+  },
+  {
+    "error": {
+      "error": {
+        "code": "home_assistant_error",
+        "message": "Unauthorized"
+      }
+    },
+    "before": {
+      "denied": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "legacySafe": false,
+      "permissionNotice": "管理員權限不足，已清除告警與確認資料。"
+    },
+    "after": {
+      "denied": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "legacySafe": false,
+      "permissionNotice": "管理員權限不足，已清除告警與確認資料。",
+      "source": "inventory",
+      "snapshot": {
+        "schema_version": 2,
+        "devices": [],
+        "orphan_entities": [],
+        "areas": []
+      }
+    },
+    "calls": [
+      {
+        "type": "uninus_device_monitor/alerting"
+      },
+      {
+        "type": "uninus_device_monitor/inventory"
+      }
+    ],
+    "unhandled": []
+  }
+]

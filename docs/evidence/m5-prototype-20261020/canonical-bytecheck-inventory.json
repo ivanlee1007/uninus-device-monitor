@@ -1,0 +1,27 @@
+{
+  "archive_sha256": "39fd3dc5b85b69fc976ea1a215fa5ea0cc66a1aace49c91b99aad7dfd54ac78d",
+  "entries_sha256": {
+    "REPORT.md": "71c777a24f45c206963c1e4456d6e499991077df8ca6ead6edbc200cc7e585d0",
+    "verdict.json": "ffba2ed4da29363dedc9d2fb160630714c1d18db5cce694911597c3c8593ad4d"
+  },
+  "canonical_candidate_sha256": {
+    "custom_components/uninus_device_monitor/__init__.py": "f056c2acf8756ded9408b895ee7f38028a0aa3cd098fe8891ef68fc92a90bf3b",
+    "custom_components/uninus_device_monitor/alerting.py": "5c485dfebf22f22e26c0db6c21c1f34d056bb20671a13fbba5250dff002f2c73",
+    "custom_components/uninus_device_monitor/alerting_ha.py": "33a80a4ce5f527bbf47307fb7410df358dcab5939aa1006f9fb0e43be0adf570",
+    "custom_components/uninus_device_monitor/operation_policy_engine.py": "f61b53ccae3e55ea4a7e54355617900e2e5ddfb2f3a6f436b0c43483af82905e",
+    "custom_components/uninus_device_monitor/services.yaml": "5803fe2451d37e871432202c7b723b4b2c4b99d77762a406b2fea6d2d1ac86b0",
+    "custom_components/uninus_device_monitor/strings.json": "26274a2433686213ae0536f41ff61e015e8a7df22c0a3ac29f95b5b21a70b380",
+    "custom_components/uninus_device_monitor/translations/en.json": "2740ff1587743007aea7fd5d34b4e5effa82edd7db731049d89865e856ff72f9",
+    "custom_components/uninus_device_monitor/translations/zh-Hant.json": "75a9e38e89170278568f8ba99d2a16a5848c543d5f7bbe9a78aee7becbb5763c",
+    "custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js": "6e3594ea3da4ece955c9984cf4c44ca6a3867283a096ab54c640fa0acd91ef0d",
+    "tests/card.test.cjs": "657e27cca1cb77dc05b9503f25734a4e9276d65c643a2d81d0867fceed49ddb1",
+    "tests/test_alerting_ha.py": "b4b6d1104938773ee43995e93dfb460b9e678749ba4777d079e3acbce01ba486",
+    "custom_components/uninus_device_monitor/rule_notifications_ha.py": "6a4bb98b0615cfedc075cb257d20b35bfc31a7a4ad8542d532077e87a4328530",
+    "tests/card-rule-notifications-bridge.cjs": "fddd2f76b4e9e9015a0e499a874844c01975367f7d167131540e2b994f1b1531",
+    "tests/ha_framework/test_rule_notifications_card_wire.py": "8de01d43965aceef213da08817f35825f0b11d382fc2121d16cfd665253ae760",
+    "tests/ha_framework/test_rule_notifications_prototype.py": "6843b0c7bc4bf96efea5357335422887427a6cd4c1c29e042da2a7a2be341887",
+    "tests/card.operations.test.cjs": "5ba105e7c3d1987d580440956bbdc7907c3269b02a1fbc3e5d4c1c81327a1e5d",
+    "tests/card.operations.geometry.html": "8b212b21c98e2b3bb5bb91dc5446c1abd1328e05a8d047fb8c739b44f76e5f1f"
+  },
+  "status": "PASS; existing whole SPEC/QUALITY composed with byte-equivalent canonical source; CI remains separate"
+}

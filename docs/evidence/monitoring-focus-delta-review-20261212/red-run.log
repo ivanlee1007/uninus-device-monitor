@@ -1,0 +1,51 @@
+UI_PROOF C:\Users\ivanl\AppData\Local\hermes\cache\scratch\m5-focus-delta-review\clone-tmp\card-scope-browser-1797070575384\430
+✖ synthetic native HA event-contract shipped Card 430px keyboard, focus, save/reopen and no overflow (539.7006ms)
+UI_PROOF C:\Users\ivanl\AppData\Local\hermes\cache\scratch\m5-focus-delta-review\clone-tmp\card-scope-browser-1797070575924\1920
+✖ synthetic native HA event-contract shipped Card 1920px keyboard, focus, save/reopen and no overflow (1267.3089ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2466.8563
+
+✖ failing tests:
+
+test at tests\card.selected-scope.browser.test.cjs:6:32
+✖ synthetic native HA event-contract shipped Card 430px keyboard, focus, save/reopen and no overflow (539.7006ms)
+  Error: EBUSY: resource busy or locked, open 'C:\Users\ivanl\AppData\Local\hermes\cache\scratch\m5-focus-delta-review\clone-tmp\card-selected-chrome-wgNH6o\DevToolsActivePort'
+      at Object.readFileSync (node:fs:624:20)
+      at TestContext.<anonymous> (C:\Users\ivanl\AppData\Local\hermes\cache\scratch\m5-focus-delta-review\review-clone\tests\card.selected-scope.browser.test.cjs:20:26)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    errno: -4082,
+    code: 'EBUSY',
+    syscall: 'open',
+    path: 'C:\\Users\\ivanl\\AppData\\Local\\hermes\\cache\\scratch\\m5-focus-delta-review\\clone-tmp\\card-selected-chrome-wgNH6o\\DevToolsActivePort'
+  }
+
+test at tests\card.selected-scope.browser.test.cjs:6:32
+✖ synthetic native HA event-contract shipped Card 1920px keyboard, focus, save/reopen and no overflow (1267.3089ms)
+  AssertionError [ERR_ASSERTION]: trusted character 1 must not blur the native search
+  + actual - expected
+  
+  + [
+  +   {
+  +     related: null,
+  +     trusted: true
+  +   }
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (C:\Users\ivanl\AppData\Local\hermes\cache\scratch\m5-focus-delta-review\review-clone\tests\card.selected-scope.browser.test.cjs:43:14)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ { trusted: true, related: null } ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

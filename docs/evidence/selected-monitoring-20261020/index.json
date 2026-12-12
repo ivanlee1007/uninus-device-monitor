@@ -1,0 +1,36 @@
+{
+  "candidate_manifest": "q3q4-operational-fix/candidate/candidate.json",
+  "candidate_sha256": "e1fa50eee0ba0420dfac3814fd8325856a809b68097276850a9ea53b6f182e0a",
+  "spec_report": "spec-q3q4-independent-kjqnq6x3/REPORT.md",
+  "quality_report": "whole75-quality-completed-xumy4zfu/REPORT.md",
+  "archive": "review-proof.zip",
+  "archive_sha256": "8df56b05620b99ee227e83bfd9825db24714e87d086aee216fe33709f6411198",
+  "archive_member_count_including_inventory": 4598,
+  "exclusions": [
+    "native tmp/temp/.storage directories",
+    "user/live backups",
+    "credentials",
+    "SDK caches"
+  ],
+  "controller_document_only_update": [
+    "docs/SELECTED_MONITORING_DEVELOPMENT.md"
+  ],
+  "publication_ci": "Exact-index tests completed; remote exact-head CI not yet run. This file is a pre-publication checkpoint.",
+  "canonical_archive": "canonical-proof.zip",
+  "canonical_archive_sha256": "6d9468b8a490cd24f60c987bce4ae0f7332b1a400ea131d5c462628d6d41ec52",
+  "canonical_actual_gates": {
+    "native_each_core": 212,
+    "core_pins": [
+      "2026.9.1",
+      "2026.10.2"
+    ],
+    "pure_each_python": 179,
+    "python_versions": [
+      "3.11",
+      "3.14"
+    ],
+    "node20_contracts": 192,
+    "node20_required_browser": 5,
+    "skipped": 0
+  }
+}

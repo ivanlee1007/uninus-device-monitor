@@ -1,0 +1,87 @@
+test_cancelled_save_quarantines_uncertain_commit (test_operations.OperationsTests.test_cancelled_save_quarantines_uncertain_commit) ... ok
+test_concurrent_stale_writers_only_one_commits (test_operations.OperationsTests.test_concurrent_stale_writers_only_one_commits) ... ok
+test_durable_acknowledgement_without_condition_mutation (test_operations.OperationsTests.test_durable_acknowledgement_without_condition_mutation) ... ok
+test_failed_save_disables_writes_without_publication (test_operations.OperationsTests.test_failed_save_disables_writes_without_publication) ... ok
+test_inflight_stop_commits_once_but_returns_unavailable (test_operations.OperationsTests.test_inflight_stop_commits_once_but_returns_unavailable) ... ok
+test_invalid_document_is_not_salvaged_or_written (test_operations.OperationsTests.test_invalid_document_is_not_salvaged_or_written) ... 
+  test_invalid_document_is_not_salvaged_or_written (test_operations.OperationsTests.test_invalid_document_is_not_salvaged_or_written) (data={'schema_version': 2, 'revision': 1, 'acknowledgements': {'397df53949244b02aaf38b4307f9efc1': {'actor_user_id': 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', 'acknowledged_at': '1970-01-01T00:16:41+00:00', 'request_id': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'}}, 'audit': [{'request_id': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'alert_id': '397df53949244b02aaf38b4307f9efc1', 'actor_user_id': 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', 'action': 'acknowledge', 'expected_revision': 0, 'revision': 1, 'occurred_at': '1970-01-01T00:16:41+00:00', 'outcome': 'acknowledged'}]}) ... FAIL
+  test_invalid_document_is_not_salvaged_or_written (test_operations.OperationsTests.test_invalid_document_is_not_salvaged_or_written) (data={'schema_version': True, 'revision': 1, 'acknowledgements': {'397df53949244b02aaf38b4307f9efc1': {'actor_user_id': 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', 'acknowledged_at': '1970-01-01T00:16:41+00:00', 'request_id': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'}}, 'audit': [{'request_id': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'alert_id': '397df53949244b02aaf38b4307f9efc1', 'actor_user_id': 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', 'action': 'acknowledge', 'expected_revision': 0, 'revision': 1, 'occurred_at': '1970-01-01T00:16:41+00:00', 'outcome': 'acknowledged'}]}) ... FAIL
+  test_invalid_document_is_not_salvaged_or_written (test_operations.OperationsTests.test_invalid_document_is_not_salvaged_or_written) (data={'schema_version': 1, 'revision': True, 'acknowledgements': {'397df53949244b02aaf38b4307f9efc1': {'actor_user_id': 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', 'acknowledged_at': '1970-01-01T00:16:41+00:00', 'request_id': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'}}, 'audit': [{'request_id': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'alert_id': '397df53949244b02aaf38b4307f9efc1', 'actor_user_id': 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', 'action': 'acknowledge', 'expected_revision': 0, 'revision': 1, 'occurred_at': '1970-01-01T00:16:41+00:00', 'outcome': 'acknowledged'}]}) ... FAIL
+  test_invalid_document_is_not_salvaged_or_written (test_operations.OperationsTests.test_invalid_document_is_not_salvaged_or_written) (data={'schema_version': 1, 'revision': 9007199254740991, 'acknowledgements': {'397df53949244b02aaf38b4307f9efc1': {'actor_user_id': 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', 'acknowledged_at': '1970-01-01T00:16:41+00:00', 'request_id': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'}}, 'audit': [{'request_id': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'alert_id': '397df53949244b02aaf38b4307f9efc1', 'actor_user_id': 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', 'action': 'acknowledge', 'expected_revision': 0, 'revision': 1, 'occurred_at': '1970-01-01T00:16:41+00:00', 'outcome': 'acknowledged'}]}) ... FAIL
+  test_invalid_document_is_not_salvaged_or_written (test_operations.OperationsTests.test_invalid_document_is_not_salvaged_or_written) (data={'schema_version': 1, 'revision': 1, 'acknowledgements': {'397df53949244b02aaf38b4307f9efc1': {'actor_user_id': 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', 'acknowledged_at': '1970-01-01T00:16:41+00:00', 'request_id': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'}}, 'audit': [{'request_id': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'alert_id': '397df53949244b02aaf38b4307f9efc1', 'actor_user_id': 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', 'action': 'acknowledge', 'expected_revision': 0, 'revision': 1, 'occurred_at': '1970-01-01T00:16:41+00:00', 'outcome': 'acknowledged'}], 'extra': 'secret'}) ... FAIL
+  test_invalid_document_is_not_salvaged_or_written (test_operations.OperationsTests.test_invalid_document_is_not_salvaged_or_written) (data={'schema_version': 1, 'revision': 1, 'acknowledgements': {'397df53949244b02aaf38b4307f9efc1': {'actor_user_id': 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', 'acknowledged_at': '1970-01-01T00:16:41+00:00', 'request_id': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'}}, 'audit': [{}]}) ... FAIL
+  test_invalid_document_is_not_salvaged_or_written (test_operations.OperationsTests.test_invalid_document_is_not_salvaged_or_written) (data={'schema_version': 1, 'revision': 1, 'acknowledgements': {'BAD': {}}, 'audit': [{'request_id': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'alert_id': '397df53949244b02aaf38b4307f9efc1', 'actor_user_id': 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', 'action': 'acknowledge', 'expected_revision': 0, 'revision': 1, 'occurred_at': '1970-01-01T00:16:41+00:00', 'outcome': 'acknowledged'}]}) ... FAIL
+test_missing_and_recovered_conditions_reject_new_requests (test_operations.OperationsTests.test_missing_and_recovered_conditions_reject_new_requests) ... ok
+test_new_request_preserves_first_acknowledgement (test_operations.OperationsTests.test_new_request_preserves_first_acknowledgement) ... ok
+test_request_fingerprint_cannot_be_reused (test_operations.OperationsTests.test_request_fingerprint_cannot_be_reused) ... ok
+test_retry_after_reload_is_one_durable_write (test_operations.OperationsTests.test_retry_after_reload_is_one_durable_write) ... ok
+test_strict_identifiers_revisions_and_clock (test_operations.OperationsTests.test_strict_identifiers_revisions_and_clock) ... ok
+test_unavailable_source_hides_actionable_data (test_operations.OperationsTests.test_unavailable_source_hides_actionable_data) ... ok
+
+======================================================================
+FAIL: test_invalid_document_is_not_salvaged_or_written (test_operations.OperationsTests.test_invalid_document_is_not_salvaged_or_written) (data={'schema_version': 2, 'revision': 1, 'acknowledgements': {'397df53949244b02aaf38b4307f9efc1': {'actor_user_id': 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', 'acknowledged_at': '1970-01-01T00:16:41+00:00', 'request_id': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'}}, 'audit': [{'request_id': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'alert_id': '397df53949244b02aaf38b4307f9efc1', 'actor_user_id': 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', 'action': 'acknowledge', 'expected_revision': 0, 'revision': 1, 'occurred_at': '1970-01-01T00:16:41+00:00', 'outcome': 'acknowledged'}]})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operations.py", line 28, in test_invalid_document_is_not_salvaged_or_written
+    self.assertFalse(snapshot["available"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_invalid_document_is_not_salvaged_or_written (test_operations.OperationsTests.test_invalid_document_is_not_salvaged_or_written) (data={'schema_version': True, 'revision': 1, 'acknowledgements': {'397df53949244b02aaf38b4307f9efc1': {'actor_user_id': 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', 'acknowledged_at': '1970-01-01T00:16:41+00:00', 'request_id': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'}}, 'audit': [{'request_id': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'alert_id': '397df53949244b02aaf38b4307f9efc1', 'actor_user_id': 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', 'action': 'acknowledge', 'expected_revision': 0, 'revision': 1, 'occurred_at': '1970-01-01T00:16:41+00:00', 'outcome': 'acknowledged'}]})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operations.py", line 28, in test_invalid_document_is_not_salvaged_or_written
+    self.assertFalse(snapshot["available"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_invalid_document_is_not_salvaged_or_written (test_operations.OperationsTests.test_invalid_document_is_not_salvaged_or_written) (data={'schema_version': 1, 'revision': True, 'acknowledgements': {'397df53949244b02aaf38b4307f9efc1': {'actor_user_id': 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', 'acknowledged_at': '1970-01-01T00:16:41+00:00', 'request_id': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'}}, 'audit': [{'request_id': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'alert_id': '397df53949244b02aaf38b4307f9efc1', 'actor_user_id': 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', 'action': 'acknowledge', 'expected_revision': 0, 'revision': 1, 'occurred_at': '1970-01-01T00:16:41+00:00', 'outcome': 'acknowledged'}]})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operations.py", line 28, in test_invalid_document_is_not_salvaged_or_written
+    self.assertFalse(snapshot["available"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_invalid_document_is_not_salvaged_or_written (test_operations.OperationsTests.test_invalid_document_is_not_salvaged_or_written) (data={'schema_version': 1, 'revision': 9007199254740991, 'acknowledgements': {'397df53949244b02aaf38b4307f9efc1': {'actor_user_id': 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', 'acknowledged_at': '1970-01-01T00:16:41+00:00', 'request_id': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'}}, 'audit': [{'request_id': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'alert_id': '397df53949244b02aaf38b4307f9efc1', 'actor_user_id': 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', 'action': 'acknowledge', 'expected_revision': 0, 'revision': 1, 'occurred_at': '1970-01-01T00:16:41+00:00', 'outcome': 'acknowledged'}]})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operations.py", line 28, in test_invalid_document_is_not_salvaged_or_written
+    self.assertFalse(snapshot["available"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_invalid_document_is_not_salvaged_or_written (test_operations.OperationsTests.test_invalid_document_is_not_salvaged_or_written) (data={'schema_version': 1, 'revision': 1, 'acknowledgements': {'397df53949244b02aaf38b4307f9efc1': {'actor_user_id': 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', 'acknowledged_at': '1970-01-01T00:16:41+00:00', 'request_id': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'}}, 'audit': [{'request_id': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'alert_id': '397df53949244b02aaf38b4307f9efc1', 'actor_user_id': 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', 'action': 'acknowledge', 'expected_revision': 0, 'revision': 1, 'occurred_at': '1970-01-01T00:16:41+00:00', 'outcome': 'acknowledged'}], 'extra': 'secret'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operations.py", line 28, in test_invalid_document_is_not_salvaged_or_written
+    self.assertFalse(snapshot["available"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_invalid_document_is_not_salvaged_or_written (test_operations.OperationsTests.test_invalid_document_is_not_salvaged_or_written) (data={'schema_version': 1, 'revision': 1, 'acknowledgements': {'397df53949244b02aaf38b4307f9efc1': {'actor_user_id': 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', 'acknowledged_at': '1970-01-01T00:16:41+00:00', 'request_id': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'}}, 'audit': [{}]})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operations.py", line 28, in test_invalid_document_is_not_salvaged_or_written
+    self.assertFalse(snapshot["available"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_invalid_document_is_not_salvaged_or_written (test_operations.OperationsTests.test_invalid_document_is_not_salvaged_or_written) (data={'schema_version': 1, 'revision': 1, 'acknowledgements': {'BAD': {}}, 'audit': [{'request_id': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'alert_id': '397df53949244b02aaf38b4307f9efc1', 'actor_user_id': 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', 'action': 'acknowledge', 'expected_revision': 0, 'revision': 1, 'occurred_at': '1970-01-01T00:16:41+00:00', 'outcome': 'acknowledged'}]})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operations.py", line 28, in test_invalid_document_is_not_salvaged_or_written
+    self.assertFalse(snapshot["available"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: True is not false
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.191s
+
+FAILED (failures=7)

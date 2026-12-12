@@ -1,0 +1,36 @@
+{
+  "passed": true,
+  "security_concerns": [],
+  "logic_errors": [],
+  "suggestions": [],
+  "summary": "Independent quality/security PASS for the frozen Store corrective slice: both native pins, original failures, and fresh adjacent adversarial probes pass without a blocking finding.",
+  "report_path": "C:/Users/ivanl/.hermes/cache/scratch/m5-joint-quality-5pqq1klf/REPORT.md",
+  "candidate_sha256": {
+    "custom_components/uninus_device_monitor/alerting_ha.py": "9401fa5f8b1720ee63e5c0d99ebcee201a9ffee0ef5870e0502d71677e9dd205",
+    "tests/ha_framework/test_guarded_store_lifecycle.py": "3362caa4380944c67233df45c3f43e0e12e793332c17f6081193eb8dbe2ca0c5",
+    "custom_components/uninus_device_monitor/operation_policy_store_ha.py": "42c76c590558b0325f43c8f3535c62eed76e38d49798f794c3c25af92b03f39c",
+    "tests/ha_framework/test_policy_store_native_stop.py": "2df265f47774fb52b8492aa5686cc36389efa656b5e89f5dc73d76264991d26b"
+  },
+  "tests_run": [
+    {
+      "pin": "2026.9.1",
+      "native_framework": 115,
+      "original_quality_and_stop": 5,
+      "fresh_adversarial": 5,
+      "original_policy_scenarios": 5,
+      "skips": 0,
+      "exit_code": 0,
+      "evidence_root": "C:/Users/ivanl/.hermes/cache/scratch/m5-joint-quality-5pqq1klf"
+    },
+    {
+      "pin": "2026.10.2",
+      "native_framework": 115,
+      "original_quality_and_stop": 5,
+      "fresh_adversarial": 5,
+      "original_policy_scenarios": 5,
+      "skips": 0,
+      "exit_code": 0,
+      "evidence_root": "C:/Users/ivanl/.hermes/cache/scratch/m5-joint-quality-5pqq1klf"
+    }
+  ]
+}

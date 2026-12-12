@@ -9,7 +9,7 @@ from copy import deepcopy
 from datetime import UTC, datetime
 from uuid import uuid4
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 MAX_RULES = 100
 MAX_ALERTS = 500
 ALLOWED_ACTIONS = ["persistent_notification.create"]
@@ -44,6 +44,7 @@ RULE_FIELDS = {
     "cooldown_seconds",
     "severity",
     "action",
+    "monitored_key",
 }
 
 
@@ -97,8 +98,20 @@ def numeric_state(value):
 
 
 def validate_rule(source):
-    _require(type(source) is dict and set(source) == RULE_FIELDS)
-    rule = source
+    _require(type(source) is dict and set(source) in (RULE_FIELDS, RULE_FIELDS - {"monitored_key"}))
+    rule = dict(source)
+    rule.setdefault("monitored_key", None)
+    key = rule["monitored_key"]
+    _require(
+        key is None
+        or (
+            plain_text(key, 300)
+            and (
+                re.fullmatch(r"state:[a-f0-9]{32}", key)
+                or (key.startswith("registry:") and plain_text(key[9:], 255))
+            )
+        )
+    )
     _require(isinstance(rule["id"], str) and re.fullmatch(r"[a-z0-9_-]{1,64}", rule["id"]))
     _require(plain_text(rule["name"], 120))
     _require(
@@ -122,14 +135,51 @@ def validate_rule(source):
     _require(rule["severity"] in ("warning", "critical"))
     action = rule["action"]
     if action is not None:
-        _require(type(action) is dict and set(action) == {"service", "data"})
-        _require(isinstance(action["service"], str) and action["service"] in ALLOWED_ACTIONS)
-        _require(action["service"].partition(".")[0] not in DENIED_ACTION_DOMAINS)
-        data = action["data"]
-        _require(type(data) is dict and {"message"} <= set(data) <= {"message", "title"})
-        _require(plain_text(data["message"], 1000))
-        _require("title" not in data or plain_text(data["title"], 120))
+        action = validate_action(action)
+        rule["action"] = action
     return deepcopy(rule)
+
+
+def validate_action(source):
+    """Bound literal JSON; native HA adapters separately validate registered schema."""
+    import json
+
+    if source is None:
+        return None
+    _require(
+        type(source) is dict and set(source) in ({"service", "data"}, {"service", "target", "data"})
+    )
+    action = dict(source)
+    action.setdefault("target", {})
+    _require(
+        type(action["service"]) is str
+        and len(action["service"]) <= 255
+        and re.fullmatch(r"[a-z_][a-z0-9_]*\.[a-z0-9_]+", action["service"])
+    )
+    _require(type(action["data"]) is dict and type(action["target"]) is dict)
+    _require(not set(action["data"]) & set(action["target"]))
+    count = 0
+
+    def visit(value, depth):
+        nonlocal count
+        count += 1
+        _require(count <= 512 and depth <= 8)
+        if type(value) is dict:
+            for key, item in value.items():
+                _require(type(key) is str)
+                visit(key, depth + 1)
+                visit(item, depth + 1)
+        elif type(value) is list:
+            for item in value:
+                visit(item, depth + 1)
+        elif type(value) is str:
+            _require(not any(marker in value for marker in ("{{", "{%", "{#")))
+        else:
+            _require(value is None or type(value) is bool or finite(value))
+
+    visit(action, 0)
+    _require(len(json.dumps(action, ensure_ascii=False, allow_nan=False).encode("utf-8")) <= 16384)
+    return deepcopy(action)
 
 
 def breached(rule, value):
@@ -172,15 +222,79 @@ def _valid_timestamp(value):
 
 def validate_document(source):
     """Reject malformed/unsupported storage wholesale; never salvage and overwrite."""
+    if (
+        type(source) is dict
+        and type(source.get("schema_version")) is int
+        and source["schema_version"] == 1
+    ):
+        _require(set(source) == {"schema_version", "revision", "rules", "alerts", "cooldowns"})
+        source = deepcopy(source)
+        source.update(
+            schema_version=2, monitoring={"confirmed": False, "entities": []}, action_owners={}
+        )
+        for rule in source["rules"]:
+            rule["monitored_key"] = None
     _require(
         type(source) is dict
-        and set(source) == {"schema_version", "revision", "rules", "alerts", "cooldowns"}
+        and set(source)
+        == {
+            "schema_version",
+            "revision",
+            "rules",
+            "alerts",
+            "cooldowns",
+            "monitoring",
+            "action_owners",
+        }
     )
     _require(type(source["schema_version"]) is int and source["schema_version"] == SCHEMA_VERSION)
     _require(type(source["revision"]) is int and 0 <= source["revision"] < 2**53 - 1)
     _require(type(source["rules"]) is list and len(source["rules"]) <= MAX_RULES)
     rules = [validate_rule(rule) for rule in source["rules"]]
+    _require(all(set(rule) == RULE_FIELDS for rule in source["rules"]))
+    monitoring = source["monitoring"]
+    _require(type(monitoring) is dict and set(monitoring) == {"confirmed", "entities"})
+    _require(
+        type(monitoring["confirmed"]) is bool
+        and type(monitoring["entities"]) is list
+        and len(monitoring["entities"]) <= 5000
+    )
+    keys = set()
+    for row in monitoring["entities"]:
+        _require(
+            type(row) is dict and set(row) == {"key", "registry_id", "entity_id", "tombstoned"}
+        )
+        _require(plain_text(row["key"], 300) and row["key"] not in keys)
+        keys.add(row["key"])
+        _require(type(row["tombstoned"]) is bool)
+        _require(
+            type(row["entity_id"]) is str
+            and len(row["entity_id"]) <= 255
+            and re.fullmatch(r"[a-z_][a-z0-9_]*\.[a-z0-9_]+", row["entity_id"])
+        )
+        _require(
+            (row["registry_id"] is None and re.fullmatch(r"state:[a-f0-9]{32}", row["key"]))
+            or (
+                plain_text(row["registry_id"], 255)
+                and row["key"] == "registry:" + row["registry_id"]
+            )
+        )
+    selected = {row["key"]: row for row in monitoring["entities"]}
+    _require(
+        all(
+            rule["entity_id"] == selected[rule["monitored_key"]]["entity_id"]
+            for rule in rules
+            if rule["monitored_key"] in selected
+        )
+    )
     rule_ids = {rule["id"] for rule in rules}
+    owners = source["action_owners"]
+    _require(
+        type(owners) is dict
+        and set(owners) <= rule_ids
+        and all(plain_text(owner, 128) for owner in owners.values())
+    )
+    _require(all(rule["monitored_key"] is not None for rule in rules if rule["id"] in owners))
     _require(len(rule_ids) == len(rules))
     cooldowns = source["cooldowns"]
     _require(type(cooldowns) is dict and set(cooldowns) <= rule_ids)
@@ -240,6 +354,10 @@ class AlertEngine:
     def __init__(self, store, dispatch=None, *, execution_clock=None):
         self.store = store
         self.dispatch = dispatch
+        self.dispatch_metadata = False
+        self.notification_gate = None
+        self.selection_guard = None
+        self.retire_rule_pause = None
         # Optional (UTC seconds, monotonic seconds) processing clock. Legacy pure
         # callers can continue driving both clocks with their evaluation arguments.
         self.execution_clock = execution_clock
@@ -250,6 +368,8 @@ class AlertEngine:
             "rules": [],
             "alerts": [],
             "cooldowns": {},
+            "monitoring": {"confirmed": False, "entities": []},
+            "action_owners": {},
         }
         self.available = False
         self.error = None
@@ -296,8 +416,19 @@ class AlertEngine:
         } | {
             "available": self.available and not self.stopped and not self.paused,
             "error": "stopped" if self.stopped else "unloading" if self.paused else self.error,
-            "allowed_actions": list(ALLOWED_ACTIONS),
+            "action_mode": "registered_services",
+            "authorized_rule_ids": sorted(self.document["action_owners"]),
         }
+
+    def rule_selected(self, rule):
+        return (
+            (self.selection_guard is None or self.selection_guard(rule))
+            and self.document["monitoring"]["confirmed"]
+            and any(
+                row["key"] == rule.get("monitored_key") and not row["tombstoned"]
+                for row in self.document["monitoring"]["entities"]
+            )
+        )
 
     async def async_load(self):
         async with self.lock:
@@ -368,16 +499,43 @@ class AlertEngine:
             if alert["rule_id"] == rule_id and alert["status"] == "active":
                 alert.update(status="resolved", reason=reason, updated_at=now, resolved_at=now)
 
-    async def async_save_rule(self, source, expected_revision):
+    async def async_save_rule(self, source, expected_revision, *, owner_id=None, admission=None):
         rule = validate_rule(source)
         async with self.lock:
+            if admission is not None:
+                await admission()
             self._check_revision(expected_revision)
+            rows = self.document["monitoring"]["entities"]
+            selected = next(
+                (
+                    row
+                    for row in rows
+                    if not row["tombstoned"]
+                    and (
+                        row["key"] == rule["monitored_key"]
+                        if rule["monitored_key"] is not None
+                        else row["entity_id"] == rule["entity_id"]
+                    )
+                ),
+                None,
+            )
+            _require(self.document["monitoring"]["confirmed"] and selected is not None)
+            rule["monitored_key"] = selected["key"]
+            rule["entity_id"] = selected["entity_id"]
+            _require(owner_id is None or plain_text(owner_id, 128))
             document = deepcopy(self.document)
+            if owner_id is not None:
+                document["action_owners"][rule["id"]] = owner_id
             existing = next((r for r in document["rules"] if r["id"] == rule["id"]), None)
             _require(existing is not None or len(document["rules"]) < MAX_RULES)
-            if existing == rule:
+            _require(existing == rule or document["revision"] < 2**53 - 2)
+            if self.retire_rule_pause is not None:
+                await self.retire_rule_pause(rule["id"])
+                self._check_revision(expected_revision)
+            if existing == rule and document == self.document:
                 return self.snapshot()
-            self._resolve(document, rule["id"], "rule_changed")
+            if existing != rule:
+                self._resolve(document, rule["id"], "rule_changed")
             document["rules"] = [r for r in document["rules"] if r["id"] != rule["id"]]
             document["rules"].append(rule)
             _require(document["revision"] < 2**53 - 2)
@@ -387,15 +545,69 @@ class AlertEngine:
             self.interrupted.discard(rule["id"])
             return self.snapshot()
 
-    async def async_delete_rule(self, rule_id, expected_revision):
+    async def async_save_monitoring(self, rows, expected_revision, *, admission=None):
+        async with self.lock:
+            if admission is not None:
+                rows = await admission()
+            self._check_revision(expected_revision)
+            _require(self.document["revision"] < 2**53 - 2)
+            document = deepcopy(self.document)
+            document["monitoring"] = {"confirmed": True, "entities": deepcopy(rows)}
+            document["revision"] += 1
+            # A literal registry identity may have been renamed while deselected.
+            # Re-select it atomically with its cached rule/active-incident identity;
+            # never bind an unbound rule or transfer it to a replacement registry ID.
+            for rule in document["rules"]:
+                selected = next(
+                    (
+                        row
+                        for row in rows
+                        if type(row) is dict
+                        and row.get("key") == rule["monitored_key"]
+                        and row.get("registry_id") is not None
+                        and row.get("tombstoned") is False
+                    ),
+                    None,
+                )
+                if selected is not None and "entity_id" in selected:
+                    rule["entity_id"] = selected["entity_id"]
+                    for alert in document["alerts"]:
+                        if alert["rule_id"] == rule["id"] and alert["status"] == "active":
+                            alert["entity_id"] = selected["entity_id"]
+            validate_document(document)
+            old = {row["key"]: row for row in self.document["monitoring"]["entities"]}
+            new = {row["key"]: row for row in rows}
+            affected = {key for key in old.keys() | new.keys() if old.get(key) != new.get(key)}
+            affected_rules = {
+                rule["id"] for rule in document["rules"] if rule["monitored_key"] in affected
+            }
+            for rule_id in affected_rules:
+                self.next_rule_generation += 1
+                self.rule_generations[rule_id] = self.next_rule_generation
+                self.pending.pop(rule_id, None)
+            self.mutating.update(affected_rules)
+            try:
+                await self._publish(document)
+            finally:
+                self.mutating.difference_update(affected_rules)
+            return self.snapshot()
+
+    async def async_delete_rule(self, rule_id, expected_revision, *, admission=None):
         _require(isinstance(rule_id, str) and re.fullmatch(r"[a-z0-9_-]{1,64}", rule_id))
         async with self.lock:
+            if admission is not None:
+                await admission()
             self._check_revision(expected_revision)
             document = deepcopy(self.document)
             _require(any(r["id"] == rule_id for r in document["rules"]))
+            _require(document["revision"] < 2**53 - 2)
+            if self.retire_rule_pause is not None:
+                await self.retire_rule_pause(rule_id)
+                self._check_revision(expected_revision)
             self._resolve(document, rule_id, "rule_deleted")
             document["rules"] = [r for r in document["rules"] if r["id"] != rule_id]
             document["cooldowns"].pop(rule_id, None)
+            document["action_owners"].pop(rule_id, None)
             _require(document["revision"] < 2**53 - 2)
             document["revision"] += 1
             await self._publish_config(document, rule_id)
@@ -431,6 +643,9 @@ class AlertEngine:
             current_generation = self.observation_generation()
             for rule in document["rules"]:
                 rid = rule["id"]
+                if not self.rule_selected(rule):
+                    self.pending.pop(rid, None)
+                    continue
                 if rid not in generation or generation[rid] != current_generation.get(rid):
                     continue
                 if rule_ids is not None and rid not in rule_ids:
@@ -515,29 +730,86 @@ class AlertEngine:
                 document["alerts"].append(alert)
             if document != self.document:
                 await self._publish(document)
-            for alert_id, rid, action in actions:
+        # Durable intent above is serialized. External handlers must never inherit
+        # source.lock: a registered script can legitimately call our own APIs.
+        for alert_id, rid, action in actions:
+            async with self.lock:
+                rule = next((r for r in self.document["rules"] if r["id"] == rid), None)
+                invalidated = (
+                    self.stopped
+                    or self.paused
+                    or not self.available
+                    or rule is None
+                    or not self.rule_selected(rule)
+                    or generation.get(rid) != self.observation_generation().get(rid)
+                )
+                allowed = True
+                if not invalidated and self.notification_gate is not None:
+                    alert = next((a for a in self.document["alerts"] if a["id"] == alert_id), None)
+                    try:
+                        allowed = (
+                            alert is not None
+                            and await self.notification_gate(
+                                {
+                                    "incident_id": alert_id,
+                                    "rule_id": rid,
+                                    "entity_id": alert["entity_id"],
+                                    "generation": generation.get(rid),
+                                }
+                            )
+                            is True
+                        )
+                    except Exception:
+                        allowed = False
+                    invalidated = (
+                        self.stopped
+                        or self.paused
+                        or not self.available
+                        or rule is None
+                        or not self.rule_selected(rule)
+                        or generation.get(rid) != self.observation_generation().get(rid)
+                    )
                 attempt_wall, attempt_mono = (
                     (wall_time, monotonic_time)
                     if self.execution_clock is None
                     else self.execution_clock()
                 )
                 self.cooldown_started[rid] = attempt_mono
-                invalidated = (
-                    self.stopped
-                    or self.paused
-                    or generation.get(rid) != self.observation_generation().get(rid)
-                )
-                status = "interrupted" if invalidated else "succeeded"
-                try:
-                    if not invalidated:
-                        if self.dispatch is None:
-                            raise RuntimeError("No notification dispatcher")
+                status = "interrupted" if invalidated else "succeeded" if allowed else "suppressed"
+            # Lock release does not yield; the native dispatcher owns post-auth /
+            # post-policy generation checks immediately before ServiceRegistry entry.
+            try:
+                if not invalidated and allowed:
+                    if self.dispatch is None:
+                        raise RuntimeError("No notification dispatcher")
+                    if self.dispatch_metadata:
+                        await self.dispatch(
+                            deepcopy(action),
+                            rule_id=rid,
+                            generation=generation.get(rid),
+                            incident_id=alert_id,
+                        )
+                    else:
                         await self.dispatch(deepcopy(action))
-                except Exception:
-                    status = "failed"
+            except Exception:
+                status = "failed"
+            async with self.lock:
                 completion = deepcopy(self.document)
-                completion["cooldowns"][rid] = attempt_wall
-                next(a for a in completion["alerts"] if a["id"] == alert_id)["action_status"] = (
-                    status
+                alert = next(
+                    (
+                        a
+                        for a in completion["alerts"]
+                        if a["id"] == alert_id
+                        and a["rule_id"] == rid
+                        and a["action_status"] == "pending"
+                    ),
+                    None,
                 )
+                if alert is None:
+                    continue
+                alert["action_status"] = status
+                if rid in completion["cooldowns"] and generation.get(
+                    rid
+                ) == self.observation_generation().get(rid):
+                    completion["cooldowns"][rid] = attempt_wall
                 await self._publish(completion)

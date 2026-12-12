@@ -1,0 +1,100 @@
+test_collection_scope_caps_duplicates_and_copies (test_operation_policy.PolicyTests.test_collection_scope_caps_duplicates_and_copies) ... 
+  test_collection_scope_caps_duplicates_and_copies (test_operation_policy.PolicyTests.test_collection_scope_caps_duplicates_and_copies) (scope='incident') ... FAIL
+  test_collection_scope_caps_duplicates_and_copies (test_operation_policy.PolicyTests.test_collection_scope_caps_duplicates_and_copies) (scope='device') ... FAIL
+  test_collection_scope_caps_duplicates_and_copies (test_operation_policy.PolicyTests.test_collection_scope_caps_duplicates_and_copies) (scope='rule') ... FAIL
+  test_collection_scope_caps_duplicates_and_copies (test_operation_policy.PolicyTests.test_collection_scope_caps_duplicates_and_copies) (rows=None) ... FAIL
+  test_collection_scope_caps_duplicates_and_copies (test_operation_policy.PolicyTests.test_collection_scope_caps_duplicates_and_copies) (rows={}) ... FAIL
+  test_collection_scope_caps_duplicates_and_copies (test_operation_policy.PolicyTests.test_collection_scope_caps_duplicates_and_copies) (rows=()) ... FAIL
+  test_collection_scope_caps_duplicates_and_copies (test_operation_policy.PolicyTests.test_collection_scope_caps_duplicates_and_copies) (rows=True) ... FAIL
+  test_collection_scope_caps_duplicates_and_copies (test_operation_policy.PolicyTests.test_collection_scope_caps_duplicates_and_copies) (rows=[{'policy_id': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'scope': 'incident', 'target_id': 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', 'actor_user_id': 'cccccccccccccccccccccccccccccccc', 'created_at': '2026-10-19T00:00:00.123456+00:00', 'expires_at': '2026-10-19T00:01:00.123456+00:00', 'request_id': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'}, {'policy_id': 'dddddddddddddddddddddddddddddddd', 'scope': 'incident', 'target_id': 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', 'actor_user_id': 'cccccccccccccccccccccccccccccccc', 'created_at': '2026-10-19T00:00:00.123456+00:00', 'expires_at': '2026-10-19T00:01:00.123456+00:00', 'request_id': 'dddddddddddddddddddddddddddddddd'}]) ... FAIL
+  test_collection_scope_caps_duplicates_and_copies (test_operation_policy.PolicyTests.test_collection_scope_caps_duplicates_and_copies) (rows=[{'policy_id': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'scope': 'incident', 'target_id': 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', 'actor_user_id': 'cccccccccccccccccccccccccccccccc', 'created_at': '2026-10-19T00:00:00.123456+00:00', 'expires_at': '2026-10-19T00:01:00.123456+00:00', 'request_id': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'}, {'policy_id': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'scope': 'device', 'target_id': 'ffffffffffffffffffffffffffffffff', 'actor_user_id': 'cccccccccccccccccccccccccccccccc', 'created_at': '2026-10-19T00:00:00.123456+00:00', 'expires_at': '2026-10-19T00:01:00.123456+00:00', 'request_id': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'}]) ... FAIL
+test_creation_strict_duration_and_preserved_microseconds (test_operation_policy.PolicyTests.test_creation_strict_duration_and_preserved_microseconds) ... ok
+test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) ... ok
+test_policy_fixed_positive_integer_expiry_and_utc (test_operation_policy.PolicyTests.test_policy_fixed_positive_integer_expiry_and_utc) ... ok
+test_policy_validated_copy (test_operation_policy.PolicyTests.test_policy_validated_copy) ... ok
+
+======================================================================
+FAIL: test_collection_scope_caps_duplicates_and_copies (test_operation_policy.PolicyTests.test_collection_scope_caps_duplicates_and_copies) (scope='incident')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 93, in test_collection_scope_caps_duplicates_and_copies
+    with self.subTest(scope=scope), self.assertRaises(ValidationError):
+                                    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_collection_scope_caps_duplicates_and_copies (test_operation_policy.PolicyTests.test_collection_scope_caps_duplicates_and_copies) (scope='device')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 93, in test_collection_scope_caps_duplicates_and_copies
+    with self.subTest(scope=scope), self.assertRaises(ValidationError):
+                                    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_collection_scope_caps_duplicates_and_copies (test_operation_policy.PolicyTests.test_collection_scope_caps_duplicates_and_copies) (scope='rule')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 93, in test_collection_scope_caps_duplicates_and_copies
+    with self.subTest(scope=scope), self.assertRaises(ValidationError):
+                                    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_collection_scope_caps_duplicates_and_copies (test_operation_policy.PolicyTests.test_collection_scope_caps_duplicates_and_copies) (rows=None)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 97, in test_collection_scope_caps_duplicates_and_copies
+    with self.subTest(rows=rows), self.assertRaises(ValidationError):
+                                  ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_collection_scope_caps_duplicates_and_copies (test_operation_policy.PolicyTests.test_collection_scope_caps_duplicates_and_copies) (rows={})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 97, in test_collection_scope_caps_duplicates_and_copies
+    with self.subTest(rows=rows), self.assertRaises(ValidationError):
+                                  ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_collection_scope_caps_duplicates_and_copies (test_operation_policy.PolicyTests.test_collection_scope_caps_duplicates_and_copies) (rows=())
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 97, in test_collection_scope_caps_duplicates_and_copies
+    with self.subTest(rows=rows), self.assertRaises(ValidationError):
+                                  ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_collection_scope_caps_duplicates_and_copies (test_operation_policy.PolicyTests.test_collection_scope_caps_duplicates_and_copies) (rows=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 97, in test_collection_scope_caps_duplicates_and_copies
+    with self.subTest(rows=rows), self.assertRaises(ValidationError):
+                                  ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_collection_scope_caps_duplicates_and_copies (test_operation_policy.PolicyTests.test_collection_scope_caps_duplicates_and_copies) (rows=[{'policy_id': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'scope': 'incident', 'target_id': 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', 'actor_user_id': 'cccccccccccccccccccccccccccccccc', 'created_at': '2026-10-19T00:00:00.123456+00:00', 'expires_at': '2026-10-19T00:01:00.123456+00:00', 'request_id': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'}, {'policy_id': 'dddddddddddddddddddddddddddddddd', 'scope': 'incident', 'target_id': 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', 'actor_user_id': 'cccccccccccccccccccccccccccccccc', 'created_at': '2026-10-19T00:00:00.123456+00:00', 'expires_at': '2026-10-19T00:01:00.123456+00:00', 'request_id': 'dddddddddddddddddddddddddddddddd'}])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 97, in test_collection_scope_caps_duplicates_and_copies
+    with self.subTest(rows=rows), self.assertRaises(ValidationError):
+                                  ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_collection_scope_caps_duplicates_and_copies (test_operation_policy.PolicyTests.test_collection_scope_caps_duplicates_and_copies) (rows=[{'policy_id': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'scope': 'incident', 'target_id': 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', 'actor_user_id': 'cccccccccccccccccccccccccccccccc', 'created_at': '2026-10-19T00:00:00.123456+00:00', 'expires_at': '2026-10-19T00:01:00.123456+00:00', 'request_id': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'}, {'policy_id': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'scope': 'device', 'target_id': 'ffffffffffffffffffffffffffffffff', 'actor_user_id': 'cccccccccccccccccccccccccccccccc', 'created_at': '2026-10-19T00:00:00.123456+00:00', 'expires_at': '2026-10-19T00:01:00.123456+00:00', 'request_id': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'}])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 97, in test_collection_scope_caps_duplicates_and_copies
+    with self.subTest(rows=rows), self.assertRaises(ValidationError):
+                                  ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.015s
+
+FAILED (failures=9)

@@ -1,0 +1,49 @@
+{
+  "results": [
+    {
+      "case": "pure",
+      "exit_code": 0,
+      "tests": 101
+    },
+    {
+      "case": "core-2026.9.1",
+      "exit_code": 0,
+      "tests": 36
+    },
+    {
+      "case": "core-2026.10.2",
+      "exit_code": 0,
+      "tests": 36
+    },
+    {
+      "case": "ruff",
+      "exit_code": 0
+    },
+    {
+      "case": "js-syntax",
+      "exit_code": 0
+    },
+    {
+      "case": "diff",
+      "exit_code": 0
+    },
+    {
+      "case": "compile",
+      "exit_code": 0
+    }
+  ],
+  "node": {
+    "tests": 144,
+    "pass": 144,
+    "fail": 0,
+    "skipped": 0,
+    "evidence": "m5-t3-ownership-parent-resume-node.log"
+  },
+  "source_sha256": {
+    "custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js": "c04f4a93f97d0423c66a90089dd6eb4149e6ac9aa8fb91411064256f12da173e",
+    "tests/card.operations.test.cjs": "b1e33de30ea7dda79ceecb181e28b09c53539f77666ffd76f42d3100c36b70c1",
+    "tests/card.test.cjs": "d368a8e3e733451fb9e4caef658a242cfb189eb863cfe024244c248f4f1cffe8",
+    "tests/card-harness.cjs": "c56aafe175f6619545925c3efb11d2c12fd66565089e9b6cb24f9f8b181f1d84"
+  },
+  "status": "SPEC pending, not independently approved"
+}

@@ -1,0 +1,74 @@
+{
+  "red": {
+    "totals": [
+      [
+        "1",
+        "0.149"
+      ]
+    ],
+    "result": [
+      "FAILED (failures=4, errors=1)"
+    ],
+    "sha256": "bab4463f58ba8c015019bd2fe396e44f9771f47ad05a38a477c5d15d0560a8a0"
+  },
+  "green": {
+    "totals": [
+      [
+        "4",
+        "0.417"
+      ]
+    ],
+    "result": [
+      "OK"
+    ],
+    "sha256": "51899cc3942b1cc6189fb99ba6f21b039d61d67296b5260f4c8ed316b31a601e"
+  },
+  "pure": {
+    "totals": [
+      [
+        "101",
+        "5.073"
+      ]
+    ],
+    "result": [
+      "OK"
+    ],
+    "sha256": "6c9b6397c4465fdb84631d643aefa22d28c2123837e2d5d99d72f13beef8199e"
+  },
+  "core-2026.10.2": {
+    "totals": [
+      [
+        "31",
+        "2.406"
+      ]
+    ],
+    "result": [
+      "OK"
+    ],
+    "sha256": "db02b9dd4fd18412f021a73664a0208147ace2f53b6971b4c5280d52f5a89106"
+  },
+  "core-2026.9.1": {
+    "totals": [
+      [
+        "31",
+        "2.389"
+      ]
+    ],
+    "result": [
+      "OK"
+    ],
+    "sha256": "0475f60971438c0d5bdbd00e1ac13e58d16a31ac1cf1dba433455084b5b6d502"
+  },
+  "quality": {
+    "totals": [],
+    "result": [
+      "All checks passed!"
+    ],
+    "sha256": "68e7e46a620a2dc0b3fd5887539790ce15ad02c8a81dc6b8ab519dbc1db405dc"
+  },
+  "changed_since_baseline": [
+    "docs/M5_TASK2_VERIFICATION.md",
+    "tests/ha_framework/test_operations_runtime.py",
+    "custom_components/uninus_device_monitor/operations_ha.py"
+  ]
+}

@@ -1,0 +1,39 @@
+test_concurrent_stale_writers_only_one_commits (test_operations.OperationsTests.test_concurrent_stale_writers_only_one_commits) ... ok
+test_durable_acknowledgement_without_condition_mutation (test_operations.OperationsTests.test_durable_acknowledgement_without_condition_mutation) ... ok
+test_request_fingerprint_cannot_be_reused (test_operations.OperationsTests.test_request_fingerprint_cannot_be_reused) ... 
+  test_request_fingerprint_cannot_be_reused (test_operations.OperationsTests.test_request_fingerprint_cannot_be_reused) (change={'actor': 'cccccccccccccccccccccccccccccccc'}) ... FAIL
+  test_request_fingerprint_cannot_be_reused (test_operations.OperationsTests.test_request_fingerprint_cannot_be_reused) (change={'alert_id': 'dddddddddddddddddddddddddddddddd'}) ... FAIL
+  test_request_fingerprint_cannot_be_reused (test_operations.OperationsTests.test_request_fingerprint_cannot_be_reused) (change={'revision': 1}) ... FAIL
+test_retry_after_reload_is_one_durable_write (test_operations.OperationsTests.test_retry_after_reload_is_one_durable_write) ... ok
+
+======================================================================
+FAIL: test_request_fingerprint_cannot_be_reused (test_operations.OperationsTests.test_request_fingerprint_cannot_be_reused) (change={'actor': 'cccccccccccccccccccccccccccccccc'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operations.py", line 18, in test_request_fingerprint_cannot_be_reused
+    with self.subTest(change=change), self.assertRaises(model.ValidationError):
+                                      ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_request_fingerprint_cannot_be_reused (test_operations.OperationsTests.test_request_fingerprint_cannot_be_reused) (change={'alert_id': 'dddddddddddddddddddddddddddddddd'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operations.py", line 18, in test_request_fingerprint_cannot_be_reused
+    with self.subTest(change=change), self.assertRaises(model.ValidationError):
+                                      ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_request_fingerprint_cannot_be_reused (test_operations.OperationsTests.test_request_fingerprint_cannot_be_reused) (change={'revision': 1})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operations.py", line 18, in test_request_fingerprint_cannot_be_reused
+    with self.subTest(change=change), self.assertRaises(model.ValidationError):
+                                      ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.062s
+
+FAILED (failures=3)

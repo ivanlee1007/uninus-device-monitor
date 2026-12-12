@@ -1,0 +1,13 @@
+{
+  "boundary": "Actual pure AlertEngine/OperationEngine; isolated latest-value Store, NOT Live HA",
+  "passed": true,
+  "operationRevision": 501,
+  "sourceAlerts": 500,
+  "acknowledgements": 500,
+  "audit": 500,
+  "evictedAckAbsent": true,
+  "activeAckRetained": true,
+  "reloadPassed": true,
+  "expiredRetryConflictWithoutWrite": true,
+  "loadCancellationFailsClosedWithoutWrite": true
+}

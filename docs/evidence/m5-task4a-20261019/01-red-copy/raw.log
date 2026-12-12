@@ -1,0 +1,15 @@
+test_policy_validated_copy (test_operation_policy.PolicyTests.test_policy_validated_copy) ... FAIL
+
+======================================================================
+FAIL: test_policy_validated_copy (test_operation_policy.PolicyTests.test_policy_validated_copy)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 30, in test_policy_validated_copy
+    self.assertEqual(source, result)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+AssertionError: {'policy_id': 'aaaaaaaaaaaaaaaaaaaaaaaaaa[276 chars]aaa'} != None
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+FAILED (failures=1)

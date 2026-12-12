@@ -1,0 +1,53 @@
+✖ ownership failed fresh inventory does not retry on identical hass assignments (19.2698ms)
+✖ ownership a genuinely new scope replaces denied capability context (4.7974ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 131.9498
+
+✖ failing tests:
+
+test at tests\card.operations.test.cjs:857:1
+✖ ownership failed fresh inventory does not retry on identical hass assignments (19.2698ms)
+  AssertionError [ERR_ASSERTION]: identical authority/state assignments must not form an automatic retry loop
+  
+  11 !== 1
+  
+      at TestContext.<anonymous> (C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\card.operations.test.cjs:863:12)
+      at async Test.run (node:internal/test_runner/test:1404:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 11,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\card.operations.test.cjs:868:1
+✖ ownership a genuinely new scope replaces denied capability context (4.7974ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + null
+  - {
+  -   areas: [],
+  -   devices: [],
+  -   orphan_entities: [],
+  -   schema_version: 2
+  - }
+  
+      at TestContext.<anonymous> (C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\card.operations.test.cjs:873:12)
+      at async Test.run (node:internal/test_runner/test:1404:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: { schema_version: 2, devices: [], orphan_entities: [], areas: [] },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

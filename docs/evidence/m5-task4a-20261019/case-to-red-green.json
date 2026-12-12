@@ -1,0 +1,85 @@
+{
+  "cycles": [
+    {
+      "case": "test_policy_validated_copy",
+      "red": "01-red-copy/raw.log",
+      "green": "01-green-copy/raw.log"
+    },
+    {
+      "case": "test_policy_exact_shape_identifiers_scope",
+      "red": "02-red-schema-behavior/raw.log",
+      "green": "02-green-schema/raw.log"
+    },
+    {
+      "case": "test_policy_fixed_positive_integer_expiry_and_utc",
+      "red": "03-red-expiry/raw.log",
+      "green": "03-green-expiry/raw.log"
+    },
+    {
+      "case": "test_creation_strict_duration_and_preserved_microseconds",
+      "red": "04-red-create/raw.log",
+      "green": "04-green-create/raw.log"
+    },
+    {
+      "case": "test_collection_scope_caps_duplicates_and_copies",
+      "red": "05-red-caps/raw.log",
+      "green": "05-green-caps/raw.log"
+    },
+    {
+      "case": "test_closure_schema_literal_reason_and_time",
+      "red": "06-red-closure/raw.log",
+      "green": "06-green-closure/raw.log"
+    },
+    {
+      "case": "test_internal_context_schema_and_manual_close_eligibility",
+      "red": "07-red-context/raw.log",
+      "green": "07-green-context/raw.log"
+    },
+    {
+      "case": "test_matching_or_specificity_expiry_and_current_device",
+      "red": "08-red-projection/raw.log",
+      "green": "08-green-projection/raw.log"
+    },
+    {
+      "case": "test_workflow_precedence_closure_lookup_and_no_optimistic_recovery",
+      "red": "09-red-precedence/raw.log",
+      "green": "09-green-precedence/raw.log"
+    },
+    {
+      "case": "test_projection_strict_flags_device_clock_and_closure_container",
+      "red": "10-red-boundaries/raw.log",
+      "green": "10-green-boundaries/raw.log"
+    },
+    {
+      "case": "test_retire_rule_mute_even_same_definition_never_inherits",
+      "red": "11-red-retirement/raw.log",
+      "green": "11-green-retirement/raw.log"
+    },
+    {
+      "case": "test_supplemental_utc_calendar_boundaries_and_microseconds[24:00]",
+      "red": "12-already-green-supplemental/raw.log",
+      "green": "12-green-calendar24-fix/raw.log"
+    },
+    {
+      "case": "test_closure_rejects_unicode_format_controls",
+      "red": "23-red-unicode-format-controls/raw.log",
+      "green": "23-green-unicode-format-controls/raw.log"
+    }
+  ],
+  "already_green": [
+    "test_supplemental_all_precedence_combinations",
+    "test_supplemental_combined_caps_and_500_closures",
+    "test_supplemental_escaped_controls_and_nested_values",
+    "test_supplemental_projection_copies_repeated_evaluation_no_mutation",
+    "test_supplemental_utc_calendar_boundaries_and_microseconds except 24:00"
+  ],
+  "excluded_false_red": [
+    "02-red-schema",
+    "02-red-schema-actual"
+  ],
+  "notes": [
+    "Two stale-write refusals meant first 02 attempts executed only the existing green copy test; never count as RED.",
+    "10 boundary TypeError on closures=True escaped real function instead of sanitized ValidationError: genuine boundary failure, not setup/import error.",
+    "12 supplementary calendar found Python3.14 accepts 24:00 normalization; actual new RED repaired by explicit hour range; other supplementary checks already green."
+  ]
+}

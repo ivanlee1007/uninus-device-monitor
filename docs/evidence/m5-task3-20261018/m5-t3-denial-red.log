@@ -1,0 +1,55 @@
+✖ M5 M4 alerting denial revokes a pending acknowledgement across both admin feeds (48.5107ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 199.4206
+
+✖ failing tests:
+
+test at tests\card.operations.test.cjs:427:1
+✖ M5 M4 alerting denial revokes a pending acknowledgement across both admin feeds (48.5107ms)
+  AssertionError [ERR_ASSERTION]: M4 denial must purge the M5 privileged snapshot
+  + actual - expected
+  
+  + {
+  +   alerts: [
+  +     {
+  +       acknowledgement: null,
+  +       action_status: 'none',
+  +       condition_status: 'active',
+  +       entity_id: 'sensor.temperature',
+  +       id: 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
+  +       name: 'Temperature',
+  +       opened_at: '2026-10-18T00:00:00+00:00',
+  +       reason: 'condition_met',
+  +       resolved_at: null,
+  +       rule_id: 'temperature',
+  +       severity: 'critical',
+  +       status: 'active',
+  +       updated_at: '2026-10-18T00:00:00+00:00',
+  +       value: 36
+  +     }
+  +   ],
+  +   audit: [],
+  +   available: true,
+  +   error: null,
+  +   revision: 0,
+  +   schema_version: 1,
+  +   source_revision: 0
+  + }
+  - null
+  
+      at TestContext.<anonymous> (C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\card.operations.test.cjs:440:12)
+      at async Test.run (node:internal/test_runner/test:1404:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { schema_version: 1, revision: 0, source_revision: 0, available: true, error: null, alerts: [ [Object] ], audit: [] },
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

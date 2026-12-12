@@ -1,0 +1,22 @@
+[
+  {
+    "case": "strict id rejects trailing LF",
+    "accepted": false,
+    "expectedAccepted": false
+  },
+  {
+    "case": "strict rule_id rejects trailing LF",
+    "accepted": false,
+    "expectedAccepted": false
+  },
+  {
+    "case": "strict entity_id rejects trailing LF",
+    "accepted": false,
+    "expectedAccepted": false
+  },
+  {
+    "case": "malformed incident accepted by actual read and dispatched native mutation",
+    "installed": false,
+    "writes": []
+  }
+]

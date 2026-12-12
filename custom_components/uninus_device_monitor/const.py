@@ -1,8 +1,10 @@
 """Constants for UNiNUS Device Monitoring Center."""
 
 DOMAIN = "uninus_device_monitor"
+POLICY_STORAGE_KEY = f"{DOMAIN}.operation_policies"
+POLICY_MAX_STORAGE_BYTES = 8 * 1024 * 1024
 NAME = "UNiNUS Device Monitoring Center"
-VERSION = "0.5.0"
+VERSION = "0.6.0"
 CARD_URL = f"/{DOMAIN}/uninus-device-monitor-card.js?v={VERSION}"
 SERVICE_EVALUATE_HEALTH = "evaluate_health"
 WS_TYPE_INVENTORY = f"{DOMAIN}/inventory"

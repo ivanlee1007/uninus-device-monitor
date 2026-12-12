@@ -1,0 +1,18 @@
+✔ M5 actual stable-ID button emits native response-only service and installs authoritative acknowledgement (17.1519ms)
+✔ M5 operations feed validates complete bounded nested schema before copying or rendering (24.7833ms)
+✔ M5 native acknowledgement response must prove matching durable operation and current snapshot (17.9392ms)
+✔ M5 lifecycle invalidates late read and mutation owners without releasing an unsettled write gate (10.177ms)
+✔ M5 source recovery is terminal even at equal revisions before a late acknowledgement response (4.9649ms)
+✔ M5 native errors map to safe notices, conflict reconciles reads only, permission denial purges without request storms (11.9202ms)
+✔ M5 read polling is completion-based, coalesced, read-only, and stops on disconnect (6.465ms)
+✔ M5 operations refresh restores scroll through assigned slots and document scrolling element (1.6603ms)
+✔ M5 rejects calendar-normalized timestamps instead of accepting invalid UTC dates (1.1797ms)
+✔ M5 acknowledgement timeout and read reconciliation never release an unresolved native write (2.3261ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 187.9167

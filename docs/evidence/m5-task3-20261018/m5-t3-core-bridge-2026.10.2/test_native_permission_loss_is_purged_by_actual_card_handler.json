@@ -1,0 +1,170 @@
+{
+  "label": "synthetic local DOM/transport; isolated registered Core, not live HA",
+  "core_version": "2026.10.2",
+  "case": "test_native_permission_loss_is_purged_by_actual_card_handler",
+  "emitted_card_payloads": [
+    {
+      "type": "uninus_device_monitor/alerting"
+    },
+    {
+      "type": "uninus_device_monitor/operations"
+    },
+    {
+      "type": "call_service",
+      "domain": "uninus_device_monitor",
+      "service": "acknowledge_alert",
+      "service_data": {
+        "alert_id": "5b458874268745eea4bed18c2328478a",
+        "expected_revision": 0,
+        "request_id": "aa47096488edd5026e43f933e41974a1"
+      },
+      "return_response": true
+    }
+  ],
+  "native_wires": [
+    {
+      "id": 1,
+      "type": "result",
+      "success": true,
+      "result": {
+        "schema_version": 1,
+        "revision": 1,
+        "rules": [
+          {
+            "id": "framework-temperature",
+            "name": "Isolated temperature fixture",
+            "entity_id": "sensor.framework_temperature",
+            "enabled": true,
+            "operator": "above",
+            "threshold": 35,
+            "minimum": null,
+            "maximum": null,
+            "duration_seconds": 0,
+            "cooldown_seconds": 60,
+            "severity": "warning",
+            "action": null
+          }
+        ],
+        "alerts": [
+          {
+            "id": "5b458874268745eea4bed18c2328478a",
+            "rule_id": "framework-temperature",
+            "entity_id": "sensor.framework_temperature",
+            "name": "Isolated temperature fixture",
+            "severity": "warning",
+            "status": "active",
+            "opened_at": "2026-10-18T14:11:56.182359+00:00",
+            "updated_at": "2026-10-18T14:11:56.182359+00:00",
+            "resolved_at": null,
+            "value": 36.0,
+            "reason": "condition_met",
+            "action_status": "none"
+          }
+        ],
+        "available": true,
+        "error": null,
+        "allowed_actions": [
+          "persistent_notification.create"
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "type": "result",
+      "success": true,
+      "result": {
+        "schema_version": 1,
+        "revision": 0,
+        "source_revision": 1,
+        "available": true,
+        "error": null,
+        "alerts": [
+          {
+            "id": "5b458874268745eea4bed18c2328478a",
+            "rule_id": "framework-temperature",
+            "entity_id": "sensor.framework_temperature",
+            "name": "Isolated temperature fixture",
+            "severity": "warning",
+            "status": "active",
+            "opened_at": "2026-10-18T14:11:56.182359+00:00",
+            "updated_at": "2026-10-18T14:11:56.182359+00:00",
+            "resolved_at": null,
+            "value": 36.0,
+            "reason": "condition_met",
+            "action_status": "none",
+            "condition_status": "active",
+            "acknowledgement": null
+          }
+        ],
+        "audit": []
+      }
+    },
+    {
+      "id": 3,
+      "type": "result",
+      "success": false,
+      "error": {
+        "code": "home_assistant_error",
+        "message": "Unauthorized"
+      }
+    }
+  ],
+  "card_states": [
+    {
+      "action": "init",
+      "card": "one",
+      "result": {
+        "snapshot": {
+          "schema_version": 1,
+          "revision": 0,
+          "source_revision": 1,
+          "available": true,
+          "error": null,
+          "alerts": [
+            {
+              "id": "5b458874268745eea4bed18c2328478a",
+              "rule_id": "framework-temperature",
+              "entity_id": "sensor.framework_temperature",
+              "name": "Isolated temperature fixture",
+              "severity": "warning",
+              "status": "active",
+              "opened_at": "2026-10-18T14:11:56.182359+00:00",
+              "updated_at": "2026-10-18T14:11:56.182359+00:00",
+              "resolved_at": null,
+              "value": 36,
+              "reason": "condition_met",
+              "action_status": "none",
+              "condition_status": "active",
+              "acknowledgement": null
+            }
+          ],
+          "audit": []
+        },
+        "error": null,
+        "pending": false,
+        "gate": false,
+        "acknowledged": false,
+        "resolved": true,
+        "privileged": true,
+        "draft": null,
+        "markup": "<section id=\"alerting\" class=\"alerting\" aria-label=\"管理員持久告警\"><h3>持久告警 · 管理員</h3>\n      <p class=\"scope-note\">後端持久規則與告警紀錄，與上方即時設備健康狀態分開；確認不代表條件恢復；尚不提供靜音、延後或手動解除。</p>\n      \n      \n      \n      \n      <p>已儲存版本 1</p>\n      <button type=\"button\" id=\"new-rule\" >新增規則（預設停用）</button>\n      \n      <h4>規則 (1)</h4>\n      <ul class=\"rule-list\"><li><strong>Isolated temperature fixture</strong> · framework-temperature · sensor.framework_temperature · 啟用<br>above · 門檻 35 · 正常範圍 —–— · 持續 0 秒 · 冷卻 60 秒 · warning<br>無通知動作（仍產生持久告警）<div class=\"rule-actions\"><button id=\"edit-rule-0\" type=\"button\" data-rule-edit=\"0\" >編輯</button><button id=\"delete-rule-0\" type=\"button\" data-rule-delete=\"0\" >刪除</button></div></li></ul>\n      \n      <h4>作用中持久告警</h4><ul><li>Isolated temperature fixture · sensor.framework_temperature · warning · 值 36<br>紀錄 5b458874268745eea4bed18c2328478a · 規則 framework-temperature<br>開始 2026-10-18T14:11:56.182359+00:00 · 更新 2026-10-18T14:11:56.182359+00:00 · 解除 —<br>原因 condition_met · 通知結果 none<p>待確認</p>\n      <div class=\"rule-actions\"><button id=\"ack-5b458874268745eea4bed18c2328478a\" type=\"button\" data-ack-id=\"5b458874268745eea4bed18c2328478a\" >確認告警</button></div></li></ul><h4>已解除持久告警</h4><ul><li>無紀錄</li></ul>\n    </section>"
+      }
+    },
+    {
+      "action": "click",
+      "card": "one",
+      "result": {
+        "snapshot": null,
+        "error": "管理員權限不足，已清除告警與確認資料。",
+        "pending": false,
+        "gate": false,
+        "acknowledged": false,
+        "resolved": false,
+        "privileged": false,
+        "draft": null,
+        "markup": ""
+      }
+    }
+  ],
+  "durable_envelope": null
+}

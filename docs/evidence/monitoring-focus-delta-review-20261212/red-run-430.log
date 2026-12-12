@@ -1,0 +1,36 @@
+UI_PROOF C:\Users\ivanl\AppData\Local\hermes\cache\scratch\m5-focus-delta-review\clone-tmp\card-scope-browser-1797070585311\430
+✖ synthetic native HA event-contract shipped Card 430px keyboard, focus, save/reopen and no overflow (1172.5168ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1271.5647
+
+✖ failing tests:
+
+test at tests\card.selected-scope.browser.test.cjs:6:32
+✖ synthetic native HA event-contract shipped Card 430px keyboard, focus, save/reopen and no overflow (1172.5168ms)
+  AssertionError [ERR_ASSERTION]: trusted character 1 must not blur the native search
+  + actual - expected
+  
+  + [
+  +   {
+  +     related: null,
+  +     trusted: true
+  +   }
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (C:\Users\ivanl\AppData\Local\hermes\cache\scratch\m5-focus-delta-review\review-clone\tests\card.selected-scope.browser.test.cjs:43:14)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ { trusted: true, related: null } ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

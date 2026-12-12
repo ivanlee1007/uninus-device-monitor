@@ -1,16 +1,24 @@
 # UNiNUS Device Monitoring Center
 
+> **2026-10-21 目前產品目標（優先於下方歷史階段描述）：** 預設不監控任何 Entity；由管理者保存及增修監控清單，可先選入 MQTT 等整合來源再逐項調整；告警除預設 persistent notification 外，也能設定 HA 已註冊的 service／靜態參數與 target。三項已實作並完成隔離審查／CI，但完整實機驗收尚未完成。見[目前產品目標與驗收](docs/CURRENT_PRODUCT_GOALS.md)與[最新交付狀態](docs/SELECTED_MONITORING_DEVELOPMENT.md)。
+
 Home Assistant 裝置監控中心的單一儲存庫，封裝 custom integration 與單張 custom Lovelace card。
 
-> **目前狀態：M0–M4 已完成實作與指定 Live HA 驗收；0.5.0 為 M4 里程碑版本，尚未正式 HACS 發行。** Card 的即時 A/B/C inventory 與持久數值告警分開呈現。M4 提供管理員規則、持續判定、儲存與通知安全子集；確認／靜音／人工解除／稽核屬 M5，尚未實作。M6 安裝／升級／回滾與正式發行仍待完成。具體證據見 [M4 實機驗收](docs/M4_LIVE_20261018.md)。
+> **已完整驗收基準：M0–M4，main 0.5.0；尚未正式 HACS 發行。** 下方 M4 章節保留歷史行為，不用其全站 inventory／固定 service allowlist 限制目前候選。M6 安裝／升級／回滾與正式發行仍待完成。歷史證據見 [M4 實機驗收](docs/M4_LIVE_20261018.md)。
+
+> **本分支是 M5 開發候選 0.6.0，不是已完整實機驗收版。** 上述三項新流程重用既有告警確認、規則通知固定暫停1小時／取消及最近最多5筆基本紀錄。`d625459` 已經使用者另行授權部署隔離站 `.223:8123`，備份、設定檢查、重啟與出貨檔核對完成；現正修復實機發現的搜尋失焦並完成剩餘驗收。修補工作樹不等於已部署候選，舊 CI 不批准新 bytes。PR#13 維持 Draft，不操作正式站或實體設備。
+
+> **不擴充當期範圍。** 設備／incident獨立scope、自訂TTL、人工結案、恢復通知、進階歷史／匯出及M6留在backlog；PR#13仍為Draft，完整M5 Issue仍開啟。當期範圍以[目前產品目標](docs/CURRENT_PRODUCT_GOALS.md)及[新實作計畫](docs/plans/2026-10-20-selected-entities-service-actions.md)優先；舊原型計畫僅作保留功能／延期範圍參考。
+
+> 既有Task4A／4B引擎與Store STOP修正已完成各自工程審查，現在由原型重用，不再作未接線切片反覆開發。歷史限制與原始FAIL保持保留：[Task4B](docs/M5_TASK4B_VERIFICATION.md)、[Store聯合驗證](docs/M5_STORE_STOP_JOINT_VERIFICATION.md)。舊綠CI不能批准新的未提交候選。
 
 ## 目前可用內容
 
 - `health.py`：不依賴 Home Assistant 的確定性健康判定器。
 - `uninus_device_monitor.evaluate_health`：對單一 HA Entity 執行一次判定的 response-only service；不寫入告警。
-- `uninus_device_monitor/inventory` WebSocket：整理 Device／Entity／Area／Label Registry，支援 `device_ids`、`area_ids`、`label_ids` 篩選；非管理員結果依 Entity read permission 縮限。
+- `uninus_device_monitor/inventory` WebSocket：只投影後端已保存的監控 Entity，再整理其 Device／Area／Label；`device_ids`、`area_ids`、`label_ids` 只能縮限範圍，非管理員另受 Entity read permission 限制。未選取的同設備 sibling 不會一起納入。
 - `custom:uninus-device-monitor-card`：同一 backend snapshot 驅動 A 色彩矩陣、B 區域泳道、C 告警指揮台。
-- Loading、empty、WebSocket error、unknown、unavailable 與誠實標示的 `entity_ids` legacy fallback。
+- Loading、未設定監控清單、WebSocket error、unknown、unavailable 與受已確認監控範圍限制的 `entity_ids` legacy fallback；fallback 不得擴張或代替保存清單。
 - 前端搜尋、狀態篩選、名稱／區域／異常優先排序；鍵盤 tab navigation 與 card 自身尺寸響應。
 - A／B／C 均可由 stable `device_id` 開啟同一設備詳情 dialog；顯示 Registry metadata、關聯 Entity、可用性、時間戳、健康理由及明確 allowlist 的安全 attributes。
 - Detail selection 會隨 authoritative refresh reconciliation；設備消失、scope 改變或 card disconnect 時立即關閉並清除舊內容，必要重繪保留搜尋游標、dialog 焦點與捲動位置。
@@ -82,7 +90,7 @@ views:
           - critical-equipment
 ```
 
-可省略 `area_ids`、`label_ids`、`device_ids` 以顯示帳號有權讀取的全部設備。Backend filter 類別間採 AND，同類多值採 OR。
+省略 `area_ids`、`label_ids`、`device_ids` 仍只顯示後端保存的監控集合及帳號有權讀取的項目，並非全站設備。Backend filter 類別間採 AND，同類多值採 OR；初次使用須由管理者在 Card「管理監控範圍」儲存選擇。
 
 ### Card 設定
 
@@ -95,7 +103,7 @@ views:
 | `area_ids` | `[]` | 傳給 inventory command 的 Area filter |
 | `label_ids` | `[]` | 傳給 inventory command 的 Label filter |
 | `refresh_debounce` | `150` | HA state change 後重新要求 snapshot 的 debounce 毫秒數；須為 `0..5000` 的有限數值 |
-| `entity_ids` | `[]` | 僅在 WebSocket 失敗時使用的 legacy fallback；UI 會明確警告資料不完整 |
+| `entity_ids` | `[]` | 舊相容 fallback 篩選；須符合已確認且當前安全的監控集合，不能繞過選取／權限或擴張範圍；UI 會警告資料不完整 |
 
 - **A 色彩矩陣**：可掃視的設備健康 tile。
 - **B 區域泳道**：依 effective device area 分組，無區域設備置於「未分區」。
@@ -117,7 +125,7 @@ const snapshot = await hass.callWS({
 
 ## M4：數值規則與持久告警
 
-> 本節行為已通過指定 Live HA 2026.10.2 的隔離驗收；不代表 M5 操作工作流或 M6 正式發行已完成。
+> 本節記錄 M4 歷史基準，不是目前 service 選擇範圍。M4 已通過指定 Live HA 2026.10.2 的隔離驗收；目前開發候選已加入保存的監控集合及已註冊 service／靜態 data／target，編輯與儲存不執行 service。完整新流程實機驗收與 M6 發行尚未完成。
 
 管理員登入後，Card 下方提供「持久告警 · 管理員」區塊。選擇「新增規則（預設停用）」後，設定唯一規則 ID、Entity ID、比較方式、門檻、持續秒數、冷卻秒數與嚴重度。儲存結果以後端回傳為準；同時有其他修改時會顯示版本衝突，不會默默覆蓋。
 
@@ -130,7 +138,7 @@ const snapshot = await hass.callWS({
 - 重啟保留告警與通知冷卻資訊；待觸發持續時間重新計算，未完成的通知標記 interrupted，不自動重送。
 - 儲存失敗時停止判定／通知並明示 unavailable，不宣稱「無告警」。損毀／未知格式須操作人員檢查與修復；程式不自動刪除 `.corrupt.*` 證據。
 - 管理員 Card 每 30 秒讀取持久告警 snapshot，並於規則寫入後顯示權威結果；即時 inventory 的刷新與它分開。
-- 本版僅提供 active／resolved 留存；確認、人工解除、靜音與稽核屬 M5。
+- M4 0.5.0 基準僅提供 active／resolved 留存；確認、人工解除、靜音與稽核屬 M5，本分支進度見開頭與 Task 3 驗證。
 
 完整欄位、權限、安全與失敗語意見 [M4_CONTRACT](docs/M4_CONTRACT.md)。健康矩陣的 healthy 仍主要代表資料可用性，不等於數值條件安全。
 

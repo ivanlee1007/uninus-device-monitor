@@ -1,0 +1,22 @@
+test_closure_rejects_unicode_format_controls (test_operation_policy.PolicyTests.test_closure_rejects_unicode_format_controls) ... ok
+test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) ... ok
+test_collection_scope_caps_duplicates_and_copies (test_operation_policy.PolicyTests.test_collection_scope_caps_duplicates_and_copies) ... ok
+test_creation_strict_duration_and_preserved_microseconds (test_operation_policy.PolicyTests.test_creation_strict_duration_and_preserved_microseconds) ... ok
+test_internal_context_schema_and_manual_close_eligibility (test_operation_policy.PolicyTests.test_internal_context_schema_and_manual_close_eligibility) ... ok
+test_matching_or_specificity_expiry_and_current_device (test_operation_policy.PolicyTests.test_matching_or_specificity_expiry_and_current_device) ... ok
+test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) ... ok
+test_policy_fixed_positive_integer_expiry_and_utc (test_operation_policy.PolicyTests.test_policy_fixed_positive_integer_expiry_and_utc) ... ok
+test_policy_validated_copy (test_operation_policy.PolicyTests.test_policy_validated_copy) ... ok
+test_projection_strict_flags_device_clock_and_closure_container (test_operation_policy.PolicyTests.test_projection_strict_flags_device_clock_and_closure_container) ... ok
+test_retire_rule_mute_even_same_definition_never_inherits (test_operation_policy.PolicyTests.test_retire_rule_mute_even_same_definition_never_inherits) ... ok
+test_supplemental_all_precedence_combinations (test_operation_policy.PolicyTests.test_supplemental_all_precedence_combinations) ... ok
+test_supplemental_combined_caps_and_500_closures (test_operation_policy.PolicyTests.test_supplemental_combined_caps_and_500_closures) ... ok
+test_supplemental_escaped_controls_and_nested_values (test_operation_policy.PolicyTests.test_supplemental_escaped_controls_and_nested_values) ... ok
+test_supplemental_projection_copies_repeated_evaluation_no_mutation (test_operation_policy.PolicyTests.test_supplemental_projection_copies_repeated_evaluation_no_mutation) ... ok
+test_supplemental_utc_calendar_boundaries_and_microseconds (test_operation_policy.PolicyTests.test_supplemental_utc_calendar_boundaries_and_microseconds) ... ok
+test_workflow_precedence_closure_lookup_and_no_optimistic_recovery (test_operation_policy.PolicyTests.test_workflow_precedence_closure_lookup_and_no_optimistic_recovery) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.080s
+
+OK

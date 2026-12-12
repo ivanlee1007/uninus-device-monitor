@@ -1,0 +1,29 @@
+✔ M5 actual stable-ID button emits native response-only service and installs authoritative acknowledgement (18.1755ms)
+✔ M5 operations feed validates complete bounded nested schema before copying or rendering (22.0107ms)
+✔ M5 native acknowledgement response must prove matching durable operation and current snapshot (19.5264ms)
+✔ M5 lifecycle invalidates late read and mutation owners without releasing an unsettled write gate (11.7129ms)
+✔ M5 source recovery is terminal even at equal revisions before a late acknowledgement response (2.1026ms)
+✔ M5 native errors map to safe notices, conflict reconciles reads only, permission denial purges without request storms (14.9414ms)
+✔ M5 read polling is completion-based, coalesced, read-only, and stops on disconnect (6.7369ms)
+✔ M5 operations refresh restores scroll through assigned slots and document scrolling element (1.8723ms)
+✔ M5 rejects calendar-normalized timestamps instead of accepting invalid UTC dates (1.1897ms)
+✔ M5 acknowledgement timeout and read reconciliation never release an unresolved native write (2.6557ms)
+✔ M5 HTTP-compatible crypto without randomUUID works and missing randomness never dispatches (3.0133ms)
+✔ M5 exact 500 audit window accepts old original acknowledgement and source-evicted incidents (24.8157ms)
+✔ M5 exact 500 source alerts are bounded, literal-escaped and independently actionable (31.7304ms)
+✔ M5 repeated clicks are suppressed while a genuine native write is pending (2.3458ms)
+✔ M5 operations loading waits for configuration when HA identity arrives first (2.4997ms)
+✔ M5 user replacement invalidates permission-filtered inventory and its late response (2.5748ms)
+✔ M5 audit timestamp ordering preserves microseconds rather than truncating to JavaScript milliseconds (1.3369ms)
+✔ M5 viewers make zero privileged read or mutation requests (1.1228ms)
+✔ M5 native read denial purges privileged data and cancels both read pollers (2.789ms)
+✔ M5 identity ownership is captured by value even when HA mutates its user object (3.3505ms)
+✔ M5 terminal source reconciliation cannot import undeclared M4 fields into validated operations (2.2533ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 273.257

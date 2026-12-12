@@ -1,0 +1,143 @@
+test_native_authorized_service_persists_trusted_actor_and_leaves_source_unchanged (test_operations_runtime.OperationsCoreTests.test_native_authorized_service_persists_trusted_actor_and_leaves_source_unchanged) ... ok
+test_native_errors_are_translated_sanitized_exceptions (test_operations_runtime.OperationsCoreTests.test_native_errors_are_translated_sanitized_exceptions) ... 
+  test_native_errors_are_translated_sanitized_exceptions (test_operations_runtime.OperationsCoreTests.test_native_errors_are_translated_sanitized_exceptions) (key='operation_conflict') ... ERROR
+  test_native_errors_are_translated_sanitized_exceptions (test_operations_runtime.OperationsCoreTests.test_native_errors_are_translated_sanitized_exceptions) (key='operation_invalid') ... ERROR
+  test_native_errors_are_translated_sanitized_exceptions (test_operations_runtime.OperationsCoreTests.test_native_errors_are_translated_sanitized_exceptions) (key='operation_unavailable') ... ERROR
+  test_native_errors_are_translated_sanitized_exceptions (test_operations_runtime.OperationsCoreTests.test_native_errors_are_translated_sanitized_exceptions) (key='operation_failed') ... ERROR
+test_native_errors_are_translated_sanitized_exceptions (test_operations_runtime.OperationsCoreTests.test_native_errors_are_translated_sanitized_exceptions) ... ERROR
+test_service_denies_nonoperators_before_any_target_lookup (test_operations_runtime.OperationsCoreTests.test_service_denies_nonoperators_before_any_target_lookup) ... ok
+test_setup_has_one_independent_real_store_after_source_load (test_operations_runtime.OperationsCoreTests.test_setup_has_one_independent_real_store_after_source_load) ... ok
+
+======================================================================
+ERROR: test_native_errors_are_translated_sanitized_exceptions (test_operations_runtime.OperationsCoreTests.test_native_errors_are_translated_sanitized_exceptions) (key='operation_conflict')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\ha_framework\test_operations_runtime.py", line 128, in test_native_errors_are_translated_sanitized_exceptions
+    await self.acknowledge(data, user_id=self.admin.id)
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\ha_framework\test_operations_runtime.py", line 62, in acknowledge
+    return await self.hass.services.async_call(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<2 lines>...
+    )
+    ^
+  File "C:\Users\ivanl\AppData\Local\uv\cache\archive-v0\5aCgAcrITC_TK3wC\Lib\site-packages\homeassistant\core.py", line 2963, in async_call
+    response_data = await coro
+                    ^^^^^^^^^^
+  File "C:\Users\ivanl\AppData\Local\uv\cache\archive-v0\5aCgAcrITC_TK3wC\Lib\site-packages\homeassistant\core.py", line 3006, in _execute_service
+    return await target(service_call)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\custom_components\uninus_device_monitor\operations_ha.py", line 36, in acknowledge
+    return await engine.async_acknowledge(**call.data, actor_user_id=user.id)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ivanl\AppData\Roaming\uv\python\cpython-3.14-windows-x86_64-none\Lib\unittest\mock.py", line 2333, in _execute_mock_call
+    raise effect
+custom_components.uninus_device_monitor.alerting.ConflictError: private conflict
+
+======================================================================
+ERROR: test_native_errors_are_translated_sanitized_exceptions (test_operations_runtime.OperationsCoreTests.test_native_errors_are_translated_sanitized_exceptions) (key='operation_invalid')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\ha_framework\test_operations_runtime.py", line 128, in test_native_errors_are_translated_sanitized_exceptions
+    await self.acknowledge(data, user_id=self.admin.id)
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\ha_framework\test_operations_runtime.py", line 62, in acknowledge
+    return await self.hass.services.async_call(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<2 lines>...
+    )
+    ^
+  File "C:\Users\ivanl\AppData\Local\uv\cache\archive-v0\5aCgAcrITC_TK3wC\Lib\site-packages\homeassistant\core.py", line 2963, in async_call
+    response_data = await coro
+                    ^^^^^^^^^^
+  File "C:\Users\ivanl\AppData\Local\uv\cache\archive-v0\5aCgAcrITC_TK3wC\Lib\site-packages\homeassistant\core.py", line 3006, in _execute_service
+    return await target(service_call)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\custom_components\uninus_device_monitor\operations_ha.py", line 36, in acknowledge
+    return await engine.async_acknowledge(**call.data, actor_user_id=user.id)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ivanl\AppData\Roaming\uv\python\cpython-3.14-windows-x86_64-none\Lib\unittest\mock.py", line 2333, in _execute_mock_call
+    raise effect
+custom_components.uninus_device_monitor.alerting.ValidationError: private invalid
+
+======================================================================
+ERROR: test_native_errors_are_translated_sanitized_exceptions (test_operations_runtime.OperationsCoreTests.test_native_errors_are_translated_sanitized_exceptions) (key='operation_unavailable')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\ha_framework\test_operations_runtime.py", line 128, in test_native_errors_are_translated_sanitized_exceptions
+    await self.acknowledge(data, user_id=self.admin.id)
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\ha_framework\test_operations_runtime.py", line 62, in acknowledge
+    return await self.hass.services.async_call(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<2 lines>...
+    )
+    ^
+  File "C:\Users\ivanl\AppData\Local\uv\cache\archive-v0\5aCgAcrITC_TK3wC\Lib\site-packages\homeassistant\core.py", line 2963, in async_call
+    response_data = await coro
+                    ^^^^^^^^^^
+  File "C:\Users\ivanl\AppData\Local\uv\cache\archive-v0\5aCgAcrITC_TK3wC\Lib\site-packages\homeassistant\core.py", line 3006, in _execute_service
+    return await target(service_call)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\custom_components\uninus_device_monitor\operations_ha.py", line 36, in acknowledge
+    return await engine.async_acknowledge(**call.data, actor_user_id=user.id)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ivanl\AppData\Roaming\uv\python\cpython-3.14-windows-x86_64-none\Lib\unittest\mock.py", line 2333, in _execute_mock_call
+    raise effect
+custom_components.uninus_device_monitor.alerting.StorageError: private path
+
+======================================================================
+ERROR: test_native_errors_are_translated_sanitized_exceptions (test_operations_runtime.OperationsCoreTests.test_native_errors_are_translated_sanitized_exceptions) (key='operation_failed')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\ha_framework\test_operations_runtime.py", line 128, in test_native_errors_are_translated_sanitized_exceptions
+    await self.acknowledge(data, user_id=self.admin.id)
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\ha_framework\test_operations_runtime.py", line 62, in acknowledge
+    return await self.hass.services.async_call(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<2 lines>...
+    )
+    ^
+  File "C:\Users\ivanl\AppData\Local\uv\cache\archive-v0\5aCgAcrITC_TK3wC\Lib\site-packages\homeassistant\core.py", line 2963, in async_call
+    response_data = await coro
+                    ^^^^^^^^^^
+  File "C:\Users\ivanl\AppData\Local\uv\cache\archive-v0\5aCgAcrITC_TK3wC\Lib\site-packages\homeassistant\core.py", line 3006, in _execute_service
+    return await target(service_call)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\custom_components\uninus_device_monitor\operations_ha.py", line 36, in acknowledge
+    return await engine.async_acknowledge(**call.data, actor_user_id=user.id)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ivanl\AppData\Roaming\uv\python\cpython-3.14-windows-x86_64-none\Lib\unittest\mock.py", line 2333, in _execute_mock_call
+    raise effect
+RuntimeError: private token
+
+======================================================================
+ERROR: test_native_errors_are_translated_sanitized_exceptions (test_operations_runtime.OperationsCoreTests.test_native_errors_are_translated_sanitized_exceptions)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\AppData\Roaming\uv\python\cpython-3.14-windows-x86_64-none\Lib\asyncio\runners.py", line 127, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\ivanl\AppData\Roaming\uv\python\cpython-3.14-windows-x86_64-none\Lib\asyncio\base_events.py", line 719, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\ha_framework\test_operations_runtime.py", line 134, in test_native_errors_are_translated_sanitized_exceptions
+    await self.acknowledge(data, user_id=self.admin.id)
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\ha_framework\test_operations_runtime.py", line 62, in acknowledge
+    return await self.hass.services.async_call(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<2 lines>...
+    )
+    ^
+  File "C:\Users\ivanl\AppData\Local\uv\cache\archive-v0\5aCgAcrITC_TK3wC\Lib\site-packages\homeassistant\core.py", line 2963, in async_call
+    response_data = await coro
+                    ^^^^^^^^^^
+  File "C:\Users\ivanl\AppData\Local\uv\cache\archive-v0\5aCgAcrITC_TK3wC\Lib\site-packages\homeassistant\core.py", line 3006, in _execute_service
+    return await target(service_call)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\custom_components\uninus_device_monitor\operations_ha.py", line 35, in acknowledge
+    engine = hass.data[DOMAIN]["operations_engine"]
+             ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'operations_engine'
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.308s
+
+FAILED (errors=5)

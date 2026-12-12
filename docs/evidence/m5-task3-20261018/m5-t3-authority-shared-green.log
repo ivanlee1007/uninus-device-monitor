@@ -1,0 +1,47 @@
+✔ M5 actual stable-ID button emits native response-only service and installs authoritative acknowledgement (20.6813ms)
+✔ M5 operations feed validates complete bounded nested schema before copying or rendering (27.8927ms)
+✔ M5 native acknowledgement response must prove matching durable operation and current snapshot (17.5691ms)
+✔ M5 lifecycle invalidates late read and mutation owners without releasing an unsettled write gate (13.2554ms)
+✔ M5 source recovery is terminal even at equal revisions before a late acknowledgement response (2.1115ms)
+✔ M5 native errors map to safe notices, conflict reconciles reads only, permission denial purges without request storms (15.8718ms)
+✔ M5 read polling is completion-based, coalesced, read-only, and stops on disconnect (6.4215ms)
+✔ M5 operations refresh restores scroll through assigned slots and document scrolling element (1.7667ms)
+✔ M5 rejects calendar-normalized timestamps instead of accepting invalid UTC dates (3.4606ms)
+✔ M5 acknowledgement timeout and read reconciliation never release an unresolved native write (3.4165ms)
+✔ M5 HTTP-compatible crypto without randomUUID works and missing randomness never dispatches (5.5974ms)
+✔ M5 exact 500 audit window accepts old original acknowledgement and source-evicted incidents (23.5877ms)
+✔ M5 exact 500 source alerts are bounded, literal-escaped and independently actionable (27.92ms)
+✔ M5 repeated clicks are suppressed while a genuine native write is pending (2.7102ms)
+✔ M5 operations loading waits for configuration when HA identity arrives first (5.2322ms)
+✔ M5 user replacement invalidates permission-filtered inventory and its late response (2.4503ms)
+✔ M5 audit timestamp ordering preserves microseconds rather than truncating to JavaScript milliseconds (1.2171ms)
+✔ M5 viewers make zero privileged read or mutation requests (0.7203ms)
+✔ M5 native read denial purges privileged data and cancels both read pollers (1.0159ms)
+✔ M5 identity ownership is captured by value even when HA mutates its user object (1.9574ms)
+✔ M5 terminal source reconciliation cannot import undeclared M4 fields into validated operations (1.8011ms)
+✔ M5 acknowledgement and audit UTC values respect the durable engine upper clock bound (1.0602ms)
+✔ M5 M4 alerting denial revokes a pending acknowledgement across both admin feeds (3.8709ms)
+✔ M5 M4 denial without a write blocks new writes and quarantines late reads (4.272ms)
+✔ M5 M4 generic transport errors retain operations access and existing M4 retry behavior (2.9281ms)
+✔ M5 M4 denial recovery requires an authorization transition and retains the old unsettled write gate (9.3108ms)
+✔ M5 shared authority: M4 save_rule unauthorized revokes pending native ownership (3.0232ms)
+✔ M5 shared authority: M4 save_rule unauthorized blocks a fresh native write (1.5561ms)
+✔ M5 shared authority: M4 save_rule forbidden revokes pending native ownership (2.0065ms)
+✔ M5 shared authority: M4 save_rule forbidden blocks a fresh native write (1.1217ms)
+✔ M5 shared authority: M4 delete_rule unauthorized revokes pending native ownership (1.5446ms)
+✔ M5 shared authority: M4 delete_rule unauthorized blocks a fresh native write (1.1974ms)
+✔ M5 shared authority: M4 delete_rule forbidden revokes pending native ownership (1.5971ms)
+✔ M5 shared authority: M4 delete_rule forbidden blocks a fresh native write (2.0559ms)
+✔ M5 shared authority: inventory unauthorized quarantines cached scope without legacy fallback or retry loop (4.9221ms)
+✔ M5 shared authority: inventory forbidden quarantines cached scope without legacy fallback or retry loop (3.0516ms)
+✔ M5 shared authority: generic M4 mutation failures preserve independent operations and old editor reset intent (16.3767ms)
+✔ M5 shared authority: old M4 mutation success cannot restore after operations denial (2.6476ms)
+✔ M5 shared authority: ordinary permission-reduced viewer inventory is usable and generic failures retain legacy behavior (2.6003ms)
+ℹ tests 39
+ℹ suites 0
+ℹ pass 39
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 352.3192

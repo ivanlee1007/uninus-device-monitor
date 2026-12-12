@@ -1,0 +1,10 @@
+✔ ownership demotion fallback fails closed even after fresh success=false (15.8366ms)
+✔ ownership demotion fallback fails closed even after fresh success=true (6.6356ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 128.111

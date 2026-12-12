@@ -1,0 +1,8 @@
+{
+  "status": "Both native pins115PASS0skip from exact canonical indexed blobs; not CRLF-filtered checkout",
+  "entries_sha256": {
+    "results.json": "df5961061689940ebd461c861b72182a6a9cdedd125d094cdd266eae714b39de",
+    "2026.9.1.log": "c2dbd550bddae8d1638a37484843732b2e312048a1a7c1092741f7d4bf16df19",
+    "2026.10.2.log": "098522756c790712bdc8617c397338e7335d01df7b78f7e9a06b146ddb4a7389"
+  }
+}

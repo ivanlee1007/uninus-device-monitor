@@ -24,6 +24,16 @@ from .const import (
 )
 from .health import evaluate_health
 from .inventory_ha import async_register_inventory_websocket
+from .operations_ha import (
+    async_create_operations_engine,
+    async_register_operations_service,
+    async_register_operations_websocket,
+)
+from .rule_notifications_ha import (
+    async_create_rule_notifications,
+    async_register_rule_notifications,
+    deny_notification,
+)
 
 PLATFORMS = [Platform.SENSOR]
 
@@ -49,11 +59,55 @@ async def async_setup(hass: HomeAssistant, config: dict[str, Any]) -> bool:
             )
         ]
     )
+    from .action_services_ha import async_register_action_services_websocket
+    from .monitoring_ha import async_register_monitoring_websocket
+
+    async_register_action_services_websocket(hass)
+    async_register_monitoring_websocket(hass)
     async_register_inventory_websocket(hass)
     async_register_alerting_websocket(hass)
+    async_register_operations_service(hass)
+    async_register_operations_websocket(hass)
+    async_register_rule_notifications(hass)
 
     async def async_evaluate_health(call: ServiceCall) -> dict[str, Any]:
+        from homeassistant.auth.permissions.const import POLICY_READ
+        from homeassistant.exceptions import ServiceValidationError
+
+        from .monitoring_ha import registry_entry
+
         entity_id = call.data[ATTR_ENTITY_ID]
+        runtime = hass.data.get(DOMAIN, {}).get("alerting_runtime")
+        user = (
+            None
+            if not call.context.user_id
+            else await hass.auth.async_get_user(call.context.user_id)
+        )
+        permitted = (
+            user is not None
+            and user.is_active
+            and user.permissions.check_entity(entity_id, POLICY_READ)
+        )
+        selected = False
+        if (
+            permitted
+            and runtime is not None
+            and runtime.engine.available
+            and not runtime.engine.stopped
+            and not runtime.engine.paused
+            and runtime.engine.document["monitoring"]["confirmed"]
+        ):
+            for row in runtime.engine.document["monitoring"]["entities"]:
+                if row["tombstoned"] or row["key"] in runtime.invalid_identity_keys:
+                    continue
+                entry = registry_entry(hass, row)
+                if row["registry_id"] is not None and entry is None:
+                    continue
+                if (entry.entity_id if entry is not None else row["entity_id"]) == entity_id:
+                    selected = True
+                    break
+        if not selected:
+            raise ServiceValidationError("Entity is not monitored or unavailable")
         state = hass.states.get(entity_id)
         assessment = evaluate_health(
             state=None if state is None else state.state,
@@ -88,35 +142,65 @@ async def async_setup_entry(hass: HomeAssistant, entry: Any) -> bool:
         if data.get("alerting_runtime") is not None:
             return False  # The config flow is singleton; never create duplicate evaluators.
         runtime = AlertRuntime(hass)
+        runtime.engine.notification_gate = deny_notification
         entry.runtime_data = runtime
         data["alerting_runtime"] = runtime
+        operations = None
         try:
-            await runtime.async_start()
+            await runtime.async_prepare()
+            operations = await async_create_operations_engine(hass, runtime.engine)
+            data["operations_engine"] = operations
+            runtime.operations_engine = operations
+            await async_create_rule_notifications(hass, runtime)
+            await runtime.async_start(prepared=True)
             await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
         except BaseException:
             runtime.stop()
             await runtime.async_shutdown()
-            data.pop("alerting_runtime", None)
+            if data.get("alerting_runtime") is runtime:
+                data.pop("alerting_runtime", None)
+            if operations is not None and data.get("operations_engine") is operations:
+                data.pop("operations_engine", None)
+            policy = runtime.policy_engine
+            if policy is not None and data.get("rule_notifications_engine") is policy:
+                data.pop("rule_notifications_engine", None)
+            if entry.runtime_data is runtime:
+                entry.runtime_data = None
             raise
         entry.async_on_unload(runtime.stop)
     return True
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: Any) -> bool:
-    """Invalidate queued actions first, then drain work and remove the platform."""
-    runtime = entry.runtime_data
-    runtime.pause()
-    try:
-        await runtime.async_drain()
-        unloaded = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
-    except BaseException:
-        runtime.resume()
-        raise
-    if not unloaded:
-        runtime.resume()
-        return False
-    await runtime.async_shutdown()
-    data = hass.data.get(DOMAIN, {})
-    if data.get("alerting_runtime") is runtime:
-        data.pop("alerting_runtime", None)
-    return True
+    """Serialize owner takedown with setup, keeping refused unload resumable."""
+    data = hass.data.setdefault(DOMAIN, {})
+    lock = data.setdefault("alerting_setup_lock", asyncio.Lock())
+    async with lock:
+        runtime = entry.runtime_data
+        operations = data.get("operations_engine")
+        policy = getattr(runtime, "policy_engine", None)
+        runtime.pause()
+        try:
+            await runtime.async_drain()
+            unloaded = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+        except BaseException:
+            runtime.resume()
+            raise
+        if not unloaded:
+            runtime.resume()
+            return False
+        await runtime.async_shutdown()
+        data = hass.data.get(DOMAIN, {})
+        if data.get("alerting_runtime") is runtime:
+            data.pop("alerting_runtime", None)
+        if (
+            operations is not None
+            and operations.source is runtime.engine
+            and data.get("operations_engine") is operations
+        ):
+            data.pop("operations_engine", None)
+        if policy is not None and data.get("rule_notifications_engine") is policy:
+            data.pop("rule_notifications_engine", None)
+        if entry.runtime_data is runtime:
+            entry.runtime_data = None
+        return True

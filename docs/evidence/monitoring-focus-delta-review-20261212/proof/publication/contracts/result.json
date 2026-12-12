@@ -1,0 +1,28 @@
+{
+  "command": [
+    "C:/Users/ivanl/.hermes/cache/scratch/selected-node20-compat-mgjo80x5/node.exe",
+    "--test",
+    "--test-reporter=tap",
+    "tests/card.test.cjs",
+    "tests/card.selected-scope.test.cjs"
+  ],
+  "cwd": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\focus-publication-lpaw2pj6\\exact-index",
+  "env": {
+    "NODE": "C:/Users/ivanl/.hermes/cache/scratch/selected-node20-compat-mgjo80x5/node.exe",
+    "CHROME_PATH": "C:/Users/ivanl/AppData/Local/ms-playwright/chromium-1248/chrome-win64/chrome.exe",
+    "REQUIRE_BROWSER": "1",
+    "TMPDIR": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\focus-publication-lpaw2pj6\\contracts\\tmp",
+    "TEMP": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\focus-publication-lpaw2pj6\\contracts\\tmp",
+    "TMP": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\focus-publication-lpaw2pj6\\contracts\\tmp",
+    "PYTHONPATH": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\focus-publication-lpaw2pj6\\exact-index;C:\\Users\\ivanl\\.hermes\\cache\\scratch\\focus-publication-lpaw2pj6\\exact-index\\tests;C:\\Users\\ivanl\\.hermes\\cache\\scratch\\focus-publication-lpaw2pj6\\exact-index\\tests\\ha_framework",
+    "CARD_SCOPE_PROOF_DIR": null,
+    "CARD_BRIDGE_CAPTURE": null,
+    "RULE_CARD_CAPTURE": null,
+    "SELECTED_WIRE_CAPTURE": null
+  },
+  "index_map_sha256": "65f7a783820ad8579fe363426edcf13a6895ddab336dff56b165e4011af07459",
+  "rc": 0,
+  "expected_tests": 192,
+  "summary_verified": true,
+  "raw_sha256": "aba9f094669318d08e64baab38164478d0ea7dd6dd03a07c2029b852251efafa"
+}

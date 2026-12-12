@@ -1,0 +1,16 @@
+[
+  {
+    "path": "custom_components/uninus_device_monitor/operation_policy.py",
+    "reviewed_worktree_sha256": "86b4118b4bf977bb8af0db34b40f276e666d7afb6991b910aaea9e300dc66780",
+    "git_blob_sha256": "86b4118b4bf977bb8af0db34b40f276e666d7afb6991b910aaea9e300dc66780",
+    "only_standard_eol_normalization": true,
+    "ast_identical": true
+  },
+  {
+    "path": "tests/test_operation_policy.py",
+    "reviewed_worktree_sha256": "373a143e266809f8ce792d3d0db3f97a282fa0529ba836e7b9849de2cf0798b8",
+    "git_blob_sha256": "373a143e266809f8ce792d3d0db3f97a282fa0529ba836e7b9849de2cf0798b8",
+    "only_standard_eol_normalization": true,
+    "ast_identical": true
+  }
+]

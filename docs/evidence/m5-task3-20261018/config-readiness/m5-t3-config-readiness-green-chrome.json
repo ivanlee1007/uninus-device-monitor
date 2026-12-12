@@ -1,0 +1,80 @@
+{
+  "rows": [
+    {
+      "name": "public pre-config denial {\"code\":\"unauthorized\"}",
+      "status": "PASS",
+      "unhandled": [],
+      "calls": [
+        {
+          "type": "uninus_device_monitor/alerting",
+          "configured": false
+        },
+        {
+          "type": "uninus_device_monitor/inventory",
+          "configured": true
+        }
+      ]
+    },
+    {
+      "name": "public pre-config denial {\"code\":\"forbidden\"}",
+      "status": "PASS",
+      "unhandled": [],
+      "calls": [
+        {
+          "type": "uninus_device_monitor/alerting",
+          "configured": false
+        },
+        {
+          "type": "uninus_device_monitor/inventory",
+          "configured": true
+        }
+      ]
+    },
+    {
+      "name": "public pre-config denial {\"error\":{\"code\":\"forbidden\"}}",
+      "status": "PASS",
+      "unhandled": [],
+      "calls": [
+        {
+          "type": "uninus_device_monitor/alerting",
+          "configured": false
+        },
+        {
+          "type": "uninus_device_monitor/inventory",
+          "configured": true
+        }
+      ]
+    },
+    {
+      "name": "public pre-config denial {\"code\":\"home_assistant_error\",\"message\":\"Unauthorized\"}",
+      "status": "PASS",
+      "unhandled": [],
+      "calls": [
+        {
+          "type": "uninus_device_monitor/alerting",
+          "configured": false
+        },
+        {
+          "type": "uninus_device_monitor/inventory",
+          "configured": true
+        }
+      ]
+    },
+    {
+      "name": "public pre-config denial {\"error\":{\"code\":\"home_assistant_error\",\"message\":\"Unauthorized\"}}",
+      "status": "PASS",
+      "unhandled": [],
+      "calls": [
+        {
+          "type": "uninus_device_monitor/alerting",
+          "configured": false
+        },
+        {
+          "type": "uninus_device_monitor/inventory",
+          "configured": true
+        }
+      ]
+    }
+  ],
+  "unhandled": []
+}

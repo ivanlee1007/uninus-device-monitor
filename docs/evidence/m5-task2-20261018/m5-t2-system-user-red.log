@@ -1,0 +1,85 @@
+test_real_system_users_are_denied_before_runtime_lookup_without_ledger_changes (test_operations_runtime.OperationsCoreTests.test_real_system_users_are_denied_before_runtime_lookup_without_ledger_changes) ... 
+  test_real_system_users_are_denied_before_runtime_lookup_without_ledger_changes (test_operations_runtime.OperationsCoreTests.test_real_system_users_are_denied_before_runtime_lookup_without_ledger_changes) (user='Isolated system administrator', boundary='actual ledger') ... FAIL
+  test_real_system_users_are_denied_before_runtime_lookup_without_ledger_changes (test_operations_runtime.OperationsCoreTests.test_real_system_users_are_denied_before_runtime_lookup_without_ledger_changes) (user='Isolated system administrator', boundary='no runtime lookup') ... ERROR
+  test_real_system_users_are_denied_before_runtime_lookup_without_ledger_changes (test_operations_runtime.OperationsCoreTests.test_real_system_users_are_denied_before_runtime_lookup_without_ledger_changes) (invariant='ledger document, revision and audit unchanged') ... FAIL
+  test_real_system_users_are_denied_before_runtime_lookup_without_ledger_changes (test_operations_runtime.OperationsCoreTests.test_real_system_users_are_denied_before_runtime_lookup_without_ledger_changes) (invariant='persisted ledger unchanged') ... FAIL
+test_real_system_users_are_denied_before_runtime_lookup_without_ledger_changes (test_operations_runtime.OperationsCoreTests.test_real_system_users_are_denied_before_runtime_lookup_without_ledger_changes) ... FAIL
+
+======================================================================
+ERROR: test_real_system_users_are_denied_before_runtime_lookup_without_ledger_changes (test_operations_runtime.OperationsCoreTests.test_real_system_users_are_denied_before_runtime_lookup_without_ledger_changes) (user='Isolated system administrator', boundary='no runtime lookup')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\ha_framework\test_operations_runtime.py", line 189, in test_real_system_users_are_denied_before_runtime_lookup_without_ledger_changes
+    await self.acknowledge(data, user_id=user.id)
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\ha_framework\test_operations_runtime.py", line 72, in acknowledge
+    return await self.hass.services.async_call(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<6 lines>...
+    )
+    ^
+  File "C:\Users\ivanl\AppData\Local\uv\cache\archive-v0\5aCgAcrITC_TK3wC\Lib\site-packages\homeassistant\core.py", line 2963, in async_call
+    response_data = await coro
+                    ^^^^^^^^^^
+  File "C:\Users\ivanl\AppData\Local\uv\cache\archive-v0\5aCgAcrITC_TK3wC\Lib\site-packages\homeassistant\core.py", line 3006, in _execute_service
+    return await target(service_call)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\custom_components\uninus_device_monitor\operations_ha.py", line 68, in acknowledge
+    raise HomeAssistantError(
+    ...<3 lines>...
+    ) from None
+homeassistant.exceptions.HomeAssistantError: Operation failed
+
+======================================================================
+FAIL: test_real_system_users_are_denied_before_runtime_lookup_without_ledger_changes (test_operations_runtime.OperationsCoreTests.test_real_system_users_are_denied_before_runtime_lookup_without_ledger_changes) (user='Isolated system administrator', boundary='actual ledger')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\ha_framework\test_operations_runtime.py", line 182, in test_real_system_users_are_denied_before_runtime_lookup_without_ledger_changes
+    with self.assertRaises(Unauthorized) as caught:
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: Unauthorized not raised
+
+======================================================================
+FAIL: test_real_system_users_are_denied_before_runtime_lookup_without_ledger_changes (test_operations_runtime.OperationsCoreTests.test_real_system_users_are_denied_before_runtime_lookup_without_ledger_changes) (invariant='ledger document, revision and audit unchanged')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\ha_framework\test_operations_runtime.py", line 194, in test_real_system_users_are_denied_before_runtime_lookup_without_ledger_changes
+    self.assertEqual(before, operations.document)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'sch[24 chars]on': 0, 'acknowledgements': {}, 'audit': []} != {'sch[24 chars]on': 1, 'acknowledgements': {'d118778c247b4609[480 chars]d'}]}
+Diff is 868 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_real_system_users_are_denied_before_runtime_lookup_without_ledger_changes (test_operations_runtime.OperationsCoreTests.test_real_system_users_are_denied_before_runtime_lookup_without_ledger_changes) (invariant='persisted ledger unchanged')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\ha_framework\test_operations_runtime.py", line 196, in test_real_system_users_are_denied_before_runtime_lookup_without_ledger_changes
+    self.assertEqual(ledger_bytes, ledger_path.read_bytes())
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: b'{\n[136 chars]on": 0,\n    "acknowledgements": {},\n    "audit": []\n  }\n}' != b'{\n[136 chars]on": 1,\n    "acknowledgements": {\n      "d11[643 chars]}\n}'
+
+======================================================================
+FAIL: test_real_system_users_are_denied_before_runtime_lookup_without_ledger_changes (test_operations_runtime.OperationsCoreTests.test_real_system_users_are_denied_before_runtime_lookup_without_ledger_changes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\AppData\Roaming\uv\python\cpython-3.14-windows-x86_64-none\Lib\asyncio\runners.py", line 127, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\ivanl\AppData\Roaming\uv\python\cpython-3.14-windows-x86_64-none\Lib\asyncio\base_events.py", line 719, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\ha_framework\test_operations_runtime.py", line 197, in test_real_system_users_are_denied_before_runtime_lookup_without_ledger_changes
+    self.assertEqual([], lookups)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+AssertionError: Lists differ: [] != [('uninus_device_monitor', {})]
+
+Second list contains 1 additional elements.
+First extra element 0:
+('uninus_device_monitor', {})
+
+- []
++ [('uninus_device_monitor', {})]
+
+----------------------------------------------------------------------
+Ran 1 test in 0.149s
+
+FAILED (failures=4, errors=1)

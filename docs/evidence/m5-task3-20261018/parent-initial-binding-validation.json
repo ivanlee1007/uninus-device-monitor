@@ -1,0 +1,48 @@
+{
+  "results": [
+    {
+      "case": "node",
+      "exit_code": 0,
+      "totals": {
+        "tests": 160,
+        "pass": 160,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "case": "pure",
+      "exit_code": 0,
+      "tests": 101
+    },
+    {
+      "case": "core-2026.9.1",
+      "exit_code": 0,
+      "tests": 36
+    },
+    {
+      "case": "core-2026.10.2",
+      "exit_code": 0,
+      "tests": 36
+    },
+    {
+      "case": "ruff",
+      "exit_code": 0
+    },
+    {
+      "case": "syntax",
+      "exit_code": 0
+    },
+    {
+      "case": "diff",
+      "exit_code": 0
+    }
+  ],
+  "source_sha256": {
+    "custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js": "5aea69fbca5e8bd57bc023dd3efafe2b1ed53cd87449e3d46939d442916ab6f5",
+    "tests/card.operations.test.cjs": "93a6d6bb57c16a96b03c6ba0bc0f0bd59d71d4faa90997fd3353afe4e60285c7"
+  },
+  "status": "SPEC re-review pending"
+}

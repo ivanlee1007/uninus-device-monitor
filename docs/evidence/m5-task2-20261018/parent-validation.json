@@ -1,0 +1,20 @@
+[
+  {
+    "case": "core-2026.9.1",
+    "passed": true,
+    "tests": 30,
+    "log": "docs\\evidence\\m5-task2-20261018\\parent-core-2026.9.1.log"
+  },
+  {
+    "case": "core-2026.10.2",
+    "passed": true,
+    "tests": 30,
+    "log": "docs\\evidence\\m5-task2-20261018\\parent-core-2026.10.2.log"
+  },
+  {
+    "case": "node-chrome",
+    "passed": true,
+    "tests": 88,
+    "log": "docs\\evidence\\m5-task2-20261018\\parent-node-chrome.log"
+  }
+]

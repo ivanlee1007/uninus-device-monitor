@@ -1,0 +1,21 @@
+{
+  "rc": 0,
+  "command": [
+    "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\selected-node20-compat-mgjo80x5\\node.exe",
+    "--experimental-websocket",
+    "--test",
+    "--test-reporter=tap",
+    "tests/card.geometry.test.cjs",
+    "tests/card.selected-scope.browser.test.cjs"
+  ],
+  "counts": {
+    "tests": 5,
+    "pass": 5,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  "raw_log_sha256": "7c185f82c84b0ee40a1d1bbec5dca249390f904d8faf47ff4a0348400a38e39e",
+  "capture_env": "UNSET",
+  "tmp": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\quality-focus-independent-mgom0ohk\\fresh-browser\\tmp"
+}

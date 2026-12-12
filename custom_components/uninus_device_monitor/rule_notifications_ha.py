@@ -1,0 +1,174 @@
+"""Rule-only notification controls; observations and acknowledgements stay independent."""
+
+from .alerting import ConflictError, StorageError, ValidationError
+from .const import DOMAIN
+from .operation_policy_engine import OperationPolicyEngine
+from .operations import _revision
+
+
+async def deny_notification(_context):
+    """Fail closed while the entry prepares its durable owners."""
+    return False
+
+
+async def async_create_rule_notifications(hass, runtime):
+    from .operation_policy_store_ha import create_policy_store
+
+    data = hass.data[DOMAIN]
+
+    def current():
+        return (
+            data.get("alerting_runtime") is runtime
+            and data.get("rule_notifications_engine") is engine
+            and not runtime.engine.stopped
+            and not runtime.engine.paused
+        )
+
+    store = create_policy_store(hass, owner_is_current=current)
+    engine = OperationPolicyEngine(store, runtime.engine, clock=lambda: runtime.wall_time())
+    data["rule_notifications_engine"] = engine
+    runtime.policy_engine = engine
+
+    async def gate(context):
+        # AlertEngine holds source.lock across pending intent, this await and handoff.
+        async with engine.lock:
+            try:
+                if not current():
+                    return False
+                await engine._settle()
+                return (
+                    current()
+                    and context["generation"]
+                    == runtime.engine.observation_generation().get(context["rule_id"])
+                    and "rule:" + context["rule_id"] not in engine.document["policies"]
+                )
+            except (StorageError, ValidationError):
+                return False
+
+    async def retire(rule_id):
+        if not current():
+            raise StorageError("Policy owner unavailable")
+        await engine._async_retire_rule_under_source_lock(rule_id)
+
+    runtime.engine.retire_rule_pause = retire
+    runtime.engine.notification_gate = gate
+    await engine.async_load()
+    await engine.async_snapshot()  # Settle UTC expiry before the earliest observation.
+    return engine
+
+
+def async_register_rule_notifications(hass):
+    import voluptuous as vol
+    from homeassistant.core import SupportsResponse
+    from homeassistant.exceptions import HomeAssistantError, ServiceValidationError, Unauthorized
+
+    async def control(call):
+        try:
+            user_id = call.context.user_id
+
+            async def admission():
+                user = None if user_id is None else await hass.auth.async_get_user(user_id)
+                if user is None or user.system_generated or not user.is_active or not user.is_admin:
+                    raise Unauthorized(context=call.context)
+
+            await admission()  # Retain authorization before runtime/target lookup.
+            _revision(call.data["expected_source_revision"])
+            engine = hass.data.get(DOMAIN, {}).get("rule_notifications_engine")
+            if engine is None:
+                raise StorageError("Policy unavailable")
+            arguments = dict(
+                scope="rule",
+                target_id=call.data["rule_id"],
+                expected_revision=call.data["expected_revision"],
+                expected_source_revision=call.data["expected_source_revision"],
+                request_id=call.data["request_id"],
+                actor_user_id=user_id,
+                admission=admission,
+            )
+            if call.service == "pause_rule_notifications":
+                result = await engine.async_set_suppression(duration_seconds=3600, **arguments)
+            else:
+                result = await engine.async_clear_suppression(**arguments)
+            if result["snapshot"]["available"] is not True:
+                raise StorageError("Policy unavailable")
+            return result
+        except Unauthorized:
+            raise
+        except ConflictError:
+            raise ServiceValidationError(
+                "Operation revision conflict",
+                translation_domain=DOMAIN,
+                translation_key="operation_conflict",
+            ) from None
+        except ValidationError:
+            raise ServiceValidationError(
+                "Invalid operation data",
+                translation_domain=DOMAIN,
+                translation_key="operation_invalid",
+            ) from None
+        except StorageError:
+            raise ServiceValidationError(
+                "Operations unavailable",
+                translation_domain=DOMAIN,
+                translation_key="operation_unavailable",
+            ) from None
+        except Exception:
+            raise HomeAssistantError(
+                "Operation failed", translation_domain=DOMAIN, translation_key="operation_failed"
+            ) from None
+
+    from homeassistant.components import websocket_api
+
+    @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/rule_notifications"})
+    @websocket_api.async_response
+    async def snapshot(hass, connection, msg):
+        async def admission():
+            user = await hass.auth.async_get_user(connection.user.id)
+            if user is None or user.system_generated or not user.is_active or not user.is_admin:
+                raise Unauthorized()
+
+        try:
+            await admission()
+            engine = hass.data.get(DOMAIN, {}).get("rule_notifications_engine")
+            result = (
+                dict(
+                    schema_version=1,
+                    revision=0,
+                    source_revision=0,
+                    available=False,
+                    error="not_loaded",
+                    clock_floor="1970-01-01T00:00:00+00:00",
+                    policies=[],
+                    closures={},
+                    audit=[],
+                )
+                if engine is None
+                else await engine.async_snapshot(admission=admission)
+            )
+            connection.send_result(msg["id"], result)
+        except Unauthorized:
+            connection.send_error(msg["id"], "unauthorized", "Administrator required")
+        except Exception:
+            connection.send_error(msg["id"], "internal_error", "Operations request failed")
+
+    websocket_api.async_register_command(hass, snapshot)
+
+    for service in ("pause_rule_notifications", "resume_rule_notifications"):
+        if not hass.services.has_service(DOMAIN, service):
+            hass.services.async_register(
+                DOMAIN,
+                service,
+                control,
+                schema=vol.Schema(
+                    {
+                        vol.Required(key): object
+                        for key in (
+                            "rule_id",
+                            "expected_source_revision",
+                            "expected_revision",
+                            "request_id",
+                        )
+                    }
+                ),
+                supports_response=SupportsResponse.ONLY,
+            )

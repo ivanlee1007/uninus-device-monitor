@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>html,body{margin:0;min-width:0}#mount,uninus-device-monitor-card{display:block;width:100%;min-width:0}h1{font:16px sans-serif}</style></head>
+<body><h1>合成離線測試 · synthetic local · M5 operations · 不是 live HA</h1><div id="mount"></div>
+<script src="../custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js"></script>
+<script>
+(async () => {
+  const width = Number(new URLSearchParams(location.search).get("cardWidth"));
+  const mount = document.querySelector("#mount"); mount.style.width = `${width}px`;
+  const host = document.createElement("div"); mount.append(host);
+  const shadow = host.attachShadow({mode:"open"});
+  shadow.innerHTML = '<div id="scroll" style="height:500px;overflow:auto;overflow-anchor:none"><slot></slot></div>';
+  const scroller = shadow.querySelector("#scroll");
+  const card = document.createElement("uninus-device-monitor-card"); host.append(card);
+  const actor = "a".repeat(32), one = "b".repeat(32), two = "c".repeat(32), at = "2026-10-18T00:00:00+00:00";
+  const source = id => ({id,rule_id:id===one?"r1":"r2",entity_id:"sensor."+"e".repeat(248),name:"n".repeat(120),severity:"critical",status:"active",opened_at:at,updated_at:at,resolved_at:null,value:36,reason:"condition_met",action_status:"none"});
+  let operations = {schema_version:1,revision:0,source_revision:0,available:true,error:null,alerts:[one,two].map(id=>({...source(id),condition_status:"active",acknowledgement:null})),audit:[]};
+  let failed = false, finish, emitted=[];
+  const inventory={schema_version:2,devices:[],orphan_entities:[],areas:[]};
+  const monitoring=()=>({schema_version:2,revision:1,available:true,error:null,confirmed:true,entities:[{key:"registry:fixture-temperature",registry_id:"fixture-temperature",entity_id:source(one).entity_id,name:"Temperature",device_id:null,source_domains:["mqtt"],missing:false,disabled:false,tombstoned:false}]});
+  const hass={user:{id:actor,is_admin:true},states:{},async callWS(payload){
+    if(payload.type.endsWith("/monitoring"))return monitoring();
+    if(payload.type.endsWith("/action_services"))return {services:[]};
+    if(payload.type.endsWith("/inventory"))return structuredClone(inventory);
+    if(payload.type.endsWith("/alerting"))return {schema_version:2,revision:0,available:true,error:null,rules:[],alerts:[source(one),source(two)],action_mode:"registered_services",authorized_rule_ids:[]};
+    if(payload.type.endsWith("/operations")){if(failed)throw {code:"internal_error",message:"<img onerror=alert(1)>"};return structuredClone(operations);}
+    if(payload.type.endsWith("/rule_notifications"))return {schema_version:1,revision:0,source_revision:0,available:true,error:null,clock_floor:"1970-01-01T00:00:00+00:00",policies:[],closures:{},audit:[]};
+    emitted.push(payload);
+    return new Promise(resolve=>{finish=()=>{
+      const operation={request_id:payload.service_data.request_id,alert_id:payload.service_data.alert_id,actor_user_id:actor,action:"acknowledge",expected_revision:operations.revision,revision:operations.revision+1,occurred_at:at,outcome:"acknowledged"};
+      operations.revision++;operations.audit.push(operation);
+      const alert=operations.alerts.find(a=>a.id===operation.alert_id);alert.status="acknowledged";alert.acknowledgement={actor_user_id:actor,acknowledged_at:at,request_id:operation.request_id};
+      resolve({context:{id:"synthetic-context",parent_id:null,user_id:actor},response:{operation,snapshot:structuredClone(operations),replayed:false}});
+    }});
+  }};
+  card.setConfig({}); card.hass=hass;
+  const tick=()=>new Promise(resolve=>setTimeout(resolve,0)); await tick(); await tick();
+  mount.style.width = `${width + (width - card.getBoundingClientRect().width)}px`;
+  card._newRule();
+  const form=card.shadowRoot.querySelector("#rule-form"), input=card.shadowRoot.querySelector("#rule-threshold");
+  input.focus();document.execCommand("insertText",false,"-");input.dispatchEvent(new Event("input",{bubbles:true}));
+  const beforeBad=input.validity.badInput;
+  scroller.scrollTop=650; const beforeScroll=scroller.scrollTop;
+  operations.alerts[0].value=37; await card._loadOperations();
+  const kept={sameForm:form===card.shadowRoot.querySelector("#rule-form"),sameInput:input===card.shadowRoot.querySelector("#rule-threshold"),connected:input.isConnected,focus:card.shadowRoot.activeElement===input,beforeBad,afterBad:input.validity.badInput,beforeScroll,afterScroll:scroller.scrollTop};
+  input.focus();document.execCommand("insertText",false,"5");
+  kept.continuedNumber=input.value;
+  const second=card.shadowRoot.querySelector(`#ack-${two}`);second.click();await tick();
+  kept.reboundClick=emitted.length===1&&emitted[0].service_data.alert_id===two;
+  const results=[];
+  const overflow=e=>e?Math.max(0,e.scrollWidth-e.clientWidth):0;
+  function measure(view,state){
+    card._selectView(view);const root=card.shadowRoot,section=root.querySelector("#alerting");
+    const outside=[...section.querySelectorAll("button,input,select,fieldset,li")].filter(e=>e.getBoundingClientRect().right>section.getBoundingClientRect().right+1||e.getBoundingClientRect().left<section.getBoundingClientRect().left-1).map(e=>e.id||e.tagName);
+    const actions=[...root.querySelectorAll("button[data-ack-id]")].map(e=>({width:e.getBoundingClientRect().width,height:e.getBoundingClientRect().height,disabled:e.disabled}));
+    results.push({view,state,document:overflow(document.documentElement),card:overflow(card),section:overflow(section),form:overflow(root.querySelector("#rule-form")),controls:Math.max(0,...[...section.querySelectorAll("button,input,select")].map(overflow)),outside,actions});
+  }
+  for(const view of ["A","B","C"])measure(view,"pending");
+  finish();await tick();await tick();
+  for(const view of ["A","B","C"])measure(view,"acknowledged");
+  operations.alerts[0]={...operations.alerts[0],condition_status:"resolved",status:"resolved",resolved_at:at,reason:"recovered"};await card._loadOperations();
+  for(const view of ["A","B","C"])measure(view,"resolved");
+  const beforeUnavailableForm=card.shadowRoot.querySelector("#rule-form"),beforeUnavailableInput=card.shadowRoot.querySelector("#rule-threshold");
+  failed=true;await card._loadOperations();
+  const unavailable={sameForm:beforeUnavailableForm===card.shadowRoot.querySelector("#rule-form"),sameInput:beforeUnavailableInput===card.shadowRoot.querySelector("#rule-threshold"),value:beforeUnavailableInput.value,draft:card._ruleDraft!==null,safeNotice:card.shadowRoot.textContent.includes("不是空白健康清單"),noInjection:!card.shadowRoot.querySelector("img"),buttons:card.shadowRoot.querySelectorAll("button[data-ack-id]").length};
+  for(const view of ["A","B","C"])measure(view,"error");
+  // Idle equal payloads do not remount rule/ack controls.
+  failed=false;
+  const third="d".repeat(32);operations.alerts.push({...source(third),rule_id:"r3",condition_status:"active",acknowledgement:null});
+  await card._loadOperations();
+  const stableButton=card.shadowRoot.querySelector(`#ack-${third}`);const stableForm=card.shadowRoot.querySelector("#rule-form");
+  for(let i=0;i<3;i++)await card._loadOperations();
+  const idle={button:!!stableButton&&stableButton===card.shadowRoot.querySelector(`#ack-${third}`),form:stableForm===card.shadowRoot.querySelector("#rule-form")};
+  card._selectView("C");
+  const measured={userAgent:navigator.userAgent,mountWidth:mount.getBoundingClientRect().width,cardWidth:card.getBoundingClientRect().width,kept,unavailable,idle,results,emitted};
+  document.body.dataset.operations=btoa(unescape(encodeURIComponent(JSON.stringify(measured))));
+  // Screenshot-only presentation after all assertions were measured: use the
+  // shipped Cancel control, then reveal the actual stable-ID alert action.
+  card.shadowRoot.querySelector("#cancel-rule")?.click();
+  card.shadowRoot.querySelector(`#ack-${third}`)?.scrollIntoView({block:"center"});
+})().catch(error=>{document.body.dataset.failure=String(error.stack||error)});
+</script></body></html>

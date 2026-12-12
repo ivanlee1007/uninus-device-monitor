@@ -1,0 +1,23 @@
+<!doctype html><meta charset="utf-8"><title>Owned synthetic initial binding</title>
+<script src="file:///C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js"></script>
+<body><script>
+(async () => {
+  const results = [];
+  for (const order of ["hass-first", "config-first"]) for (const failure of ["transport", "unknown_command"]) {
+    const card = document.createElement("uninus-device-monitor-card");
+    let reads = 0;
+    const hass = { user: { id: "a".repeat(32), is_admin: false }, connection: { connected: true }, states: { "sensor.safe": { state: "21", attributes: { friendly_name: "INITIAL-SAFE-ENTITY" } } }, callWS() {
+      reads++; return Promise.reject(failure === "transport" ? new Error("transport") : { code: "unknown_command" });
+    } };
+    if (order === "hass-first") card.hass = hass;
+    card.setConfig({ entity_ids: ["sensor.safe"] });
+    if (order === "config-first") card.hass = hass;
+    document.body.append(card);
+    await new Promise(resolve => setTimeout(resolve, 0));
+    const result = { order, failure, source: card._source, safe: card._legacyAuthoritySafe, visible: card.shadowRoot.textContent.includes("INITIAL-SAFE-ENTITY"), reads };
+    if (result.source !== "legacy" || !result.safe || !result.visible || reads !== 1) throw new Error(JSON.stringify(result));
+    results.push(result); card.remove();
+  }
+  document.body.dataset.initialBinding = btoa(JSON.stringify(results));
+})().catch(error => { document.body.dataset.failure = String(error); });
+</script>

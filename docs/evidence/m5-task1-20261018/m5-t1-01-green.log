@@ -1,0 +1,6 @@
+test_durable_acknowledgement_without_condition_mutation (test_operations.OperationsTests.test_durable_acknowledgement_without_condition_mutation) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.017s
+
+OK

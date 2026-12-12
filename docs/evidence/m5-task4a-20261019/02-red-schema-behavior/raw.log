@@ -1,0 +1,567 @@
+test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) ... 
+  test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (value=None) ... FAIL
+  test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (value=[]) ... FAIL
+  test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (value=True) ... FAIL
+  test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (value={}) ... FAIL
+  test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (value={'policy_id': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'scope': 'incident', 'target_id': 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', 'actor_user_id': 'cccccccccccccccccccccccccccccccc', 'created_at': '2026-10-19T00:00:00.123456+00:00', 'expires_at': '2026-10-19T00:01:00.123456+00:00', 'request_id': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'extra': 'secret'}) ... FAIL
+  test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (missing='policy_id') ... FAIL
+  test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (missing='scope') ... FAIL
+  test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (missing='target_id') ... FAIL
+  test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (missing='actor_user_id') ... FAIL
+  test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (missing='created_at') ... FAIL
+  test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (missing='expires_at') ... FAIL
+  test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (missing='request_id') ... FAIL
+  test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (key='policy_id', value=None) ... FAIL
+  test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (key='policy_id', value=True) ... FAIL
+  test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (key='policy_id', value=[]) ... FAIL
+  test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (key='policy_id', value={}) ... FAIL
+  test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (key='policy_id', value='AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA') ... FAIL
+  test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (key='policy_id', value='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa') ... FAIL
+  test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (key='policy_id', value='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa') ... FAIL
+  test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (key='policy_id', value='gggggggggggggggggggggggggggggggg') ... FAIL
+  test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (key='policy_id', value='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n') ... FAIL
+  test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (key='request_id', value=None) ... FAIL
+  test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (key='request_id', value=True) ... FAIL
+  test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (key='request_id', value=[]) ... FAIL
+  test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (key='request_id', value={}) ... FAIL
+  test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (key='request_id', value='AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA') ... FAIL
+  test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (key='request_id', value='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa') ... FAIL
+  test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (key='request_id', value='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa') ... FAIL
+  test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (key='request_id', value='gggggggggggggggggggggggggggggggg') ... FAIL
+  test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (key='request_id', value='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n') ... FAIL
+  test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (key='actor_user_id', value=None) ... FAIL
+  test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (key='actor_user_id', value=True) ... FAIL
+  test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (key='actor_user_id', value=[]) ... FAIL
+  test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (key='actor_user_id', value={}) ... FAIL
+  test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (key='actor_user_id', value='AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA') ... FAIL
+  test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (key='actor_user_id', value='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa') ... FAIL
+  test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (key='actor_user_id', value='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa') ... FAIL
+  test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (key='actor_user_id', value='gggggggggggggggggggggggggggggggg') ... FAIL
+  test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (key='actor_user_id', value='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n') ... FAIL
+  test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (key='target_id', value=None) ... FAIL
+  test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (key='target_id', value=True) ... FAIL
+  test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (key='target_id', value=[]) ... FAIL
+  test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (key='target_id', value={}) ... FAIL
+  test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (key='target_id', value='AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA') ... FAIL
+  test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (key='target_id', value='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa') ... FAIL
+  test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (key='target_id', value='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa') ... FAIL
+  test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (key='target_id', value='gggggggggggggggggggggggggggggggg') ... FAIL
+  test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (key='target_id', value='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n') ... FAIL
+  test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (scope=None) ... FAIL
+  test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (scope=[]) ... FAIL
+  test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (scope={}) ... FAIL
+  test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (scope=True) ... FAIL
+  test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (scope='RULE') ... FAIL
+  test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (scope='') ... FAIL
+  test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (scope='rule\x00') ... FAIL
+test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) ... FAIL
+test_policy_validated_copy (test_operation_policy.PolicyTests.test_policy_validated_copy) ... ok
+
+======================================================================
+FAIL: test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (value=None)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 35, in test_policy_exact_shape_identifiers_scope
+    with self.subTest(value=value), self.assertRaises(ValidationError):
+                                    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (value=[])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 35, in test_policy_exact_shape_identifiers_scope
+    with self.subTest(value=value), self.assertRaises(ValidationError):
+                                    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (value=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 35, in test_policy_exact_shape_identifiers_scope
+    with self.subTest(value=value), self.assertRaises(ValidationError):
+                                    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (value={})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 35, in test_policy_exact_shape_identifiers_scope
+    with self.subTest(value=value), self.assertRaises(ValidationError):
+                                    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (value={'policy_id': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'scope': 'incident', 'target_id': 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', 'actor_user_id': 'cccccccccccccccccccccccccccccccc', 'created_at': '2026-10-19T00:00:00.123456+00:00', 'expires_at': '2026-10-19T00:01:00.123456+00:00', 'request_id': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'extra': 'secret'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 35, in test_policy_exact_shape_identifiers_scope
+    with self.subTest(value=value), self.assertRaises(ValidationError):
+                                    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (missing='policy_id')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 39, in test_policy_exact_shape_identifiers_scope
+    with self.subTest(missing=key), self.assertRaises(ValidationError):
+                                    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (missing='scope')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 39, in test_policy_exact_shape_identifiers_scope
+    with self.subTest(missing=key), self.assertRaises(ValidationError):
+                                    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (missing='target_id')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 39, in test_policy_exact_shape_identifiers_scope
+    with self.subTest(missing=key), self.assertRaises(ValidationError):
+                                    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (missing='actor_user_id')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 39, in test_policy_exact_shape_identifiers_scope
+    with self.subTest(missing=key), self.assertRaises(ValidationError):
+                                    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (missing='created_at')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 39, in test_policy_exact_shape_identifiers_scope
+    with self.subTest(missing=key), self.assertRaises(ValidationError):
+                                    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (missing='expires_at')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 39, in test_policy_exact_shape_identifiers_scope
+    with self.subTest(missing=key), self.assertRaises(ValidationError):
+                                    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (missing='request_id')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 39, in test_policy_exact_shape_identifiers_scope
+    with self.subTest(missing=key), self.assertRaises(ValidationError):
+                                    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (key='policy_id', value=None)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 43, in test_policy_exact_shape_identifiers_scope
+    with self.subTest(key=key, value=value), self.assertRaisesRegex(ValidationError, "^Invalid policy data$"):
+                                             ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (key='policy_id', value=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 43, in test_policy_exact_shape_identifiers_scope
+    with self.subTest(key=key, value=value), self.assertRaisesRegex(ValidationError, "^Invalid policy data$"):
+                                             ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (key='policy_id', value=[])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 43, in test_policy_exact_shape_identifiers_scope
+    with self.subTest(key=key, value=value), self.assertRaisesRegex(ValidationError, "^Invalid policy data$"):
+                                             ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (key='policy_id', value={})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 43, in test_policy_exact_shape_identifiers_scope
+    with self.subTest(key=key, value=value), self.assertRaisesRegex(ValidationError, "^Invalid policy data$"):
+                                             ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (key='policy_id', value='AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 43, in test_policy_exact_shape_identifiers_scope
+    with self.subTest(key=key, value=value), self.assertRaisesRegex(ValidationError, "^Invalid policy data$"):
+                                             ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (key='policy_id', value='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 43, in test_policy_exact_shape_identifiers_scope
+    with self.subTest(key=key, value=value), self.assertRaisesRegex(ValidationError, "^Invalid policy data$"):
+                                             ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (key='policy_id', value='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 43, in test_policy_exact_shape_identifiers_scope
+    with self.subTest(key=key, value=value), self.assertRaisesRegex(ValidationError, "^Invalid policy data$"):
+                                             ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (key='policy_id', value='gggggggggggggggggggggggggggggggg')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 43, in test_policy_exact_shape_identifiers_scope
+    with self.subTest(key=key, value=value), self.assertRaisesRegex(ValidationError, "^Invalid policy data$"):
+                                             ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (key='policy_id', value='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 43, in test_policy_exact_shape_identifiers_scope
+    with self.subTest(key=key, value=value), self.assertRaisesRegex(ValidationError, "^Invalid policy data$"):
+                                             ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (key='request_id', value=None)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 43, in test_policy_exact_shape_identifiers_scope
+    with self.subTest(key=key, value=value), self.assertRaisesRegex(ValidationError, "^Invalid policy data$"):
+                                             ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (key='request_id', value=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 43, in test_policy_exact_shape_identifiers_scope
+    with self.subTest(key=key, value=value), self.assertRaisesRegex(ValidationError, "^Invalid policy data$"):
+                                             ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (key='request_id', value=[])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 43, in test_policy_exact_shape_identifiers_scope
+    with self.subTest(key=key, value=value), self.assertRaisesRegex(ValidationError, "^Invalid policy data$"):
+                                             ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (key='request_id', value={})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 43, in test_policy_exact_shape_identifiers_scope
+    with self.subTest(key=key, value=value), self.assertRaisesRegex(ValidationError, "^Invalid policy data$"):
+                                             ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (key='request_id', value='AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 43, in test_policy_exact_shape_identifiers_scope
+    with self.subTest(key=key, value=value), self.assertRaisesRegex(ValidationError, "^Invalid policy data$"):
+                                             ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (key='request_id', value='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 43, in test_policy_exact_shape_identifiers_scope
+    with self.subTest(key=key, value=value), self.assertRaisesRegex(ValidationError, "^Invalid policy data$"):
+                                             ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (key='request_id', value='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 43, in test_policy_exact_shape_identifiers_scope
+    with self.subTest(key=key, value=value), self.assertRaisesRegex(ValidationError, "^Invalid policy data$"):
+                                             ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (key='request_id', value='gggggggggggggggggggggggggggggggg')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 43, in test_policy_exact_shape_identifiers_scope
+    with self.subTest(key=key, value=value), self.assertRaisesRegex(ValidationError, "^Invalid policy data$"):
+                                             ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (key='request_id', value='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 43, in test_policy_exact_shape_identifiers_scope
+    with self.subTest(key=key, value=value), self.assertRaisesRegex(ValidationError, "^Invalid policy data$"):
+                                             ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (key='actor_user_id', value=None)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 43, in test_policy_exact_shape_identifiers_scope
+    with self.subTest(key=key, value=value), self.assertRaisesRegex(ValidationError, "^Invalid policy data$"):
+                                             ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (key='actor_user_id', value=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 43, in test_policy_exact_shape_identifiers_scope
+    with self.subTest(key=key, value=value), self.assertRaisesRegex(ValidationError, "^Invalid policy data$"):
+                                             ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (key='actor_user_id', value=[])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 43, in test_policy_exact_shape_identifiers_scope
+    with self.subTest(key=key, value=value), self.assertRaisesRegex(ValidationError, "^Invalid policy data$"):
+                                             ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (key='actor_user_id', value={})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 43, in test_policy_exact_shape_identifiers_scope
+    with self.subTest(key=key, value=value), self.assertRaisesRegex(ValidationError, "^Invalid policy data$"):
+                                             ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (key='actor_user_id', value='AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 43, in test_policy_exact_shape_identifiers_scope
+    with self.subTest(key=key, value=value), self.assertRaisesRegex(ValidationError, "^Invalid policy data$"):
+                                             ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (key='actor_user_id', value='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 43, in test_policy_exact_shape_identifiers_scope
+    with self.subTest(key=key, value=value), self.assertRaisesRegex(ValidationError, "^Invalid policy data$"):
+                                             ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (key='actor_user_id', value='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 43, in test_policy_exact_shape_identifiers_scope
+    with self.subTest(key=key, value=value), self.assertRaisesRegex(ValidationError, "^Invalid policy data$"):
+                                             ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (key='actor_user_id', value='gggggggggggggggggggggggggggggggg')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 43, in test_policy_exact_shape_identifiers_scope
+    with self.subTest(key=key, value=value), self.assertRaisesRegex(ValidationError, "^Invalid policy data$"):
+                                             ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (key='actor_user_id', value='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 43, in test_policy_exact_shape_identifiers_scope
+    with self.subTest(key=key, value=value), self.assertRaisesRegex(ValidationError, "^Invalid policy data$"):
+                                             ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (key='target_id', value=None)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 43, in test_policy_exact_shape_identifiers_scope
+    with self.subTest(key=key, value=value), self.assertRaisesRegex(ValidationError, "^Invalid policy data$"):
+                                             ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (key='target_id', value=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 43, in test_policy_exact_shape_identifiers_scope
+    with self.subTest(key=key, value=value), self.assertRaisesRegex(ValidationError, "^Invalid policy data$"):
+                                             ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (key='target_id', value=[])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 43, in test_policy_exact_shape_identifiers_scope
+    with self.subTest(key=key, value=value), self.assertRaisesRegex(ValidationError, "^Invalid policy data$"):
+                                             ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (key='target_id', value={})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 43, in test_policy_exact_shape_identifiers_scope
+    with self.subTest(key=key, value=value), self.assertRaisesRegex(ValidationError, "^Invalid policy data$"):
+                                             ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (key='target_id', value='AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 43, in test_policy_exact_shape_identifiers_scope
+    with self.subTest(key=key, value=value), self.assertRaisesRegex(ValidationError, "^Invalid policy data$"):
+                                             ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (key='target_id', value='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 43, in test_policy_exact_shape_identifiers_scope
+    with self.subTest(key=key, value=value), self.assertRaisesRegex(ValidationError, "^Invalid policy data$"):
+                                             ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (key='target_id', value='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 43, in test_policy_exact_shape_identifiers_scope
+    with self.subTest(key=key, value=value), self.assertRaisesRegex(ValidationError, "^Invalid policy data$"):
+                                             ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (key='target_id', value='gggggggggggggggggggggggggggggggg')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 43, in test_policy_exact_shape_identifiers_scope
+    with self.subTest(key=key, value=value), self.assertRaisesRegex(ValidationError, "^Invalid policy data$"):
+                                             ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (key='target_id', value='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 43, in test_policy_exact_shape_identifiers_scope
+    with self.subTest(key=key, value=value), self.assertRaisesRegex(ValidationError, "^Invalid policy data$"):
+                                             ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (scope=None)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 46, in test_policy_exact_shape_identifiers_scope
+    with self.subTest(scope=value), self.assertRaises(ValidationError):
+                                    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (scope=[])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 46, in test_policy_exact_shape_identifiers_scope
+    with self.subTest(scope=value), self.assertRaises(ValidationError):
+                                    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (scope={})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 46, in test_policy_exact_shape_identifiers_scope
+    with self.subTest(scope=value), self.assertRaises(ValidationError):
+                                    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (scope=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 46, in test_policy_exact_shape_identifiers_scope
+    with self.subTest(scope=value), self.assertRaises(ValidationError):
+                                    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (scope='RULE')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 46, in test_policy_exact_shape_identifiers_scope
+    with self.subTest(scope=value), self.assertRaises(ValidationError):
+                                    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (scope='')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 46, in test_policy_exact_shape_identifiers_scope
+    with self.subTest(scope=value), self.assertRaises(ValidationError):
+                                    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) (scope='rule\x00')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 46, in test_policy_exact_shape_identifiers_scope
+    with self.subTest(scope=value), self.assertRaises(ValidationError):
+                                    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+======================================================================
+FAIL: test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 48, in test_policy_exact_shape_identifiers_scope
+    with self.assertRaises(ValidationError):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ValidationError not raised
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.024s
+
+FAILED (failures=56)

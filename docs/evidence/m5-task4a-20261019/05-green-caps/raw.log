@@ -1,0 +1,10 @@
+test_collection_scope_caps_duplicates_and_copies (test_operation_policy.PolicyTests.test_collection_scope_caps_duplicates_and_copies) ... ok
+test_creation_strict_duration_and_preserved_microseconds (test_operation_policy.PolicyTests.test_creation_strict_duration_and_preserved_microseconds) ... ok
+test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) ... ok
+test_policy_fixed_positive_integer_expiry_and_utc (test_operation_policy.PolicyTests.test_policy_fixed_positive_integer_expiry_and_utc) ... ok
+test_policy_validated_copy (test_operation_policy.PolicyTests.test_policy_validated_copy) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.041s
+
+OK

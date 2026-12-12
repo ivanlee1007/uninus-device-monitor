@@ -1,0 +1,77 @@
+✖ ownership role demotion automatically quarantines loaded inventory with identical states (34.0862ms)
+✖ ownership role demotion automatically quarantines inflight inventory with identical states (6.6356ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 164.568
+
+✖ failing tests:
+
+test at tests\card.operations.test.cjs:713:39
+✖ ownership role demotion automatically quarantines loaded inventory with identical states (34.0862ms)
+  AssertionError [ERR_ASSERTION]: synchronously purge former administrator cache
+  + actual - expected
+  
+  + {
+  +   areas: [],
+  +   devices: [
+  +     {
+  +       area: null,
+  +       device_id: 'private',
+  +       disabled: false,
+  +       entities: [],
+  +       health: {
+  +         level: 'healthy',
+  +         reasons: []
+  +       },
+  +       hw_version: null,
+  +       integration_domains: [],
+  +       manufacturer: null,
+  +       model: null,
+  +       name: 'ADMIN-ONLY-SENSITIVE-INVENTORY',
+  +       sw_version: null
+  +     }
+  +   ],
+  +   orphan_entities: [],
+  +   schema_version: 2
+  + }
+  - null
+  
+      at TestContext.<anonymous> (C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\card.operations.test.cjs:728:12)
+      at async Test.run (node:internal/test_runner/test:1404:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { schema_version: 2, devices: [ [Object] ], orphan_entities: [], areas: [] },
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\card.operations.test.cjs:713:39
+✖ ownership role demotion automatically quarantines inflight inventory with identical states (6.6356ms)
+  AssertionError [ERR_ASSERTION]: synchronously purge former administrator cache
+  + actual - expected
+  
+  + {
+  +   areas: [],
+  +   devices: [],
+  +   orphan_entities: [],
+  +   schema_version: 2
+  + }
+  - null
+  
+      at TestContext.<anonymous> (C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\card.operations.test.cjs:728:12)
+      at async Test.run (node:internal/test_runner/test:1404:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { schema_version: 2, devices: [], orphan_entities: [], areas: [] },
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

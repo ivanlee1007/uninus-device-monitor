@@ -1,0 +1,264 @@
+diff --git a/README.md b/README.md
+index b73917d..f9e83de 100644
+--- a/README.md
++++ b/README.md
+@@ -1,14 +1,14 @@
+ # UNiNUS Device Monitoring Center
+ 
+-> **2026-10-20 最新產品目標（優先於下方歷史階段描述）：** 預設不監控任何 Entity；由管理者保存及增修監控清單，可先選入 MQTT 等來源類別再逐項調整；告警除預設 persistent notification 外，須能選用 HA 已註冊的 service／參數。這三項正在開發，現有0.6.0尚未完整符合。見[目前產品目標與驗收](docs/CURRENT_PRODUCT_GOALS.md)。
++> **2026-10-21 目前產品目標（優先於下方歷史階段描述）：** 預設不監控任何 Entity；由管理者保存及增修監控清單，可先選入 MQTT 等整合來源再逐項調整；告警除預設 persistent notification 外，也能設定 HA 已註冊的 service／靜態參數與 target。三項已實作並完成隔離審查／CI，但完整實機驗收尚未完成。見[目前產品目標與驗收](docs/CURRENT_PRODUCT_GOALS.md)與[最新交付狀態](docs/SELECTED_MONITORING_DEVELOPMENT.md)。
+ 
+ Home Assistant 裝置監控中心的單一儲存庫，封裝 custom integration 與單張 custom Lovelace card。
+ 
+-> **已驗收基準：M0–M4，main 0.5.0；尚未正式 HACS 發行。** Card 的即時 A/B/C inventory 與持久數值告警分開呈現。M4 提供管理員規則、持續判定、儲存與通知安全子集；確認／靜音／人工解除／稽核屬 [M5](docs/M5_CONTRACT.md)，目前於開發分支實作中，尚未完成或部署。M6 安裝／升級／回滾與正式發行仍待完成。具體證據見 [M4 實機驗收](docs/M4_LIVE_20261018.md)。
++> **已完整驗收基準：M0–M4，main 0.5.0；尚未正式 HACS 發行。** 下方 M4 章節保留歷史行為，不用其全站 inventory／固定 service allowlist 限制目前候選。M6 安裝／升級／回滾與正式發行仍待完成。歷史證據見 [M4 實機驗收](docs/M4_LIVE_20261018.md)。
+ 
+-> **本分支是 M5 開發候選 0.6.0，不是已驗收部署版。** 當期已收斂為：既有告警確認、此規則通知固定暫停1小時／取消，以及最近最多5筆基本紀錄。Backend→實際通知gate→原生HA服務／Store→出貨Card已完成隔離串接，並通過聯合規格與獨立品質安全審查；新提交的CI以PR#13檢查為準。尚未部署或完成指定現場驗收，請勿部署至正式站。見[原型使用說明](docs/M5_PROTOTYPE_QUICKSTART.md)與[候選驗證](docs/M5_PROTOTYPE_VERIFICATION.md)。
++> **本分支是 M5 開發候選 0.6.0，不是已完整實機驗收版。** 上述三項新流程重用既有告警確認、規則通知固定暫停1小時／取消及最近最多5筆基本紀錄。`d625459` 已經使用者另行授權部署隔離站 `.223:8123`，備份、設定檢查、重啟與出貨檔核對完成；現正修復實機發現的搜尋失焦並完成剩餘驗收。修補工作樹不等於已部署候選，舊 CI 不批准新 bytes。PR#13 維持 Draft，不操作正式站或實體設備。
+ 
+-> **不擴充當期範圍。** 設備／incident獨立scope、自訂TTL、人工結案、恢復通知、進階歷史／匯出及M6留在backlog；PR#13仍為Draft，完整M5 Issue仍開啟。當期範圍以[原型計畫](docs/plans/2026-10-19-m5-usable-prototype.md)優先。
++> **不擴充當期範圍。** 設備／incident獨立scope、自訂TTL、人工結案、恢復通知、進階歷史／匯出及M6留在backlog；PR#13仍為Draft，完整M5 Issue仍開啟。當期範圍以[目前產品目標](docs/CURRENT_PRODUCT_GOALS.md)及[新實作計畫](docs/plans/2026-10-20-selected-entities-service-actions.md)優先；舊原型計畫僅作保留功能／延期範圍參考。
+ 
+ > 既有Task4A／4B引擎與Store STOP修正已完成各自工程審查，現在由原型重用，不再作未接線切片反覆開發。歷史限制與原始FAIL保持保留：[Task4B](docs/M5_TASK4B_VERIFICATION.md)、[Store聯合驗證](docs/M5_STORE_STOP_JOINT_VERIFICATION.md)。舊綠CI不能批准新的未提交候選。
+ 
+@@ -16,9 +16,9 @@ Home Assistant 裝置監控中心的單一儲存庫，封裝 custom integration
+ 
+ - `health.py`：不依賴 Home Assistant 的確定性健康判定器。
+ - `uninus_device_monitor.evaluate_health`：對單一 HA Entity 執行一次判定的 response-only service；不寫入告警。
+-- `uninus_device_monitor/inventory` WebSocket：整理 Device／Entity／Area／Label Registry，支援 `device_ids`、`area_ids`、`label_ids` 篩選；非管理員結果依 Entity read permission 縮限。
++- `uninus_device_monitor/inventory` WebSocket：只投影後端已保存的監控 Entity，再整理其 Device／Area／Label；`device_ids`、`area_ids`、`label_ids` 只能縮限範圍，非管理員另受 Entity read permission 限制。未選取的同設備 sibling 不會一起納入。
+ - `custom:uninus-device-monitor-card`：同一 backend snapshot 驅動 A 色彩矩陣、B 區域泳道、C 告警指揮台。
+-- Loading、empty、WebSocket error、unknown、unavailable 與誠實標示的 `entity_ids` legacy fallback。
++- Loading、未設定監控清單、WebSocket error、unknown、unavailable 與受已確認監控範圍限制的 `entity_ids` legacy fallback；fallback 不得擴張或代替保存清單。
+ - 前端搜尋、狀態篩選、名稱／區域／異常優先排序；鍵盤 tab navigation 與 card 自身尺寸響應。
+ - A／B／C 均可由 stable `device_id` 開啟同一設備詳情 dialog；顯示 Registry metadata、關聯 Entity、可用性、時間戳、健康理由及明確 allowlist 的安全 attributes。
+ - Detail selection 會隨 authoritative refresh reconciliation；設備消失、scope 改變或 card disconnect 時立即關閉並清除舊內容，必要重繪保留搜尋游標、dialog 焦點與捲動位置。
+@@ -90,7 +90,7 @@ views:
+           - critical-equipment
+ ```
+ 
+-可省略 `area_ids`、`label_ids`、`device_ids` 以顯示帳號有權讀取的全部設備。Backend filter 類別間採 AND，同類多值採 OR。
++省略 `area_ids`、`label_ids`、`device_ids` 仍只顯示後端保存的監控集合及帳號有權讀取的項目，並非全站設備。Backend filter 類別間採 AND，同類多值採 OR；初次使用須由管理者在 Card「管理監控範圍」儲存選擇。
+ 
+ ### Card 設定
+ 
+@@ -103,7 +103,7 @@ views:
+ | `area_ids` | `[]` | 傳給 inventory command 的 Area filter |
+ | `label_ids` | `[]` | 傳給 inventory command 的 Label filter |
+ | `refresh_debounce` | `150` | HA state change 後重新要求 snapshot 的 debounce 毫秒數；須為 `0..5000` 的有限數值 |
+-| `entity_ids` | `[]` | 僅在 WebSocket 失敗時使用的 legacy fallback；UI 會明確警告資料不完整 |
++| `entity_ids` | `[]` | 舊相容 fallback 篩選；須符合已確認且當前安全的監控集合，不能繞過選取／權限或擴張範圍；UI 會警告資料不完整 |
+ 
+ - **A 色彩矩陣**：可掃視的設備健康 tile。
+ - **B 區域泳道**：依 effective device area 分組，無區域設備置於「未分區」。
+@@ -125,7 +125,7 @@ const snapshot = await hass.callWS({
+ 
+ ## M4：數值規則與持久告警
+ 
+-> 本節行為已通過指定 Live HA 2026.10.2 的隔離驗收；不代表 M5 操作工作流或 M6 正式發行已完成。
++> 本節記錄 M4 歷史基準，不是目前 service 選擇範圍。M4 已通過指定 Live HA 2026.10.2 的隔離驗收；目前開發候選已加入保存的監控集合及已註冊 service／靜態 data／target，編輯與儲存不執行 service。完整新流程實機驗收與 M6 發行尚未完成。
+ 
+ 管理員登入後，Card 下方提供「持久告警 · 管理員」區塊。選擇「新增規則（預設停用）」後，設定唯一規則 ID、Entity ID、比較方式、門檻、持續秒數、冷卻秒數與嚴重度。儲存結果以後端回傳為準；同時有其他修改時會顯示版本衝突，不會默默覆蓋。
+ 
+diff --git a/custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js b/custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js
+index b0df19a..1880827 100644
+--- a/custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js
++++ b/custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js
+@@ -1299,11 +1299,17 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
+     const dialog = this.shadowRoot.querySelector('#monitoring-editor');
+     if (!dialog) return;
+     if (!dialog.open) dialog.showModal?.();
+-    if (dialog._monitoringBound) return;
+-    dialog._monitoringBound = true;
+-    dialog._catalogComplete = this._monitoringDraft.complete;
+     const draft = this._monitoringDraft;
+     const owns = () => this._canAlert() && this._monitoringDraft === draft && this.shadowRoot.querySelector('#monitoring-editor') === dialog && !this._scopeFlight;
++    for (const [index, row] of draft.rows.entries()) {
++      const input = this.shadowRoot.querySelector(`#monitoring-row-${index}`);
++      if (!input || input._monitoringBound) continue;
++      input._monitoringBound = true;
++      input.addEventListener('change', event => { if (owns()) this._toggleMonitoringKey(row.key, event.currentTarget.checked); });
++    }
++    if (dialog._monitoringBound) return;
++    dialog._monitoringBound = true;
++    dialog._catalogComplete = draft.complete;
+     const cancel = () => { if (!owns()) return; this._monitoringDraft = null; this._render(); this.shadowRoot.querySelector('#manage-monitoring')?.focus(); };
+     dialog.addEventListener('cancel', event => { event.preventDefault(); cancel(); });
+     this.shadowRoot.querySelector('#cancel-monitoring')?.addEventListener('click', cancel);
+@@ -1311,7 +1317,6 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
+     this.shadowRoot.querySelector('#monitoring-search')?.addEventListener('input', event => { if (owns()) { draft.search = event.currentTarget.value; this._render(); } });
+     this.shadowRoot.querySelector('#select-source')?.addEventListener('click', () => { if (!owns() || !draft.complete) return; for (const row of this._monitoringRows()) draft.keys.add(row.key); this._render(); });
+     this.shadowRoot.querySelector('#clear-source')?.addEventListener('click', () => { if (!owns() || !draft.complete) return; for (const row of this._monitoringRows()) draft.keys.delete(row.key); this._render(); });
+-    for (const [index, row] of draft.rows.entries()) this.shadowRoot.querySelector(`#monitoring-row-${index}`)?.addEventListener('change', event => { if (owns()) this._toggleMonitoringKey(row.key, event.currentTarget.checked); });
+     this.shadowRoot.querySelector('#save-monitoring')?.addEventListener('click', () => this._saveMonitoring());
+   }
+ 
+@@ -1909,7 +1914,7 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
+     const dialogContent = selectedDevice && this._snapshot?.schema_version === 2 ? this._dialogContent(selectedDevice) : null;
+     if (markup === this._renderedMarkup && dialogContent === this._renderedDialogContent) return;
+     const renderState = this._captureRenderState();
+-    const monitoringDialog = background && this._canAlert() && this._monitoringDraft?.complete && !this._scopeFlight
++    const monitoringDialog = this._canAlert() && this._monitoringDraft?.complete && !this._scopeFlight
+       && this.shadowRoot.querySelector('#monitoring-editor');
+     const form = monitoringDialog?._catalogComplete ? monitoringDialog : background && this._canAlert() && this._alertSnapshot && this._ruleDraft
+       && !this._alertWriting && this.shadowRoot.querySelector("#rule-form");
+@@ -1919,6 +1924,32 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
+       // an internal edit buffer/caret that cannot be reconstructed from value.
+       const template = document.createElement("template");
+       template.innerHTML = markup;
++      if (form === monitoringDialog) {
++        // Keep the open modal and its native controls connected while typing.
++        // Reconcile dependent rows/counts too, not just a stale editor shell.
++        const next = template.content.querySelector('#monitoring-editor');
++        for (const selector of ['[role="status"]', '#select-source', '#clear-source', '#save-monitoring', '#cancel-monitoring']) {
++          const current = form.querySelector(selector), replacement = next.querySelector(selector);
++          current.textContent = replacement.textContent;
++          if ('disabled' in current) current.disabled = replacement.disabled;
++        }
++        const error = form.querySelector('[role="alert"]'), nextError = next.querySelector('[role="alert"]');
++        if (nextError) {
++          if (error) error.textContent = nextError.textContent;
++          else form.querySelector('[role="status"]').before(nextError);
++        } else error?.remove();
++        const list = form.querySelector('.catalog-list');
++        const existing = new Map([...list.children].map(item => [item.querySelector('input').id, item]));
++        const wanted = [...next.querySelector('.catalog-list').children];
++        const ids = new Set(wanted.map(item => item.querySelector('input').id));
++        for (const [id, item] of existing) if (!ids.has(id)) item.remove();
++        for (const [index, item] of wanted.entries()) {
++          const input = item.querySelector('input'), current = existing.get(input.id) ?? item;
++          const checkbox = current.querySelector('input');
++          checkbox.checked = input.checked; checkbox.disabled = input.disabled;
++          if (list.children[index] !== current) list.insertBefore(current, list.children[index] ?? null);
++        }
++      }
+       const patchAroundForm = (target, source) => {
+         const keep = [...target.children].find(child => child === form || child.contains(form));
+         const replacement = [...source.children].find(child => keep.id ? child.id === keep.id : child.tagName === keep.tagName);
+diff --git a/docs/CURRENT_PRODUCT_GOALS.md b/docs/CURRENT_PRODUCT_GOALS.md
+index 83eb55e..d8723bc 100644
+--- a/docs/CURRENT_PRODUCT_GOALS.md
++++ b/docs/CURRENT_PRODUCT_GOALS.md
+@@ -47,7 +47,15 @@
+ 5. 出貨介面設定兩個不同的既有 service／data／target，透過原生 HA Auth／ServiceRegistry 真正送達預期 handler；未 opt-in、Cancel、衝突、失去權限或保存失敗時零呼叫。
+ 6. 既有確認／一小時暫停／取消、基本紀錄與安全斷言保持；非管理員不可修改清單或告警方式。
+ 
+-## 目前基準與部署邊界
++## 目前交付狀態與部署邊界（2026-10-21）
++
++- 三項核心要求已在開發分支實作，完成聯合規格／獨立品質安全審查、出版內容核對及 `d6254597ee904567d8cb25d6472d253e7360baf0` 的四個遠端 CI checks；這些不是完整實機驗收。
++- 使用者已另行明確允許新版 `.223:8123` 備份／部署／重啟及臨時帳號、Helper、頁面、通知的完整隔離驗收與清理。新版23檔出貨內容逐檔一致、設定檢查及重啟離線／恢復均已驗證；不再以「等待新版授權」阻擋。
++- 實機已確認空白未設定、完整候選探索／MQTT批次細修及取消不保存；隔離瀏覽器以臨時非管理員真實登入，管理入口不顯示，候選探索／保存／私有 operations 原生 WS 均拒絕。這不替代尚待完成的指定 Helper 保存／重開／持久化、實際安全 service 通知／owner撤權及清理。
++- 真實鍵盤輸入發現監控搜尋框會重建失焦；最小前端修補及原生瀏覽器 RED→GREEN 已完成，尚待獨立 delta 審查、更新 exact-head CI及部署後實機重驗，不能以舊 head 全綠批准修補。
++- PR#13仍是 Draft；不自動合併、發行或關閉完整 M5 Issue。不操作正式 `.222` 或實體設備。保留功能與延期項不變，修正基本輸入流程不增加產品範圍。
++
++### 需求改向時的歷史基準（以下不是目前待辦）
+ 
+ - 開發基準：`1742bf9c3f3d7880a57cbfc5ec53b925b2c0ff20`，舊原型本機審查及四個 CI checks 已通過；它們不代表本文件的新目標已完成。
+ - 舊候選0.6.0已依明確授權部署至 `.223:8123`，21檔hash、重啟離線／恢復、entry loaded及服務讀取正常；但舊範圍實機驗收未完成。
+diff --git a/docs/ROADMAP.md b/docs/ROADMAP.md
+index 46efcfc..19a445c 100644
+--- a/docs/ROADMAP.md
++++ b/docs/ROADMAP.md
+@@ -2,6 +2,8 @@
+ 
+ > **最新優先順序（2026-10-20）：** 先完成管理者的空白起始監控清單、MQTT等來源批次選取後細部增修，以及HA既有service告警。預設全站inventory與僅persistent_notification的舊限制不再是產品目標。既有M0–M6紀錄保留作歷史；新需求依[CURRENT_PRODUCT_GOALS](CURRENT_PRODUCT_GOALS.md)與新實作計畫驗收，不以舊原型CI或階段完成替代。
+ 
++> **交付更新（2026-10-21）：** 三項新要求已實作並完成獨立審查與d625459 exact-head CI；使用者已另行授權新版隔離 `.223` 部署／重啟與完整驗收，目前正在修復實機搜尋失焦及完成剩餘使用流程／清理。詳見[最新交付狀態](SELECTED_MONITORING_DEVELOPMENT.md)。以下各階段的舊部署、測試計數與「尚待」僅作歷史，不覆蓋此更新；未merge/release，延期範圍不變。
++
+ > 現況：**M0–M4 已完成實作並通過指定 Live HA gate。M5 操作工作流與 M6 正式發行仍未完成。** M4 原始規則需求與安全邊界見 [M4_CONTRACT](M4_CONTRACT.md)，實機與清理證據見 [M4_LIVE_20261018](M4_LIVE_20261018.md)。
+ 
+ 本路線圖對齊既有 GitHub Milestones **M0–M6** 與 Issues **#1–#7**；一個 issue 對應一個階段。本文件只記錄工程範圍與驗收契約，不代表後續階段已完成。
+@@ -111,7 +113,7 @@
+ 
+ > **當期已限縮為可用原型，不再擴充完整M5。** 候選0.6.0只包含既有告警確認、規則通知固定暫停1小時／取消及最近最多5筆基本紀錄。Backend owner／真實通知gate／規則退休／原生HA Auth與服務／Store／出貨Card已隔離串接。初次SPEC提出的「刪最後規則後新開Card讀不到保留紀錄」已最小修復並由另一個獨立context重驗；17檔凍結候選SPEC PASS，完整Node／required Chrome172 PASS、兩Core完整各140 PASS。整體獨立品質安全審查亦已通過；新精確head CI以PR#13檢查為準；部署仍維持M4，PR#13 Draft／Issue#6 Open，不代表完整M5或現場驗收完成。
+ 
+-原型操作見[快速說明](M5_PROTOTYPE_QUICKSTART.md)，當期範圍與延期項以[可用原型計畫](plans/2026-10-19-m5-usable-prototype.md)優先，證據與未完成gate見[原型驗證](M5_PROTOTYPE_VERIFICATION.md)。Task4A／4B及Store STOP基礎已完成並被本原型重用，歷史紀錄保留於[Task4B](M5_TASK4B_VERIFICATION.md)及[Store聯合驗證](M5_STORE_STOP_JOINT_VERIFICATION.md)，不重新開發或作分層重複交付。
++原型操作見[快速說明](M5_PROTOTYPE_QUICKSTART.md)，當期範圍以[目前產品目標](CURRENT_PRODUCT_GOALS.md)與[新實作計畫](plans/2026-10-20-selected-entities-service-actions.md)優先；舊可用原型計畫與[原型驗證](M5_PROTOTYPE_VERIFICATION.md)僅保留原始保留功能、延期範圍及歷史證據。Task4A／4B及Store STOP基礎已完成並被本原型重用，歷史紀錄保留於[Task4B](M5_TASK4B_VERIFICATION.md)及[Store聯合驗證](M5_STORE_STOP_JOINT_VERIFICATION.md)，不重新開發或作分層重複交付。
+ 
+ **以下為完整M5的原始範圍／後續backlog，不作本次限縮原型的新增gate。** 設備／incident獨立scope、自訂TTL、人工結案、恢復通知、進階歷史／匯出及M6延期。
+ 
+diff --git a/docs/SELECTED_MONITORING_DEVELOPMENT.md b/docs/SELECTED_MONITORING_DEVELOPMENT.md
+index 44b02ab..525952b 100644
+--- a/docs/SELECTED_MONITORING_DEVELOPMENT.md
++++ b/docs/SELECTED_MONITORING_DEVELOPMENT.md
+@@ -1,6 +1,16 @@
+ # 指定監控範圍與 service 告警：交付狀態
+ 
+-## 最新狀態（2026-10-20）
++## 最新狀態（2026-10-21）
++
++目前有效產品範圍只有 CURRENT_PRODUCT_GOALS 的三項新要求及明列保留功能；舊全站盤點、僅PN allowlist、完整M5/M6均不重新加入。沿用已保存的實作、審查與測試證據，不從零重做。
++
++- 已出版 `e595b35` 產品實作、`d625459` CI TMPDIR 修正；獨立出版核對完成，後者 push39450094272／PR39450101313 共四 checks SUCCESS。下方原先「待出版／CI」及舊1742部署敘述保留歷史，不作目前狀態。
++- 已獲新版明確授權並在隔離 `.223:8123` 部署 exact23檔，逐檔 SHA、設定檢查、重啟離線／恢復、entry loaded及 served Card bytes 核實。未操作正式站或實體設備。
++- 真實 Card：初始監控空白；主動探索1028個候選，MQTT批次94→逐項減為93→Cancel後 source仍revision0／unconfirmed／空白。真實非管理員 OAuth登入及原生 HA frontend／Card載入成功，探索、保存及私有operations原生 WS均 unauthorized；原管理員登入未受影響。
++- 原生輸入發現搜尋失焦，已完成兩檔最小工作樹修補；實作者證據 `monitoring-focus-repair/REPORT.md`：Node20契約192、browser5（含連續可信鍵盤輸入、游標、刷新／取消／CAS／撤權）及雙Core受影響 shipped-Card bridge各23 PASS。這些是修補工作樹證據，尚待獨立SPEC→quality delta審查與新 exact-head CI；不是已部署／實機通過聲明。
++- **仍須完成**修補部署後指定 Helper保存／重開／持久化、安全service通知及owner撤權、相關保留功能實機驗收，最後清理本輪AQ8帳號、Helper、頁面/resource、通知與loopback。PR#13仍Draft，未merge/release；不追加延期功能或重做未變基礎。
++
++### 以下為2026-10-20整份候選受審時的狀態（以本節上方更新為準）
+ 
+ 三項產品要求已實作：預設空白、由管理者明確保存的 Entity 監控集合；主動探索後依 MQTT 等 Entity 整合來源批次選入並細修；預設 persistent_notification，加上管理者明確設定的已註冊 HA service／靜態 target／data。普通 inventory、health、summary 與告警評估限於保存集合，不因未來探索自動擴大。
+ 
+diff --git a/docs/plans/2026-10-20-selected-entities-service-actions.md b/docs/plans/2026-10-20-selected-entities-service-actions.md
+index ff17554..1691894 100644
+--- a/docs/plans/2026-10-20-selected-entities-service-actions.md
++++ b/docs/plans/2026-10-20-selected-entities-service-actions.md
+@@ -72,4 +72,4 @@ Node跑新file與現有主入口；Chrome用owned profile/required browser，測
+ 
+ 最終全matrix只在共同候選凍結後做：pure3.11/3.14、native兩Core、Node+required Chrome、active Ruff／translation／syntax／diff。不要因測試fixture或CI環境問題重寫產品安全邊界。backend/JS同步前不跑混合WIP的完整native橋接suite冒充final。
+ 
+-parent才決定已授權GitHub draft更新；不自動merge/release/deploy。新目標實機驗收仍需新版部署授權；舊1742原型驗收已暫停並清理owned fixtures，不能當新目標已通過。
++parent才決定已授權GitHub draft更新；不自動merge/release或部署至未授權主機。**2026-10-21進度：新版隔離 `.223` 部署／重啟及臨時fixtures完整實機驗收與清理已獲使用者明確授權，d625459部署與重啟已完成，不再等待同一授權。** Task1／2及整份候選SPEC／獨立quality／出版核對／該head遠端CI已完成；目前只接續實機發現的搜尋焦點最小修補、受影響delta審查／新head驗證、剩餘使用流程及清理。舊1742驗收與其已清理fixtures不充當本輪AQ8實機證據；不重做未變基礎、不追加延期功能，禁止正式 `.222` 與實體設備操作。
+diff --git a/tests/card.selected-scope.browser.test.cjs b/tests/card.selected-scope.browser.test.cjs
+index 8c1731d..039f2c4 100644
+--- a/tests/card.selected-scope.browser.test.cjs
++++ b/tests/card.selected-scope.browser.test.cjs
+@@ -29,6 +29,34 @@ for(const width of [430,1920]) test(`synthetic native HA event-contract shipped
+     result.escape=await evaluate(`({closed:fixture.card._monitoringDraft===null,focus:fixture.card.shadowRoot.activeElement?.id,writes:fixture.calls.filter(p=>p.type.endsWith('/save_monitoring')).length})`);
+     assert.deepEqual(result.escape,{closed:true,focus:'manage-monitoring',writes:0});
+     await evaluate(`fixture.start(${width})`);
++    // Do not refill/refocus after input: every character must reach the same
++    // connected native search inside the same open top-layer dialog.
++    await evaluate(`(()=>{const c=fixture.card,q=s=>c.shadowRoot.querySelector(s);fixture.typing={input:q('#monitoring-search'),dialog:q('#monitoring-editor'),events:[],blurs:[]};fixture.typing.input.addEventListener('blur',e=>fixture.typing.blurs.push({trusted:e.isTrusted,related:e.relatedTarget?.id??null}));c.shadowRoot.addEventListener('input',e=>{if(e.target.id==='monitoring-search')fixture.typing.events.push({trusted:e.isTrusted,value:e.target.value});},true);fixture.typing.input.focus();})()`);
++    const typingState=()=>evaluate(`(()=>{const c=fixture.card,q=s=>c.shadowRoot.querySelector(s),n=q('#monitoring-search');return {sameInput:n===fixture.typing.input,sameDialog:q('#monitoring-editor')===fixture.typing.dialog,open:q('#monitoring-editor').open,focus:c.shadowRoot.activeElement===n,value:n.value,caret:n.selectionStart,rows:q('.catalog-list').children.length,bulk:q('#select-source').textContent,events:fixture.typing.events,blurs:fixture.typing.blurs};})()`);
++    result.typing=[];
++    for(const [index,char] of [...'sensor'].entries()){
++      await cdp.send('Input.dispatchKeyEvent',{type:'keyDown',key:char,code:'Key'+char.toUpperCase(),text:char,unmodifiedText:char,windowsVirtualKeyCode:char.toUpperCase().charCodeAt(0)});
++      await cdp.send('Input.dispatchKeyEvent',{type:'keyUp',key:char,code:'Key'+char.toUpperCase(),windowsVirtualKeyCode:char.toUpperCase().charCodeAt(0)});
++      if(index===2){await evaluate(`fixture.card.hass={...fixture.hass,states:{'sensor.typing':{state:'4'}}}`);await wait(30);}
++      await wait(40); // Include native modal focus fixup after the input handler.
++      const state=await typingState();result.typing.push(state);
++      assert.deepEqual(state.blurs,[],`trusted character ${index+1} must not blur the native search`);
++      assert.equal(state.focus,true,`trusted character ${index+1} must retain search focus`);
++      assert.equal(state.sameInput,true);assert.equal(state.sameDialog,true);assert.equal(state.open,true);
++      assert.equal(state.value,'sensor'.slice(0,index+1));assert.equal(state.caret,index+1);assert.equal(state.rows,1);
++      assert.equal(state.events.length,index+1);assert.equal(state.events.at(-1).trusted,true);
++    }
++    await cdp.send('Input.insertText',{text:'z'});result.noMatch=await typingState();assert.equal(result.noMatch.rows,0);assert.match(result.noMatch.bulk,/0/);
++    for(const type of ['keyDown','keyUp'])await cdp.send('Input.dispatchKeyEvent',{type,key:'Backspace',code:'Backspace',windowsVirtualKeyCode:8});
++    assert.equal((await typingState()).value,'sensor');assert.equal((await typingState()).rows,1);
++    // A middle-caret insertion must not jump to the end on a filtered rerender.
++    for(const type of ['keyDown','keyUp'])await cdp.send('Input.dispatchKeyEvent',{type,key:'ArrowLeft',code:'ArrowLeft',windowsVirtualKeyCode:37});
++    await cdp.send('Input.insertText',{text:'X'});result.middle=await typingState();assert.equal(result.middle.value,'sensoXr');assert.equal(result.middle.caret,6);assert.equal(result.middle.focus,true);assert.equal(result.middle.sameInput,true);assert.equal(result.middle.rows,0);
++    await evaluate(`fixture.card.shadowRoot.querySelector('#cancel-monitoring').click()`);
++    assert.deepEqual(await evaluate(`({closed:fixture.card._monitoringDraft===null,writes:fixture.calls.filter(p=>p.type.endsWith('/save_monitoring')).length})`),{closed:true,writes:0});
++    await evaluate(`fixture.start(${width})`);
++    result.filters=await evaluate(`(()=>{const c=fixture.card,q=s=>c.shadowRoot.querySelector(s),dialog=q('#monitoring-editor'),source=q('#monitoring-source'),list=q('.catalog-list');source.focus();source.value='unknown';source.dispatchEvent(new Event('change',{bubbles:true}));const empty=list.children.length;source.value='mqtt';source.dispatchEvent(new Event('change',{bubbles:true}));const checkbox=q('#monitoring-row-0');checkbox.focus();checkbox.click();const selected=checkbox.checked&&c._monitoringDraft.keys.size===1&&c.shadowRoot.activeElement===checkbox&&q('#monitoring-row-0')===checkbox;q('#clear-source').click();const cleared=!checkbox.checked&&c._monitoringDraft.keys.size===0;q('#select-source').click();return {empty,rows:list.children.length,selected,cleared,count:dialog.querySelector('[role="status"]').textContent,sameSource:q('#monitoring-source')===source,sameDialog:q('#monitoring-editor')===dialog,sameList:q('.catalog-list')===list};})()`);
++    assert.deepEqual({...result.filters,count:undefined},{empty:0,rows:1,selected:true,cleared:true,count:undefined,sameSource:true,sameDialog:true,sameList:true});assert.match(result.filters.count,/1/);
+     result.catalogFocus=await evaluate('fixture.catalogRefresh()');assert.deepEqual(result.catalogFocus,{sameSearch:true,sameDialog:true,focus:true,value:'sensor',selection:1,geometry:{dialog:0,list:0}});
+     result.selected=await evaluate('fixture.select()');
+     assert.equal(result.selected.native,true);assert.equal(result.selected.fallback,false);
+@@ -44,6 +72,12 @@ for(const width of [430,1920]) test(`synthetic native HA event-contract shipped
+     result.saved=await evaluate('fixture.save()');assert.deepEqual(result.saved.saved.action,{service:'script.turn_on',target:{entity_id:['script.new_target']},data:{variables:{url:'https://example.org'}}});
+     assert.deepEqual(result.saved.reopen,{action:'script.turn_on',target:{entity_id:['script.new_target']},data:{variables:{url:'https://example.org'}}});assert.equal(result.saved.staleIgnored,true);assert.deepEqual(result.saved.errors,[]);
+     result.calls=await evaluate('fixture.calls');assert.equal(result.calls.some(p=>p.type==='call_service'),false);
++    assert.deepEqual(result.calls.filter(p=>p.type.endsWith('/save_monitoring')),[{type:'uninus_device_monitor/save_monitoring',expected_revision:0,entity_keys:['registry:opaque'],catalog_id:'browser-cat'}]);
++    await evaluate(`fixture.start(${width})`);
++    await evaluate(`fixture.card.shadowRoot.querySelector('#monitoring-search').focus()`);
++    await cdp.send('Input.insertText',{text:'private search'});
++    result.denial=await evaluate(`(async()=>{const c=fixture.card,stale=c.shadowRoot.querySelector('#monitoring-search'),draft=c._monitoringDraft,ws=c._hass.callWS;c._hass.callWS=async p=>{if(p.type==='uninus_device_monitor/alerting')throw {code:'unauthorized'};return ws(p);};await c._loadAlerting();await fixture.tick();stale.dispatchEvent(new Event('input',{bubbles:true}));c._render(true);return {draftPurged:c._monitoringDraft===null,editorPurged:!c.shadowRoot.querySelector('#monitoring-editor'),oldDisconnected:!stale.isConnected,focusPurged:c.shadowRoot.activeElement!==stale,privatePurged:c._actionServices===null&&c._alertSnapshot===null,notResurrected:c._monitoringDraft!==draft,writes:fixture.calls.filter(p=>p.type.endsWith('/save_monitoring')).length};})()`);
++    assert.deepEqual(result.denial,{draftPurged:true,editorPurged:true,oldDisconnected:true,focusPurged:true,privatePurged:true,notResurrected:true,writes:1});
+     result.status='PASS';
+   }catch(error){result.status='FAIL';result.error=String(error);throw error;}
+   finally{

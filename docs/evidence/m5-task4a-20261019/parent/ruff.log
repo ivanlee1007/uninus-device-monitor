@@ -1,0 +1,709 @@
+I001 [*] Import block is un-sorted or un-formatted
+ --> docs\evidence\m5-task3-20261018\config-readiness\m5-t3-config-readiness-final-verify.py:1:1
+  |
+1 | / import hashlib
+2 | | import json
+3 | | import os
+4 | | from pathlib import Path
+5 | | import re
+6 | | import subprocess
+  | |_________________^
+7 |
+8 |   scratch = Path('C:/Users/ivanl/.hermes/cache/scratch')
+  |
+help: Organize imports
+  |
+3 | import os
+  - from pathlib import Path
+4 | import re
+5 | import subprocess
+6 + from pathlib import Path
+7 |
+  |
+
+E501 Line too long (115 > 100)
+  --> docs\evidence\m5-task3-20261018\config-readiness\m5-t3-config-readiness-final-verify.py:21:101
+   |
+20 | def run(label, args):
+21 |     result = subprocess.run(args, cwd=repo, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=300)
+   |                                                                                                     ^^^^^^^^^^^^^^^
+22 |     (out / (label + '.log')).write_bytes(result.stdout)
+23 |     assert result.returncode == 0, (label, result.stdout.decode(errors='replace')[-5000:])
+   |
+
+E501 Line too long (102 > 100)
+  --> docs\evidence\m5-task3-20261018\config-readiness\m5-t3-config-readiness-final-verify.py:27:101
+   |
+26 | reference = json.loads((scratch / 'm5-t3-spec-final/summary.json').read_text())['hashes']
+27 | originals = {name: value for name, value in reference.items() if 'device-monitor-m4-live' not in name}
+   |                                                                                                     ^^
+28 | assert all(hashlib.sha256(Path(name).read_bytes()).hexdigest() == value for name, value in originals.items())
+29 | text = run('node', [node, '--test', 'tests/card.test.cjs', 'tests/card.geometry.test.cjs'])
+   |
+
+E501 Line too long (109 > 100)
+  --> docs\evidence\m5-task3-20261018\config-readiness\m5-t3-config-readiness-final-verify.py:28:101
+   |
+26 | reference = json.loads((scratch / 'm5-t3-spec-final/summary.json').read_text())['hashes']
+27 | originals = {name: value for name, value in reference.items() if 'device-monitor-m4-live' not in name}
+28 | assert all(hashlib.sha256(Path(name).read_bytes()).hexdigest() == value for name, value in originals.items())
+   |                                                                                                     ^^^^^^^^^
+29 | text = run('node', [node, '--test', 'tests/card.test.cjs', 'tests/card.geometry.test.cjs'])
+30 | counts = {key: int(value) for key, value in re.findall(r'(?:# |\u2139 )(tests|pass|fail|skipped|cancelled) (\d+)', text)}
+   |
+
+E501 Line too long (121 > 100)
+  --> docs\evidence\m5-task3-20261018\config-readiness\m5-t3-config-readiness-final-verify.py:30:101
+   |
+28 | assert all(hashlib.sha256(Path(name).read_bytes()).hexdigest() == value for name, value in originals.items())
+29 | text = run('node', [node, '--test', 'tests/card.test.cjs', 'tests/card.geometry.test.cjs'])
+30 | counts = {key: int(value) for key, value in re.findall(r'(?:# |\u2139 )(tests|pass|fail|skipped|cancelled) (\d+)', text)}
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^
+31 | assert counts == {'tests': 163, 'pass': 163, 'fail': 0, 'cancelled': 0, 'skipped': 0}, counts
+32 | for label, args in [
+   |
+
+E501 Line too long (116 > 100)
+  --> docs\evidence\m5-task3-20261018\config-readiness\m5-t3-config-readiness-final-verify.py:33:101
+   |
+31 | assert counts == {'tests': 163, 'pass': 163, 'fail': 0, 'cancelled': 0, 'skipped': 0}, counts
+32 | for label, args in [
+33 |     ('syntax-card', [node, '--check', 'custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js']),
+   |                                                                                                     ^^^^^^^^^^^^^^^^
+34 |     ('syntax-tests', [node, '--check', 'tests/card.operations.test.cjs']),
+35 |     ('syntax-fixture', [node, '--check', 'tests/card.operations.initialization.cjs']),
+   |
+
+E501 Line too long (146 > 100)
+  --> docs\evidence\m5-task3-20261018\config-readiness\m5-t3-config-readiness-final-verify.py:37:101
+   |
+35 | …ations.initialization.cjs']),
+36 | …--with', 'ruff', 'ruff', 'check', '.']),
+37 | …, '--python', '3.14', 'python', '-m', 'compileall', '-q', 'custom_components', 'tests']),
+   |                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+38 | …
+39 | …
+   |
+
+E501 Line too long (133 > 100)
+  --> docs\evidence\m5-task3-20261018\config-readiness\m5-t3-config-readiness-final-verify.py:41:101
+   |
+39 | ]:
+40 |     run(label, args)
+41 | backend = run('backend-diff', ['git', 'diff', 'aa63a6a', '--', 'custom_components', ':!custom_components/uninus_device_monitor/www'])
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+42 | assert not backend
+43 | geometry = [json.loads((out / f'm5-t3-synthetic-local-{width}.json').read_text()) for width in [1920, 3840, 430]]
+   |
+
+E501 Line too long (113 > 100)
+  --> docs\evidence\m5-task3-20261018\config-readiness\m5-t3-config-readiness-final-verify.py:43:101
+   |
+41 | backend = run('backend-diff', ['git', 'diff', 'aa63a6a', '--', 'custom_components', ':!custom_components/uninus_device_monitor/www'])
+42 | assert not backend
+43 | geometry = [json.loads((out / f'm5-t3-synthetic-local-{width}.json').read_text()) for width in [1920, 3840, 430]]
+   |                                                                                                     ^^^^^^^^^^^^^
+44 | rows = [row for measurement in geometry for row in measurement['results']]
+45 | actions = [action for row in rows for action in row['actions']]
+   |
+
+E501 Line too long (143 > 100)
+  --> docs\evidence\m5-task3-20261018\config-readiness\m5-t3-config-readiness-final-verify.py:46:101
+   |
+44 | …urement['results']]
+45 | …tions']]
+46 | …ow[key] for row in rows for key in ['document', 'card', 'section', 'form', 'controls']),
+   |                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+47 | …action in actions), 'min_action_height': min(action['height'] for action in actions),
+48 | …], 'kept': measurement['kept']} for measurement in geometry]}
+   |
+
+E501 Line too long (140 > 100)
+  --> docs\evidence\m5-task3-20261018\config-readiness\m5-t3-config-readiness-final-verify.py:47:101
+   |
+45 | …ctions']]
+46 | …row[key] for row in rows for key in ['document', 'card', 'section', 'form', 'controls']),
+47 | … action in actions), 'min_action_height': min(action['height'] for action in actions),
+   |                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+48 | …'], 'kept': measurement['kept']} for measurement in geometry]}
+49 | …
+   |
+
+E501 Line too long (116 > 100)
+  --> docs\evidence\m5-task3-20261018\config-readiness\m5-t3-config-readiness-final-verify.py:48:101
+   |
+46 | metrics = {'profiles': len(rows), 'max_overflow': max(row[key] for row in rows for key in ['document', 'card', 'section', 'form', 'con…
+47 |            'min_action_width': min(action['width'] for action in actions), 'min_action_height': min(action['height'] for action in act…
+48 |            'native': [{'width': measurement['cardWidth'], 'kept': measurement['kept']} for measurement in geometry]}
+   |                                                                                                     ^^^^^^^^^^^^^^^^
+49 | matrices = {}
+50 | for name in ['node', 'chrome']:
+   |
+
+E501 Line too long (123 > 100)
+  --> docs\evidence\m5-task3-20261018\config-readiness\m5-t3-config-readiness-final-verify.py:52:101
+   |
+50 | for name in ['node', 'chrome']:
+51 |     matrix = json.loads((out / f'matrix-{name}.json').read_text())
+52 |     assert len(matrix['rows']) == 34 and all(row['status'] == 'PASS' for row in matrix['rows']) and not matrix['unhandled']
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^
+53 |     matrices[name] = {'cases': len(matrix['rows']), 'passed': sum(row['status'] == 'PASS' for row in matrix['rows']), 'unhandled': len…
+54 | core = []
+   |
+
+E501 Line too long (156 > 100)
+  --> docs\evidence\m5-task3-20261018\config-readiness\m5-t3-config-readiness-final-verify.py:53:101
+   |
+51 | …t())
+52 | …'PASS' for row in matrix['rows']) and not matrix['unhandled']
+53 | …sum(row['status'] == 'PASS' for row in matrix['rows']), 'unhandled': len(matrix['unhandled'])}
+   |                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+54 | …
+55 | …
+   |
+
+E501 Line too long (119 > 100)
+  --> docs\evidence\m5-task3-20261018\config-readiness\m5-t3-config-readiness-final-verify.py:65:101
+   |
+63 | pure = (scratch / 'm5-t3-config-readiness-pure.log').read_text()
+64 | assert re.search(r'Ran 101 tests', pure) and re.search(r'^OK$', pure, re.M)
+65 | paths = ['custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js', 'tests/card.operations.test.cjs',
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^
+66 |          'tests/card.operations.initialization.cjs', 'tests/card.operations.initialization.html']
+67 | hashes = {name: hashlib.sha256((repo / name).read_bytes()).hexdigest() for name in paths}
+   |
+
+E501 Line too long (109 > 100)
+  --> docs\evidence\m5-task3-20261018\config-readiness\m5-t3-config-readiness-final-verify.py:68:101
+   |
+66 |          'tests/card.operations.initialization.cjs', 'tests/card.operations.initialization.html']
+67 | hashes = {name: hashlib.sha256((repo / name).read_bytes()).hexdigest() for name in paths}
+68 | assert all(hashlib.sha256(Path(name).read_bytes()).hexdigest() == value for name, value in originals.items())
+   |                                                                                                     ^^^^^^^^^
+69 | summary = {'node': counts, 'matrix': matrices, 'geometry': metrics, 'core': core, 'pure': 101,
+70 |            'backend_diff_bytes': len(backend), 'original_spec_hashes_unchanged': originals, 'working_tree_sha256': hashes}
+   |
+
+E501 Line too long (122 > 100)
+  --> docs\evidence\m5-task3-20261018\config-readiness\m5-t3-config-readiness-final-verify.py:70:101
+   |
+68 | assert all(hashlib.sha256(Path(name).read_bytes()).hexdigest() == value for name, value in originals.items())
+69 | summary = {'node': counts, 'matrix': matrices, 'geometry': metrics, 'core': core, 'pure': 101,
+70 |            'backend_diff_bytes': len(backend), 'original_spec_hashes_unchanged': originals, 'working_tree_sha256': hashes}
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^
+71 | (out / 'summary.json').write_text(json.dumps(summary, indent=2), encoding='utf-8')
+72 | print(json.dumps(summary, indent=2))
+   |
+
+E401 [*] Multiple imports on one line
+ --> docs\evidence\m5-task3-20261018\spec-pass\run-adjacent.py:1:1
+  |
+1 | import os,json,re,base64,subprocess,tempfile,hashlib
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2 | from pathlib import Path
+3 | S=Path('C:/Users/ivanl/.hermes/cache/scratch'); O=S/'m5-t3-spec-readiness-review-saq9s_wi';R=S/'device-monitor-m4-live'; N='C:/Users/iv…
+  |
+help: Split imports
+  |
+  - import os,json,re,base64,subprocess,tempfile,hashlib
+1 + import os
+2 + import json
+3 + import re
+4 + import base64
+5 + import subprocess
+6 + import tempfile
+7 + import hashlib
+8 | from pathlib import Path
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> docs\evidence\m5-task3-20261018\spec-pass\run-adjacent.py:1:1
+  |
+1 | / import os,json,re,base64,subprocess,tempfile,hashlib
+2 | | from pathlib import Path
+  | |________________________^
+3 |   S=Path('C:/Users/ivanl/.hermes/cache/scratch'); O=S/'m5-t3-spec-readiness-review-saq9s_wi';R=S/'device-monitor-m4-live'; N='C:/Users/…
+4 |   env=os.environ.copy();env.update(TMPDIR=str(O),TEMP=str(O),TMP=str(O),PYTHONDONTWRITEBYTECODE='1')
+  |
+help: Organize imports
+   |
+   - import os,json,re,base64,subprocess,tempfile,hashlib
+1  + import base64
+2  + import hashlib
+3  + import json
+4  + import os
+5  + import re
+6  + import subprocess
+7  + import tempfile
+8  | from pathlib import Path
+9  +
+10 | S=Path('C:/Users/ivanl/.hermes/cache/scratch'); O=S/'m5-t3-spec-readiness-review-saq9s_wi';R=S/'device-monitor-m4-live'; N='C:/Users/ivanl/.hermes/tools/node-26.7.0-win32-x64/node.exe'
+   |
+
+E702 Multiple statements on one line (semicolon)
+ --> docs\evidence\m5-task3-20261018\spec-pass\run-adjacent.py:3:47
+  |
+1 | import os,json,re,base64,subprocess,tempfile,hashlib
+2 | from pathlib import Path
+3 | S=Path('C:/Users/ivanl/.hermes/cache/scratch'); O=S/'m5-t3-spec-readiness-review-saq9s_wi';R=S/'device-monitor-m4-live'; N='C:/Users/iv…
+  |                                               ^
+4 | env=os.environ.copy();env.update(TMPDIR=str(O),TEMP=str(O),TMP=str(O),PYTHONDONTWRITEBYTECODE='1')
+5 | node="""const {Card}=require('C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/tests/card-harness.cjs').installHarness();con…
+  |
+
+E741 Ambiguous variable name: `O`
+ --> docs\evidence\m5-task3-20261018\spec-pass\run-adjacent.py:3:49
+  |
+1 | import os,json,re,base64,subprocess,tempfile,hashlib
+2 | from pathlib import Path
+3 | S=Path('C:/Users/ivanl/.hermes/cache/scratch'); O=S/'m5-t3-spec-readiness-review-saq9s_wi';R=S/'device-monitor-m4-live'; N='C:/Users/iv…
+  |                                                 ^
+4 | env=os.environ.copy();env.update(TMPDIR=str(O),TEMP=str(O),TMP=str(O),PYTHONDONTWRITEBYTECODE='1')
+5 | node="""const {Card}=require('C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/tests/card-harness.cjs').installHarness();con…
+  |
+
+E702 Multiple statements on one line (semicolon)
+ --> docs\evidence\m5-task3-20261018\spec-pass\run-adjacent.py:3:91
+  |
+1 | import os,json,re,base64,subprocess,tempfile,hashlib
+2 | from pathlib import Path
+3 | S=Path('C:/Users/ivanl/.hermes/cache/scratch'); O=S/'m5-t3-spec-readiness-review-saq9s_wi';R=S/'device-monitor-m4-live'; N='C:/Users/iv…
+  |                                                                                           ^
+4 | env=os.environ.copy();env.update(TMPDIR=str(O),TEMP=str(O),TMP=str(O),PYTHONDONTWRITEBYTECODE='1')
+5 | node="""const {Card}=require('C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/tests/card-harness.cjs').installHarness();con…
+  |
+
+E501 Line too long (184 > 100)
+ --> docs\evidence\m5-task3-20261018\spec-pass\run-adjacent.py:3:101
+  |
+1 | …
+2 | …
+3 | …eview-saq9s_wi';R=S/'device-monitor-m4-live'; N='C:/Users/ivanl/.hermes/tools/node-26.7.0-win32-x64/node.exe'
+  |                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4 | …NDONTWRITEBYTECODE='1')
+5 | …onitor-m4-live/tests/card-harness.cjs').installHarness();const {independentAdjacent}=require('./independent-adjacent.js');const unhand…
+  |
+
+E702 Multiple statements on one line (semicolon)
+ --> docs\evidence\m5-task3-20261018\spec-pass\run-adjacent.py:3:120
+  |
+1 | import os,json,re,base64,subprocess,tempfile,hashlib
+2 | from pathlib import Path
+3 | S=Path('C:/Users/ivanl/.hermes/cache/scratch'); O=S/'m5-t3-spec-readiness-review-saq9s_wi';R=S/'device-monitor-m4-live'; N='C:/Users/iv…
+  |                                                                                                                        ^
+4 | env=os.environ.copy();env.update(TMPDIR=str(O),TEMP=str(O),TMP=str(O),PYTHONDONTWRITEBYTECODE='1')
+5 | node="""const {Card}=require('C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/tests/card-harness.cjs').installHarness();con…
+  |
+
+E702 Multiple statements on one line (semicolon)
+ --> docs\evidence\m5-task3-20261018\spec-pass\run-adjacent.py:4:22
+  |
+2 | from pathlib import Path
+3 | S=Path('C:/Users/ivanl/.hermes/cache/scratch'); O=S/'m5-t3-spec-readiness-review-saq9s_wi';R=S/'device-monitor-m4-live'; N='C:/Users/iv…
+4 | env=os.environ.copy();env.update(TMPDIR=str(O),TEMP=str(O),TMP=str(O),PYTHONDONTWRITEBYTECODE='1')
+  |                      ^
+5 | node="""const {Card}=require('C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/tests/card-harness.cjs').installHarness();con…
+6 | (O/'independent-node.cjs').write_text(node,encoding='utf8')
+  |
+
+E501 Line too long (701 > 100)
+ --> docs\evidence\m5-task3-20261018\spec-pass\run-adjacent.py:5:101
+  |
+3 | …'device-monitor-m4-live'; N='C:/Users/ivanl/.hermes/tools/node-26.7.0-win32-x64/node.exe'
+4 | …1')
+5 | …/card-harness.cjs').installHarness();const {indepe…us!=='PASS')||out.unhandled.length?1:0;});"""
+  |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^…^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+6 | …
+7 | …);(O/'independent-node.log').write_bytes(p.stdout+p.stderr);print('node exit',p.returncode);assert p.returncode==0,p.stdout.decode()+p.stderr.decode()
+  |
+
+E702 Multiple statements on one line (semicolon)
+ --> docs\evidence\m5-task3-20261018\spec-pass\run-adjacent.py:7:97
+  |
+5 | node="""const {Card}=require('C:/Users/ivanl/.hermes/cache/scratch/device-monitor-m4-live/tests/card-harness.cjs').installHarness();con…
+6 | (O/'independent-node.cjs').write_text(node,encoding='utf8')
+7 | p=subprocess.run([N,str(O/'independent-node.cjs')],cwd=O,env=env,capture_output=True,timeout=30);(O/'independent-node.log').write_bytes…
+  |                                                                                                 ^
+8 | html='''<!doctype html><meta charset="utf-8"><script src="'''+(R/'custom_components/uninus_device_monitor/www/uninus-device-monitor-car…
+9 | (O/'independent-chrome.html').write_text(html,encoding='utf8')
+  |
+
+E501 Line too long (245 > 100)
+ --> docs\evidence\m5-task3-20261018\spec-pass\run-adjacent.py:7:101
+  |
+5 | …/card-harness.cjs').installHarness();const {independentAdjacent}=require('./independent-adjacent.js');const unhandled=[];process.on('unhandledRejection',e=…
+6 | …
+7 | …);(O/'independent-node.log').write_bytes(p.stdout+p.stderr);print('node exit',p.returncode);assert p.returncode==0,p.stdout.decode()+p.stderr.decode()
+  |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+8 | …ce_monitor/www/uninus-device-monitor-card.js').as_uri()+'''"></script><script src="independent-adjacent.js"></script><body><script>const unhandled=[];windo…
+9 | …
+  |
+
+E702 Multiple statements on one line (semicolon)
+ --> docs\evidence\m5-task3-20261018\spec-pass\run-adjacent.py:7:155
+  |
+5 | …e/tests/card-harness.cjs').installHarness();const {independentAdjacent}=require('./independent-adjacent.js');const unhandled=[];proces…
+6 | …
+7 | …eout=30);(O/'independent-node.log').write_bytes(p.stdout+p.stderr);print('node exit',p.returncode);assert p.returncode==0,p.stdout.dec…
+  |                                                                    ^
+8 | …us_device_monitor/www/uninus-device-monitor-card.js').as_uri()+'''"></script><script src="independent-adjacent.js"></script><body><scr…
+9 | …
+  |
+
+E702 Multiple statements on one line (semicolon)
+ --> docs\evidence\m5-task3-20261018\spec-pass\run-adjacent.py:7:187
+  |
+5 | …llHarness();const {independentAdjacent}=require('./independent-adjacent.js');const unhandled=[];process.on('unhandledRejection',e=>unh…
+6 | …
+7 | …g').write_bytes(p.stdout+p.stderr);print('node exit',p.returncode);assert p.returncode==0,p.stdout.decode()+p.stderr.decode()
+  |                                                                    ^
+8 | …ice-monitor-card.js').as_uri()+'''"></script><script src="independent-adjacent.js"></script><body><script>const unhandled=[];window.ad…
+9 | …
+  |
+
+E501 Line too long (826 > 100)
+  --> docs\evidence\m5-task3-20261018\spec-pass\run-adjacent.py:8:101
+   |
+ 6 | …
+ 7 | …);(O/'independent-node.log').write_bytes(p.stdout+p.stderr);print('node exit',p.returncode);assert p.returncode==0,p.stdout.decode()+p.stderr.decode()
+ 8 | …ce_monitor/www/uninus-device-monitor-card.js').as_….body.dataset.failure=String(e));</script>'''
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^…^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 9 | …
+10 | …es (x86)/Google/Chrome/Application/chrome.exe'] if Path(x).exists())
+   |
+
+E501 Line too long (163 > 100)
+  --> docs\evidence\m5-task3-20261018\spec-pass\run-adjacent.py:10:101
+   |
+ 8 | …'custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js').as_uri()+'''"></script><script src="independent-adjacent…
+ 9 | …
+10 | …on/chrome.exe','C:/Program Files (x86)/Google/Chrome/Application/chrome.exe'] if Path(x).exists())
+   |                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+11 | …
+12 | …box','--allow-file-access-from-files','--user-data-dir='+tempfile.mkdtemp(prefix=label+'-',dir=O),'--virtual-time-budget=15000','--ti…
+   |
+
+E501 Line too long (577 > 100)
+  --> docs\evidence\m5-task3-20261018\spec-pass\run-adjacent.py:12:101
+   |
+10 | …es (x86)/Google/Chrome/Application/chrome.exe'] if Path(x).exists())
+11 | …
+12 | …-files','--user-data-dir='+tempfile.mkdtemp(prefix…i=False,indent=2),encoding='utf8');return out
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^…^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+13 | …ert len(out['rows'])==27 and all(r['status']=='PASS' for r in out['rows']) and not out['unhandled'],out
+14 | …tion.html').as_uri(),'data-review');assert len(original)==4 and all(r['reads']==1 and r['legacySafe'] and r['containsSafe'] and r['source']=='legacy' for r in original)
+   |
+
+E702 Multiple statements on one line (semicolon)
+  --> docs\evidence\m5-task3-20261018\spec-pass\run-adjacent.py:12:269
+   |
+10 | …
+11 | …
+12 | …t=20000','--dump-dom',url],env=env,capture_output=True,timeout=45);(O/(label+'.log')).write_bytes(p.stderr);m=re.search(attr+'="([A-Z…
+   |                                                                    ^
+13 | …
+14 | …['containsSafe'] and r['source']=='legacy' for r in original)
+   |
+
+E702 Multiple statements on one line (semicolon)
+  --> docs\evidence\m5-task3-20261018\spec-pass\run-adjacent.py:12:310
+   |
+10 | …
+11 | …
+12 | …e_output=True,timeout=45);(O/(label+'.log')).write_bytes(p.stderr);m=re.search(attr+'="([A-Za-z0-9+/=]+)"',p.stdout.decode('utf8'));a…
+   |                                                                    ^
+13 | …
+14 | …' for r in original)
+   |
+
+E702 Multiple statements on one line (semicolon)
+  --> docs\evidence\m5-task3-20261018\spec-pass\run-adjacent.py:12:375
+   |
+10 | …
+11 | …
+12 | …);m=re.search(attr+'="([A-Za-z0-9+/=]+)"',p.stdout.decode('utf8'));assert p.returncode==0 and m,p.stdout.decode('utf8')[-3000:];out=j…
+   |                                                                    ^
+13 | …
+14 | …
+   |
+
+E702 Multiple statements on one line (semicolon)
+  --> docs\evidence\m5-task3-20261018\spec-pass\run-adjacent.py:12:436
+   |
+10 | …
+11 | …
+12 | …f8'));assert p.returncode==0 and m,p.stdout.decode('utf8')[-3000:];out=json.loads(base64.b64decode(m[1]));(O/(label+'.json')).write_t…
+   |                                                                    ^
+13 | …
+14 | …
+   |
+
+E702 Multiple statements on one line (semicolon)
+  --> docs\evidence\m5-task3-20261018\spec-pass\run-adjacent.py:12:475
+   |
+10 | …
+11 | …
+12 | …dout.decode('utf8')[-3000:];out=json.loads(base64.b64decode(m[1]));(O/(label+'.json')).write_text(json.dumps(out,ensure_ascii=False,i…
+   |                                                                    ^
+13 | …
+14 | …
+   |
+
+E702 Multiple statements on one line (semicolon)
+  --> docs\evidence\m5-task3-20261018\spec-pass\run-adjacent.py:12:567
+   |
+10 | …
+11 | …
+12 | …_text(json.dumps(out,ensure_ascii=False,indent=2),encoding='utf8');return out
+   |                                                                    ^
+13 | …
+14 | …
+   |
+
+E702 Multiple statements on one line (semicolon)
+  --> docs\evidence\m5-task3-20261018\spec-pass\run-adjacent.py:13:92
+   |
+11 | def browser(label,url,attr):
+12 |  p=subprocess.run([chrome,'--headless','--disable-gpu','--no-sandbox','--allow-file-access-from-files','--user-data-dir='+tempfile.mkd…
+13 | out=browser('independent-chrome',(O/'independent-chrome.html').as_uri(),'data-independent');assert len(out['rows'])==27 and all(r['sta…
+   |                                                                                            ^
+14 | original=browser('immutable-original-initialization-chrome',(S/'m5-t3-spec-authority-initialization.html').as_uri(),'data-review');ass…
+15 | summary=json.loads((O/'summary.json').read_text());summary['adjacent_independent']={}
+   |
+
+E501 Line too long (198 > 100)
+  --> docs\evidence\m5-task3-20261018\spec-pass\run-adjacent.py:13:101
+   |
+11 | …
+12 | …-access-from-files','--user-data-dir='+tempfile.mkdtemp(prefix=label+'-',dir=O),'--virtual-time-budget=15000','--timeout=20000','--du…
+13 | …endent');assert len(out['rows'])==27 and all(r['status']=='PASS' for r in out['rows']) and not out['unhandled'],out
+   |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+14 | …y-initialization.html').as_uri(),'data-review');assert len(original)==4 and all(r['reads']==1 and r['legacySafe'] and r['containsSafe…
+15 | …{}
+   |
+
+E501 Line too long (263 > 100)
+  --> docs\evidence\m5-task3-20261018\spec-pass\run-adjacent.py:14:101
+   |
+12 | …-files','--user-data-dir='+tempfile.mkdtemp(prefix=label+'-',dir=O),'--virtual-time-budget=15000','--timeout=20000','--dump-dom',url],env=env,capture_output=True,timeout=45)…
+13 | …ert len(out['rows'])==27 and all(r['status']=='PASS' for r in out['rows']) and not out['unhandled'],out
+14 | …tion.html').as_uri(),'data-review');assert len(original)==4 and all(r['reads']==1 and r['legacySafe'] and r['containsSafe'] and r['source']=='legacy' for r in original)
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+15 | …
+16 | …
+   |
+
+E702 Multiple statements on one line (semicolon)
+  --> docs\evidence\m5-task3-20261018\spec-pass\run-adjacent.py:14:131
+   |
+12 | …dbox','--allow-file-access-from-files','--user-data-dir='+tempfile.mkdtemp(prefix=label+'-',dir=O),'--virtual-time-budget=15000','--t…
+13 | …s_uri(),'data-independent');assert len(out['rows'])==27 and all(r['status']=='PASS' for r in out['rows']) and not out['unhandled'],out
+14 | …m5-t3-spec-authority-initialization.html').as_uri(),'data-review');assert len(original)==4 and all(r['reads']==1 and r['legacySafe'] …
+   |                                                                    ^
+15 | …cent_independent']={}
+16 | …
+   |
+
+E702 Multiple statements on one line (semicolon)
+  --> docs\evidence\m5-task3-20261018\spec-pass\run-adjacent.py:15:51
+   |
+13 | out=browser('independent-chrome',(O/'independent-chrome.html').as_uri(),'data-independent');assert len(out['rows'])==27 and all(r['sta…
+14 | original=browser('immutable-original-initialization-chrome',(S/'m5-t3-spec-authority-initialization.html').as_uri(),'data-review');ass…
+15 | summary=json.loads((O/'summary.json').read_text());summary['adjacent_independent']={}
+   |                                                   ^
+16 | for name in ['node','chrome']:
+17 |  d=json.loads((O/('independent-'+name+'.json')).read_text());summary['adjacent_independent'][name]={'total':len(d['rows']),'pass':sum(…
+   |
+
+E702 Multiple statements on one line (semicolon)
+  --> docs\evidence\m5-task3-20261018\spec-pass\run-adjacent.py:17:61
+   |
+15 | summary=json.loads((O/'summary.json').read_text());summary['adjacent_independent']={}
+16 | for name in ['node','chrome']:
+17 |  d=json.loads((O/('independent-'+name+'.json')).read_text());summary['adjacent_independent'][name]={'total':len(d['rows']),'pass':sum(…
+   |                                                             ^
+18 | summary['immutable_initialization_chrome']=len(original)
+19 | for label in ['pure','core-2026.9.1','core-2026.10.2']:
+   |
+
+E501 Line too long (206 > 100)
+  --> docs\evidence\m5-task3-20261018\spec-pass\run-adjacent.py:17:101
+   |
+15 | …
+16 | …
+17 | …ent'][name]={'total':len(d['rows']),'pass':sum(r['status']=='PASS' for r in d['rows']),'unhandled':len(d['unhandled'])}
+   |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+18 | …
+19 | …
+   |
+
+E702 Multiple statements on one line (semicolon)
+  --> docs\evidence\m5-task3-20261018\spec-pass\run-adjacent.py:20:52
+   |
+18 | summary['immutable_initialization_chrome']=len(original)
+19 | for label in ['pure','core-2026.9.1','core-2026.10.2']:
+20 |  text=(O/(label+'.log')).read_text(encoding='utf8');m=re.search(r'Ran (\d+) tests',text);assert m and re.search(r'^OK$',text,re.M);sum…
+   |                                                    ^
+21 | for v in ['2026.9.1','2026.10.2']:
+22 |  captures=list((O/('bridge-'+v)).glob('*.json'));assert len(captures)==5;assert all(json.loads(p.read_text(encoding='utf8'))['core_ver…
+   |
+
+E702 Multiple statements on one line (semicolon)
+  --> docs\evidence\m5-task3-20261018\spec-pass\run-adjacent.py:20:89
+   |
+18 | summary['immutable_initialization_chrome']=len(original)
+19 | for label in ['pure','core-2026.9.1','core-2026.10.2']:
+20 |  text=(O/(label+'.log')).read_text(encoding='utf8');m=re.search(r'Ran (\d+) tests',text);assert m and re.search(r'^OK$',text,re.M);sum…
+   |                                                                                         ^
+21 | for v in ['2026.9.1','2026.10.2']:
+22 |  captures=list((O/('bridge-'+v)).glob('*.json'));assert len(captures)==5;assert all(json.loads(p.read_text(encoding='utf8'))['core_ver…
+   |
+
+E501 Line too long (215 > 100)
+  --> docs\evidence\m5-task3-20261018\spec-pass\run-adjacent.py:20:101
+   |
+18 | …
+19 | …
+20 | …sert m and re.search(r'^OK$',text,re.M);summary[label]={'tests':int(m[1]),'skipped':len(re.findall(r'\.\.\. skipped',text))}
+   |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+21 | …
+22 | …ads(p.read_text(encoding='utf8'))['core_version']==v for p in captures);summary['core-'+v]['actual_bridges']=len(captures)
+   |
+
+E702 Multiple statements on one line (semicolon)
+  --> docs\evidence\m5-task3-20261018\spec-pass\run-adjacent.py:20:131
+   |
+18 | …
+19 | …
+20 | …r'Ran (\d+) tests',text);assert m and re.search(r'^OK$',text,re.M);summary[label]={'tests':int(m[1]),'skipped':len(re.findall(r'\.\.\…
+   |                                                                    ^
+21 | …
+22 | …ures)==5;assert all(json.loads(p.read_text(encoding='utf8'))['core_version']==v for p in captures);summary['core-'+v]['actual_bridges…
+   |
+
+E702 Multiple statements on one line (semicolon)
+  --> docs\evidence\m5-task3-20261018\spec-pass\run-adjacent.py:22:49
+   |
+20 |  text=(O/(label+'.log')).read_text(encoding='utf8');m=re.search(r'Ran (\d+) tests',text);assert m and re.search(r'^OK$',text,re.M);sum…
+21 | for v in ['2026.9.1','2026.10.2']:
+22 |  captures=list((O/('bridge-'+v)).glob('*.json'));assert len(captures)==5;assert all(json.loads(p.read_text(encoding='utf8'))['core_ver…
+   |                                                 ^
+23 | geo=[json.loads((O/f'm5-t3-synthetic-local-{w}.json').read_text()) for w in [1920,3840,430]];rows=[r for d in geo for r in d['results'…
+24 | assert all(hashlib.sha256(Path(k).read_bytes()).hexdigest()==v for k,v in summary['original_hashes_unchanged'].items());summary['statu…
+   |
+
+E702 Multiple statements on one line (semicolon)
+  --> docs\evidence\m5-task3-20261018\spec-pass\run-adjacent.py:22:73
+   |
+20 |  text=(O/(label+'.log')).read_text(encoding='utf8');m=re.search(r'Ran (\d+) tests',text);assert m and re.search(r'^OK$',text,re.M);sum…
+21 | for v in ['2026.9.1','2026.10.2']:
+22 |  captures=list((O/('bridge-'+v)).glob('*.json'));assert len(captures)==5;assert all(json.loads(p.read_text(encoding='utf8'))['core_ver…
+   |                                                                         ^
+23 | geo=[json.loads((O/f'm5-t3-synthetic-local-{w}.json').read_text()) for w in [1920,3840,430]];rows=[r for d in geo for r in d['results'…
+24 | assert all(hashlib.sha256(Path(k).read_bytes()).hexdigest()==v for k,v in summary['original_hashes_unchanged'].items());summary['statu…
+   |
+
+E501 Line too long (213 > 100)
+  --> docs\evidence\m5-task3-20261018\spec-pass\run-adjacent.py:22:101
+   |
+20 | …ssert m and re.search(r'^OK$',text,re.M);summary[label]={'tests':int(m[1]),'skipped':len(re.findall(r'\.\.\. skipped',text))}
+21 | …
+22 | …oads(p.read_text(encoding='utf8'))['core_version']==v for p in captures);summary['core-'+v]['actual_bridges']=len(captures)
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+23 | …]];rows=[r for d in geo for r in d['results']];actions=[a for r in rows for a in r['actions']];summary['geometry']={'profiles':len(ro…
+24 | …l_hashes_unchanged'].items());summary['status_unchanged']=subprocess.check_output(['git','status','--porcelain'],cwd=R)==(O/'before-s…
+   |
+
+E702 Multiple statements on one line (semicolon)
+  --> docs\evidence\m5-task3-20261018\spec-pass\run-adjacent.py:22:163
+   |
+20 | …m and re.search(r'^OK$',text,re.M);summary[label]={'tests':int(m[1]),'skipped':len(re.findall(r'\.\.\. skipped',text))}
+21 | …
+22 | ….read_text(encoding='utf8'))['core_version']==v for p in captures);summary['core-'+v]['actual_bridges']=len(captures)
+   |                                                                    ^
+23 | …s=[r for d in geo for r in d['results']];actions=[a for r in rows for a in r['actions']];summary['geometry']={'profiles':len(rows),'m…
+24 | …es_unchanged'].items());summary['status_unchanged']=subprocess.check_output(['git','status','--porcelain'],cwd=R)==(O/'before-status.…
+   |
+
+E702 Multiple statements on one line (semicolon)
+  --> docs\evidence\m5-task3-20261018\spec-pass\run-adjacent.py:23:93
+   |
+21 | for v in ['2026.9.1','2026.10.2']:
+22 |  captures=list((O/('bridge-'+v)).glob('*.json'));assert len(captures)==5;assert all(json.loads(p.read_text(encoding='utf8'))['core_ver…
+23 | geo=[json.loads((O/f'm5-t3-synthetic-local-{w}.json').read_text()) for w in [1920,3840,430]];rows=[r for d in geo for r in d['results'…
+   |                                                                                             ^
+24 | assert all(hashlib.sha256(Path(k).read_bytes()).hexdigest()==v for k,v in summary['original_hashes_unchanged'].items());summary['statu…
+25 | (O/'summary.json').write_text(json.dumps(summary,indent=2),encoding='utf8'); print(json.dumps(summary,indent=2))
+   |
+
+E501 Line too long (495 > 100)
+  --> docs\evidence\m5-task3-20261018\spec-pass\run-adjacent.py:23:101
+   |
+21 | …
+22 | …p.read_text(encoding='utf8'))['core_version']==v for p in captures);summary['core-'+v]['actual_bridges']=len(captures)
+23 | …ws=[r for d in geo for r in d['results']];actions=…'cardWidth'],'kept':d['kept']} for d in geo]}
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^…^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+24 | …hes_unchanged'].items());summary['status_unchanged']=subprocess.check_output(['git','status','--porcelain'],cwd=R)==(O/'before-status.txt').read_bytes()
+25 | …ummary,indent=2))
+   |
+
+E702 Multiple statements on one line (semicolon)
+  --> docs\evidence\m5-task3-20261018\spec-pass\run-adjacent.py:23:137
+   |
+21 | …
+22 | …=5;assert all(json.loads(p.read_text(encoding='utf8'))['core_version']==v for p in captures);summary['core-'+v]['actual_bridges']=len…
+23 | … w in [1920,3840,430]];rows=[r for d in geo for r in d['results']];actions=[a for r in rows for a in r['actions']];summary['geometry'…
+   |                                                                    ^
+24 | … in summary['original_hashes_unchanged'].items());summary['status_unchanged']=subprocess.check_output(['git','status','--porcelain'],…
+25 | …tf8'); print(json.dumps(summary,indent=2))
+   |
+
+E702 Multiple statements on one line (semicolon)
+  --> docs\evidence\m5-task3-20261018\spec-pass\run-adjacent.py:23:185
+   |
+21 | …
+22 | …tf8'))['core_version']==v for p in captures);summary['core-'+v]['actual_bridges']=len(captures)
+23 | …r in d['results']];actions=[a for r in rows for a in r['actions']];summary['geometry']={'profiles':len(rows),'max_overflow':max(r[k] …
+   |                                                                    ^
+24 | …);summary['status_unchanged']=subprocess.check_output(['git','status','--porcelain'],cwd=R)==(O/'before-status.txt').read_bytes()
+25 | …
+   |
+
+E501 Line too long (247 > 100)
+  --> docs\evidence\m5-task3-20261018\spec-pass\run-adjacent.py:24:101
+   |
+22 | …p.read_text(encoding='utf8'))['core_version']==v for p in captures);summary['core-'+v]['actual_bridges']=len(captures)
+23 | …ws=[r for d in geo for r in d['results']];actions=[a for r in rows for a in r['actions']];summary['geometry']={'profiles':len(rows),'max_overflow':max(r[k] f…
+24 | …hes_unchanged'].items());summary['status_unchanged']=subprocess.check_output(['git','status','--porcelain'],cwd=R)==(O/'before-status.txt').read_bytes()
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+25 | …ummary,indent=2))
+   |
+
+E702 Multiple statements on one line (semicolon)
+  --> docs\evidence\m5-task3-20261018\spec-pass\run-adjacent.py:24:120
+   |
+22 |  captures=list((O/('bridge-'+v)).glob('*.json'));assert len(captures)==5;assert all(json.loads(p.read_text(encoding='utf8'))['core_ver…
+23 | geo=[json.loads((O/f'm5-t3-synthetic-local-{w}.json').read_text()) for w in [1920,3840,430]];rows=[r for d in geo for r in d['results'…
+24 | assert all(hashlib.sha256(Path(k).read_bytes()).hexdigest()==v for k,v in summary['original_hashes_unchanged'].items());summary['statu…
+   |                                                                                                                        ^
+25 | (O/'summary.json').write_text(json.dumps(summary,indent=2),encoding='utf8'); print(json.dumps(summary,indent=2))
+   |
+
+E702 Multiple statements on one line (semicolon)
+  --> docs\evidence\m5-task3-20261018\spec-pass\run-adjacent.py:25:76
+   |
+23 | geo=[json.loads((O/f'm5-t3-synthetic-local-{w}.json').read_text()) for w in [1920,3840,430]];rows=[r for d in geo for r in d['results'…
+24 | assert all(hashlib.sha256(Path(k).read_bytes()).hexdigest()==v for k,v in summary['original_hashes_unchanged'].items());summary['statu…
+25 | (O/'summary.json').write_text(json.dumps(summary,indent=2),encoding='utf8'); print(json.dumps(summary,indent=2))
+   |                                                                            ^
+
+E501 Line too long (112 > 100)
+  --> docs\evidence\m5-task3-20261018\spec-pass\run-adjacent.py:25:101
+   |
+23 | geo=[json.loads((O/f'm5-t3-synthetic-local-{w}.json').read_text()) for w in [1920,3840,430]];rows=[r for d in geo for r in d['results'…
+24 | assert all(hashlib.sha256(Path(k).read_bytes()).hexdigest()==v for k,v in summary['original_hashes_unchanged'].items());summary['statu…
+25 | (O/'summary.json').write_text(json.dumps(summary,indent=2),encoding='utf8'); print(json.dumps(summary,indent=2))
+   |                                                                                                     ^^^^^^^^^^^^
+
+Found 62 errors.
+[*] 3 fixable with `--fix`.

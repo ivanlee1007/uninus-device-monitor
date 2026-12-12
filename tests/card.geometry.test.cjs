@@ -34,7 +34,10 @@ function measure(browser, width, height) {
     baseHarnessUrl.searchParams.set("cardWidth", String(width));
     const harnessUrl = baseHarnessUrl.href;
     const runAtWindowSize = (windowWidth, windowHeight) => {
+      const proof = process.env.CARD_GEOMETRY_PROOF_DIR;
+      if (proof) fs.mkdirSync(proof, { recursive: true });
       const run = spawnSync(browser, [
+        ...(proof ? [`--screenshot=${path.join(proof, `fallback-${width}.png`)}`] : []),
         "--headless",
         "--disable-gpu",
         "--no-sandbox",
@@ -49,7 +52,12 @@ function measure(browser, width, height) {
       assert.equal(run.status, 0, `browser harness failed: ${run.stderr}`);
       const encoded = run.stdout.match(/data-geometry="([A-Za-z0-9+/=]+)"/)?.[1];
       assert.ok(encoded, `browser harness did not publish geometry: ${run.stdout.slice(0, 500)}`);
-      return JSON.parse(Buffer.from(encoded, "base64").toString("utf8"));
+      const measured = JSON.parse(Buffer.from(encoded, "base64").toString("utf8"));
+      if (proof) {
+        fs.writeFileSync(path.join(proof, `fallback-${width}.html`), run.stdout);
+        fs.writeFileSync(path.join(proof, `fallback-${width}.json`), JSON.stringify(measured, null, 2));
+      }
+      return measured;
     };
 
     let measured = runAtWindowSize(Math.max(500, width), height);
@@ -63,6 +71,37 @@ function measure(browser, width, height) {
 }
 
 const browser = findBrowser();
+
+test("M5 synthetic-local shipped Card operations geometry and retained native form", {
+  skip: browser || process.env.REQUIRE_BROWSER === "1" ? false : "Chrome/Chromium unavailable",
+}, () => {
+  assert.ok(browser, "a browser is required when REQUIRE_BROWSER=1");
+  const scratch = process.env.TMPDIR || os.tmpdir();
+  for (const width of [1920, 3840, 430]) {
+    const profile = fs.mkdtempSync(path.join(scratch, "m5-operations-chrome-"));
+    const url = pathToFileURL(path.resolve(__dirname, "card.operations.geometry.html"));
+    url.searchParams.set("cardWidth", String(width));
+    const screenshot = path.join(scratch, `m5-t3-synthetic-local-${width}.png`);
+    try {
+      const run = spawnSync(browser, ["--headless", "--disable-gpu", "--no-sandbox", "--allow-file-access-from-files", `--user-data-dir=${profile}`, `--window-size=${Math.max(500, width + 32)},1100`, "--virtual-time-budget=4000", "--timeout=8000", `--screenshot=${screenshot}`, "--dump-dom", url.href], { encoding: "utf8", maxBuffer: 10 * 1024 * 1024, timeout: 30000 });
+      assert.equal(run.status, 0, run.stderr);
+      const encoded = run.stdout.match(/data-operations="([A-Za-z0-9+/=]+)"/)?.[1];
+      assert.ok(encoded, `operations harness did not finish: ${run.stdout.match(/data-failure="[^"]*"/)?.[0] || run.stdout.slice(-3000)}`);
+      const measured = JSON.parse(Buffer.from(encoded, "base64").toString("utf8"));
+      fs.writeFileSync(path.join(scratch, `m5-t3-synthetic-local-${width}.json`), JSON.stringify(measured, null, 2));
+      assert.equal(measured.cardWidth, width); assert.ok(measured.mountWidth >= width && measured.mountWidth <= width + 20);
+      assert.deepEqual(measured.kept, { sameForm: true, sameInput: true, connected: true, focus: true, beforeBad: true, afterBad: true, beforeScroll: measured.kept.beforeScroll, afterScroll: measured.kept.beforeScroll, continuedNumber: "-5", reboundClick: true }, `${width}px ops refresh detached native input or lost composed-tree scroll`);
+      assert.ok(measured.kept.beforeScroll > 0, "scroll probe must actually scroll");
+      assert.deepEqual(measured.unavailable, { sameForm: true, sameInput: true, value: "-5", draft: true, safeNotice: true, noInjection: true, buttons: 0 });
+      assert.deepEqual(measured.idle, { button: true, form: true });
+      assert.equal(measured.results.length, 12);
+      for (const row of measured.results) {
+        assert.deepEqual({ document: row.document, card: row.card, section: row.section, form: row.form, controls: row.controls, outside: row.outside }, { document: 0, card: 0, section: 0, form: 0, controls: 0, outside: [] }, `${width}px ${row.view}/${row.state}`);
+        for (const action of row.actions) { assert.ok(action.width >= 44 && action.height >= 44); assert.equal(action.disabled, row.state === "pending"); }
+      }
+    } finally { fs.rmSync(profile, { recursive: true, force: true }); }
+  }
+});
 
 test("required browser mode fails when the configured browser is unavailable", {
   skip: process.env.GEOMETRY_PROBE_CHILD === "1",
@@ -121,10 +160,10 @@ test("50-device A/B/C views have no horizontal overflow at desktop, 4K, and phon
     for (const field of ["defaultDisabled", "defaultNoAction", "draftPreserved", "persistedReadback", "noInjectedElement", "editReadback", "noEarlyDelete", "deletedReadback"]) {
       assert.equal(m4[field], true, `${width}px M4 ${field}`);
     }
-    assert.deepEqual(m4.nativeSavePayload, { type: "uninus_device_monitor/save_rule", expected_revision: 11, rule: { id: "browser-range", name: '<img src=x onerror="window.__alertXss=1">', entity_id: "sensor.browser_temperature", enabled: false, operator: "range", threshold: null, minimum: -5.5, maximum: 25, duration_seconds: 0, cooldown_seconds: 300, severity: "critical", action: { service: "persistent_notification.create", data: { message: "m".repeat(1000), title: "t".repeat(120) } } } });
+    assert.deepEqual(m4.nativeSavePayload, { type: "uninus_device_monitor/save_rule", expected_revision: 11, rule: { id: "browser-range", name: '<img src=x onerror="window.__alertXss=1">', entity_id: "sensor.browser_temperature", monitored_key: "registry:fixture:sensor.browser_temperature", enabled: false, operator: "range", threshold: null, minimum: -5.5, maximum: 25, duration_seconds: 0, cooldown_seconds: 300, severity: "critical", action: { service: "persistent_notification.create", target: {}, data: { message: "m".repeat(1000), title: "t".repeat(120) } } } });
     assert.deepEqual(m4.nativeDeletePayload, { type: "uninus_device_monitor/delete_rule", expected_revision: 12, rule_id: "browser-range" });
     for (const form of m4.formResults) {
-      assert.deepEqual(form, { view: form.view, sectionOverflow: 0, formOverflow: 0, fieldsetOverflow: 0, outside: [], fieldCount: 13 }, `${width}px M4 form ${form.view} clipped or overflowed`);
+      assert.deepEqual(form, { view: form.view, sectionOverflow: 0, formOverflow: 0, fieldsetOverflow: 0, outside: [], fieldCount: 14 }, `${width}px M4 form ${form.view} clipped or overflowed`);
     }
     assert.deepEqual(measured.searchSelection, {
       start: 2,

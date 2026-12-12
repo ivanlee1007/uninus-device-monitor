@@ -1,0 +1,113 @@
+{
+  "rows": [
+    {
+      "name": "preconfig denial 0 later inventory empty",
+      "status": "PASS"
+    },
+    {
+      "name": "preconfig denial 0 later inventory generic",
+      "status": "PASS"
+    },
+    {
+      "name": "preconfig denial 0 later inventory denied",
+      "status": "PASS"
+    },
+    {
+      "name": "preconfig denial 1 later inventory empty",
+      "status": "PASS"
+    },
+    {
+      "name": "preconfig denial 1 later inventory generic",
+      "status": "PASS"
+    },
+    {
+      "name": "preconfig denial 1 later inventory denied",
+      "status": "PASS"
+    },
+    {
+      "name": "preconfig denial 2 later inventory empty",
+      "status": "PASS"
+    },
+    {
+      "name": "preconfig denial 2 later inventory generic",
+      "status": "PASS"
+    },
+    {
+      "name": "preconfig denial 2 later inventory denied",
+      "status": "PASS"
+    },
+    {
+      "name": "preconfig denial 3 later inventory empty",
+      "status": "PASS"
+    },
+    {
+      "name": "preconfig denial 3 later inventory generic",
+      "status": "PASS"
+    },
+    {
+      "name": "preconfig denial 3 later inventory denied",
+      "status": "PASS"
+    },
+    {
+      "name": "preconfig denial 4 later inventory empty",
+      "status": "PASS"
+    },
+    {
+      "name": "preconfig denial 4 later inventory generic",
+      "status": "PASS"
+    },
+    {
+      "name": "preconfig denial 4 later inventory denied",
+      "status": "PASS"
+    },
+    {
+      "name": "preconfig boundary role-demote fresh-empty",
+      "status": "PASS"
+    },
+    {
+      "name": "preconfig boundary role-demote generic-fail",
+      "status": "PASS"
+    },
+    {
+      "name": "preconfig boundary role-promote fresh-empty",
+      "status": "PASS"
+    },
+    {
+      "name": "preconfig boundary role-promote generic-fail",
+      "status": "PASS"
+    },
+    {
+      "name": "preconfig boundary user fresh-empty",
+      "status": "PASS"
+    },
+    {
+      "name": "preconfig boundary user generic-fail",
+      "status": "PASS"
+    },
+    {
+      "name": "preconfig boundary transport fresh-empty",
+      "status": "PASS"
+    },
+    {
+      "name": "preconfig boundary transport generic-fail",
+      "status": "PASS"
+    },
+    {
+      "name": "preconfig boundary observed-reconnect fresh-empty",
+      "status": "PASS"
+    },
+    {
+      "name": "preconfig boundary observed-reconnect generic-fail",
+      "status": "PASS"
+    },
+    {
+      "name": "preconfig boundary detach fresh-empty",
+      "status": "PASS"
+    },
+    {
+      "name": "preconfig boundary detach generic-fail",
+      "status": "PASS"
+    }
+  ],
+  "unhandled": []
+}

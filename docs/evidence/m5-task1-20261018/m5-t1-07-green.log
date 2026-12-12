@@ -1,0 +1,12 @@
+test_concurrent_stale_writers_only_one_commits (test_operations.OperationsTests.test_concurrent_stale_writers_only_one_commits) ... ok
+test_durable_acknowledgement_without_condition_mutation (test_operations.OperationsTests.test_durable_acknowledgement_without_condition_mutation) ... ok
+test_missing_and_recovered_conditions_reject_new_requests (test_operations.OperationsTests.test_missing_and_recovered_conditions_reject_new_requests) ... ok
+test_new_request_preserves_first_acknowledgement (test_operations.OperationsTests.test_new_request_preserves_first_acknowledgement) ... ok
+test_request_fingerprint_cannot_be_reused (test_operations.OperationsTests.test_request_fingerprint_cannot_be_reused) ... ok
+test_retry_after_reload_is_one_durable_write (test_operations.OperationsTests.test_retry_after_reload_is_one_durable_write) ... ok
+test_strict_identifiers_revisions_and_clock (test_operations.OperationsTests.test_strict_identifiers_revisions_and_clock) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.112s
+
+OK

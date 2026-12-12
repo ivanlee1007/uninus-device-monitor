@@ -1,0 +1,11 @@
+✔ configuration readiness public pre-config denial has no unhandled production TypeError (Node, five envelopes) (136.6386ms)
+✔ configuration readiness public pre-config denial has no unhandled production TypeError (owned Chrome, five envelopes) (1882.6039ms)
+✔ configuration readiness queue/direct/deferred stages retain one intent without config or timer storms (supplementary) (10.6871ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2134.7578

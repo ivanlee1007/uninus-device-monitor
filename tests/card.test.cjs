@@ -4,170 +4,8 @@ const assert = require("node:assert/strict");
 const path = require("node:path");
 const { beforeEach, test } = require("node:test");
 
-class FakeControl {
-  constructor(attributes = {}) {
-    this.dataset = attributes.dataset || {};
-    this.value = attributes.value || "";
-    this.checked = attributes.checked === true;
-    this.listeners = new Map();
-    this.isConnected = true;
-    this.scrollTop = 0;
-    this.selectionStart = 0;
-    this.selectionEnd = 0;
-    this.selectionDirection = "none";
-  }
-  addEventListener(type, listener) { this.listeners.set(type, listener); }
-  click() { this.listeners.get("click")?.({ currentTarget: this, preventDefault() {} }); }
-  dispatch(type) { this.listeners.get(type)?.({ currentTarget: this, preventDefault() {} }); }
-  keydown(key) {
-    let prevented = false;
-    this.listeners.get("keydown")?.({
-      key,
-      currentTarget: this,
-      preventDefault() { prevented = true; },
-    });
-    return prevented;
-  }
-  focus() { global.document.activeElement = this; }
-  setSelectionRange(start, end, direction = "none") {
-    this.selectionStart = start;
-    this.selectionEnd = end;
-    this.selectionDirection = direction;
-  }
-}
-
-class FakeDialog extends FakeControl {
-  constructor() { super(); this.open = false; this._innerHTML = ""; this.children = []; }
-  set innerHTML(value) {
-    this._innerHTML = value;
-    this.children.forEach((child) => { child.isConnected = false; });
-    this.children = [];
-    if (value.includes('id="close-device-detail"')) {
-      const close = new FakeControl();
-      close.id = "close-device-detail";
-      this.children.push(close);
-    }
-  }
-  get innerHTML() { return this._innerHTML; }
-  querySelector(selector) {
-    if (selector.startsWith("#")) return this.children.find((item) => item.id === selector.slice(1)) || null;
-    return null;
-  }
-  showModal() { this.open = true; }
-  close() {
-    this.open = false;
-    const dispatchClose = () => this.listeners.get("close")?.({ currentTarget: this });
-    if (this.deferCloseEvent) this.deferredCloseEvent = dispatchClose;
-    else dispatchClose();
-  }
-  flushClose() {
-    const dispatchClose = this.deferredCloseEvent;
-    this.deferredCloseEvent = null;
-    dispatchClose?.();
-  }
-}
-
-class FakeShadowRoot {
-  constructor() { this._innerHTML = ""; this.controls = []; }
-  set innerHTML(value) {
-    this.controls.forEach((control) => { control.isConnected = false; });
-    this._innerHTML = value;
-    this.controls = [...value.matchAll(/<button[^>]*data-view="([ABC])"[^>]*>/g)]
-      .map((match) => new FakeControl({ dataset: { view: match[1] } }));
-    for (const match of value.matchAll(/<button[^>]*data-device-id="([^"]+)"[^>]*>/g)) {
-      const decodedDeviceId = match[1]
-        .replaceAll("&quot;", '"').replaceAll("&#039;", "'")
-        .replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&amp;", "&");
-      const control = new FakeControl({ dataset: { deviceId: decodedDeviceId } });
-      control.id = `device-${decodedDeviceId}`;
-      this.controls.push(control);
-    }
-    if (value.includes('id="device-detail"')) {
-      const dialog = new FakeDialog();
-      dialog.id = "device-detail";
-      this.controls.push(dialog);
-    }
-    for (const id of ["device-filter", "status-filter", "sort-order", "retry-inventory"]) {
-      if (value.includes(`id="${id}"`)) {
-        const control = new FakeControl();
-        control.id = id;
-        this.controls.push(control);
-      }
-    }
-    const decode = text => text.replaceAll("&quot;", '"').replaceAll("&#039;", "'").replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&amp;", "&");
-    // Model the form controls we exercise, not an HTML renderer. Browser tests
-    // below remain the authority for parsing, validity and layout behavior.
-    for (const match of value.matchAll(/<(input|select|button|form|textarea)\b([^>]*\bid="([^"]+)"[^>]*)>/g)) {
-      const [, tag, attrs, id] = match;
-      if (this.controls.some(control => control.id === id)) continue;
-      const body = ["select", "textarea"].includes(tag) ? value.slice(match.index + match[0].length).split(`</${tag}>`)[0] : "";
-      const selected = body.match(/<option\b[^>]*\bvalue="([^"]*)"[^>]*\bselected(?:\s|>)/)?.[1]
-        ?? body.match(/<option\b[^>]*\bvalue="([^"]*)"/)?.[1];
-      const control = new FakeControl({ value: decode(attrs.match(/\bvalue="([^"]*)"/)?.[1] ?? selected ?? (tag === "textarea" ? body : "")), checked: /\schecked(?:\s|$)/.test(attrs) });
-      control.id = id;
-      const field = attrs.match(/data-rule-field="([^"]+)"/)?.[1];
-      if (field) control.dataset.ruleField = field;
-      for (const [attribute, property] of [["data-rule-edit", "ruleEdit"], ["data-rule-delete", "ruleDelete"]]) {
-        const index = attrs.match(new RegExp(`${attribute}="([^"]+)"`))?.[1];
-        if (index !== undefined) control.dataset[property] = index;
-      }
-      this.controls.push(control);
-    }
-  }
-  get innerHTML() { return this._innerHTML; }
-  querySelectorAll(selector) {
-    if (selector === "[data-rule-field]") return this.controls.filter(item => item.dataset.ruleField);
-    if (selector === "button[data-rule-edit]") return this.controls.filter(item => item.dataset.ruleEdit !== undefined);
-    if (selector === "button[data-rule-delete]") return this.controls.filter(item => item.dataset.ruleDelete !== undefined);
-    if (selector === "button[data-view]") return this.controls.filter((item) => item.dataset.view);
-    if (selector === "button[data-device-id]") return this.controls.filter((item) => item.dataset.deviceId);
-    return [];
-  }
-  querySelector(selector) {
-    if (selector.startsWith("#")) {
-      return this.controls.find((item) => item.id === selector.slice(1))
-        || this.controls.map((item) => item.querySelector?.(selector)).find(Boolean)
-        || null;
-    }
-    const view = selector.match(/button\[data-view="([ABC])"\]/)?.[1];
-    if (view) return this.controls.find((item) => item.dataset.view === view) || null;
-    const deviceId = selector.match(/button\[data-device-id="([^"]+)"\]/)?.[1];
-    return deviceId ? this.controls.find((item) => item.dataset.deviceId === deviceId) || null : null;
-  }
-}
-
-class FakeHTMLElement {
-  attachShadow(options) {
-    assert.deepEqual(options, { mode: "open" });
-    this.shadowRoot = new FakeShadowRoot();
-    return this.shadowRoot;
-  }
-}
-
-const storage = new Map();
-global.HTMLElement = FakeHTMLElement;
-global.document = { activeElement: null };
-global.window = {
-  customCards: [],
-  localStorage: {
-    getItem(key) { return storage.get(key) ?? null; },
-    setItem(key, value) { storage.set(key, String(value)); },
-  },
-};
-global.customElements = {
-  registry: new Map(),
-  get(name) { return this.registry.get(name); },
-  define(name, klass) { this.registry.set(name, klass); },
-};
-
-global.ResizeObserver = class {
-  constructor(callback) { this.callback = callback; global.lastResizeObserver = this; }
-  observe(target) { this.target = target; }
-  disconnect() { this.disconnected = true; }
-};
-
-require(path.resolve(__dirname, "../custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js"));
-const Card = customElements.get("uninus-device-monitor-card");
+const { Card, storage } = require("./card-harness.cjs").installHarness();
+const { selectedIds, selectedMonitoring, selectedKey, actionServices } = require("./card-selected-fixtures.cjs");
 
 beforeEach(() => {
   storage.clear();
@@ -274,7 +112,7 @@ const snapshot = {
   orphan_entities: [entity({ entity_id: "sensor.orphan", name: "Orphan", state: null, availability: "missing", health: { level: "unknown", reasons: [{ code: "state_missing", rule_id: "entity.state_missing" }] } })],
 };
 
-const alertSnapshot = (overrides = {}) => ({ schema_version: 1, revision: 0, available: true, error: null, rules: [], alerts: [], allowed_actions: ["persistent_notification.create"], ...overrides });
+const alertSnapshot = (overrides = {}) => ({ schema_version: 2, revision: 0, available: true, error: null, rules: [], alerts: [], action_mode: "registered_services", authorized_rule_ids: [], ...overrides });
 
 async function adminCard(handler = async () => alertSnapshot()) {
   const calls = [];
@@ -282,10 +120,14 @@ async function adminCard(handler = async () => alertSnapshot()) {
   card.setConfig({});
   card.hass = { user: { id: "admin", is_admin: true }, states: {}, async callWS(payload) {
     calls.push(payload);
+    if (payload.type.endsWith("/monitoring")) return selectedMonitoring();
+    if (payload.type.endsWith("/action_services")) return actionServices();
+    if (payload.type.endsWith("/validate_action")) return { valid: true, schema_checked: true };
     return payload.type === "uninus_device_monitor/inventory" ? snapshot : handler(payload);
   } };
   card.connectedCallback();
   await waitForAsyncWork();
+  await card._loadActionServices();
   return { card, calls };
 }
 
@@ -297,8 +139,8 @@ test("M4 rejects malformed rule snapshots using the backend configuration bounds
     { rules: [persistedRule({ name: "  " })] },
     { rules: [persistedRule({ name: "line\nfeed" })] },
     { rules: [persistedRule({ entity_id: `sensor.${"a".repeat(249)}` })] },
-    { rules: [persistedRule({ action: { service: "persistent_notification.create", data: { message: "{% unsafe %}" } } })] },
-    { rules: [persistedRule({ action: { service: "persistent_notification.create", data: { message: "https://example.test" } } })] },
+    { rules: [persistedRule({ action: { service: "persistent_notification.create", target: {}, data: { message: "{% unsafe %}" } } })] },
+    { rules: [persistedRule({ action: { service: "persistent_notification.create", target: {}, data: { message: "{{ invalid }}" } } })] },
     { rules: Array.from({ length: 101 }, (_, index) => persistedRule({ id: `rule_${index}` })) },
   ];
   for (const fields of invalid) {
@@ -332,6 +174,19 @@ test("M4 admin connection reads durable alerts independently and clears on permi
 
 function enterRule(card, values) {
   for (const [field, value] of Object.entries(values)) {
+    if (field === "entity_id") {
+      const control = card.shadowRoot.querySelector("#rule-monitored_key");
+      assert.ok(control, "selected identity picker is mounted");
+      control.value = selectedKey(value); control.dispatch("change");
+      continue;
+    }
+    if (field === "message" || field === "title") {
+      const control = card.shadowRoot.querySelector("#rule-action-data");
+      assert.ok(control, "registered action data editor is mounted");
+      const data = JSON.parse(control.value || "{}"); data[field] = value;
+      control.value = JSON.stringify(data); control.dispatch("input");
+      continue;
+    }
     const control = card.shadowRoot.querySelector(`#rule-${field}`);
     assert.ok(control, `missing rule field ${field}`);
     if (typeof value === "boolean") control.checked = value;
@@ -356,7 +211,7 @@ test("M4 create sends full normalized disabled rule and displays authoritative p
   await waitForAsyncWork();
   assert.deepEqual(calls.find(call => call.type.endsWith("/save_rule")), {
     type: "uninus_device_monitor/save_rule", expected_revision: 7,
-    rule: { id: "temp-high", name: "High temperature", entity_id: "sensor.temp", enabled: false, operator: "above", threshold: 35.5, minimum: null, maximum: null, duration_seconds: 60, cooldown_seconds: 300, severity: "warning", action: null },
+    rule: { monitored_key: selectedKey("sensor.temp"), id: "temp-high", name: "High temperature", entity_id: "sensor.temp", enabled: false, operator: "above", threshold: 35.5, minimum: null, maximum: null, duration_seconds: 60, cooldown_seconds: 300, severity: "warning", action: null },
   });
   assert.equal(card._alertSnapshot.revision, 8);
   assert.match(card.shadowRoot.innerHTML, /High temperature/);
@@ -374,12 +229,12 @@ test("M4 range and below normalize numeric fields and explicit notification-only
   for (const operator of ["range", "below"]) {
     card.shadowRoot.querySelector("#new-rule").click();
     enterRule(card, { id: "r1", name: "Range rule", entity_id: "sensor.temp", operator, duration_seconds: "0", cooldown_seconds: "604800", severity: "critical", enabled: true, action_opt_in: true });
-    assert.match(card.shadowRoot.innerHTML, /僅 persistent_notification.create；不控制設備/);
+    assert.match(card.shadowRoot.innerHTML, /註冊 HA 服務動作/);
     enterRule(card, { ...(operator === "range" ? { minimum: "-2.5", maximum: "0" } : { threshold: "0" }), message: "<b>Plain text</b>", title: "Title" });
     card.shadowRoot.querySelector("#rule-form").dispatch("submit");
     await waitForAsyncWork();
     const saved = calls.filter(call => call.rule).at(-1).rule;
-    assert.deepEqual(saved, { id: "r1", name: "Range rule", entity_id: "sensor.temp", enabled: true, operator, threshold: operator === "range" ? null : 0, minimum: operator === "range" ? -2.5 : null, maximum: operator === "range" ? 0 : null, duration_seconds: 0, cooldown_seconds: 604800, severity: "critical", action: { service: "persistent_notification.create", data: { message: "<b>Plain text</b>", title: "Title" } } });
+    assert.deepEqual(saved, { monitored_key: selectedKey("sensor.temp"), id: "r1", name: "Range rule", entity_id: "sensor.temp", enabled: true, operator, threshold: operator === "range" ? null : 0, minimum: operator === "range" ? -2.5 : null, maximum: operator === "range" ? 0 : null, duration_seconds: 0, cooldown_seconds: 604800, severity: "critical", action: { service: "persistent_notification.create", target: {}, data: { message: "<b>Plain text</b>", title: "Title" } } });
   }
   card.disconnectedCallback();
 });
@@ -388,10 +243,10 @@ test("M4 invalid rule input is rejected locally with no write and no false succe
   const { card, calls } = await adminCard();
   const invalids = [
     { id: "Bad ID" }, { id: "r".repeat(65) }, { name: "" }, { name: "n".repeat(121) }, { name: "{{template}}" }, { entity_id: "Sensor.temp" }, { entity_id: "sensor.x".padEnd(256, "x") },
-    { action_opt_in: true, message: "{{states.secret}}" }, { action_opt_in: true, message: "{% template %}" }, { action_opt_in: true, message: "https://remote.invalid" }, { action_opt_in: true, message: "line\ncontrol" },
+    { action_opt_in: true, message: "{{states.secret}}" }, { action_opt_in: true, message: "{% template %}" }, { action_opt_in: true, message: "{#invalid#}" },
     { threshold: "" }, { threshold: "   " }, { threshold: "Infinity" }, { threshold: "NaN" }, { duration_seconds: "-1" }, { duration_seconds: "1.5" }, { duration_seconds: "86401" }, { cooldown_seconds: "604801" }, { cooldown_seconds: "" },
     { operator: "range", minimum: "1", maximum: "1" }, { operator: "range", minimum: "2", maximum: "1" }, { operator: "range", minimum: "", maximum: "3" },
-    { operator: "invalid" }, { severity: "invalid" }, { action_opt_in: true, message: "" }, { action_opt_in: true, message: "m".repeat(1001) }, { action_opt_in: true, message: "ok", title: "t".repeat(121) },
+    { operator: "invalid" }, { severity: "invalid" }, { action_opt_in: true, message: "m".repeat(16385) }, { action_opt_in: true, message: "ok", title: "t".repeat(16385) },
   ];
   for (const invalid of invalids) {
     card.shadowRoot.querySelector("#new-rule").click();
@@ -399,45 +254,48 @@ test("M4 invalid rule input is rejected locally with no write and no false succe
     card.shadowRoot.querySelector("#rule-form").dispatch("submit");
     await waitForAsyncWork();
     assert.equal(calls.filter(call => call.rule).length, 0, JSON.stringify(invalid));
-    assert.match(card.shadowRoot.innerHTML, /驗證失敗/);
+    assert.match(card.shadowRoot.innerHTML, /驗證失敗|請選擇目前監控/);
     assert.doesNotMatch(card.shadowRoot.innerHTML, /已持久儲存/);
   }
   card.disconnectedCallback();
 });
 
-test("M4 action denied by returned allowlist cannot be submitted", async () => {
-  const { card, calls } = await adminCard(async () => alertSnapshot({ allowed_actions: [] }));
+test("M4 action absent from registered service catalog cannot be submitted", async () => {
+  const { card, calls } = await adminCard(async () => alertSnapshot());
   card.shadowRoot.querySelector("#new-rule").click();
   enterRule(card, { id: "r1", name: "Test", entity_id: "sensor.temp", threshold: "0", action_opt_in: true, message: "notice" });
+  card._actionServices = []; // Registered service disappeared before Save.
   card.shadowRoot.querySelector("#rule-form").dispatch("submit");
   await waitForAsyncWork();
   assert.equal(calls.filter(call => call.rule).length, 0);
-  assert.match(card.shadowRoot.innerHTML, /驗證失敗/);
+  assert.match(card.shadowRoot.innerHTML, /驗證失敗|請選擇目前監控/);
   card.disconnectedCallback();
 });
 
-const persistedRule = (overrides = {}) => ({ id: "r1", name: "Stored rule", entity_id: "sensor.temp", enabled: false, operator: "range", threshold: null, minimum: 10, maximum: 20, duration_seconds: 60, cooldown_seconds: 300, severity: "warning", action: { service: "persistent_notification.create", data: { message: "Stored message", title: "Stored title" } }, ...overrides });
+const persistedRule = (overrides = {}) => ({ id: "r1", name: "Stored rule", entity_id: "sensor.temp", monitored_key: selectedKey("sensor.temp"), enabled: false, operator: "range", threshold: null, minimum: 10, maximum: 20, duration_seconds: 60, cooldown_seconds: 300, severity: "warning", action: { service: "persistent_notification.create", target: {}, data: { message: "Stored message", title: "Stored title" } }, ...overrides });
 
 test("M4 changed rule cannot be confirmed by an equal configuration revision", async () => {
   const { card } = await adminCard(async payload => alertSnapshot({ revision: 3, rules: [payload.rule ?? persistedRule()] }));
   card._editRule(0);
   enterRule(card, { name: "Changed configuration" });
   await card._saveRule();
-  assert.equal(card._alertSnapshot, null);
-  assert.equal(card._alertNotice, null);
+  assert.ok(card._ruleDraft, "failed Save retains the original draft");
+  assert.doesNotMatch(card._alertNotice ?? "", /已持久儲存/);
+  assert.doesNotMatch(card._alertNotice ?? "", /已持久儲存/);
   card.disconnectedCallback();
 });
 
 test("M4 unchanged save accepts equal revision only for the full canonical persisted rule", async t => {
   for (const bump of [0, 1]) {
-    for (const change of [null, { name: "Wrong" }, { enabled: true }, { entity_id: "sensor.other" }, { operator: "above", threshold: 5, minimum: null, maximum: null }, { minimum: 9 }, { maximum: 21 }, { duration_seconds: 1 }, { cooldown_seconds: 1 }, { severity: "critical" }, { action: null }, { action: { service: "persistent_notification.create", data: { message: "Wrong", title: "Stored title" } } }, { action: { service: "persistent_notification.create", data: { message: "Stored message", title: "Wrong" } } }, { unexpected: true }]) {
+    for (const change of [null, { name: "Wrong" }, { enabled: true }, { entity_id: "sensor.other" }, { operator: "above", threshold: 5, minimum: null, maximum: null }, { minimum: 9 }, { maximum: 21 }, { duration_seconds: 1 }, { cooldown_seconds: 1 }, { severity: "critical" }, { action: null }, { action: { service: "persistent_notification.create", target: {}, data: { message: "Wrong", title: "Stored title" } } }, { action: { service: "persistent_notification.create", target: {}, data: { message: "Stored message", title: "Wrong" } } }, { unexpected: true }]) {
       await t.test(`${bump}:${JSON.stringify(change)}`, async () => {
         const initial = alertSnapshot({ revision: 3, rules: [persistedRule()] });
         const { card } = await adminCard(async payload => payload.rule ? alertSnapshot({ revision: 3 + bump, rules: [persistedRule(change ?? {})] }) : initial);
         card._editRule(0);
         await card._saveRule();
         if (change) {
-          assert.equal(card._alertSnapshot, null);
+          assert.ok(card._ruleDraft, "failed Save retains the original draft");
+          assert.doesNotMatch(card._alertNotice ?? "", /已持久儲存/);
           assert.doesNotMatch(card.shadowRoot.innerHTML, /已持久儲存/);
         } else assert.match(card.shadowRoot.innerHTML, /已持久儲存/);
         card.disconnectedCallback();
@@ -456,8 +314,7 @@ test("M4 edit reads persisted fields and delete requires explicit confirmation w
   card.shadowRoot.querySelectorAll("button[data-rule-edit]")[0]?.click();
   assert.ok(card.shadowRoot.querySelector("#rule-form"), "edit opens persisted rule");
   assert.equal(card.shadowRoot.querySelector("#rule-minimum").value, "10");
-  assert.equal(card.shadowRoot.querySelector("#rule-message").value, "Stored message");
-  assert.equal(card.shadowRoot.querySelector("#rule-title").value, "Stored title");
+  assert.deepEqual(JSON.parse(card.shadowRoot.querySelector("#rule-action-data").value), { message: "Stored message", title: "Stored title" });
   enterRule(card, { maximum: "25", action_opt_in: false });
   card.shadowRoot.querySelector("#rule-form").dispatch("submit");
   await waitForAsyncWork();
@@ -495,7 +352,8 @@ test("M4 conflicts never report success or expose server internals; editor revis
   assert.equal(calls.find(call => call.rule).expected_revision, 2);
   assert.match(card.shadowRoot.innerHTML, /版本衝突/);
   assert.doesNotMatch(card.shadowRoot.innerHTML, /已持久儲存|SECRET/);
-  assert.equal(card._alertSnapshot, null);
+  assert.ok(card._ruleDraft, "failed Save retains the original draft");
+  assert.doesNotMatch(card._alertNotice ?? "", /已持久儲存/);
   assert.ok(card._snapshot, "inventory survives failed write");
   card.disconnectedCallback();
 });
@@ -506,6 +364,8 @@ test("M4 user changes and disconnect erase drafts, pending writes and late admin
   card.shadowRoot.querySelectorAll("button[data-rule-edit]")[0].click();
   card.shadowRoot.querySelector("#rule-form").dispatch("submit");
   assert.equal(card._alertWriting, true);
+  await waitForAsyncWork();
+  assert.equal(typeof resolveWrite, "function", "mutation entered after action validation");
   card.hass = { ...card._hass, user: { id: "other-admin", is_admin: true } };
   assert.equal(card._ruleDraft, null, "user change clears old editor");
   assert.equal(card._alertWriting, false, "new user cannot inherit pending state");
@@ -524,7 +384,7 @@ test("M4 user changes and disconnect erase drafts, pending writes and late admin
 test("M4 unavailable, malformed and rejected reads clear administrative data without breaking inventory", async () => {
   let current = alertSnapshot({ rules: [persistedRule()] });
   const { card } = await adminCard(async () => { if (current instanceof Error) throw current; return current; });
-  for (const invalid of [alertSnapshot({ available: false, error: "SECRET" }), alertSnapshot({ rules: [{}] }), alertSnapshot({ alerts: [{ status: "bogus" }] }), alertSnapshot({ rules: [persistedRule({ action: { service: "switch.turn_on", data: {} } })] }), alertSnapshot({ rules: [persistedRule({ name: "x".repeat(121) })] }), new Error("SECRET")]) {
+  for (const invalid of [alertSnapshot({ available: false, error: "SECRET" }), alertSnapshot({ rules: [{}] }), alertSnapshot({ alerts: [{ status: "bogus" }] }), alertSnapshot({ rules: [persistedRule({ action: { service: "switch.turn_on", target: null, data: {} } })] }), alertSnapshot({ rules: [persistedRule({ name: "x".repeat(121) })] }), new Error("SECRET")]) {
     current = alertSnapshot({ rules: [persistedRule()] });
     await card._loadAlerting();
     card.shadowRoot.querySelectorAll("button[data-rule-edit]")[0].click();
@@ -579,7 +439,9 @@ test("M4 rejected or non-persisted mutations never show success or retry the wri
     enterRule(card, { name: "Changed" });
     card.shadowRoot.querySelector("#rule-form").dispatch("submit");
     await waitForAsyncWork();
-    assert.equal(card._alertSnapshot, null);
+    if (reply.code === "unauthorized") { assert.equal(card._ruleDraft, null); assert.equal(card._alertSnapshot, null); }
+    else assert.ok(card._ruleDraft, "failed Save retains the original draft");
+    assert.doesNotMatch(card._alertNotice ?? "", /已持久儲存/);
     assert.equal(card._alertWriting, false);
     assert.doesNotMatch(card.shadowRoot.innerHTML, /已持久儲存|SECRET/);
     assert.match(card.shadowRoot.innerHTML, /儲存失敗|權限不足/);
@@ -630,6 +492,10 @@ test("M4 polls once per 30-second completion and cancels on disconnect; nonadmin
   card.connectedCallback();
   assert.equal(timers.size, 0);
   assert.equal(calls.filter(call => call.type.endsWith("/alerting")).length, 2);
+  // A different user must not inherit the old permission-filtered inventory.
+  // Ordinary inventory remains functional after its fresh authorized read.
+  assert.equal(card._snapshot, null);
+  await waitForAsyncWork();
   assert.ok(card._snapshot);
   card.hass = { ...card._hass, user: { id: "admin", is_admin: true }, connected: false };
   assert.equal(timers.size, 0);
@@ -682,7 +548,8 @@ test("M4 a mutation response older than known persisted state cannot claim succe
   card.shadowRoot.querySelector("#rule-form").dispatch("submit");
   await waitForAsyncWork();
   assert.doesNotMatch(card.shadowRoot.innerHTML, /已持久儲存/);
-  assert.equal(card._alertSnapshot, null);
+  assert.ok(card._ruleDraft, "failed Save retains the original draft");
+  assert.doesNotMatch(card._alertNotice ?? "", /已持久儲存/);
   card.disconnectedCallback();
 });
 
@@ -710,7 +577,7 @@ function makeHass(result = snapshot) {
   return {
     states: {},
     calls,
-    async callWS(payload) { calls.push(payload); return result; },
+    async callWS(payload) { calls.push(payload); return payload.type.endsWith("/monitoring") ? selectedMonitoring() : result; },
   };
 }
 
@@ -740,7 +607,7 @@ test("registers the card and loads one filtered backend snapshot using default-v
   card.hass = hass;
   assert.match(card.shadowRoot.innerHTML, /載入|Loading/i);
   await waitForAsyncWork();
-  assert.deepEqual(hass.calls, [{
+  assert.deepEqual(hass.calls, [{ type: "uninus_device_monitor/monitoring" }, {
     type: "uninus_device_monitor/inventory",
     device_ids: ["dev-a"],
     area_ids: ["lab"],
@@ -845,6 +712,7 @@ test("a deferred native close stays closed across an immediate resize or refresh
     if (trigger === "resize") global.lastResizeObserver.callback([{ contentRect: { width: 420 } }]);
     else card._queueRefresh(true);
 
+    await waitForAsyncWork();
     const replacementOrigin = card._findDeviceButton("dev-a");
     assert.equal(card.shadowRoot.querySelector("#device-detail").open, false, `${trigger} reopened the closed dialog`);
     assert.equal(card._selectedDeviceId, null, `${trigger} retained the selection`);
@@ -898,7 +766,7 @@ test("authoritative refresh updates an open detail and clears it when the device
   ];
   const card = new Card();
   card.setConfig({});
-  card.hass = { states: {}, async callWS() { return responses.shift(); } };
+  card.hass = { states: {}, async callWS(payload) { if (payload.type.endsWith("/monitoring")) return selectedMonitoring(); return responses.shift(); } };
   await waitForAsyncWork();
   card._findDeviceButton("dev-a").click();
 
@@ -924,7 +792,7 @@ test("a successful retry clears a stale device-removal notice", async () => {
   ];
   const card = new Card();
   card.setConfig({});
-  card.hass = { states: {}, async callWS() { return responses.shift(); } };
+  card.hass = { states: {}, async callWS(payload) { if (payload.type.endsWith("/monitoring")) return selectedMonitoring(); return responses.shift(); } };
   await waitForAsyncWork();
   card._findDeviceButton("dev-a").click();
 
@@ -944,7 +812,7 @@ test("refreshed snapshot updates an open dialog while preserving close focus and
   ];
   const card = new Card();
   card.setConfig({});
-  card.hass = { states: {}, async callWS() { return responses.shift(); } };
+  card.hass = { states: {}, async callWS(payload) { if (payload.type.endsWith("/monitoring")) return selectedMonitoring(); return responses.shift(); } };
   await waitForAsyncWork();
   card._findDeviceButton("dev-a").click();
   const originalDialog = card.shadowRoot.querySelector("#device-detail");
@@ -992,17 +860,19 @@ test("scope change and disconnect synchronously clear selected detail without le
   assert.doesNotMatch(disconnectedDialog.innerHTML, /Gateway &lt;script/);
 
   disconnected.connectedCallback();
+  await waitForAsyncWork();
   const reconnectOrigin = disconnected._findDeviceButton("dev-a");
   reconnectOrigin.click();
-  const reconnectClose = disconnectedDialog.querySelector("#close-device-detail");
+  const reconnectDialog = disconnected.shadowRoot.querySelector("#device-detail");
+  const reconnectClose = reconnectDialog.querySelector("#close-device-detail");
   reconnectClose.focus();
   disconnectedDialog.flushClose();
   assert.equal(disconnected._selectedDeviceId, "dev-a");
-  assert.equal(disconnectedDialog.open, true);
+  assert.equal(reconnectDialog.open, true);
   assert.equal(global.document.activeElement, reconnectClose);
 
-  disconnectedDialog.deferCloseEvent = false;
-  disconnectedDialog.close();
+  reconnectDialog.deferCloseEvent = false;
+  reconnectDialog.close();
   assert.equal(global.document.activeElement, reconnectOrigin);
 });
 
@@ -1052,7 +922,7 @@ test("malformed consumed schema-v2 fields, oversized strings, and inconsistent p
     card.setConfig({});
     card.hass = makeHass(response);
     await waitForAsyncWork();
-    assert.match(card.shadowRoot.innerHTML, /Unsupported inventory snapshot schema/);
+    assert.match(card.shadowRoot.innerHTML, /所選監控設備快照無法讀取/);
   }
 });
 
@@ -1103,7 +973,7 @@ test("safe attributes accept only the backend allowlist and never render an inje
     }],
   });
   await waitForAsyncWork();
-  assert.match(rejectedCard.shadowRoot.innerHTML, /Unsupported inventory snapshot schema/);
+  assert.match(rejectedCard.shadowRoot.innerHTML, /所選監控設備快照無法讀取/);
   assert.doesNotMatch(rejectedCard.shadowRoot.innerHTML, /access_token|must-not-render/);
 });
 
@@ -1195,7 +1065,7 @@ test("device detail renders complete deterministic safe schema-v2 content and es
   assert.match(html, /attributes omitted/i);
 });
 
-test("escapes backend strings and presents empty, websocket-error, and honest legacy fallback states", async () => {
+test("escapes backend strings and presents empty and websocket-error states without cached-state fallback", async () => {
   const unsafeCard = new Card();
   unsafeCard.setConfig({ default_view: "A" });
   unsafeCard.hass = makeHass();
@@ -1215,12 +1085,12 @@ test("escapes backend strings and presents empty, websocket-error, and honest le
     states: {
       "sensor.legacy": { state: "unknown", attributes: { friendly_name: "Legacy <sensor>" } },
     },
-    async callWS() { throw new Error("permission denied <unsafe>"); },
+    async callWS(payload) { if (payload.type.endsWith("/monitoring")) return selectedMonitoring(); throw new Error("permission denied <unsafe>"); },
   };
   await waitForAsyncWork();
   assert.match(errorCard.shadowRoot.innerHTML, /WebSocket/);
-  assert.match(errorCard.shadowRoot.innerHTML, /相容模式|fallback/i);
-  assert.match(errorCard.shadowRoot.innerHTML, /Legacy &lt;sensor&gt;/);
+  assert.doesNotMatch(errorCard.shadowRoot.innerHTML, /相容模式|Legacy &lt;sensor&gt;/i);
+    assert.equal(errorCard._snapshot, null, "selected scope never falls back to cached states");
   assert.doesNotMatch(errorCard.shadowRoot.innerHTML, /<unsafe>/);
 });
 
@@ -1239,7 +1109,7 @@ test("malformed nested inventory shapes become WebSocket errors instead of rende
     card.hass = makeHass(response);
     await waitForAsyncWork();
     assert.match(card.shadowRoot.innerHTML, /WebSocket error/);
-    assert.match(card.shadowRoot.innerHTML, /Unsupported inventory snapshot schema/);
+    assert.match(card.shadowRoot.innerHTML, /所選監控設備快照無法讀取/);
   }
 });
 
@@ -1265,7 +1135,7 @@ test("an initial websocket failure without a selected device does not fabricate 
   card.setConfig({});
   card.hass = {
     states: {},
-    async callWS() { throw new Error("inventory offline"); },
+    async callWS(payload) { if (payload.type.endsWith("/monitoring")) return selectedMonitoring(); throw new Error("inventory offline"); },
   };
 
   await waitForAsyncWork();
@@ -1280,7 +1150,7 @@ test("a websocket failure dismisses an actually selected device with the removal
   card.setConfig({});
   card.hass = {
     states: {},
-    async callWS() {
+    async callWS(payload) { if (payload.type.endsWith("/monitoring")) return selectedMonitoring();
       if (fail) throw new Error("inventory offline");
       return snapshot;
     },
@@ -1303,7 +1173,7 @@ test("presents and retries a standalone websocket error without legacy fallback"
   card.setConfig({});
   card.hass = {
     states: {},
-    async callWS() {
+    async callWS(payload) { if (payload.type.endsWith("/monitoring")) return selectedMonitoring();
       calls += 1;
       if (calls === 1) throw new Error("inventory offline <unsafe>");
       return snapshot;
@@ -1312,7 +1182,7 @@ test("presents and retries a standalone websocket error without legacy fallback"
   await waitForAsyncWork();
 
   assert.match(card.shadowRoot.innerHTML, /WebSocket error/);
-  assert.match(card.shadowRoot.innerHTML, /inventory offline &lt;unsafe&gt;/);
+  assert.match(card.shadowRoot.innerHTML, /所選監控設備快照無法讀取/);
   assert.doesNotMatch(card.shadowRoot.innerHTML, /相容模式|legacy fallback/i);
 
   card.shadowRoot.querySelector("#retry-inventory").click();
@@ -1329,8 +1199,9 @@ test("setConfig quarantines a loaded snapshot whenever inventory or legacy scope
     card.setConfig({ [field]: ["old-scope"] });
     card.hass = {
       states: {},
-      callWS(payload) { return new Promise((resolve) => pending.push({ payload, resolve })); },
+      callWS(payload) { if (payload.type.endsWith("/monitoring")) return selectedMonitoring(); return new Promise((resolve) => pending.push({ payload, resolve })); },
     };
+    await waitForAsyncWork();
     pending[0].resolve({ ...snapshot, devices: [{ ...snapshot.devices[0], name: "OLD SNAPSHOT" }] });
     await waitForAsyncWork();
     assert.match(card.shadowRoot.innerHTML, /OLD SNAPSHOT/);
@@ -1338,6 +1209,7 @@ test("setConfig quarantines a loaded snapshot whenever inventory or legacy scope
     card.setConfig({ [field]: ["new-scope"] });
     assert.match(card.shadowRoot.innerHTML, /載入設備快照|Loading/);
     assert.doesNotMatch(card.shadowRoot.innerHTML, /OLD SNAPSHOT/, `${field} leaked the old scope`);
+    await waitForAsyncWork();
     assert.equal(pending.length, 2);
   }
 });
@@ -1348,22 +1220,24 @@ test("setConfig preserves a loaded snapshot when scope is unchanged", async () =
   card.setConfig({ device_ids: ["dev-a"], default_view: "A" });
   card.hass = {
     states: {},
-    callWS() { return new Promise((resolve) => pending.push(resolve)); },
+    callWS(payload) { if (payload.type.endsWith("/monitoring")) return selectedMonitoring(); return new Promise((resolve) => pending.push(resolve)); },
   };
+  await waitForAsyncWork();
   pending[0]({ ...snapshot, devices: [{ ...snapshot.devices[0], name: "CURRENT SNAPSHOT" }] });
   await waitForAsyncWork();
 
   card.setConfig({ device_ids: ["dev-a"], default_view: "B" });
   assert.match(card.shadowRoot.innerHTML, /CURRENT SNAPSHOT/);
   assert.doesNotMatch(card.shadowRoot.innerHTML, /載入設備快照|Loading/);
-  assert.equal(pending.length, 2);
+  assert.equal(pending.length, 1, "same semantic scope needs no replacement request");
 });
 
 test("disconnect cancels a debounced refresh and reconnect schedules one replacement", async () => {
   const calls = [];
   const hass = {
     states: { version: 1 },
-    async callWS(payload) { calls.push(payload); return snapshot; },
+    async callWS(payload) {
+    if (payload.type.endsWith("/monitoring")) return selectedMonitoring(); calls.push(payload); return snapshot; },
   };
   const card = new Card();
   card.setConfig({ refresh_debounce: 20 });
@@ -1387,17 +1261,20 @@ test("disconnect invalidates an in-flight response and reconnect starts one non-
   card.setConfig({});
   card.hass = {
     states: {},
-    callWS() { return new Promise((resolve) => pending.push(resolve)); },
+    callWS(payload) { if (payload.type.endsWith("/monitoring")) return selectedMonitoring(); return new Promise((resolve) => pending.push(resolve)); },
   };
+  await waitForAsyncWork();
   assert.equal(pending.length, 1);
 
   card.disconnectedCallback();
+  await waitForAsyncWork();
   pending[0]({ ...snapshot, devices: [{ ...snapshot.devices[0], name: "STALE AFTER DISCONNECT" }] });
   await waitForAsyncWork();
   assert.doesNotMatch(card.shadowRoot.innerHTML, /STALE AFTER DISCONNECT/);
 
   card.connectedCallback();
   card.connectedCallback();
+  await waitForAsyncWork();
   assert.equal(pending.length, 2, "repeated connect callbacks must not duplicate recovery");
   pending[1]({ ...snapshot, devices: [{ ...snapshot.devices[0], name: "FRESH AFTER RECONNECT" }] });
   await waitForAsyncWork();
@@ -1411,7 +1288,7 @@ test("reconnect refreshes an invalid snapshot but does not duplicate an already 
   card.setConfig({});
   card.hass = {
     states: {},
-    callWS() {
+    callWS(payload) { if (payload.type.endsWith("/monitoring")) return selectedMonitoring();
       calls += 1;
       if (calls === 1) return Promise.reject(new Error("offline"));
       return new Promise((resolve) => pending.push(resolve));
@@ -1423,6 +1300,7 @@ test("reconnect refreshes an invalid snapshot but does not duplicate an already 
   card.disconnectedCallback();
   card.connectedCallback();
   card.connectedCallback();
+  await waitForAsyncWork();
   assert.equal(calls, 2);
   pending[0](snapshot);
   await waitForAsyncWork();
@@ -1450,12 +1328,14 @@ test("debounces HA state changes and ignores stale websocket responses", async (
   const hassOne = {
     states: { "sensor.gateway": { state: "old" } },
     callWS(payload) {
-      return new Promise((resolve) => pending.push({ payload, resolve }));
-    },
+        if (payload.type.endsWith("/monitoring")) return selectedMonitoring();
+          return new Promise((resolve) => pending.push({ payload, resolve }));
+        },
   };
   const card = new Card();
   card.setConfig({ refresh_debounce: 10 });
   card.hass = hassOne;
+  await waitForAsyncWork();
   assert.equal(pending.length, 1);
 
   card.hass = { ...hassOne, states: { "sensor.gateway": { state: "new-1" } } };
@@ -1640,6 +1520,7 @@ test("uses card ResizeObserver and renders 50 devices within the local benchmark
   card.setConfig({});
   card.connectedCallback();
   global.lastResizeObserver.callback([{ contentRect: { width: 420 } }]);
+  await waitForAsyncWork();
   assert.match(card.shadowRoot.innerHTML, /class="shell compact"/);
   assert.match(card.shadowRoot.innerHTML, /overflow-x:hidden/);
   assert.match(card.shadowRoot.innerHTML, /minmax\(min\(220px,100%\),1fr\)/);
@@ -1657,6 +1538,8 @@ test("uses card ResizeObserver and renders 50 devices within the local benchmark
 // Real Python model + real card handlers; only HA transport/storage/dispatch are
 // simulated. PYTHON is an executable path, not a shell command or flags.
 function pythonAlertingContract(input) {
+  // Explicit selected fixture storage, validated afresh by the real pure engine.
+  if (!input.document) input = { ...input, document: { schema_version: 2, revision: 0, rules: [], alerts: [], cooldowns: {}, monitoring: { confirmed: true, entities: selectedIds.map(entity_id => ({key:selectedKey(entity_id),registry_id:`fixture:${entity_id}`,entity_id,tombstoned:false})) }, action_owners: {} } };
   const { spawnSync } = require("node:child_process");
   const result = spawnSync(process.env.PYTHON || "python", [path.join(__dirname, "export_alerting_contract.py")], {
     input: JSON.stringify(input), encoding: "utf8", timeout: 15000,
@@ -1707,15 +1590,18 @@ test("M4 Unicode codepoint limits roundtrip through actual Python engine", async
   assert.deepEqual(card._alertSnapshot.rules[0], wire.document.rules[0]);
   card._editRule(0);
   assert.equal(card.shadowRoot.querySelector("#rule-name").value, "😀".repeat(61));
-  assert.equal(card.shadowRoot.querySelector("#rule-message").value, "😀".repeat(1000));
+  assert.equal(JSON.parse(card.shadowRoot.querySelector("#rule-action-data").value).message, "😀".repeat(1000));
   assert.equal(card._alertText("😀".repeat(121), 120), "😀".repeat(120));
   assert.doesNotMatch(card._ruleEditor(), /maxlength=/, "UTF-16 native maxlength must not override codepoint validation");
-  for (const [field, max] of [["name", 120], ["message", 1000], ["title", 120]]) {
-    const draft = { ...card._ruleDraft, [field]: "😀".repeat(max) };
-    assert.doesNotThrow(() => card._validateRuleDraft(draft));
-    draft[field] += "😀";
-    assert.throws(() => card._validateRuleDraft(draft));
-  }
+  const draft = { ...card._ruleDraft, name: "😀".repeat(120) };
+  assert.doesNotThrow(() => card._validateRuleDraft(draft));
+  draft.name += "😀";
+  assert.throws(() => card._validateRuleDraft(draft));
+  draft.name = "Unicode action";
+  draft.data_json = JSON.stringify({ message: "😀".repeat(1000), title: "😀".repeat(120) });
+  assert.doesNotThrow(() => card._validateRuleDraft(draft), "registered JSON actions preserve Unicode values");
+  draft.data_json = JSON.stringify({ message: "😀".repeat(4096) });
+  assert.throws(() => card._validateRuleDraft(draft), "registered action UTF-8 payload exceeds 16KiB");
 });
 
 test("M4 actual Python AlertEngine accepts card submissions and renders persisted range alert lifecycle", async t => {
@@ -1757,7 +1643,7 @@ test("M4 actual Python AlertEngine accepts card submissions and renders persiste
   const enabledPayload = calls.filter(call => call.rule).at(-1);
   assert.equal(enabledPayload.expected_revision, 1);
   assert.deepEqual(wire.document.rules[0], enabledPayload.rule);
-  assert.deepEqual(enabledPayload.rule.action, { service: "persistent_notification.create", data: { message: "溫度 <notice>", title: "Safe notification" } });
+  assert.deepEqual(enabledPayload.rule.action, { service: "persistent_notification.create", target: {}, data: { message: "溫度 <notice>", title: "Safe notification" } });
   assert.equal(card._alertSnapshot.revision, 2);
 
   for (const value of ["-2.5", "0"]) {
@@ -1817,3 +1703,259 @@ test("M4 actual Python AlertEngine accepts card submissions and renders persiste
   assert.equal(dispatched.length, 1, "persisted cooldown suppresses a second simulated dispatch");
   assert.equal(calls.filter(call => call.rule).length, 2, "only actual form submits mutate rules");
 });
+
+// Rule-only prototype fixtures mirror the registered native wire shape. The
+// actual Core roundtrip is separately exercised in test_rule_notifications_card_wire.py.
+const ruleActor = "a".repeat(32), ruleIncident = "b".repeat(32);
+const ruleAt = "2026-10-20T00:00:00.000001+00:00";
+const rulePolicyFeed = () => ({ schema_version: 1, revision: 0, source_revision: 1,
+  available: true, error: null, clock_floor: "1970-01-01T00:00:00+00:00", policies: [], closures: {}, audit: [] });
+function rulePolicyResult(payload, prior = rulePolicyFeed()) {
+  const next = structuredClone(prior), data = payload.service_data;
+  const paused = payload.service === "pause_rule_notifications";
+  const operation = { request_id: data.request_id, actor_kind: "human", actor_user_id: ruleActor,
+    action: paused ? "set_suppression" : "clear_suppression", target: { scope: "rule", target_id: data.rule_id },
+    parameters: paused ? { duration_seconds: 3600 } : {}, expected_revision: data.expected_revision,
+    revision: data.expected_revision + 1, occurred_at: ruleAt, outcome: paused ? "set" : "cleared" };
+  next.revision = operation.revision; next.clock_floor = ruleAt; next.audit.push(operation);
+  next.policies = paused ? [{ policy_id: data.request_id, scope: "rule", target_id: data.rule_id,
+    actor_user_id: ruleActor, created_at: ruleAt, expires_at: "2026-10-20T01:00:00.000001+00:00", request_id: data.request_id }] : [];
+  return { context: { id: "synthetic-rule-context", parent_id: null, user_id: ruleActor },
+    response: { operation, snapshot: next, replayed: false } };
+}
+async function prototypeRuleCard(options = {}) {
+  const card = new Card(), calls = [];
+  const source = { id: ruleIncident, rule_id: "temperature", entity_id: "sensor.temperature", name: "Temperature",
+    severity: "warning", status: "active", opened_at: ruleAt, updated_at: ruleAt, resolved_at: null,
+    value: 36, reason: "condition_met", action_status: "succeeded" };
+  let stored = rulePolicyFeed();
+  const hass = { user: { id: ruleActor, is_admin: true }, connection: { connected: true }, states: {}, async callWS(payload) {
+    calls.push(payload);
+    if (payload.type.endsWith("/monitoring")) return selectedMonitoring();
+    if (payload.type.endsWith("/inventory")) return snapshot;
+    if (payload.type.endsWith("/alerting")) return alertSnapshot({ revision: 1, rules: [persistedRule({ id: "temperature" })], alerts: [source] });
+    if (payload.type.endsWith("/operations")) return { schema_version: 1, revision: 0, source_revision: 1,
+      available: true, error: null, alerts: [{ ...source, condition_status: "active", acknowledgement: null }], audit: [] };
+    if (payload.type.endsWith("/rule_notifications")) return options.read ? options.read() : structuredClone(stored);
+    if (options.write) return options.write(payload);
+    const result = rulePolicyResult(payload, stored); stored = result.response.snapshot; return result;
+  } };
+  card.setConfig({}); card.hass = hass; card.connectedCallback(); await waitForAsyncWork();
+  return { card, calls, hass };
+}
+
+test("rule prototype actual buttons use fixed four-key CAS wire and authoritative pause/cancel state", async () => {
+  const { card, calls } = await prototypeRuleCard();
+  try {
+    await card.shadowRoot.querySelector("#rule-notifications-temperature").click();
+    let writes = calls.filter(p => p.type === "call_service");
+    assert.equal(writes.length, 1);
+    assert.equal(writes[0].service, "pause_rule_notifications");
+    assert.deepEqual(Object.keys(writes[0].service_data).sort(), ["expected_revision", "expected_source_revision", "request_id", "rule_id"]);
+    assert.equal(writes[0].service_data.expected_source_revision, 1);
+    assert.equal(writes[0].service_data.expected_revision, 0);
+    assert.match(writes[0].service_data.request_id, /^[a-f0-9]{32}$/);
+    assert.match(card.shadowRoot.innerHTML, /此規則通知已暫停至 2026-10-20T01:00:00.000001\+00:00/);
+    assert.match(card.shadowRoot.innerHTML, /未來新告警的通知，已送出的通知不會撤回/);
+    assert.match(card.shadowRoot.innerHTML, /既有作用中告警不會重複通知/);
+    await card.shadowRoot.querySelector("#rule-notifications-temperature").click();
+    writes = calls.filter(p => p.type === "call_service");
+    assert.equal(writes[1].service, "resume_rule_notifications");
+    assert.equal(writes[1].service_data.expected_revision, 1);
+    assert.notEqual(writes[0].service_data.request_id, writes[1].service_data.request_id);
+    assert.equal(card._ruleNotificationsSnapshot.policies.length, 0);
+    assert.match(card.shadowRoot.innerHTML, /此規則通知未暫停/);
+    assert.equal(card._operationsSnapshot.alerts[0].status, "active", "pause/cancel never acknowledges or resolves");
+    await card._changeRuleNotifications("other-rule");
+    assert.equal(calls.filter(p => p.type === "call_service").length, 2, "no off-scope target or extra feature action");
+  } finally { card.disconnectedCallback(); }
+});
+
+test("fresh zero-rule policy read preserves readiness, authority and pending guards", async () => {
+  const card = new Card(), calls = [];
+  const hass = { user: { id: ruleActor, is_admin: true }, connection: { connected: true }, states: {}, async callWS(payload) {
+    calls.push(payload);
+    if (payload.type.endsWith("/monitoring")) return selectedMonitoring();
+    if (payload.type.endsWith("/inventory")) return snapshot;
+    if (payload.type.endsWith("/alerting")) return alertSnapshot({ revision: 1, rules: [], alerts: [] });
+    if (payload.type.endsWith("/operations")) return { schema_version: 1, revision: 0, source_revision: 1, available: true, error: null, alerts: [], audit: [] };
+    if (payload.type.endsWith("/rule_notifications")) return rulePolicyFeed();
+    throw new Error("Unexpected route");
+  } };
+  try {
+    await card._loadRuleNotifications();
+    card.hass = hass; await card._loadRuleNotifications();
+    assert.equal(calls.length, 0, "no config or mount means no privileged reads");
+    card.setConfig({}); card.connectedCallback(); await waitForAsyncWork();
+    assert.equal(card._alertSnapshot.rules.length, 0);
+    assert.deepEqual(card._ruleNotificationsSnapshot, rulePolicyFeed(), "empty rules must not hide a fresh feed");
+    const reads = () => calls.filter(p => p.type.endsWith("/rule_notifications")).length;
+    const before = reads();
+    card._operationsFlight = { rule: "deleted-rule" };
+    await card._loadRuleNotifications(); assert.equal(reads(), before);
+    card._operationsFlight = null;
+    const alert = card._alertSnapshot; card._alertSnapshot = null;
+    await card._loadRuleNotifications(); assert.equal(reads(), before);
+    card._alertSnapshot = alert;
+    hass.user.is_admin = false; card.hass = hass; await waitForAsyncWork();
+    await card._loadRuleNotifications(); assert.equal(reads(), before);
+    card.disconnectedCallback(); await card._loadRuleNotifications(); assert.equal(reads(), before);
+  } finally { card.disconnectedCallback(); }
+});
+
+test("rule prototype generic/unsupported reads stay feature-local and leave acknowledgement usable", async () => {
+  const { card, calls } = await prototypeRuleCard({ read: () => { throw { code: "unknown_command", message: "<img onerror=private()>" }; } });
+  try {
+    assert.equal(card._ruleNotificationsSnapshot, null);
+    assert.match(card._ruleNotificationsError, /無法使用/);
+    assert.ok(card._operationsSnapshot);
+    assert.ok(card._alertSnapshot);
+    assert.ok(card._snapshot);
+    assert.match(card.shadowRoot.innerHTML, /id="rule-notifications-temperature"[^>]*disabled/);
+    assert.doesNotMatch(card.shadowRoot.innerHTML, /private\(\)|<img/);
+    const before = calls.length;
+    for (let i = 0; i < 8; i++) { card.setConfig({}); card.hass = { ...card._hass }; }
+    await waitForAsyncWork();
+    assert.equal(calls.length, before, "no immediate generic-error retry storm");
+    await card.shadowRoot.querySelector(`#ack-${ruleIncident}`).click();
+    assert.equal(calls.filter(p => p.service === "acknowledge_alert").length, 1);
+  } finally { card.disconnectedCallback(); }
+});
+
+test("rule prototype late policy denial and success cannot cross authority scope or demotion", async () => {
+  let rejectRead, resolveRead;
+  const { card, calls, hass } = await prototypeRuleCard({ read: () => new Promise((resolve, reject) => { resolveRead = resolve; rejectRead = reject; }) });
+  try {
+    const obsoleteReject = rejectRead;
+    card.setConfig({ entity_ids: ["sensor.temperature"] });
+    await waitForAsyncWork();
+    obsoleteReject({ code: "forbidden" }); await waitForAsyncWork();
+    assert.equal(card._canOperate(), true, "old-scope denial cannot revoke current authority");
+    resolveRead(rulePolicyFeed()); await waitForAsyncWork();
+    assert.ok(card._ruleNotificationsSnapshot);
+    const reading = card._loadRuleNotifications(), staleResolve = resolveRead;
+    hass.user.is_admin = false; card.hass = hass;
+    staleResolve(rulePolicyFeed()); await reading;
+    assert.equal(card._ruleNotificationsSnapshot, null);
+    assert.equal(card._operationsSnapshot, null);
+    assert.doesNotMatch(card.shadowRoot.innerHTML, /rule-notifications-temperature/);
+    assert.equal(calls.filter(p => p.type === "call_service").length, 0);
+  } finally { card.disconnectedCallback(); }
+});
+
+test("rule prototype current read denial revokes sibling writers and does not auto-retry", async () => {
+  let denied = false;
+  const { card, calls } = await prototypeRuleCard({ read: () => { if (denied) throw { error: { code: "forbidden" } }; return rulePolicyFeed(); } });
+  try {
+    denied = true; await card._loadRuleNotifications();
+    assert.equal(card._ruleNotificationsSnapshot, null);
+    assert.equal(card._operationsSnapshot, null);
+    assert.equal(card._alertSnapshot, null);
+    assert.equal(card._canOperate(), false);
+    assert.equal(card._operationsTimer, null);
+    assert.equal(card._alertTimer, null);
+    const count = calls.filter(p => !p.type.endsWith("/inventory")).length;
+    await card._loadRuleNotifications(); await card._acknowledgeAlert(ruleIncident); await card._changeRuleNotifications("temperature");
+    card.setConfig({}); card.hass = { ...card._hass }; await waitForAsyncWork();
+    assert.equal(calls.filter(p => !p.type.endsWith("/inventory")).length, count);
+  } finally { card.disconnectedCallback(); }
+});
+
+test("rule prototype pending native promise gates pause and acknowledgement across timeout and disconnect", async () => {
+  const originalSet = global.setTimeout, originalClear = global.clearTimeout;
+  let settle;
+  const state = await prototypeRuleCard({ write: payload => new Promise(resolve => { settle = () => resolve(rulePolicyResult(payload)); }) });
+  const { card, calls } = state;
+  try {
+    global.setTimeout = (callback, delay) => ({ callback, delay, unref() {} });
+    global.clearTimeout = () => {};
+    const writing = card.shadowRoot.querySelector("#rule-notifications-temperature").click();
+    const owner = card._operationsFlight;
+    assert.equal(owner.timeout.delay, 10000);
+    assert.equal(card._ruleNotificationsSnapshot.policies.length, 0, "no optimistic paused state");
+    owner.timeout.callback();
+    assert.match(card._ruleNotificationsError, /逾時/);
+    await card._changeRuleNotifications("temperature"); await card._acknowledgeAlert(ruleIncident);
+    assert.equal(calls.filter(p => p.type === "call_service").length, 1);
+    card.disconnectedCallback();
+    assert.equal(owner.timeout, null);
+    assert.equal(card._operationsFlight, owner);
+    global.setTimeout = originalSet; global.clearTimeout = originalClear;
+    card.connectedCallback(); await waitForAsyncWork();
+    await card._changeRuleNotifications("temperature"); await card._acknowledgeAlert(ruleIncident);
+    assert.equal(calls.filter(p => p.type === "call_service").length, 1);
+    settle(); await writing;
+    assert.equal(card._operationsFlight, null);
+    assert.equal(card._ruleNotificationsSnapshot, null, "obsolete success cannot repopulate after reconnect");
+    await card._loadRuleNotifications();
+    assert.ok(card._ruleNotificationsSnapshot, "fresh read enables new explicit intent");
+  } finally { global.setTimeout = originalSet; global.clearTimeout = originalClear; card.disconnectedCallback(); }
+});
+
+test("rule prototype validates bounded exact records, calendar UTC and microsecond ordering before rendering", () => {
+  const card = new Card(), payload = { service: "pause_rule_notifications", service_data: { rule_id: "temperature", expected_revision: 0, request_id: "c".repeat(32) } };
+  const valid = rulePolicyResult(payload).response.snapshot;
+  for (const corrupt of [
+    s => { s.extra = true; }, s => { s.revision = true; }, s => { s.source_revision = -1; },
+    s => { s.available = false; s.error = "storage_unavailable"; }, s => { s.clock_floor = "2026-02-30T00:00:00+00:00"; },
+    s => { s.policies[0].target_id = '<img src=x>'; }, s => { s.policies[0].scope = "device"; },
+    s => { s.policies[0].expires_at = "2026-10-20T00:00:00.000000+00:00"; },
+    s => { s.policies[0].expires_at = "2026-10-20T01:00:00.000002+00:00"; },
+    s => { s.policies.push(structuredClone(s.policies[0])); }, s => { s.audit[0].actor_user_id = "unknown"; },
+    s => { s.audit[0].parameters.duration_seconds = "3600"; }, s => { s.audit[0].action = "<script>"; },
+    s => { s.audit[0].target.extra = true; }, s => { s.audit[0].occurred_at = "2026-10-20T00:00:00.000002+00:00"; },
+    s => { s.audit[0].expected_revision = false; }, s => { s.audit = []; },
+  ]) {
+    const input = structuredClone(valid); corrupt(input);
+    assert.throws(() => card._validateRuleNotifications(input), /Invalid rule notifications snapshot/, String(corrupt));
+  }
+  assert.deepEqual(card._validateRuleNotifications(valid), valid);
+  assert.notEqual(card._validateRuleNotifications(valid), valid);
+});
+
+test("rule prototype recent history shows only newest five actor/time/results without extra writes", async () => {
+  const { card, calls } = await prototypeRuleCard();
+  try {
+    for (let i = 0; i < 7; i++) await card.shadowRoot.querySelector("#rule-notifications-temperature").click();
+    const current = structuredClone(card._ruleNotificationsSnapshot);
+    current.audit.forEach((row, index) => { row.occurred_at = `2026-10-20T00:00:0${index}.000001+00:00`; });
+    current.clock_floor = current.audit.at(-1).occurred_at;
+    card._acceptRuleNotifications(current); card._render(true);
+    const history = card._ruleNotificationsHistory();
+    assert.equal((history.match(/<li>/g) ?? []).length, 5);
+    assert.equal((history.match(new RegExp(ruleActor, "g")) ?? []).length, 5);
+    assert.ok(history.indexOf(current.audit[6].occurred_at) < history.indexOf(current.audit[2].occurred_at));
+    assert.ok(!history.includes(current.audit[0].occurred_at));
+    assert.ok(!history.includes(current.audit[1].occurred_at));
+    assert.match(history, /已暫停/); assert.match(history, /已取消/);
+    assert.equal(calls.filter(p => p.type === "call_service").length, 7);
+    assert.doesNotMatch(history, /export|dashboard|手動解除/);
+  } finally { card.disconnectedCallback(); }
+});
+
+test("rule prototype reuses existing completion poll and retains healthy buttons during background read", async () => {
+  let resolveRead, deferred = false;
+  const { card, calls } = await prototypeRuleCard({ read: () => deferred ? new Promise(resolve => { resolveRead = resolve; }) : rulePolicyFeed() });
+  const originalSet = global.setTimeout, originalClear = global.clearTimeout;
+  try {
+    const button = card.shadowRoot.querySelector("#rule-notifications-temperature");
+    deferred = true;
+    const reading = card._loadRuleNotifications();
+    assert.equal(card.shadowRoot.querySelector("#rule-notifications-temperature"), button);
+    assert.doesNotMatch(card._ruleNotificationsContent({ id: "temperature" }), /disabled/);
+    await card._loadRuleNotifications();
+    assert.equal(calls.filter(p => p.type.endsWith("/rule_notifications")).length, 2, "coalesce background reads");
+    resolveRead(rulePolicyFeed()); await reading;
+    deferred = false;
+    global.setTimeout = (callback, delay) => ({ callback, delay, unref() {} }); global.clearTimeout = () => {};
+    card._scheduleOperationsPoll();
+    const timer = card._operationsTimer;
+    assert.equal(timer.delay, 30000);
+    timer.callback(); await new Promise(resolve => setImmediate(resolve));
+    assert.equal(calls.filter(p => p.type.endsWith("/rule_notifications")).length, 3);
+    assert.equal(card._ruleNotificationsTimer, undefined, "no extra recurring policy timer");
+  } finally { global.setTimeout = originalSet; global.clearTimeout = originalClear; card.disconnectedCallback(); }
+});
+
+// Keep M5 included in the existing dependency-free Card contract gate.
+require("./card.operations.test.cjs");

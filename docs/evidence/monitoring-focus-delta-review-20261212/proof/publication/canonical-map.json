@@ -1,0 +1,392 @@
+[
+  {
+    "path": ".github/ISSUE_TEMPLATE/bug_report.md",
+    "raw_sha256": "8051d6185d7875c2dbcabefdfaefc2c2dbd5dc2581971704e67cdb3135cd610d",
+    "canonical_sha256": "7220b4a5004d81a25e377ec2d49845462b640f344d669ca33d5bc857e6a6814d",
+    "difference": "CRLF-to-LF only"
+  },
+  {
+    "path": ".github/ISSUE_TEMPLATE/config.yml",
+    "raw_sha256": "eee911e733af65cfd3ab8edab19c41c112381cd7f690d227c4622aae9c03fb77",
+    "canonical_sha256": "8b09e7df09fc7534371988062769ee427af2954a02c04c763e8a8005be0f2be4",
+    "difference": "CRLF-to-LF only"
+  },
+  {
+    "path": ".github/ISSUE_TEMPLATE/feature_request.md",
+    "raw_sha256": "a23fc7b65f95a63a7b0b20c24f442bd17e013df21efc538323d86ff920b1db86",
+    "canonical_sha256": "5343d327e3d9fae0d2dceee1d91ff7a85d3ecd85721d9abe67925b3eed385682",
+    "difference": "CRLF-to-LF only"
+  },
+  {
+    "path": ".github/workflows/ci.yml",
+    "raw_sha256": "61058d9a8eb8d8acaf0172b9bdc7c9da28bb2c6917dcbdeaa3c411cc84be8289",
+    "canonical_sha256": "66e40b772991f1267c7ca1f8b82c6fc5410e7fb83802ee7fdd016ad48e63e5e6",
+    "difference": "CRLF-to-LF only"
+  },
+  {
+    "path": ".gitignore",
+    "raw_sha256": "143dba45a6a8ad13d9bd00b423981e5c3cbe8b791c5cdaf95f188e4704b64909",
+    "canonical_sha256": "a209cb95213ddb44c6183b454a6ae863c3c9e8b65cb0b8b22d62a72f298f5ae4",
+    "difference": "CRLF-to-LF only"
+  },
+  {
+    "path": "README.md",
+    "raw_sha256": "93ff784b521c52f1d0ea68aab2ed57e3b2978e342d32c51b5db8264288c68dce",
+    "canonical_sha256": "c63c88dc82efb7b2f17a2468defb84111da87bda5a4cf3e2e78e0a5a0f07452d",
+    "difference": "CRLF-to-LF only"
+  },
+  {
+    "path": "custom_components/uninus_device_monitor/__init__.py",
+    "raw_sha256": "b35c4d37ea18abe6853e1bc79534f868bc335b956f8598927202653e79aad8c2",
+    "canonical_sha256": "838530cc3d5b5b415aeb3a3543d9a9141b806a607236c14274c2a7d4d03cea7e",
+    "difference": "CRLF-to-LF only"
+  },
+  {
+    "path": "custom_components/uninus_device_monitor/alerting.py",
+    "raw_sha256": "b03ae269c7d55642a29679b06d008017dc7a6ffb072bfce759d9d285988147a1",
+    "canonical_sha256": "ffa2f597843c85920b785a3528bb6557c866af1683ef56ddefc9ffaefd252c0c",
+    "difference": "CRLF-to-LF only"
+  },
+  {
+    "path": "custom_components/uninus_device_monitor/alerting_ha.py",
+    "raw_sha256": "00ab8260a4542f4aa354c82e8bba52964bd853ea086abcf917d023ace8b7a716",
+    "canonical_sha256": "1537a2f303922935daa4163c9471e6125101f3db4855e7a671217d9df64080d6",
+    "difference": "CRLF-to-LF only"
+  },
+  {
+    "path": "custom_components/uninus_device_monitor/config_flow.py",
+    "raw_sha256": "65803fc0f301cb0ca0acd019e59bd8e479f6fb243e8adfb2483c1c54827ace90",
+    "canonical_sha256": "8c141550eea5a1ee7df6d85db54ab80e2fdfdedbcfc2b93d76d1c6d96841d4a7",
+    "difference": "CRLF-to-LF only"
+  },
+  {
+    "path": "custom_components/uninus_device_monitor/const.py",
+    "raw_sha256": "cf87a960eeb7606442f1063fb6b90b14b64a61af483cab3c21ce578ed768b38a",
+    "canonical_sha256": "6c7a135dac2c4ea7b04166d81217cf23d54aeee192d1446950176cd87d6f7619",
+    "difference": "CRLF-to-LF only"
+  },
+  {
+    "path": "custom_components/uninus_device_monitor/health.py",
+    "raw_sha256": "6ed7e4207369244a23a152afd593457744e1817f2c7aafce3fda8f778e2ca7ac",
+    "canonical_sha256": "0e3d72da02197b52814e9f5c460537c52213ff14c2a3e449724119d7cb896e62",
+    "difference": "CRLF-to-LF only"
+  },
+  {
+    "path": "custom_components/uninus_device_monitor/inventory.py",
+    "raw_sha256": "010563866ec7455b233dc371e48f02b802debbc1aa535088f3e87bb98be69033",
+    "canonical_sha256": "e2bffdaa80240e342a922bf27f67bd2edfb203e07fd70c3869d277994e08449e",
+    "difference": "CRLF-to-LF only"
+  },
+  {
+    "path": "custom_components/uninus_device_monitor/inventory_ha.py",
+    "raw_sha256": "41e3668c916e07287f04c7324a208ff044b07dabe3efcad070c528fbc5ab6fce",
+    "canonical_sha256": "342cc8d42c0a7f3f8a6b70df0d7cb70d5c802b7249963bd15c324813f86c45b2",
+    "difference": "CRLF-to-LF only"
+  },
+  {
+    "path": "custom_components/uninus_device_monitor/manifest.json",
+    "raw_sha256": "655c08531c7bf8c96a7c30337775499a42275e2a600f748bc9742a41721fb94c",
+    "canonical_sha256": "b685502f4393984c9031e10956d0ed5745a79f0a40d992c73a5fa0b69017a231",
+    "difference": "CRLF-to-LF only"
+  },
+  {
+    "path": "custom_components/uninus_device_monitor/sensor.py",
+    "raw_sha256": "3d7397e890fdfaf193ce8c19a1d704f9c8ad770ec7e42578124e588ef408e2aa",
+    "canonical_sha256": "0c70200413a7c8bbc8552a1a4863634dfc51e69fd8a91110c8847da4f7401c90",
+    "difference": "CRLF-to-LF only"
+  },
+  {
+    "path": "custom_components/uninus_device_monitor/services.yaml",
+    "raw_sha256": "1a96912ef7045dc5fa320581d1e6c77a7a2dcab04b4460a5af0d8dccf5982fe1",
+    "canonical_sha256": "5803fe2451d37e871432202c7b723b4b2c4b99d77762a406b2fea6d2d1ac86b0",
+    "difference": "CRLF-to-LF only"
+  },
+  {
+    "path": "custom_components/uninus_device_monitor/strings.json",
+    "raw_sha256": "4d282823a1af6ab1f7b4d41367c1e3fbaca76f437fd419241042dfbf456da6f0",
+    "canonical_sha256": "26274a2433686213ae0536f41ff61e015e8a7df22c0a3ac29f95b5b21a70b380",
+    "difference": "CRLF-to-LF only"
+  },
+  {
+    "path": "custom_components/uninus_device_monitor/translations/en.json",
+    "raw_sha256": "1e05c9f6a0dad452433c09e926ddfb326cb4232807acdcff190455bedc38d4ab",
+    "canonical_sha256": "2740ff1587743007aea7fd5d34b4e5effa82edd7db731049d89865e856ff72f9",
+    "difference": "CRLF-to-LF only"
+  },
+  {
+    "path": "custom_components/uninus_device_monitor/translations/zh-Hant.json",
+    "raw_sha256": "1ad7b35251bbfc8b784b456f193a257768bf6685532634de24deeda9754c876b",
+    "canonical_sha256": "75a9e38e89170278568f8ba99d2a16a5848c543d5f7bbe9a78aee7becbb5763c",
+    "difference": "CRLF-to-LF only"
+  },
+  {
+    "path": "demo/device-monitoring-center-demo.html",
+    "raw_sha256": "3bacd1c658b84f968751a48b43422e2bdda4e75356d2dd3d086923072358185d",
+    "canonical_sha256": "12a26d805da40d6783f4df87acd7560474d19adff302b64c0be82c640283c65b",
+    "difference": "CRLF-to-LF only"
+  },
+  {
+    "path": "docs/ARCHITECTURE.md",
+    "raw_sha256": "a333e5d75a85bf9271245a14414735f39bb846fe2a82cf425fa54d8f95d1dfb8",
+    "canonical_sha256": "6b7e7ca1b4af539bc88e668903542e3926c71f1dfe497c8874285b7023c3bbaa",
+    "difference": "CRLF-to-LF only"
+  },
+  {
+    "path": "docs/M4_CONTRACT.md",
+    "raw_sha256": "42d2e00a886a0b5454ab9cfa81d54c15f58673f5498dfd70e001f178b91d7133",
+    "canonical_sha256": "9a3243b57e1d9b376868c36979857b8c985b15e7b38a7ab17f3cd20927aaa360",
+    "difference": "CRLF-to-LF only"
+  },
+  {
+    "path": "docs/M4_VERIFICATION.md",
+    "raw_sha256": "a7d8c8f73793c9cd8a74840685ff3632e4573d6f8be1ef973b97d500a5fcf474",
+    "canonical_sha256": "f9d08734dfad5630173073957c605dd106f2c99f19804c1f105d9802a1332500",
+    "difference": "CRLF-to-LF only"
+  },
+  {
+    "path": "docs/ROADMAP.md",
+    "raw_sha256": "3f34a788eac6d499ffd70a3cb8e4ab507efb21b7a6ad18febaad41892b83e8ce",
+    "canonical_sha256": "e5a8cc88d501d12003bbf3fb9c439907c8a54f32f572041ee42b32a077e1832f",
+    "difference": "CRLF-to-LF only"
+  },
+  {
+    "path": "docs/decisions/0001-architecture.md",
+    "raw_sha256": "c1aa6526b03f74257c78efc47007d135f615b099771a47bc5575ac043f722519",
+    "canonical_sha256": "5e50687e352f4a21db81b473156f3da05e465508525c50590c7d0d87b02cb80e",
+    "difference": "CRLF-to-LF only"
+  },
+  {
+    "path": "docs/decisions/0002-registry-inventory.md",
+    "raw_sha256": "2c455bdd0072ae9810f2cb8c26c20fa3dc4c34ce20ce74afbdd047f74623d13b",
+    "canonical_sha256": "cee67f301afc26e2b29f68cc5b037bf118fd87f448a2477d5bc155f1c1802028",
+    "difference": "CRLF-to-LF only"
+  },
+  {
+    "path": "docs/decisions/0003-monitoring-snapshot-ui.md",
+    "raw_sha256": "291426bd00064f2082cd6d268f845003de21fba16f2a7823dad21a46e4160b70",
+    "canonical_sha256": "a5218efbc994e2dd64548b9665dcfaaf87b82e0b1de7a58d488910bc318531ef",
+    "difference": "CRLF-to-LF only"
+  },
+  {
+    "path": "docs/decisions/0004-device-detail-projection.md",
+    "raw_sha256": "ec02738efe01a6358e2710dccf443e692d2f896c133bece9980cafe3304e5bfa",
+    "canonical_sha256": "c0e1c9443a6222f57fdc8c9a78972980464d78960229c80a92df143e5eaecf43",
+    "difference": "CRLF-to-LF only"
+  },
+  {
+    "path": "docs/evidence/m4-20261018/m4-stop-core-green.log",
+    "raw_sha256": "97183856186a41f9aa7634f8f7f8fee2743bbd39c7676bf28078bfc4becbc102",
+    "canonical_sha256": "c761febf3ef85ca8c1e3cfbea6623638654800bbcbe7c02ecf404ef9d2eeb5cd",
+    "difference": "CRLF-to-LF only"
+  },
+  {
+    "path": "docs/evidence/m4-20261018/m4-stop-pure-green.log",
+    "raw_sha256": "3106d6706bfd07ec625f39d949770fec4f12c880a3b71e38ec52510f96f2045d",
+    "canonical_sha256": "06651033c1dd789e5959119603819da9a2faa0c52bef810b2d8b8b5545f5f2ea",
+    "difference": "CRLF-to-LF only"
+  },
+  {
+    "path": "docs/evidence/m4-20261018/m4-stop-red.log",
+    "raw_sha256": "ae79ab12f35cc34f3bcfa3dfb90adfb4e5fd0fe590e1d93e5dc93fe29052f2c9",
+    "canonical_sha256": "0594963be6fea4b392baca0114705473d1efcc2e9427be792b20c7279e8c7e37",
+    "difference": "CRLF-to-LF only"
+  },
+  {
+    "path": "docs/evidence/m4-20261018/m4-stop-storage-copy.log",
+    "raw_sha256": "824973c58486e68bd06d3d681dbafc54d43ffd1dc3a02667648a2a59c2f69d2c",
+    "canonical_sha256": "97fb0402f6e5de88c7d560b83d9e3e92a65af2947ec014f04b49ca13dab40622",
+    "difference": "CRLF-to-LF only"
+  },
+  {
+    "path": "docs/evidence/m4-20261018/m4-stop-stub-red.log",
+    "raw_sha256": "33ba91770dad3ced2278b5534d87b2b69818345999711a69a1f701c0d8b4d184",
+    "canonical_sha256": "34908dd4422a831c22763893e0f0e22e4549f55cbf0a65b33bc4a534e0d5dd4b",
+    "difference": "CRLF-to-LF only"
+  },
+  {
+    "path": "docs/evidence/m5-task1-20261018/parent-capacity-probe.json",
+    "raw_sha256": "44136073bd61e3f2ee0d73457afb9af86e73aba49e5e03ba6ddbe8114fd5c266",
+    "canonical_sha256": "c0b7510637c9ba503ba6c9b62b25062e0baf3589550657b6607b39b862c098c1",
+    "difference": "CRLF-to-LF only"
+  },
+  {
+    "path": "docs/evidence/m5-task1-20261018/parent-static-scan.json",
+    "raw_sha256": "eee7499aa37b56bce2d0d1cd16e0f1f16a26a79500159c9085fb8d2eb10b3d09",
+    "canonical_sha256": "95650c0647150fdeed36b595ba1766b3cdb94bd9a60f45f4f2fdef80771aff15",
+    "difference": "CRLF-to-LF only"
+  },
+  {
+    "path": "docs/evidence/m5-task1-20261018/raw-log-sha256.json",
+    "raw_sha256": "5a5ecd25a948ad0a12c0d711e46b969660639a2160318f35f9f65cb1f10d10ba",
+    "canonical_sha256": "c7001dc86b8defc47a4c863abcb8f1d9e018495aecbb437f40672360fd2bf0cc",
+    "difference": "CRLF-to-LF only"
+  },
+  {
+    "path": "docs/evidence/m5-task2-20261018/m5-t2-system-user-baseline.json",
+    "raw_sha256": "9d0bd78541d2657ba8899a09fd1bb86255a45e7f877c152ae20fe7e6bdf5e1c6",
+    "canonical_sha256": "da1f9b77e592b79afaef032c908d2072427210e6cd02d54a498d85f608565870",
+    "difference": "CRLF-to-LF only"
+  },
+  {
+    "path": "docs/evidence/m5-task2-20261018/m5-t2-system-user-results.json",
+    "raw_sha256": "7c42bf9e3aa398bc7f587b3ca0d30598c39023dec169b7cf5eb608037a1e9bd7",
+    "canonical_sha256": "2f96c04dd947503c8fcd742d5eccadceb3ff9988a5180a003f84925f3eb054c3",
+    "difference": "CRLF-to-LF only"
+  },
+  {
+    "path": "docs/evidence/m5-task2-20261018/native-wire-contract.json",
+    "raw_sha256": "496be6995b80edc0cbce27d2fe4236c3226f9ff679fc718465810614c0c008f6",
+    "canonical_sha256": "5d3b2ab479a43436d8bb38987644947140b8b36bb78ffcb445fb93d24f4962f9",
+    "difference": "CRLF-to-LF only"
+  },
+  {
+    "path": "docs/evidence/m5-task2-20261018/parent-node-totals.json",
+    "raw_sha256": "f04d0ef24cd324318a4744f7ad9735298e711da98279850bdd041e0c0b71a52b",
+    "canonical_sha256": "76380b5985863155bc16e5397dba6fca87d7388595f440ae7f092ef7ffedb6db",
+    "difference": "CRLF-to-LF only"
+  },
+  {
+    "path": "docs/evidence/m5-task2-20261018/parent-post-fix-validation.json",
+    "raw_sha256": "0d74da4ace3f36d8f113fe0b8d2817d33320480716c70e4fb1e31cc47b452fae",
+    "canonical_sha256": "f09083aa99de2a321c38196c93065cc708e1541b1a8cc6e9243a4bf46cf62a66",
+    "difference": "CRLF-to-LF only"
+  },
+  {
+    "path": "docs/evidence/m5-task2-20261018/parent-static-scan.json",
+    "raw_sha256": "92e6701279e45a51819034a9c8eeff03687cd46b9869a4bd7eff3eff34206764",
+    "canonical_sha256": "893b202dd009acaa8ff30152b6a7cf25e3b56235fff262885d37629bbeaba675",
+    "difference": "CRLF-to-LF only"
+  },
+  {
+    "path": "docs/evidence/m5-task2-20261018/parent-validation.json",
+    "raw_sha256": "ead993d06ca18e2a23e4a38ee08c5e5adb740cd1b6a01c3643846eb1f7baf508",
+    "canonical_sha256": "61c5a24a1b130b7dad63e28d67b2f97e0e9a6bcd7c584b1958901627c7dbad9d",
+    "difference": "CRLF-to-LF only"
+  },
+  {
+    "path": "docs/evidence/m5-task2-20261018/raw-log-sha256.json",
+    "raw_sha256": "c39a2f6ad562e6bee8df3478ec0dffd92e65880b2dc2ab32f11da7cf4b5ca965",
+    "canonical_sha256": "fef221c5c75115e8a172ab90f0bed7eb21ad1500d19864f019224b6caa73b9cc",
+    "difference": "CRLF-to-LF only"
+  },
+  {
+    "path": "docs/evidence/selected-monitoring-20261020/index.json",
+    "raw_sha256": "8968ae0701c640b46c7ca3188f119a1ac293fa0ba6f35143c68d0882acf37d99",
+    "canonical_sha256": "9070badb325f83c6c07b09a561315233dd9999183a5e072ef1811dd2ec6ea488",
+    "difference": "CRLF-to-LF only"
+  },
+  {
+    "path": "hacs.json",
+    "raw_sha256": "92bf803e584e388a1f4be44435dccbf49b6d6b3fb92cbbb674c8b58dd7fe91c8",
+    "canonical_sha256": "7ea92e280b0d6b3b9405f5d8881f8e798931c6a2f60c82210a5af299c58ce7d1",
+    "difference": "CRLF-to-LF only"
+  },
+  {
+    "path": "pyproject.toml",
+    "raw_sha256": "34142bb8c35ca9febb28290116a38dadac479dac80e010e2356b3f3efa75a0cc",
+    "canonical_sha256": "4bddbee4034e6f578833e55d5746ed8639566a520a6694c83fd5173cd5aa242d",
+    "difference": "CRLF-to-LF only"
+  },
+  {
+    "path": "tests/card.geometry.html",
+    "raw_sha256": "48e15fec0db38a81934564c974a88e3fd0faa6f944d25b2d18816b13b8770ff3",
+    "canonical_sha256": "94d878be08c543f01f1f62ac3848edcc0a36089cb5a2f7dda2781f1de67029d1",
+    "difference": "CRLF-to-LF only"
+  },
+  {
+    "path": "tests/card.geometry.test.cjs",
+    "raw_sha256": "399b2eaa4e32085977de055ee3cdb86363e3a2a7f0d1091d9e20b8adf1a05fb4",
+    "canonical_sha256": "c06fceb77aadad007480b3bbc297e1ea46332c271f10743a5bba17079610986a",
+    "difference": "CRLF-to-LF only"
+  },
+  {
+    "path": "tests/card.test.cjs",
+    "raw_sha256": "f035751f7a56e26472bbd1a7f12f084bed8e024ad53673869d086d0bc83e352f",
+    "canonical_sha256": "b8f2f178d35aa0eb909010bbe7a41d1d33ffddce2ca2aa8aaeb90d7712512596",
+    "difference": "CRLF-to-LF only"
+  },
+  {
+    "path": "tests/export_alerting_contract.py",
+    "raw_sha256": "05fab78bfdd15611208cc7e4722aa20bb0afc09798c6d124d26ba1c67ee1d7df",
+    "canonical_sha256": "bba92b30e58fc7fa71fcc9e1612e65422b4e6ae7497b95b8575f004f65609c22",
+    "difference": "CRLF-to-LF only"
+  },
+  {
+    "path": "tests/ha_framework/test_guarded_store_lifecycle.py",
+    "raw_sha256": "439dcadd0ebf63bc68063e7c9d873a61f438d6851d648bce5877ccf314f8be59",
+    "canonical_sha256": "f3177227fffa90a111489c443fab29256266fed76340fd1b5170c52ef607d68d",
+    "difference": "CRLF-to-LF only"
+  },
+  {
+    "path": "tests/ha_framework/test_operations_runtime.py",
+    "raw_sha256": "1a6613fd412d03c0a2138a33ee63b17494650f3de1b3bdf01423b778019b8c95",
+    "canonical_sha256": "a524944eb6bda4c6b19c4649d07fb1da9591b03f9a9ec5ce6fce2fb91bb20061",
+    "difference": "CRLF-to-LF only"
+  },
+  {
+    "path": "tests/ha_framework/test_queued_mutation_security.py",
+    "raw_sha256": "55dae56c3b04d5731eef7f8ed78611718c2781cd6892250a7d0e1a8a6519523e",
+    "canonical_sha256": "4d8893bc09bae2da87422cd4a133d7524cd1f3b8af8e4e81a66ab4387d042ea1",
+    "difference": "CRLF-to-LF only"
+  },
+  {
+    "path": "tests/ha_framework/test_rule_notifications_prototype.py",
+    "raw_sha256": "9cd637e3b5f4f9d2d13f7de0229bfa41b0f2716fa090049676c4707b7dd6dd70",
+    "canonical_sha256": "0a5e5b6b004dd6e391e53aac593bf9e5e41536c6f74bc415eb01c22edfd3f82b",
+    "difference": "CRLF-to-LF only"
+  },
+  {
+    "path": "tests/ha_framework/test_runtime.py",
+    "raw_sha256": "3a03a4e07409c445b042b447553987ec456b48d1eb0ae303fe2e80a9e6e1eb87",
+    "canonical_sha256": "a55dccd9cd3d46c1f7bb7cf2286ab5854452abed1545d9bdc247bce01575e974",
+    "difference": "CRLF-to-LF only"
+  },
+  {
+    "path": "tests/pure_module_loader.py",
+    "raw_sha256": "f0972e2af5c58968b6c1274e9648f775d5caacefb9c0d63e53fa8bac7df120b0",
+    "canonical_sha256": "a6fb7274b309ac15754168416fee36bac5be1f210ef01779efe2e2812d8fd998",
+    "difference": "CRLF-to-LF only"
+  },
+  {
+    "path": "tests/test_alerting.py",
+    "raw_sha256": "da7dab86352eab654e203217d017dd6c4e8cd5f2250bfa1037b33addcbb6c35a",
+    "canonical_sha256": "f51da6bb9ee0564f4cd4299aa9d11735ef5147ec6febec2d346fccaecb571ce6",
+    "difference": "CRLF-to-LF only"
+  },
+  {
+    "path": "tests/test_alerting_ha.py",
+    "raw_sha256": "f67c28e17e2081b23c575f84a4c5ba721f52d21fedeed11c9d21110b7bf621b4",
+    "canonical_sha256": "ae4a3655f09c857171af1f87cf405f5b13b6a83cedb8f837e8cea1a3dd723d2b",
+    "difference": "CRLF-to-LF only"
+  },
+  {
+    "path": "tests/test_health.py",
+    "raw_sha256": "3cee5aa28fd8f00646c7f2aa9f6c7920f7714cd24ead3d3efefa99b4c30dcae9",
+    "canonical_sha256": "033f8acff999a647cbb1f87f5eb973da39344ff01451e783ea722e88625a6658",
+    "difference": "CRLF-to-LF only"
+  },
+  {
+    "path": "tests/test_inventory.py",
+    "raw_sha256": "e7a597af22248cf62fa4248bfb1da36c9bea0293088408e5c45374bc3e05c87f",
+    "canonical_sha256": "a9cf2647d70114423f09d07f03ad6d9c32d99995487d5c716041855f502ac7de",
+    "difference": "CRLF-to-LF only"
+  },
+  {
+    "path": "tests/test_inventory_ha.py",
+    "raw_sha256": "bf1cc1b160e352d830dee79fe123a24f758442781c4ae3746cdbc6c716d0c9cb",
+    "canonical_sha256": "130d5705b516a09ab950c1553a9e260450a6909468411945ded4e7422e933ee6",
+    "difference": "CRLF-to-LF only"
+  },
+  {
+    "path": "tests/test_pure_module_loader.py",
+    "raw_sha256": "e31600b5f0f5054ac8ca8a11d0955122ce5221b97802a4280581fd9a5ba78628",
+    "canonical_sha256": "8fe0d91cf55e60d0c0b5aed722651d0b55bd6f2d97b238110420425486f390fe",
+    "difference": "CRLF-to-LF only"
+  },
+  {
+    "path": "tests/test_version_contract.py",
+    "raw_sha256": "3043731e63f729f8712fd66e7a40753cbdde4229e492b94cc0e0383f0da6e1bc",
+    "canonical_sha256": "616419487f51393a3a43f44610caa9a79b3e791470ad76e87a1248b690956b5d",
+    "difference": "CRLF-to-LF only"
+  }
+]

@@ -1,0 +1,72 @@
+TAP version 13
+# UI_PROOF C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\red-blur\\proof\\430
+# Subtest: synthetic native HA event-contract shipped Card 430px keyboard, focus, save/reopen and no overflow
+not ok 1 - synthetic native HA event-contract shipped Card 430px keyboard, focus, save/reopen and no overflow
+  ---
+  duration_ms: 1461.3269
+  location: 'C:\\Users\\ivanl\\.hermes\\cache\\scratch\\device-monitor-m4-live\\tests\\card.selected-scope.browser.test.cjs:6:32'
+  failureType: 'testCodeFailure'
+  error: |-
+    trusted character 1 must not blur the native search
+    + actual - expected
+    
+    + [
+    +   {
+    +     related: null,
+    +     trusted: true
+    +   }
+    + ]
+    - []
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0:
+      trusted: true
+      related: ~
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\card.selected-scope.browser.test.cjs:43:14)
+    async Test.run (node:internal/test_runner/test:797:9)
+    async Test.processPendingSubtests (node:internal/test_runner/test:526:7)
+  ...
+# UI_PROOF C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\red-blur\\proof\\1920
+# Subtest: synthetic native HA event-contract shipped Card 1920px keyboard, focus, save/reopen and no overflow
+not ok 2 - synthetic native HA event-contract shipped Card 1920px keyboard, focus, save/reopen and no overflow
+  ---
+  duration_ms: 1388.0779
+  location: 'C:\\Users\\ivanl\\.hermes\\cache\\scratch\\device-monitor-m4-live\\tests\\card.selected-scope.browser.test.cjs:6:32'
+  failureType: 'testCodeFailure'
+  error: |-
+    trusted character 1 must not blur the native search
+    + actual - expected
+    
+    + [
+    +   {
+    +     related: null,
+    +     trusted: true
+    +   }
+    + ]
+    - []
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0:
+      trusted: true
+      related: ~
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\card.selected-scope.browser.test.cjs:43:14)
+    async Test.run (node:internal/test_runner/test:797:9)
+    async Test.processPendingSubtests (node:internal/test_runner/test:526:7)
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 0
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2972.8149

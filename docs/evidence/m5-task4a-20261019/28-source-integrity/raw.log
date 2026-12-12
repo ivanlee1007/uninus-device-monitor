@@ -1,0 +1,13 @@
+{
+  "existing_source_files_checked": 42,
+  "existing_source_changes": {},
+  "sha256": {
+    "custom_components/uninus_device_monitor/alerting.py": "f74b5a96fc03e9662eb0303da0950afc945a8a4c7d7bf09f7b27f3a59aea22e4",
+    "custom_components/uninus_device_monitor/operations.py": "d8e87a9d7e7fed7f48bff4d9b1313b3e160b61796aa3ba55f94943297e63bca2",
+    "custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js": "67a8b39eb56217d3d346a5d36bf7ed0f2de987c138dba81d8f39555caba997f1",
+    "custom_components/uninus_device_monitor/operation_policy.py": "86b4118b4bf977bb8af0db34b40f276e666d7afb6991b910aaea9e300dc66780",
+    "tests/test_operation_policy.py": "373a143e266809f8ce792d3d0db3f97a282fa0529ba836e7b9849de2cf0798b8"
+  },
+  "head": "3a5c71634866c02ed262a915e4c84e5d56b6eb5f",
+  "status": " M docs/plans/2026-10-18-m5-operations-workflow.md\n?? custom_components/uninus_device_monitor/operation_policy.py\n?? docs/M5_TASK4_CONTRACT.md\n?? tests/test_operation_policy.py\n"
+}

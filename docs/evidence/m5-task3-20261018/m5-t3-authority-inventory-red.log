@@ -1,0 +1,103 @@
+✖ M5 shared authority: inventory unauthorized quarantines cached scope without legacy fallback or retry loop (23.4536ms)
+✖ M5 shared authority: inventory forbidden quarantines cached scope without legacy fallback or retry loop (7.8948ms)
+✔ M5 shared authority: generic M4 mutation failures preserve independent operations and old editor reset intent (20.7166ms)
+✔ M5 shared authority: old M4 mutation success cannot restore after operations denial (3.1363ms)
+✔ M5 shared authority: ordinary permission-reduced viewer inventory is usable and generic failures retain legacy behavior (2.0833ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 3
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 161.555
+
+✖ failing tests:
+
+test at tests\card.operations.test.cjs:616:3
+✖ M5 shared authority: inventory unauthorized quarantines cached scope without legacy fallback or retry loop (23.4536ms)
+  AssertionError [ERR_ASSERTION]: recognized inventory denial must not repopulate from cached hass.states
+  + actual - expected
+  
+  + {
+  +   areas: [],
+  +   counts: {
+  +     devices: 1,
+  +     entities: 1,
+  +     orphan_entities: 0
+  +   },
+  +   devices: [
+  +     {
+  +       area: null,
+  +       device_id: 'legacy:sensor.private',
+  +       entities: [
+  +         {
+  +           availability: 'available',
+  +           disabled: false,
+  +           entity_id: 'sensor.private',
+  +           name: 'cached administrator data',
+  +           state: 'private'
+  +         }
+  +       ],
+  +       name: 'cached administrator data'
+  +     }
+  +   ],
+  +   orphan_entities: [],
+  +   schema_version: 1
+  + }
+  - null
+  
+      at TestContext.<anonymous> (C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\card.operations.test.cjs:638:14)
+      at async Test.run (node:internal/test_runner/test:1404:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { schema_version: 1, devices: [ [Object] ], orphan_entities: [], areas: [], counts: { devices: 1, entities: 1, orphan_entities: 0 } },
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\card.operations.test.cjs:616:3
+✖ M5 shared authority: inventory forbidden quarantines cached scope without legacy fallback or retry loop (7.8948ms)
+  AssertionError [ERR_ASSERTION]: recognized inventory denial must not repopulate from cached hass.states
+  + actual - expected
+  
+  + {
+  +   areas: [],
+  +   counts: {
+  +     devices: 1,
+  +     entities: 1,
+  +     orphan_entities: 0
+  +   },
+  +   devices: [
+  +     {
+  +       area: null,
+  +       device_id: 'legacy:sensor.private',
+  +       entities: [
+  +         {
+  +           availability: 'available',
+  +           disabled: false,
+  +           entity_id: 'sensor.private',
+  +           name: 'cached administrator data',
+  +           state: 'private'
+  +         }
+  +       ],
+  +       name: 'cached administrator data'
+  +     }
+  +   ],
+  +   orphan_entities: [],
+  +   schema_version: 1
+  + }
+  - null
+  
+      at TestContext.<anonymous> (C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\card.operations.test.cjs:638:14)
+      at async Test.run (node:internal/test_runner/test:1404:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { schema_version: 1, devices: [ [Object] ], orphan_entities: [], areas: [], counts: { devices: 1, entities: 1, orphan_entities: 0 } },
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

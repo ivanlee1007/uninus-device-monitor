@@ -1,0 +1,15 @@
+{
+  "archive_sha256": "ccbccedb8526608e5d1be77000c2048fcde1ca10c0b92b6d83aaa0e66ad88a64",
+  "entries_sha256": {
+    "command.json": "fa1a8276ba9b12267b622d4c231d3a9c9a46313295884e853cf0ee8ad50a49b2",
+    "native.log": "99ceaeeafc7994ffe9edae0f8cfaee7a3d75b26ef5a8683c00fd11128d9c281b",
+    "result.json": "98d949c0a3cb938d030134ed3d8f59da2dca207a18cf49899318644d04dd671e",
+    "workflow-after.yml": "b27c50f2bc1e352276c2bd9ee34c3e1bde8b0885fc7cf49adf6d036d469a5491",
+    "workflow-before.yml": "cbe4c61282b3a0dacec0a7bd72e4b1eaa86a9650991392a56b812816e847e8b5",
+    "39361490185-failed.log": "b9c1199aa7ceda6f6755034b0595e3fcf45df8a9049ed449677d3af910932f97",
+    "39361496620-failed.log": "b56bdd6101bfe088f5c9a4a4917358899645c59434fe3bbbc4cba22ac0e850d5"
+  },
+  "first_head": "116e00c5ee78490a294fc5da3a58798b1237287d",
+  "failure": "Both native jobs: 140 ran, 8 KeyError NODE before bridge launch; both verify jobs success",
+  "correction": "Only isolated native step literal NODE=node; no permissions/expressions/product/test/assertion changes; local Core9.1 all140PASS. New exact-head CI still required."
+}

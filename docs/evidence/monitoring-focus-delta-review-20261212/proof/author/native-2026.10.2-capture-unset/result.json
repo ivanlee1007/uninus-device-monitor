@@ -1,0 +1,44 @@
+{
+  "start": "2026-10-20T16:44:07.222662+00:00",
+  "command": [
+    "uv",
+    "run",
+    "--no-project",
+    "--offline",
+    "--python",
+    "3.14",
+    "--with",
+    "homeassistant==2026.10.2",
+    "python",
+    "-m",
+    "unittest",
+    "-v",
+    "test_selected_scope_card_wire",
+    "test_rule_notifications_card_wire",
+    "test_card_operations_bridge"
+  ],
+  "cwd": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\device-monitor-m4-live",
+  "env": {
+    "NODE": "C:/Users/ivanl/.hermes/cache/scratch/selected-node20-compat-mgjo80x5/node.exe",
+    "TMPDIR": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\native-2026.10.2-capture-unset\\tmp",
+    "TEMP": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\native-2026.10.2-capture-unset\\tmp",
+    "TMP": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\native-2026.10.2-capture-unset\\tmp",
+    "PYTHONNOUSERSITE": "1",
+    "PYTHONPATH": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\device-monitor-m4-live;C:\\Users\\ivanl\\.hermes\\cache\\scratch\\device-monitor-m4-live\\tests;C:\\Users\\ivanl\\.hermes\\cache\\scratch\\device-monitor-m4-live\\tests\\ha_framework",
+    "CARD_SCOPE_PROOF_DIR": null,
+    "CARD_BRIDGE_CAPTURE": null,
+    "RULE_CARD_CAPTURE": null,
+    "SELECTED_WIRE_CAPTURE": null
+  },
+  "hashes": {
+    "custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js": "b6aaa84504b6adbc9f5487a73203685bf73984dfcc2d98ea058c8aa15461fb8b",
+    "tests/card.selected-scope.browser.test.cjs": "96799999296a6be196098cbca1a6a7309a95332c918b0c62881c0194c05e550b",
+    "tests/card.selected-scope.browser.html": "9e1c3c1ea688dad8087e05ab8bcfd759cd0780f96ab2c1e00febaed533830112",
+    "tests/ha_framework/test_selected_scope_card_wire.py": "61cc7586421c5dfb8360b4768aa006efbc548cbe98fc631ced94491801dc9021",
+    "tests/ha_framework/test_rule_notifications_card_wire.py": "74ca3be4aeb046132eb2c5d7a82591cc6ac7b9f5e59a58b34c9d2aa290cd0698",
+    "tests/ha_framework/test_card_operations_bridge.py": "abd9e63707fcf944e8772c916c873be5265c2f9969c6fac3c95876428864bfd1"
+  },
+  "node_version": "v20.19.0",
+  "rc": 0,
+  "end": "2026-10-20T16:44:24.501951+00:00"
+}

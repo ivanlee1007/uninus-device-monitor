@@ -9,5 +9,83 @@
     "abort": {
       "already_configured": "此整合已設定。"
     }
+  },
+  "services": {
+    "acknowledge_alert": {
+      "name": "確認告警",
+      "description": "僅限管理員且必須取得回應的操作，需設定 return_response=true。記錄已驗證操作者的確認，不變更條件狀態或執行裝置動作。回傳 operation、snapshot、replayed。",
+      "fields": {
+        "alert_id": {
+          "name": "告警 ID",
+          "description": "仍保留且條件為觸發中的告警 ID，必須為 32 個小寫十六進位字元。"
+        },
+        "expected_revision": {
+          "name": "預期操作版本",
+          "description": "讀取操作資訊取得的整數版本，不是來源告警版本。"
+        },
+        "request_id": {
+          "name": "請求 ID",
+          "description": "唯一的 32 個小寫十六進位字元。重試必須沿用相同 ID 與資料。"
+        }
+      }
+    },
+    "pause_rule_notifications": {
+      "name": "暫停規則通知一小時",
+      "description": "僅限管理員，必須要求回應。固定暫停 3600 秒；條件觀察與警報摘要持續運作。",
+      "fields": {
+        "rule_id": {
+          "name": "規則 ID",
+          "description": "目前設定中的規則識別碼。"
+        },
+        "expected_source_revision": {
+          "name": "預期規則設定修訂版",
+          "description": "讀取畫面的 source_revision 整數；防止對已編輯或重建的規則操作。"
+        },
+        "expected_revision": {
+          "name": "預期通知政策修訂版",
+          "description": "讀取畫面的政策 revision 整數；不是確認紀錄或來源修訂版。"
+        },
+        "request_id": {
+          "name": "請求 ID",
+          "description": "32 位小寫十六進位唯一識別碼；重試時保留相同識別碼和資料。"
+        }
+      }
+    },
+    "resume_rule_notifications": {
+      "name": "恢復規則通知",
+      "description": "僅限管理員，必須要求回應。清除規則通知暫停；未來新警報仍受既有冷卻時間限制。",
+      "fields": {
+        "rule_id": {
+          "name": "規則 ID",
+          "description": "目前設定中的規則識別碼。"
+        },
+        "expected_source_revision": {
+          "name": "預期規則設定修訂版",
+          "description": "讀取畫面的 source_revision 整數；防止對已編輯或重建的規則操作。"
+        },
+        "expected_revision": {
+          "name": "預期通知政策修訂版",
+          "description": "讀取畫面的政策 revision 整數；不是確認紀錄或來源修訂版。"
+        },
+        "request_id": {
+          "name": "請求 ID",
+          "description": "32 位小寫十六進位唯一識別碼；重試時保留相同識別碼和資料。"
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "operation_conflict": {
+      "message": "操作版本已變更，請重新整理後再試。"
+    },
+    "operation_invalid": {
+      "message": "告警確認資料無效。"
+    },
+    "operation_unavailable": {
+      "message": "操作功能無法使用，請重新整理後以相同請求重試。"
+    },
+    "operation_failed": {
+      "message": "告警確認失敗。"
+    }
   }
 }

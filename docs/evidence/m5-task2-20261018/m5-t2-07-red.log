@@ -1,0 +1,26 @@
+test_native_authorized_service_persists_trusted_actor_and_leaves_source_unchanged (test_operations_runtime.OperationsCoreTests.test_native_authorized_service_persists_trusted_actor_and_leaves_source_unchanged) ... ok
+test_native_errors_are_translated_sanitized_exceptions (test_operations_runtime.OperationsCoreTests.test_native_errors_are_translated_sanitized_exceptions) ... ok
+test_registered_read_feed_admin_permission_and_exact_absence (test_operations_runtime.OperationsCoreTests.test_registered_read_feed_admin_permission_and_exact_absence) ... ok
+test_service_denies_nonoperators_before_any_target_lookup (test_operations_runtime.OperationsCoreTests.test_service_denies_nonoperators_before_any_target_lookup) ... ok
+test_setup_has_one_independent_real_store_after_source_load (test_operations_runtime.OperationsCoreTests.test_setup_has_one_independent_real_store_after_source_load) ... ok
+test_successful_unload_removes_matching_pointers_and_stops_old_engine (test_operations_runtime.OperationsCoreTests.test_successful_unload_removes_matching_pointers_and_stops_old_engine) ... FAIL
+
+======================================================================
+FAIL: test_successful_unload_removes_matching_pointers_and_stops_old_engine (test_operations_runtime.OperationsCoreTests.test_successful_unload_removes_matching_pointers_and_stops_old_engine)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\AppData\Roaming\uv\python\cpython-3.14-windows-x86_64-none\Lib\asyncio\runners.py", line 127, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\ivanl\AppData\Roaming\uv\python\cpython-3.14-windows-x86_64-none\Lib\asyncio\base_events.py", line 719, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\ha_framework\test_operations_runtime.py", line 185, in test_successful_unload_removes_matching_pointers_and_stops_old_engine
+    self.assertNotIn("operations_engine", self.hass.data[DOMAIN])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'operations_engine' unexpectedly found in {'alerting_setup_lock': <asyncio.locks.Lock object at 0x0000028AC687C050 [unlocked]>, 'operations_engine': <custom_components.uninus_device_monitor.operations.OperationEngine object at 0x0000028AC568E8B0>}
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.370s
+
+FAILED (failures=1)

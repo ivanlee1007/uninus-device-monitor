@@ -1,0 +1,14 @@
+[
+  {
+    "core": "2026.9.1",
+    "tests": 31,
+    "passed": true,
+    "log": "docs\\evidence\\m5-task2-20261018\\parent-post-fix-core-2026.9.1.log"
+  },
+  {
+    "core": "2026.10.2",
+    "tests": 31,
+    "passed": true,
+    "log": "docs\\evidence\\m5-task2-20261018\\parent-post-fix-core-2026.10.2.log"
+  }
+]

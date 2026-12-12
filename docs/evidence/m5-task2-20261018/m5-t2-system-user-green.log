@@ -1,0 +1,16 @@
+test_real_system_users_are_denied_before_runtime_lookup_without_ledger_changes (test_operations_runtime.OperationsCoreTests.test_real_system_users_are_denied_before_runtime_lookup_without_ledger_changes) ... ok
+test_native_authorized_service_persists_trusted_actor_and_leaves_source_unchanged (test_operations_runtime.OperationsCoreTests.test_native_authorized_service_persists_trusted_actor_and_leaves_source_unchanged) ... ok
+test_service_denies_nonoperators_before_any_target_lookup (test_operations_runtime.OperationsCoreTests.test_service_denies_nonoperators_before_any_target_lookup) ... ok
+test_native_call_service_wire_contract (test_operations_runtime.OperationsCoreTests.test_native_call_service_wire_contract) ... Operation revision conflict
+Invalid operation data
+service_lacks_response_request
+Operations unavailable
+Error during service call to uninus_device_monitor.acknowledge_alert: Operation failed
+Error during service call to uninus_device_monitor.acknowledge_alert: Unauthorized
+ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.417s
+
+OK
+NATIVE_WIRE_CONTRACT={"conflict": {"code": "service_validation_error", "message": "Validation error: Operation revision conflict", "translation_domain": "uninus_device_monitor", "translation_key": "operation_conflict", "translation_placeholders": null}, "failed": {"code": "home_assistant_error", "message": "Operation failed", "translation_domain": "uninus_device_monitor", "translation_key": "operation_failed", "translation_placeholders": null}, "invalid": {"code": "service_validation_error", "message": "Validation error: Invalid operation data", "translation_domain": "uninus_device_monitor", "translation_key": "operation_invalid", "translation_placeholders": null}, "response_required": {"code": "service_validation_error", "message": "Validation error: service_lacks_response_request", "translation_domain": "homeassistant", "translation_key": "service_lacks_response_request", "translation_placeholders": {"return_response": "return_response=True"}}, "spoof": {"code": "invalid_format", "message": "not a valid option at 'actor_user_id'"}, "spoof_context": {"code": "invalid_format", "message": "not a valid option at 'context'"}, "success": {"response_fields": ["operation", "replayed", "snapshot"], "result_fields": ["context", "response"], "top_fields": ["id", "result", "success", "type"]}, "unauthorized": {"code": "home_assistant_error", "message": "Unauthorized"}, "unavailable": {"code": "service_validation_error", "message": "Validation error: Operations unavailable", "translation_domain": "uninus_device_monitor", "translation_key": "operation_unavailable", "translation_placeholders": null}}

@@ -1,0 +1,20 @@
+{
+  "rc": 0,
+  "command": [
+    "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\selected-node20-compat-mgjo80x5\\node.exe",
+    "--test",
+    "--test-reporter=tap",
+    "tests/card.test.cjs",
+    "tests/card.selected-scope.test.cjs"
+  ],
+  "counts": {
+    "tests": 192,
+    "pass": 192,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  "raw_log_sha256": "9e34344b0107d0ca816e129b9e37b5e6386a0900087eb1bf736beb8fd5aa7701",
+  "capture_env": "UNSET",
+  "tmp": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\quality-focus-independent-mgom0ohk\\fresh-contracts\\tmp"
+}

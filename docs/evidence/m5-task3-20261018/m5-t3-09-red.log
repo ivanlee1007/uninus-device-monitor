@@ -1,0 +1,35 @@
+✔ M5 actual stable-ID button emits native response-only service and installs authoritative acknowledgement (16.6463ms)
+✔ M5 operations feed validates complete bounded nested schema before copying or rendering (26.2173ms)
+✔ M5 native acknowledgement response must prove matching durable operation and current snapshot (22.2063ms)
+✔ M5 lifecycle invalidates late read and mutation owners without releasing an unsettled write gate (10.6879ms)
+✔ M5 source recovery is terminal even at equal revisions before a late acknowledgement response (5.1869ms)
+✔ M5 native errors map to safe notices, conflict reconciles reads only, permission denial purges without request storms (12.8291ms)
+✔ M5 read polling is completion-based, coalesced, read-only, and stops on disconnect (7.5243ms)
+✖ M5 operations refresh restores scroll through assigned slots and document scrolling element (2.4048ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 7
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 200.6048
+
+✖ failing tests:
+
+test at tests\card.operations.test.cjs:217:1
+✖ M5 operations refresh restores scroll through assigned slots and document scrolling element (2.4048ms)
+  AssertionError [ERR_ASSERTION]: slotted composed ancestor scroll must survive DOM layout clamp
+  
+  0 !== 300
+  
+      at TestContext.<anonymous> (C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\card.operations.test.cjs:228:12)
+      at async Test.run (node:internal/test_runner/test:1404:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 300,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

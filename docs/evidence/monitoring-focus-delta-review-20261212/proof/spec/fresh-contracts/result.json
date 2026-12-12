@@ -1,0 +1,18 @@
+{
+  "rc": 0,
+  "command": [
+    "C:/Users/ivanl/.hermes/cache/scratch/selected-node20-compat-mgjo80x5/node.exe",
+    "--test",
+    "--test-reporter=tap",
+    "tests/card.test.cjs",
+    "tests/card.selected-scope.test.cjs"
+  ],
+  "counts": {
+    "tests": 192,
+    "pass": 192,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  "raw_log_sha256": "62648d7f88a78c76ed472eaf18ea8433734a8f99afa9985cfbf4e3332e7653fe"
+}

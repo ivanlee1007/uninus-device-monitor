@@ -1,0 +1,42 @@
+[
+  {
+    "order": "config",
+    "kind": "generic",
+    "reads": 1,
+    "source": "legacy",
+    "snapshot": true,
+    "legacySafe": true,
+    "epoch": 0,
+    "containsSafe": true
+  },
+  {
+    "order": "config",
+    "kind": "unsupported",
+    "reads": 1,
+    "source": "legacy",
+    "snapshot": true,
+    "legacySafe": true,
+    "epoch": 0,
+    "containsSafe": true
+  },
+  {
+    "order": "hass",
+    "kind": "generic",
+    "reads": 1,
+    "source": "inventory",
+    "snapshot": false,
+    "legacySafe": false,
+    "epoch": 1,
+    "containsSafe": false
+  },
+  {
+    "order": "hass",
+    "kind": "unsupported",
+    "reads": 1,
+    "source": "inventory",
+    "snapshot": false,
+    "legacySafe": false,
+    "epoch": 1,
+    "containsSafe": false
+  }
+]

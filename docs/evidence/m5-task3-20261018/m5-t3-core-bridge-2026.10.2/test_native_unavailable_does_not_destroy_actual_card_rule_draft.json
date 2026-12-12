@@ -1,0 +1,243 @@
+{
+  "label": "synthetic local DOM/transport; isolated registered Core, not live HA",
+  "core_version": "2026.10.2",
+  "case": "test_native_unavailable_does_not_destroy_actual_card_rule_draft",
+  "emitted_card_payloads": [
+    {
+      "type": "uninus_device_monitor/alerting"
+    },
+    {
+      "type": "uninus_device_monitor/operations"
+    },
+    {
+      "type": "call_service",
+      "domain": "uninus_device_monitor",
+      "service": "acknowledge_alert",
+      "service_data": {
+        "alert_id": "e473bdc55f1d4d56908ea91553ecf3e1",
+        "expected_revision": 0,
+        "request_id": "c1e883a20bcfb88823635ee157bd043e"
+      },
+      "return_response": true
+    }
+  ],
+  "native_wires": [
+    {
+      "id": 1,
+      "type": "result",
+      "success": true,
+      "result": {
+        "schema_version": 1,
+        "revision": 1,
+        "rules": [
+          {
+            "id": "framework-temperature",
+            "name": "Isolated temperature fixture",
+            "entity_id": "sensor.framework_temperature",
+            "enabled": true,
+            "operator": "above",
+            "threshold": 35,
+            "minimum": null,
+            "maximum": null,
+            "duration_seconds": 0,
+            "cooldown_seconds": 60,
+            "severity": "warning",
+            "action": null
+          }
+        ],
+        "alerts": [
+          {
+            "id": "e473bdc55f1d4d56908ea91553ecf3e1",
+            "rule_id": "framework-temperature",
+            "entity_id": "sensor.framework_temperature",
+            "name": "Isolated temperature fixture",
+            "severity": "warning",
+            "status": "active",
+            "opened_at": "2026-10-18T14:11:56.729017+00:00",
+            "updated_at": "2026-10-18T14:11:56.729017+00:00",
+            "resolved_at": null,
+            "value": 36.0,
+            "reason": "condition_met",
+            "action_status": "none"
+          }
+        ],
+        "available": true,
+        "error": null,
+        "allowed_actions": [
+          "persistent_notification.create"
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "type": "result",
+      "success": true,
+      "result": {
+        "schema_version": 1,
+        "revision": 0,
+        "source_revision": 1,
+        "available": true,
+        "error": null,
+        "alerts": [
+          {
+            "id": "e473bdc55f1d4d56908ea91553ecf3e1",
+            "rule_id": "framework-temperature",
+            "entity_id": "sensor.framework_temperature",
+            "name": "Isolated temperature fixture",
+            "severity": "warning",
+            "status": "active",
+            "opened_at": "2026-10-18T14:11:56.729017+00:00",
+            "updated_at": "2026-10-18T14:11:56.729017+00:00",
+            "resolved_at": null,
+            "value": 36.0,
+            "reason": "condition_met",
+            "action_status": "none",
+            "condition_status": "active",
+            "acknowledgement": null
+          }
+        ],
+        "audit": []
+      }
+    },
+    {
+      "id": 3,
+      "type": "result",
+      "success": false,
+      "error": {
+        "code": "service_validation_error",
+        "message": "Validation error: Operations unavailable",
+        "translation_key": "operation_unavailable",
+        "translation_placeholders": null,
+        "translation_domain": "uninus_device_monitor"
+      }
+    }
+  ],
+  "card_states": [
+    {
+      "action": "init",
+      "card": "one",
+      "result": {
+        "snapshot": {
+          "schema_version": 1,
+          "revision": 0,
+          "source_revision": 1,
+          "available": true,
+          "error": null,
+          "alerts": [
+            {
+              "id": "e473bdc55f1d4d56908ea91553ecf3e1",
+              "rule_id": "framework-temperature",
+              "entity_id": "sensor.framework_temperature",
+              "name": "Isolated temperature fixture",
+              "severity": "warning",
+              "status": "active",
+              "opened_at": "2026-10-18T14:11:56.729017+00:00",
+              "updated_at": "2026-10-18T14:11:56.729017+00:00",
+              "resolved_at": null,
+              "value": 36,
+              "reason": "condition_met",
+              "action_status": "none",
+              "condition_status": "active",
+              "acknowledgement": null
+            }
+          ],
+          "audit": []
+        },
+        "error": null,
+        "pending": false,
+        "gate": false,
+        "acknowledged": false,
+        "resolved": true,
+        "privileged": true,
+        "draft": null,
+        "markup": "<section id=\"alerting\" class=\"alerting\" aria-label=\"管理員持久告警\"><h3>持久告警 · 管理員</h3>\n      <p class=\"scope-note\">後端持久規則與告警紀錄，與上方即時設備健康狀態分開；確認不代表條件恢復；尚不提供靜音、延後或手動解除。</p>\n      \n      \n      \n      \n      <p>已儲存版本 1</p>\n      <button type=\"button\" id=\"new-rule\" >新增規則（預設停用）</button>\n      \n      <h4>規則 (1)</h4>\n      <ul class=\"rule-list\"><li><strong>Isolated temperature fixture</strong> · framework-temperature · sensor.framework_temperature · 啟用<br>above · 門檻 35 · 正常範圍 —–— · 持續 0 秒 · 冷卻 60 秒 · warning<br>無通知動作（仍產生持久告警）<div class=\"rule-actions\"><button id=\"edit-rule-0\" type=\"button\" data-rule-edit=\"0\" >編輯</button><button id=\"delete-rule-0\" type=\"button\" data-rule-delete=\"0\" >刪除</button></div></li></ul>\n      \n      <h4>作用中持久告警</h4><ul><li>Isolated temperature fixture · sensor.framework_temperature · warning · 值 36<br>紀錄 e473bdc55f1d4d56908ea91553ecf3e1 · 規則 framework-temperature<br>開始 2026-10-18T14:11:56.729017+00:00 · 更新 2026-10-18T14:11:56.729017+00:00 · 解除 —<br>原因 condition_met · 通知結果 none<p>待確認</p>\n      <div class=\"rule-actions\"><button id=\"ack-e473bdc55f1d4d56908ea91553ecf3e1\" type=\"button\" data-ack-id=\"e473bdc55f1d4d56908ea91553ecf3e1\" >確認告警</button></div></li></ul><h4>已解除持久告警</h4><ul><li>無紀錄</li></ul>\n    </section>"
+      }
+    },
+    {
+      "action": "draft",
+      "card": "one",
+      "result": {
+        "snapshot": {
+          "schema_version": 1,
+          "revision": 0,
+          "source_revision": 1,
+          "available": true,
+          "error": null,
+          "alerts": [
+            {
+              "id": "e473bdc55f1d4d56908ea91553ecf3e1",
+              "rule_id": "framework-temperature",
+              "entity_id": "sensor.framework_temperature",
+              "name": "Isolated temperature fixture",
+              "severity": "warning",
+              "status": "active",
+              "opened_at": "2026-10-18T14:11:56.729017+00:00",
+              "updated_at": "2026-10-18T14:11:56.729017+00:00",
+              "resolved_at": null,
+              "value": 36,
+              "reason": "condition_met",
+              "action_status": "none",
+              "condition_status": "active",
+              "acknowledgement": null
+            }
+          ],
+          "audit": []
+        },
+        "error": null,
+        "pending": false,
+        "gate": false,
+        "acknowledged": false,
+        "resolved": true,
+        "privileged": true,
+        "draft": {
+          "id": "",
+          "name": "unsaved bridge draft",
+          "entity_id": "",
+          "enabled": false,
+          "operator": "above",
+          "threshold": "",
+          "minimum": "",
+          "maximum": "",
+          "duration_seconds": "60",
+          "cooldown_seconds": "300",
+          "severity": "warning",
+          "action_opt_in": false,
+          "message": "",
+          "title": ""
+        },
+        "markup": "<section id=\"alerting\" class=\"alerting\" aria-label=\"管理員持久告警\"><h3>持久告警 · 管理員</h3>\n      <p class=\"scope-note\">後端持久規則與告警紀錄，與上方即時設備健康狀態分開；確認不代表條件恢復；尚不提供靜音、延後或手動解除。</p>\n      \n      \n      \n      \n      <p>已儲存版本 1</p>\n      <button type=\"button\" id=\"new-rule\" >新增規則（預設停用）</button>\n      <form id=\"rule-form\"><fieldset ><legend>規則編輯 · 版本 1</legend><div class=\"rule-fields\">\n      <label>規則 ID<input id=\"rule-id\" data-rule-field=\"id\" type=\"text\"   value=\"\"></label><label>名稱<input id=\"rule-name\" data-rule-field=\"name\" type=\"text\"   value=\"\"></label><label>Entity ID<input id=\"rule-entity_id\" data-rule-field=\"entity_id\" type=\"text\"   value=\"\"></label>\n      <label>比較方式<select id=\"rule-operator\" data-rule-field=\"operator\"><option value=\"above\" selected>高於（嚴格 &gt;）</option><option value=\"below\" >低於（嚴格 &lt;）</option><option value=\"range\" >超出含端點正常範圍（&lt; 最小 或 &gt; 最大）</option></select></label>\n      <label>門檻<input id=\"rule-threshold\" data-rule-field=\"threshold\" type=\"number\"  step=\"any\" value=\"\"></label>\n      <label>持續秒數（0–86400）<input id=\"rule-duration_seconds\" data-rule-field=\"duration_seconds\" type=\"number\"  step=\"any\" value=\"60\"></label><label>冷卻秒數（0–604800）<input id=\"rule-cooldown_seconds\" data-rule-field=\"cooldown_seconds\" type=\"number\"  step=\"any\" value=\"300\"></label>\n      <label>嚴重性<select id=\"rule-severity\" data-rule-field=\"severity\"><option value=\"warning\" selected>warning</option><option value=\"critical\" >critical</option></select></label>\n      <label class=\"rule-check\"><input id=\"rule-enabled\" data-rule-field=\"enabled\" type=\"checkbox\" >啟用規則（停用仍會儲存）</label>\n      <label class=\"rule-check\"><input id=\"rule-action_opt_in\" data-rule-field=\"action_opt_in\" type=\"checkbox\" >選擇加入通知動作 · 僅 persistent_notification.create；不控制設備</label>\n      \n      </div><button type=\"submit\" id=\"save-rule\">儲存規則</button><button type=\"button\" id=\"cancel-rule\">取消編輯</button></fieldset></form>\n      <h4>規則 (1)</h4>\n      <ul class=\"rule-list\"><li><strong>Isolated temperature fixture</strong> · framework-temperature · sensor.framework_temperature · 啟用<br>above · 門檻 35 · 正常範圍 —–— · 持續 0 秒 · 冷卻 60 秒 · warning<br>無通知動作（仍產生持久告警）<div class=\"rule-actions\"><button id=\"edit-rule-0\" type=\"button\" data-rule-edit=\"0\" >編輯</button><button id=\"delete-rule-0\" type=\"button\" data-rule-delete=\"0\" >刪除</button></div></li></ul>\n      \n      <h4>作用中持久告警</h4><ul><li>Isolated temperature fixture · sensor.framework_temperature · warning · 值 36<br>紀錄 e473bdc55f1d4d56908ea91553ecf3e1 · 規則 framework-temperature<br>開始 2026-10-18T14:11:56.729017+00:00 · 更新 2026-10-18T14:11:56.729017+00:00 · 解除 —<br>原因 condition_met · 通知結果 none<p>待確認</p>\n      <div class=\"rule-actions\"><button id=\"ack-e473bdc55f1d4d56908ea91553ecf3e1\" type=\"button\" data-ack-id=\"e473bdc55f1d4d56908ea91553ecf3e1\" >確認告警</button></div></li></ul><h4>已解除持久告警</h4><ul><li>無紀錄</li></ul>\n    </section>"
+      }
+    },
+    {
+      "action": "click",
+      "card": "one",
+      "result": {
+        "snapshot": null,
+        "error": "確認資料無法使用；未確認持久儲存，請重讀。",
+        "pending": false,
+        "gate": false,
+        "acknowledged": false,
+        "resolved": true,
+        "privileged": true,
+        "draft": {
+          "id": "",
+          "name": "unsaved bridge draft",
+          "entity_id": "",
+          "enabled": false,
+          "operator": "above",
+          "threshold": "",
+          "minimum": "",
+          "maximum": "",
+          "duration_seconds": "60",
+          "cooldown_seconds": "300",
+          "severity": "warning",
+          "action_opt_in": false,
+          "message": "",
+          "title": ""
+        },
+        "markup": "<section id=\"alerting\" class=\"alerting\" aria-label=\"管理員持久告警\"><h3>持久告警 · 管理員</h3>\n      <p class=\"scope-note\">後端持久規則與告警紀錄，與上方即時設備健康狀態分開；確認不代表條件恢復；尚不提供靜音、延後或手動解除。</p>\n      \n      <p role=\"alert\">確認資料無法使用；未確認持久儲存，請重讀。</p><button type=\"button\" id=\"retry-operations\">重讀確認資料</button>\n      \n      \n      <p>已儲存版本 1</p>\n      <button type=\"button\" id=\"new-rule\" >新增規則（預設停用）</button>\n      <form id=\"rule-form\"><fieldset ><legend>規則編輯 · 版本 1</legend><div class=\"rule-fields\">\n      <label>規則 ID<input id=\"rule-id\" data-rule-field=\"id\" type=\"text\"   value=\"\"></label><label>名稱<input id=\"rule-name\" data-rule-field=\"name\" type=\"text\"   value=\"unsaved bridge draft\"></label><label>Entity ID<input id=\"rule-entity_id\" data-rule-field=\"entity_id\" type=\"text\"   value=\"\"></label>\n      <label>比較方式<select id=\"rule-operator\" data-rule-field=\"operator\"><option value=\"above\" selected>高於（嚴格 &gt;）</option><option value=\"below\" >低於（嚴格 &lt;）</option><option value=\"range\" >超出含端點正常範圍（&lt; 最小 或 &gt; 最大）</option></select></label>\n      <label>門檻<input id=\"rule-threshold\" data-rule-field=\"threshold\" type=\"number\"  step=\"any\" value=\"\"></label>\n      <label>持續秒數（0–86400）<input id=\"rule-duration_seconds\" data-rule-field=\"duration_seconds\" type=\"number\"  step=\"any\" value=\"60\"></label><label>冷卻秒數（0–604800）<input id=\"rule-cooldown_seconds\" data-rule-field=\"cooldown_seconds\" type=\"number\"  step=\"any\" value=\"300\"></label>\n      <label>嚴重性<select id=\"rule-severity\" data-rule-field=\"severity\"><option value=\"warning\" selected>warning</option><option value=\"critical\" >critical</option></select></label>\n      <label class=\"rule-check\"><input id=\"rule-enabled\" data-rule-field=\"enabled\" type=\"checkbox\" >啟用規則（停用仍會儲存）</label>\n      <label class=\"rule-check\"><input id=\"rule-action_opt_in\" data-rule-field=\"action_opt_in\" type=\"checkbox\" >選擇加入通知動作 · 僅 persistent_notification.create；不控制設備</label>\n      \n      </div><button type=\"submit\" id=\"save-rule\">儲存規則</button><button type=\"button\" id=\"cancel-rule\">取消編輯</button></fieldset></form>\n      <h4>規則 (1)</h4>\n      <ul class=\"rule-list\"><li><strong>Isolated temperature fixture</strong> · framework-temperature · sensor.framework_temperature · 啟用<br>above · 門檻 35 · 正常範圍 —–— · 持續 0 秒 · 冷卻 60 秒 · warning<br>無通知動作（仍產生持久告警）<div class=\"rule-actions\"><button id=\"edit-rule-0\" type=\"button\" data-rule-edit=\"0\" >編輯</button><button id=\"delete-rule-0\" type=\"button\" data-rule-delete=\"0\" >刪除</button></div></li></ul>\n      \n      <h4>作用中持久告警</h4><ul><li>Isolated temperature fixture · sensor.framework_temperature · warning · 值 36<br>紀錄 e473bdc55f1d4d56908ea91553ecf3e1 · 規則 framework-temperature<br>開始 2026-10-18T14:11:56.729017+00:00 · 更新 2026-10-18T14:11:56.729017+00:00 · 解除 —<br>原因 condition_met · 通知結果 none</li></ul><h4>已解除持久告警</h4><ul><li>無紀錄</li></ul>\n    </section>"
+      }
+    }
+  ],
+  "durable_envelope": null
+}

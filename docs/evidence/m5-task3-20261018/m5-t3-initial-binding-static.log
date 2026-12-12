@@ -1,0 +1,68 @@
+[
+  {
+    "command": [
+      "uv",
+      "run",
+      "--no-project",
+      "--offline",
+      "--with",
+      "ruff",
+      "ruff",
+      "check",
+      "."
+    ],
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "command": [
+      "C:/Users/ivanl/.hermes/tools/node-26.7.0-win32-x64/node.exe",
+      "--check",
+      "custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js"
+    ],
+    "exit": 0,
+    "output": ""
+  },
+  {
+    "command": [
+      "C:/Users/ivanl/.hermes/tools/node-26.7.0-win32-x64/node.exe",
+      "--check",
+      "tests/card.operations.test.cjs"
+    ],
+    "exit": 0,
+    "output": ""
+  },
+  {
+    "command": [
+      "python",
+      "-m",
+      "compileall",
+      "-q",
+      "custom_components",
+      "tests"
+    ],
+    "exit": 0,
+    "output": ""
+  },
+  {
+    "command": [
+      "git",
+      "diff",
+      "--check"
+    ],
+    "exit": 0,
+    "output": "warning: in the working copy of 'docs/plans/2026-10-18-m5-operations-workflow.md', LF will be replaced by CRLF the next time Git touches it\n"
+  },
+  {
+    "command": [
+      "git",
+      "diff",
+      "aa63a6a",
+      "--",
+      "custom_components",
+      ":!custom_components/uninus_device_monitor/www"
+    ],
+    "exit": 0,
+    "output": ""
+  }
+]

@@ -1,0 +1,34 @@
+✔ M5 actual stable-ID button emits native response-only service and installs authoritative acknowledgement (19.4032ms)
+✔ M5 operations feed validates complete bounded nested schema before copying or rendering (21.9554ms)
+✔ M5 native acknowledgement response must prove matching durable operation and current snapshot (17.5505ms)
+✔ M5 lifecycle invalidates late read and mutation owners without releasing an unsettled write gate (11.9297ms)
+✔ M5 source recovery is terminal even at equal revisions before a late acknowledgement response (1.9189ms)
+✔ M5 native errors map to safe notices, conflict reconciles reads only, permission denial purges without request storms (12.5878ms)
+✔ M5 read polling is completion-based, coalesced, read-only, and stops on disconnect (4.6311ms)
+✔ M5 operations refresh restores scroll through assigned slots and document scrolling element (1.5423ms)
+✔ M5 rejects calendar-normalized timestamps instead of accepting invalid UTC dates (1.3749ms)
+✖ M5 acknowledgement timeout and read reconciliation never release an unresolved native write (2.223ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 9
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 198.5447
+
+✖ failing tests:
+
+test at tests\card.operations.test.cjs:240:1
+✖ M5 acknowledgement timeout and read reconciliation never release an unresolved native write (2.223ms)
+  AssertionError [ERR_ASSERTION]: pending acknowledgement needs a bounded honest waiting notice
+      at TestContext.<anonymous> (C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\card.operations.test.cjs:249:12)
+      at async Test.run (node:internal/test_runner/test:1404:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

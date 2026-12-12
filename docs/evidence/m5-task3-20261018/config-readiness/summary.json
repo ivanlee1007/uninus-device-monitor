@@ -1,0 +1,100 @@
+{
+  "node": {
+    "tests": 163,
+    "pass": 163,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  "matrix": {
+    "node": {
+      "cases": 34,
+      "passed": 34,
+      "unhandled": 0
+    },
+    "chrome": {
+      "cases": 34,
+      "passed": 34,
+      "unhandled": 0
+    }
+  },
+  "geometry": {
+    "profiles": 36,
+    "max_overflow": 0,
+    "min_action_width": 92,
+    "min_action_height": 44,
+    "native": [
+      {
+        "width": 1920,
+        "kept": {
+          "sameForm": true,
+          "sameInput": true,
+          "connected": true,
+          "focus": true,
+          "beforeBad": true,
+          "afterBad": true,
+          "beforeScroll": 650,
+          "afterScroll": 650,
+          "continuedNumber": "-5",
+          "reboundClick": true
+        }
+      },
+      {
+        "width": 3840,
+        "kept": {
+          "sameForm": true,
+          "sameInput": true,
+          "connected": true,
+          "focus": true,
+          "beforeBad": true,
+          "afterBad": true,
+          "beforeScroll": 650,
+          "afterScroll": 650,
+          "continuedNumber": "-5",
+          "reboundClick": true
+        }
+      },
+      {
+        "width": 430,
+        "kept": {
+          "sameForm": true,
+          "sameInput": true,
+          "connected": true,
+          "focus": true,
+          "beforeBad": true,
+          "afterBad": true,
+          "beforeScroll": 650,
+          "afterScroll": 650,
+          "continuedNumber": "-5",
+          "reboundClick": true
+        }
+      }
+    ]
+  },
+  "core": [
+    {
+      "version": "2026.9.1",
+      "tests": 36,
+      "bridges": 5
+    },
+    {
+      "version": "2026.10.2",
+      "tests": 36,
+      "bridges": 5
+    }
+  ],
+  "pure": 101,
+  "backend_diff_bytes": 0,
+  "original_spec_hashes_unchanged": {
+    "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\m5-t3-spec-authority-probes.cjs": "d1cb3ef3b5cb31fe413504a8b25d96e1cf9723dcca0fffee74a42089e1caae0e",
+    "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\m5-t3-spec-authority-probes-results.json": "39b7549269b7692c61def9837422773639c54feb475b0b4b3e99d14b15bc3ed4",
+    "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\m5-t3-spec-authority-initialization.html": "b043a61984ec11e6d01d0e316511f9db4c84e6684e05b940e346e7e4a829abef",
+    "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\m5-t3-spec-authority-initialization-chrome.json": "5089397fb138702e88b39a7618cef7b47d2f3549b458236fc327df11f54c315f"
+  },
+  "working_tree_sha256": {
+    "custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js": "67a8b39eb56217d3d346a5d36bf7ed0f2de987c138dba81d8f39555caba997f1",
+    "tests/card.operations.test.cjs": "cb2bb4c4d930250cad008a8dba5fb6bb5d18965d962ec750d2180c829adee563",
+    "tests/card.operations.initialization.cjs": "1994d58a10468a00c6ec663f0b0bdba2fffdd1a8dd85a608d423c78378dabd43",
+    "tests/card.operations.initialization.html": "b5553e9d5045624a2bda47ac5d0f6150690ecffee281f7c453444ea05862b10b"
+  }
+}

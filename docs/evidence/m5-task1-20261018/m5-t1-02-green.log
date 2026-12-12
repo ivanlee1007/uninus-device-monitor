@@ -1,0 +1,7 @@
+test_durable_acknowledgement_without_condition_mutation (test_operations.OperationsTests.test_durable_acknowledgement_without_condition_mutation) ... ok
+test_retry_after_reload_is_one_durable_write (test_operations.OperationsTests.test_retry_after_reload_is_one_durable_write) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.031s
+
+OK

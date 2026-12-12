@@ -1,0 +1,50 @@
+FILESYSTEM_WRITE_FAILURE_PROBE=real atomic destination directory; Core logged write failure; revision=0; source unchanged
+NATIVE_WIRE_CONTRACT={"conflict": {"code": "service_validation_error", "message": "Validation error: Operation revision conflict", "translation_domain": "uninus_device_monitor", "translation_key": "operation_conflict", "translation_placeholders": null}, "failed": {"code": "home_assistant_error", "message": "Operation failed", "translation_domain": "uninus_device_monitor", "translation_key": "operation_failed", "translation_placeholders": null}, "invalid": {"code": "service_validation_error", "message": "Validation error: Invalid operation data", "translation_domain": "uninus_device_monitor", "translation_key": "operation_invalid", "translation_placeholders": null}, "response_required": {"code": "service_validation_error", "message": "Validation error: service_lacks_response_request", "translation_domain": "homeassistant", "translation_key": "service_lacks_response_request", "translation_placeholders": {"return_response": "return_response=True"}}, "spoof": {"code": "invalid_format", "message": "not a valid option at 'actor_user_id'"}, "spoof_context": {"code": "invalid_format", "message": "not a valid option at 'context'"}, "success": {"response_fields": ["operation", "replayed", "snapshot"], "result_fields": ["context", "response"], "top_fields": ["id", "result", "success", "type"]}, "unauthorized": {"code": "home_assistant_error", "message": "Unauthorized"}, "unavailable": {"code": "service_validation_error", "message": "Validation error: Operations unavailable", "translation_domain": "uninus_device_monitor", "translation_key": "operation_unavailable", "translation_placeholders": null}}
+Executing <Task pending name='Task-10' coro=<CardOperationsBridgeTests.test_native_permission_loss_is_purged_by_actual_card_handler() running at C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\ha_framework\test_card_operations_bridge.py:179> wait_for=<Future pending cb=[_chain_future.<locals>._call_check_cancel() at C:\Users\ivanl\AppData\Roaming\uv\python\cpython-3.14-windows-x86_64-none\Lib\asyncio\futures.py:393, <1 more>, Task.task_wakeup()] created at C:\Users\ivanl\AppData\Roaming\uv\python\cpython-3.14-windows-x86_64-none\Lib\asyncio\base_events.py:459> cb=[_run_until_complete_cb() at C:\Users\ivanl\AppData\Roaming\uv\python\cpython-3.14-windows-x86_64-none\Lib\asyncio\base_events.py:181] created at C:\Users\ivanl\AppData\Roaming\uv\python\cpython-3.14-windows-x86_64-none\Lib\asyncio\runners.py:109> took 0.139 seconds
+Error during service call to uninus_device_monitor.acknowledge_alert: Unauthorized
+Executing <Task pending name='Task-26' coro=<CardOperationsBridgeTests.test_native_unavailable_does_not_destroy_actual_card_rule_draft() running at C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\ha_framework\test_card_operations_bridge.py:228> wait_for=<Future pending cb=[Task.task_wakeup()] created at C:\Users\ivanl\AppData\Roaming\uv\python\cpython-3.14-windows-x86_64-none\Lib\asyncio\base_events.py:459> cb=[_run_until_complete_cb() at C:\Users\ivanl\AppData\Roaming\uv\python\cpython-3.14-windows-x86_64-none\Lib\asyncio\base_events.py:181] created at C:\Users\ivanl\AppData\Roaming\uv\python\cpython-3.14-windows-x86_64-none\Lib\asyncio\runners.py:109> took 0.184 seconds
+Operations unavailable
+Operation revision conflict
+Saving file failed: C:\Users\ivanl\.hermes\cache\scratch\operations-core-p_tt94t2\.storage\uninus_device_monitor.operations
+Traceback (most recent call last):
+  File "C:\Users\ivanl\AppData\Local\uv\cache\archive-v0\5aCgAcrITC_TK3wC\Lib\site-packages\homeassistant\util\file.py", line 35, in write_utf8_file_atomic
+    with AtomicWriter(  # type: ignore[call-arg]  # atomicwrites-stubs is outdated, encoding is a valid kwarg
+         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        filename, mode=mode, overwrite=True, encoding=encoding
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    ).open() as fdesc:
+    ~~~~~~^^
+  File "C:\Users\ivanl\AppData\Roaming\uv\python\cpython-3.14-windows-x86_64-none\Lib\contextlib.py", line 148, in __exit__
+    next(self.gen)
+    ~~~~^^^^^^^^^^
+  File "C:\Users\ivanl\AppData\Local\uv\cache\archive-v0\5aCgAcrITC_TK3wC\Lib\site-packages\atomicwrites\__init__.py", line 172, in _open
+    self.commit(f)
+    ~~~~~~~~~~~^^^
+  File "C:\Users\ivanl\AppData\Local\uv\cache\archive-v0\5aCgAcrITC_TK3wC\Lib\site-packages\atomicwrites\__init__.py", line 205, in commit
+    replace_atomic(f.name, self._path)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ivanl\AppData\Local\uv\cache\archive-v0\5aCgAcrITC_TK3wC\Lib\site-packages\atomicwrites\__init__.py", line 99, in replace_atomic
+    return _replace_atomic(src, dst)
+  File "C:\Users\ivanl\AppData\Local\uv\cache\archive-v0\5aCgAcrITC_TK3wC\Lib\site-packages\atomicwrites\__init__.py", line 79, in _replace_atomic
+    _handle_errors(windll.kernel32.MoveFileExW(
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        _path_to_unicode(src), _path_to_unicode(dst),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        _windows_default_flags | _MOVEFILE_REPLACE_EXISTING
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ))
+    ^^
+  File "C:\Users\ivanl\AppData\Local\uv\cache\archive-v0\5aCgAcrITC_TK3wC\Lib\site-packages\atomicwrites\__init__.py", line 76, in _handle_errors
+    raise WinError()
+PermissionError: [WinError 5] 存取被拒。
+Executing <Task pending name='Task-91' coro=<OperationsCoreTests.test_native_call_service_wire_contract() running at C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\ha_framework\test_operations_runtime.py:366> wait_for=<Future pending cb=[_chain_future.<locals>._call_check_cancel() at C:\Users\ivanl\AppData\Roaming\uv\python\cpython-3.14-windows-x86_64-none\Lib\asyncio\futures.py:393, <1 more>, Task.task_wakeup()] created at C:\Users\ivanl\AppData\Roaming\uv\python\cpython-3.14-windows-x86_64-none\Lib\asyncio\base_events.py:459> cb=[_run_until_complete_cb() at C:\Users\ivanl\AppData\Roaming\uv\python\cpython-3.14-windows-x86_64-none\Lib\asyncio\base_events.py:181] created at C:\Users\ivanl\AppData\Roaming\uv\python\cpython-3.14-windows-x86_64-none\Lib\asyncio\runners.py:109> took 0.130 seconds
+Operation revision conflict
+Invalid operation data
+service_lacks_response_request
+Operations unavailable
+Error during service call to uninus_device_monitor.acknowledge_alert: Operation failed
+Error during service call to uninus_device_monitor.acknowledge_alert: Unauthorized
+----------------------------------------------------------------------
+Ran 36 tests in 9.130s
+
+OK

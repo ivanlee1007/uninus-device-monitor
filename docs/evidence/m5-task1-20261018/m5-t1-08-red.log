@@ -1,0 +1,50 @@
+test_concurrent_stale_writers_only_one_commits (test_operations.OperationsTests.test_concurrent_stale_writers_only_one_commits) ... ok
+test_durable_acknowledgement_without_condition_mutation (test_operations.OperationsTests.test_durable_acknowledgement_without_condition_mutation) ... ok
+test_missing_and_recovered_conditions_reject_new_requests (test_operations.OperationsTests.test_missing_and_recovered_conditions_reject_new_requests) ... ok
+test_new_request_preserves_first_acknowledgement (test_operations.OperationsTests.test_new_request_preserves_first_acknowledgement) ... ok
+test_request_fingerprint_cannot_be_reused (test_operations.OperationsTests.test_request_fingerprint_cannot_be_reused) ... ok
+test_retry_after_reload_is_one_durable_write (test_operations.OperationsTests.test_retry_after_reload_is_one_durable_write) ... ok
+test_strict_identifiers_revisions_and_clock (test_operations.OperationsTests.test_strict_identifiers_revisions_and_clock) ... ok
+test_unavailable_source_hides_actionable_data (test_operations.OperationsTests.test_unavailable_source_hides_actionable_data) ... FAIL
+
+======================================================================
+FAIL: test_unavailable_source_hides_actionable_data (test_operations.OperationsTests.test_unavailable_source_hides_actionable_data)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\tools\python-3.14.7+20260901-win32-x64\Lib\asyncio\runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\ivanl\.hermes\tools\python-3.14.7+20260901-win32-x64\Lib\asyncio\base_events.py", line 720, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operations.py", line 21, in test_unavailable_source_hides_actionable_data
+    self.assertEqual([], snapshot["alerts"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [] != [{'id': '494c748a4a3f49e6b7a02604767d9316'[482 chars]a'}}]
+
+Second list contains 1 additional elements.
+First extra element 0:
+{'id': '494c748a4a3f49e6b7a02604767d9316', 'rule_id': 'hot', 'entity_id': 'sensor.temp', 'name': 'Hot', 'severity': 'warning', 'status': 'acknowledged', 'opened_at': '1970-01-01T00:16:40+00:00', 'updated_at': '1970-01-01T00:16:40+00:00', 'resolved_at': None, 'value': 11.0, 'reason': 'condition_met', 'action_status': 'none', 'condition_status': 'active', 'acknowledgement': {'actor_user_id': 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', 'acknowledged_at': '1970-01-01T00:16:41+00:00', 'request_id': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'}}
+
+- []
++ [{'acknowledgement': {'acknowledged_at': '1970-01-01T00:16:41+00:00',
++                       'actor_user_id': 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
++                       'request_id': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'},
++   'action_status': 'none',
++   'condition_status': 'active',
++   'entity_id': 'sensor.temp',
++   'id': '494c748a4a3f49e6b7a02604767d9316',
++   'name': 'Hot',
++   'opened_at': '1970-01-01T00:16:40+00:00',
++   'reason': 'condition_met',
++   'resolved_at': None,
++   'rule_id': 'hot',
++   'severity': 'warning',
++   'status': 'acknowledged',
++   'updated_at': '1970-01-01T00:16:40+00:00',
++   'value': 11.0}]
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.133s
+
+FAILED (failures=1)

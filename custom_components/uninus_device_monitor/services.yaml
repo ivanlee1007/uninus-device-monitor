@@ -24,3 +24,99 @@ evaluate_health:
       required: false
       selector:
         boolean: {}
+
+acknowledge_alert:
+  name: Acknowledge alert
+  description: >-
+    Administrator-only, response-only action. Requires return_response=true.
+    Records the authenticated operator acknowledgement without changing the condition
+    or executing device actions. Returns operation, snapshot and replayed.
+  fields:
+    alert_id:
+      name: Alert ID
+      description: Exact retained active alert ID (32 lowercase hexadecimal characters).
+      required: true
+      selector:
+        text: {}
+    expected_revision:
+      name: Expected operations revision
+      description: Exact integer operations revision from the read feed; not the source revision.
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 9007199254740990
+          mode: box
+    request_id:
+      name: Request ID
+      description: Unique 32 lowercase hexadecimal characters; reuse the same ID and payload for retry.
+      required: true
+      selector:
+        text: {}
+
+pause_rule_notifications:
+  name: Pause rule notifications for one hour
+  description: >-
+    Administrator-only, response-only action. Requires return_response=true.
+    Pause this rule for exactly 3600 seconds; observations and summaries continue.
+  fields:
+    rule_id:
+      name: Rule ID
+      required: true
+      selector:
+        text: {}
+    expected_source_revision:
+      name: Expected source configuration revision
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 9007199254740990
+          mode: box
+    expected_revision:
+      name: Expected notification policy revision
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 9007199254740990
+          mode: box
+    request_id:
+      name: Request ID
+      required: true
+      selector:
+        text: {}
+
+
+resume_rule_notifications:
+  name: Resume rule notifications
+  description: >-
+    Administrator-only, response-only action. Requires return_response=true.
+    Clear the rule pause; future incidents still respect existing cooldown.
+  fields:
+    rule_id:
+      name: Rule ID
+      required: true
+      selector:
+        text: {}
+    expected_source_revision:
+      name: Expected source configuration revision
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 9007199254740990
+          mode: box
+    expected_revision:
+      name: Expected notification policy revision
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 9007199254740990
+          mode: box
+    request_id:
+      name: Request ID
+      required: true
+      selector:
+        text: {}

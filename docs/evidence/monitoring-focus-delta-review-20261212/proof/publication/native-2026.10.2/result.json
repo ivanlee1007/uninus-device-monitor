@@ -1,0 +1,38 @@
+{
+  "command": [
+    "uv",
+    "run",
+    "--no-project",
+    "--offline",
+    "--python",
+    "3.14",
+    "--with",
+    "homeassistant==2026.10.2",
+    "python",
+    "-m",
+    "unittest",
+    "-v",
+    "test_selected_scope_card_wire",
+    "test_rule_notifications_card_wire",
+    "test_card_operations_bridge"
+  ],
+  "cwd": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\focus-publication-lpaw2pj6\\exact-index",
+  "env": {
+    "NODE": "C:/Users/ivanl/.hermes/cache/scratch/selected-node20-compat-mgjo80x5/node.exe",
+    "CHROME_PATH": "C:/Users/ivanl/AppData/Local/ms-playwright/chromium-1248/chrome-win64/chrome.exe",
+    "REQUIRE_BROWSER": "1",
+    "TMPDIR": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\focus-publication-lpaw2pj6\\native-2026.10.2\\tmp",
+    "TEMP": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\focus-publication-lpaw2pj6\\native-2026.10.2\\tmp",
+    "TMP": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\focus-publication-lpaw2pj6\\native-2026.10.2\\tmp",
+    "PYTHONPATH": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\focus-publication-lpaw2pj6\\exact-index;C:\\Users\\ivanl\\.hermes\\cache\\scratch\\focus-publication-lpaw2pj6\\exact-index\\tests;C:\\Users\\ivanl\\.hermes\\cache\\scratch\\focus-publication-lpaw2pj6\\exact-index\\tests\\ha_framework",
+    "CARD_SCOPE_PROOF_DIR": null,
+    "CARD_BRIDGE_CAPTURE": null,
+    "RULE_CARD_CAPTURE": null,
+    "SELECTED_WIRE_CAPTURE": null
+  },
+  "index_map_sha256": "65f7a783820ad8579fe363426edcf13a6895ddab336dff56b165e4011af07459",
+  "rc": 0,
+  "expected_tests": 23,
+  "summary_verified": true,
+  "raw_sha256": "4ba9e4925d5a1ad23eb585ff0b5c943bb65373563c0c032a5f0504331bfccd39"
+}

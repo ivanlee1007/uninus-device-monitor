@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "findings": [],
+  "new_files": [
+    "custom_components/uninus_device_monitor/operations_ha.py",
+    "tests/ha_framework/test_operations_runtime.py"
+  ],
+  "project_artifacts": {
+    "venv_exists": false,
+    "uv_lock_exists": false
+  }
+}

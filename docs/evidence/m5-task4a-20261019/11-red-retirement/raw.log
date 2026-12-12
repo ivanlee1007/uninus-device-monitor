@@ -1,0 +1,35 @@
+test_closure_schema_literal_reason_and_time (test_operation_policy.PolicyTests.test_closure_schema_literal_reason_and_time) ... ok
+test_collection_scope_caps_duplicates_and_copies (test_operation_policy.PolicyTests.test_collection_scope_caps_duplicates_and_copies) ... ok
+test_creation_strict_duration_and_preserved_microseconds (test_operation_policy.PolicyTests.test_creation_strict_duration_and_preserved_microseconds) ... ok
+test_internal_context_schema_and_manual_close_eligibility (test_operation_policy.PolicyTests.test_internal_context_schema_and_manual_close_eligibility) ... ok
+test_matching_or_specificity_expiry_and_current_device (test_operation_policy.PolicyTests.test_matching_or_specificity_expiry_and_current_device) ... ok
+test_policy_exact_shape_identifiers_scope (test_operation_policy.PolicyTests.test_policy_exact_shape_identifiers_scope) ... ok
+test_policy_fixed_positive_integer_expiry_and_utc (test_operation_policy.PolicyTests.test_policy_fixed_positive_integer_expiry_and_utc) ... ok
+test_policy_validated_copy (test_operation_policy.PolicyTests.test_policy_validated_copy) ... ok
+test_projection_strict_flags_device_clock_and_closure_container (test_operation_policy.PolicyTests.test_projection_strict_flags_device_clock_and_closure_container) ... ok
+test_retire_rule_mute_even_same_definition_never_inherits (test_operation_policy.PolicyTests.test_retire_rule_mute_even_same_definition_never_inherits) ... FAIL
+test_workflow_precedence_closure_lookup_and_no_optimistic_recovery (test_operation_policy.PolicyTests.test_workflow_precedence_closure_lookup_and_no_optimistic_recovery) ... ok
+
+======================================================================
+FAIL: test_retire_rule_mute_even_same_definition_never_inherits (test_operation_policy.PolicyTests.test_retire_rule_mute_even_same_definition_never_inherits)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\test_operation_policy.py", line 221, in test_retire_rule_mute_even_same_definition_never_inherits
+    self.assertEqual([rows[0], rows[1], rows[3]], retired)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [{'po[652 chars]d': '33333333333333333333333333333333', 'scope[231 chars]33'}] != [{'po[652 chars]d': '22222222222222222222222222222222', 'scope[551 chars]33'}]
+
+First differing element 2:
+{'policy_id': '33333333333333333333333333333333', 'scope[230 chars]333'}
+{'policy_id': '22222222222222222222222222222222', 'scope[257 chars]222'}
+
+Second list contains 1 additional elements.
+First extra element 3:
+{'policy_id': '33333333333333333333333333333333', 'scope': 'rule', 'target_id': 'other', 'actor_user_id': 'cccccccccccccccccccccccccccccccc', 'created_at': '2026-10-19T00:00:00.123456+00:00', 'expires_at': '2026-10-19T00:01:00.123456+00:00', 'request_id': '33333333333333333333333333333333'}
+
+Diff is 1367 characters long. Set self.maxDiff to None to see it.
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.048s
+
+FAILED (failures=1)

@@ -1,0 +1,31 @@
+✔ M5 actual stable-ID button emits native response-only service and installs authoritative acknowledgement (17.4896ms)
+✔ M5 operations feed validates complete bounded nested schema before copying or rendering (21.0768ms)
+✔ M5 native acknowledgement response must prove matching durable operation and current snapshot (16.3799ms)
+✔ M5 lifecycle invalidates late read and mutation owners without releasing an unsettled write gate (12.9108ms)
+✔ M5 source recovery is terminal even at equal revisions before a late acknowledgement response (2.3207ms)
+✔ M5 native errors map to safe notices, conflict reconciles reads only, permission denial purges without request storms (12.4133ms)
+✖ M5 read polling is completion-based, coalesced, read-only, and stops on disconnect (1.8228ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 6
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 176.1814
+
+✖ failing tests:
+
+test at tests\card.operations.test.cjs:191:1
+✖ M5 read polling is completion-based, coalesced, read-only, and stops on disconnect (1.8228ms)
+  AssertionError [ERR_ASSERTION]: operations requires an independent completion-based read poll
+      at TestContext.<anonymous> (C:\Users\ivanl\.hermes\cache\scratch\device-monitor-m4-live\tests\card.operations.test.cjs:201:12)
+      at async Test.run (node:internal/test_runner/test:1404:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:969:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

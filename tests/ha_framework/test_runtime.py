@@ -15,9 +15,6 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from homeassistant.auth.const import GROUP_ID_ADMIN
-from homeassistant.auth.models import Group, User
-from homeassistant.auth.permissions.models import PermissionLookup
 from homeassistant.components.websocket_api.connection import ActiveConnection
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import device_registry, entity_registry
@@ -49,6 +46,11 @@ def rule(**overrides):
         },
     }
     result.update(overrides)
+    from scope_fixtures import KEYS
+
+    result.setdefault("monitored_key", KEYS.get(result["entity_id"]))
+    if result["action"] is not None:
+        result["action"] = dict(result["action"], target=result["action"].get("target", {}))
     return result
 
 
@@ -72,6 +74,9 @@ class RealCoreRuntimeTests(unittest.IsolatedAsyncioTestCase):
         self.notification = notification
         self.hass.services.async_register("persistent_notification", "create", notification)
         await self.runtime.async_start()
+        from scope_fixtures import seed_scope
+
+        self.admin = await seed_scope(self.hass, self.runtime.engine)
 
     async def asyncTearDown(self):
         await self.runtime.async_shutdown()
@@ -80,7 +85,7 @@ class RealCoreRuntimeTests(unittest.IsolatedAsyncioTestCase):
         await asyncio.to_thread(self.directory.cleanup)
 
     async def test_real_state_events_store_service_and_restart_without_replay(self):
-        await self.runtime.async_save_rule(rule(), 0)
+        await self.runtime.async_save_rule(rule(), 0, owner_id=self.admin.id)
         self.hass.states.async_set("sensor.framework_temperature", "36")
         await self.hass.async_block_till_done()
         first = self.runtime.engine.snapshot()
@@ -90,6 +95,9 @@ class RealCoreRuntimeTests(unittest.IsolatedAsyncioTestCase):
         await self.runtime.async_shutdown()
         await self.hass.async_stop(force=True)
         self.hass = HomeAssistant(self.directory.name)
+        device_registry.async_setup(self.hass)
+        await device_registry.async_get(self.hass).async_load()
+        await entity_registry.async_get(self.hass).async_load()
         self.hass.services.async_register("persistent_notification", "create", self.notification)
         self.hass.states.async_set("sensor.framework_temperature", "36")
         self.runtime = AlertRuntime(self.hass)
@@ -129,7 +137,7 @@ class RealCoreRuntimeTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(path.exists() or list(path.parent.glob(path.name + ".corrupt.*")))
 
     async def test_core_swallowed_write_error_cannot_authorize_notification(self):
-        await self.runtime.async_save_rule(rule(), 0)
+        await self.runtime.async_save_rule(rule(), 0, owner_id=self.admin.id)
         store = self.runtime.engine.store.store
         with (
             patch.object(store, "_async_write_data", side_effect=WriteError("isolated failure")),
@@ -146,23 +154,12 @@ class RealCoreRuntimeTests(unittest.IsolatedAsyncioTestCase):
     async def test_real_websocket_dispatch_enforces_permissions_revision_and_readback(self):
         self.hass.data[DOMAIN] = {"alerting_runtime": self.runtime}
         async_register_alerting_websocket(self.hass)
-        device_registry.async_setup(self.hass)
-        lookup = PermissionLookup(
-            entity_registry.async_get(self.hass), device_registry.async_get(self.hass)
-        )
+        viewer_user = await self.hass.auth.async_create_user("Isolated viewer")
         connections = []
 
         def connect(administrator):
             output = []
-            user = User(
-                name="Isolated fixture",
-                perm_lookup=lookup,
-                is_owner=False,
-                is_active=True,
-                groups=[Group(name="Administrators", policy={}, id=GROUP_ID_ADMIN)]
-                if administrator
-                else [],
-            )
+            user = self.admin if administrator else viewer_user
             self.assertEqual(administrator, user.is_admin)
             connection = ActiveConnection(
                 logging.getLogger(__name__), self.hass, output.append, user, None, "127.0.0.1"
@@ -248,7 +245,7 @@ class RealCoreRuntimeTests(unittest.IsolatedAsyncioTestCase):
     async def test_direct_core_stop_cleans_once_listener_without_dispatch(self):
         from homeassistant.const import EVENT_HOMEASSISTANT_STOP, EVENT_STATE_CHANGED
 
-        await self.runtime.async_save_rule(rule(duration_seconds=10), 0)
+        await self.runtime.async_save_rule(rule(duration_seconds=10), 0, owner_id=self.admin.id)
         self.hass.states.async_set("sensor.framework_temperature", "36")
         await self.hass.async_block_till_done()
         self.runtime.subscribe(lambda: None)
@@ -282,7 +279,9 @@ class RealCoreRuntimeTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual([], self.calls)
 
     async def test_actual_core_timer_registration_is_removed_on_shutdown(self):
-        await self.runtime.async_save_rule(rule(duration_seconds=10, action=None), 0)
+        await self.runtime.async_save_rule(
+            rule(duration_seconds=10, action=None), 0, owner_id=self.admin.id
+        )
         instant = [0.0]
         self.runtime.monotonic = lambda: instant[0]
         self.hass.states.async_set("sensor.framework_temperature", "36")

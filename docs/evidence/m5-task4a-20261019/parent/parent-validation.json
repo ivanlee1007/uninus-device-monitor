@@ -1,0 +1,39 @@
+{
+  "results": [
+    {
+      "case": "pure",
+      "tests": 118,
+      "skipped": 0
+    },
+    {
+      "case": "node",
+      "totals": {
+        "tests": 163,
+        "pass": 163,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "case": "core-2026.9.1",
+      "tests": 36,
+      "skipped": 0
+    },
+    {
+      "case": "core-2026.10.2",
+      "tests": 36,
+      "skipped": 0
+    }
+  ],
+  "lint": {
+    "active_code_and_tests": "passed",
+    "whole_repository": "62 pre-existing diagnostics in two unchanged immutable Task3 evidence drivers; not a new policy regression"
+  },
+  "source_sha256": {
+    "custom_components/uninus_device_monitor/operation_policy.py": "86b4118b4bf977bb8af0db34b40f276e666d7afb6991b910aaea9e300dc66780",
+    "tests/test_operation_policy.py": "373a143e266809f8ce792d3d0db3f97a282fa0529ba836e7b9849de2cf0798b8"
+  },
+  "scope": "unwired pure foundation; Core/Card runs only baseline regression",
+  "spec": "pending"
+}
