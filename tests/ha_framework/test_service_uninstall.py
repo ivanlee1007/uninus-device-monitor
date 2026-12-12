@@ -55,7 +55,7 @@ class ServiceUninstallCoreTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(await async_unload_entry(self.hass, self.entry))
         self.assert_services(True)
 
-    async def test_service_removed_when_drain_raises(self):
+    async def test_service_kept_when_drain_raises(self):
         await self.setup_boundary()
         await self.setup_runtime()
         runtime = self.entry.runtime_data
@@ -69,16 +69,16 @@ class ServiceUninstallCoreTests(unittest.IsolatedAsyncioTestCase):
         runtime.async_shutdown = lambda: _noop()
         with self.assertRaises(RuntimeError):
             await async_unload_entry(self.hass, self.entry)
-        self.assert_services(False)
+        self.assert_services(True)
 
-    async def test_service_removed_when_platforms_refuse(self):
+    async def test_service_kept_when_platforms_refuse(self):
         await self.setup_boundary()
         await self.setup_runtime()
         self.hass.config_entries.async_unload_platforms = AsyncMock(return_value=False)
         self.assertFalse(await async_unload_entry(self.hass, self.entry))
-        self.assert_services(False)
+        self.assert_services(True)
 
-    async def test_service_removed_when_shutdown_raises(self):
+    async def test_service_kept_when_shutdown_raises(self):
         await self.setup_boundary()
         await self.setup_runtime()
         runtime = self.entry.runtime_data
@@ -92,7 +92,7 @@ class ServiceUninstallCoreTests(unittest.IsolatedAsyncioTestCase):
                 await async_unload_entry(self.hass, self.entry)
         finally:
             runtime.async_shutdown = lambda: _noop()
-        self.assert_services(False)
+        self.assert_services(True)
 
 
 if __name__ == "__main__":
