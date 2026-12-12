@@ -478,6 +478,17 @@ class SelectedScopeNativeTests(unittest.IsolatedAsyncioTestCase):
         expired = await self.call(
             "monitoring_catalog", catalog_id=first["catalog_id"], cursor=first["next_cursor"]
         )
+        if "error" not in expired:
+            # DIAG: flake capture (line-481 KeyError 'error').
+            cat_obj = self.hass.data[DOMAIN]["monitoring_catalogs"]
+            raise AssertionError(
+                "expiry check returned result; diag: "
+                f"same_obj={cat_obj is catalogs} clock={catalogs.clock} "
+                f"items={[(k[:8], v['principal'][:8], v['created']) for k, v in catalogs.items.items()]} "
+                f"data_keys={list(self.hass.data[DOMAIN].keys())} "
+                f"result_keys={sorted(expired.keys())} "
+                f"result_catalog={str(expired.get('result', {}).get('catalog_id'))[:8]}"
+            )
         self.assertEqual("catalog_expired", expired["error"]["code"])
 
     async def test_catalog_bulk_mqtt_and_selected_only_inventory(self):
