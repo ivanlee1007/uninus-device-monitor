@@ -74,3 +74,18 @@ jobs:
         run: |
           mkdir -p "$TMPDIR"
           python -m unittest discover -s tests/ha_framework -v
+
+  release-zip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Build release zip
+        run: python scripts/build_release_zip.py
+      - name: Upload release zip
+        uses: actions/upload-artifact@v4
+        with:
+          name: uninus-device-monitor-release-zip
+          path: dist/*.zip

@@ -4,11 +4,11 @@
 
 Home Assistant 裝置監控中心的單一儲存庫，封裝 custom integration 與單張 custom Lovelace card。
 
-> **已完整驗收基準：M0–M4，main 0.5.0；尚未正式 HACS 發行。** 下方 M4 章節保留歷史行為，不用其全站 inventory／固定 service allowlist 限制目前候選。M6 安裝／升級／回滾與正式發行仍待完成。歷史證據見 [M4 實機驗收](docs/M4_LIVE_20261018.md)。
+> **M5C 已合併進 main（0.7.0）：PR#13 指定監控清單＋已註冊 service 告警、PR#14 orphan 健康投影。** `.223:8123` 實機驗收與清理於 2026-12-12 完成（證據：[M5 實機驗收](docs/evidence/m5-live-acceptance-20261212/REPORT.md)）；已知殘留 YAML helper 經用戶決策接受。
 
-> **本分支是 M5 開發候選 0.6.0，不是已完整實機驗收版。** 上述三項新流程重用既有告警確認、規則通知固定暫停1小時／取消及最近最多5筆基本紀錄。`d625459` 已經使用者另行授權部署隔離站 `.223:8123`，備份、設定檢查、重啟與出貨檔核對完成；現正修復實機發現的搜尋失焦並完成剩餘驗收。修補工作樹不等於已部署候選，舊 CI 不批准新 bytes。PR#13 維持 Draft，不操作正式站或實體設備。
+> **M6 HACS 發行準備進行中（用戶 2026-12-12 選定）：** 版本契約 0.7.0、release zip 組建腳本與 CI job 就緒；tag／release 與乾淨實例 HACS 真實鏈路 gate 逐項報備後執行。見 [M6 計畫](docs/plans/2026-12-12-m6-hacs-release.md) 與[最新交付狀態](docs/SELECTED_MONITORING_DEVELOPMENT.md)。
 
-> **不擴充當期範圍。** 設備／incident獨立scope、自訂TTL、人工結案、恢復通知、進階歷史／匯出及M6留在backlog；PR#13仍為Draft，完整M5 Issue仍開啟。當期範圍以[目前產品目標](docs/CURRENT_PRODUCT_GOALS.md)及[新實作計畫](docs/plans/2026-10-20-selected-entities-service-actions.md)優先；舊原型計畫僅作保留功能／延期範圍參考。
+> **不擴充當期範圍。** 完整 M5 backlog（確認／靜音／解除／歷史／匯出等）仍延期；M6 的發行執行（tag／release）屬外部副作用、逐項報備。見[目前產品目標](docs/CURRENT_PRODUCT_GOALS.md)。
 
 > 既有Task4A／4B引擎與Store STOP修正已完成各自工程審查，現在由原型重用，不再作未接線切片反覆開發。歷史限制與原始FAIL保持保留：[Task4B](docs/M5_TASK4B_VERIFICATION.md)、[Store聯合驗證](docs/M5_STORE_STOP_JOINT_VERIFICATION.md)。舊綠CI不能批准新的未提交候選。
 
@@ -53,21 +53,31 @@ state events、Store、ServiceRegistry、WebSocket dispatch、重建 Core 後讀
 此組不連正式 HA，不能取代完整安裝、config-entry/sensor platform 或原生 Dashboard 驗收。
 分層證據與待驗清單見 [M4_VERIFICATION](docs/M4_VERIFICATION.md)。
 
-## 手動安裝（M4 0.5.0 已於指定 HA 2026.10.2 驗證）
+## 安裝（HACS）／手動安裝／升級／移除／回滾
 
-本開發版的最低支援版本保守設為 **Home Assistant 2026.9.1**，與真實 Core
-框架測試版本一致；不再宣稱支援未驗證且缺少所需 static-path API 的 2024.6.0。
-這不是宣稱所有較舊版本必定不能運行，而是目前的支援／驗證邊界。
+最低支援版本保守設為 **Home Assistant 2026.9.1**（與真實 Core 框架測試目標一致，`hacs.json` 與 CI 共同錨定）；2026.10.2 與 2026.12.x 已用於隔離實機驗證與原生回歸。
 
-1. 將 `custom_components/uninus_device_monitor` 複製到 HA 設定目錄的 `custom_components/`。
-2. 重啟 Home Assistant，於「設定 → 裝置與服務 → 新增整合」選擇 **UNiNUS Device Monitoring Center**。
-3. 在「設定 → 儀表板 → 資源」新增 JavaScript module：
+### HACS 安裝
+1. 於 GitHub release `v0.7.0` 發布後，在 HACS 新增自訂 repository `https://github.com/ivanlee1007/uninus-device-monitor`（或於預設清單搜尋）。
+2. 安裝 **UNiNUS Device Monitoring Center**，重啟 HA，於「設定 → 裝置與服務 → 新增整合」加入整合。
+3. 依下方「資源註冊與 cache-busting」新增 JavaScript module 資源。
 
+### 手動安裝
+1. 解壓 release zip（或複製 `custom_components/uninus_device_monitor`）到 HA 設定目錄的 `custom_components/`。
+2. 重啟 HA 並加入整合。
+3. 新增資源。
+
+### 資源註冊與 cache-busting
    ```text
-   /uninus_device_monitor/uninus-device-monitor-card.js?v=0.5.0
+   /uninus_device_monitor/uninus-device-monitor-card.js?v=<release 版本>
    ```
+   Card URL 由後端 `const.py` 的 `CARD_URL` 以 `VERSION` 生成；**升級後必須同步更新 `?v=` query 或重加資源**，並以 served-byte hash 核對（與 release zip 內 `www/uninus-device-monitor-card.js` 的 sha256 比對）。本版仍刻意不自動寫入 Lovelace resource；自動註冊不在當期範圍。
 
-本版仍刻意不自動寫入 Lovelace resource；發行與 cache-busting 的完整實機 gate 屬 M6。
+### 升級
+以新 release zip 替換整合目錄（或經 HACS 升級），重啟 HA，同步更新資源 `?v=`，核對 served bytes＝新版本 zip bytes。
+
+### 移除與回滾
+移除：刪除整合 entry 與資源（及 panel dashboard）→ 確認無殘留 entity／service／panel。回滾：以舊 release zip 替換目錄、重啟、同步更新 `?v=`。移除／回滾演練 gate 於隔離實例執行（M6-3／M6-4）。
 
 ## 獨立 Dashboard / panel view
 

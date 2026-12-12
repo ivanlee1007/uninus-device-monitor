@@ -30,8 +30,11 @@ class OperationsCoreTests(unittest.IsolatedAsyncioTestCase):
         self.hass.config_entries = SimpleNamespace(
             async_forward_entry_setups=AsyncMock(),
             async_unload_platforms=AsyncMock(return_value=True),
+            async_entries=lambda domain: [self.entry],
         )
-        self.entry = SimpleNamespace(async_on_unload=lambda callback: None)
+        self.entry = SimpleNamespace(
+            entry_id="test-entry", async_on_unload=lambda callback: None
+        )
         self.connections = []
 
     async def asyncTearDown(self):

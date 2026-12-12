@@ -1,0 +1,83 @@
+# M6 發行證據（HACS release）
+
+狀態：**準備中**（2026-12-12 用戶選定方向；發行執行屬外部副作用，逐項報備）。
+
+## Release artifact
+
+| 項目 | 值 |
+|---|---|
+| 版本 | 0.7.0（manifest／pyproject／const.VERSION／card CARD_VERSION 契約一致） |
+| zip | `dist/uninus-device-monitor-0.7.0.zip`（23 檔、無 `__pycache__`／`.pyc`） |
+| zip sha256 | `d2827f87deed2fca0ffdce5b719998101ac1832c2ae53827f4c66b4301c23eff` |
+| 組建方式 | `scripts/build_release_zip.py`（CI job `release-zip` 同腳本產 artifact） |
+
+## Gates
+
+| Gate | 狀態 |
+|---|---|
+| 版本契約測試（RED→GREEN bump） | ✅ 2026-12-12 |
+| Card 契約迴歸（0.7.0 bump 後） | ✅ card.test 零 ✖ |
+| CI（含 release-zip job） | ⏳ 待 exact-head 結算 |
+| M6-3 乾淨實例＋HACS 安裝 gate | ⏳ 待執行（HACS 上游 release 下載＝外部讀取，先報備） |
+| M6-4 升級／回滾演練 | ⏳ 待執行 |
+| M6-5 tag `v0.7.0`／GitHub release | ⏳ **外部副作用，逐項報備後執行** |
+| release 後乾淨實例真實 HACS 链路重跑 | ⏳ 待 M6-5 |
+
+## 外部副作用報備記錄
+
+| 日期 | 動作 | 核准 |
+|---|---|---|
+| — | （尚無） | — |
+
+## 邊界
+
+不操作正式站 `.222` 或實體設備；完整 M5 backlog 不因本計畫擴張。
+## M6-3 proxy gate 結果（.223 real-instance、2026-12-12）
+
+**偏離記錄**：本地乾淨實例 gate 被主機能力阻塞——HA Core 拒绝 Windows 原生執行（"only supports Linux, OSX and Windows using WSL"）、WSL2 無 Hyper-V（HCS_E_HYPERV_NOT_INSTALLED，set-version 1 亦失敗）、無 Docker。用戶選定以 `.223:8123`（HA 2026.12.2）作 real-instance proxy gate。
+
+| 項目 | 結果 |
+|---|---|
+| 0.7.0 bytes 部署 .223（manifest／const／www card 經 File editor） | ✅ bytes 與 zip 一致（370／604／136171） |
+| served card sha256 == release zip card | ✅ `8d86686700e361fe…` |
+| config entry load（REST flow create_entry） | ✅ state=loaded |
+| integration runtime（WS inventory／alerting） | ✅ 活著（alerting rev 保存） |
+| storage 随 entry 刪除保留（不刪稽核歷史） | ✅ rev 未重置 |
+| 移除／重裝演練（DELETE entry → flow 重裝） | ✅ delete 200、create_entry 200、entry loaded |
+| **移除後 runtime service 殘留** | ❌ **缺陷**：`evaluate_health` service 在最後 entry 刪除後仍註冊至重啟（`async_unload_entry` 無 `async_remove`；service 於 `async_setup` 註冊）——違反 M6「移除不遺留 runtime service」驗收；**release 前需修復 slice（TDD）** |
+
+**方法學陷阱**：HA 2026.12 `/api/services` 回傳 **list**（`[{domain, services}]`）而非 dict；用 dict 解析會產生 false negative（本輪曾誤判 service 消失／存在）。
+
+## M6-4 升級／回滾演練
+
+⏳ 待執行（與 M6-3 殘留修復 slice 同批或之後）。
+
+## Service 殘留缺陷修復（M6-3 gate 發現、2026-12-12）
+
+- **缺陷**：`evaluate_health` service 於 `async_setup` 註冊、`async_unload_entry` 未移除 → 最後 config entry 刪除後 service 殘留至重啟，違反 M6「移除不遺留 runtime service」。
+- **修復**：`async_unload_entry` 成功卸載後，若無其他 entry 残存（`hass.config_entries.async_entries(DOMAIN)` 排除自身）則 `async_remove(DOMAIN, SERVICE_EVALUATE_HEALTH)`（has_service 守衛）。
+- **TDD**：新增 `tests/ha_framework/test_service_uninstall.py`（RED：service 殘留斷言失敗；GREEN：unload 後消失＋他 entry 存在時保留之對照斷言）；harness `test_operations_runtime.py` 加 `async_entries`／`entry_id`；`test_alerting_ha.py` mock 遷移加 `async_entries`（product 契約新增依賴 real Core API，harness 迁移而非production 防御）。
+- **迴歸**：pure 182 OK；native ha_framework 全矩陣與 CI 結算見下。
+
+| 項目 | 狀態 |
+|---|---|
+| pure 182 | ✅ |
+| native ha_framework 全矩陣 | ⏳ 背景結算 |
+| CI exact-head | ⏳ |
+| M6-4 升級／回滾演練 | ⏳ |
+| M6-5 release 核准 | ⏳ 用戶核准後執行 |
+
+## 本機測試環境教訓（native ha_framework）
+
+- **NODE 環境變數需 Windows 格式路徑**：git-bash 的 `$HOME` 展開為 `/c/Users/...`，傳進 Python subprocess 會造成 CreateProcess `WinError 2`；CI 以 `NODE: node`（PATH）設定的等价在本機須用 `C:/Users/.../node.exe` 全路徑。
+- **TMPDIR／TEMP／TMP 須指向可寫目錄**：未設時部分測試以系統 temp 建立 storage，Windows ACL 會造成 `WinError 5` 存取被拒連鎖錯誤。
+- **harness mock 遷移點**：product 契約新增 real Core API 依赖（本輪 `hass.config_entries.async_entries`）時，需同步遷移 `test_operations_runtime.py` 與 `test_selected_scope_card_wire.py` 的 SimpleNamespace mock；後者被 `test_operational_authorization`／`test_queued_mutation_security` 繼承，一處遷移覆盖三檔。 production 不做防御性 getattr（掩蓋 harness 缺口）。
+
+## 結算
+
+| 項目 | 狀態 |
+|---|---|
+| pure 182 | ✅ |
+| native ha_framework 全矩陣（含 test_service_uninstall 2 項） | ✅ OK（第四跑；前三跑為環境缺陷：缺 NODE／MSYS 路徑／mock 未遷移） |
+| card 契約 | ✅ |
+| CI exact-head | ⏳ |
