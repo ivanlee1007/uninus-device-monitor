@@ -118,3 +118,20 @@
 | catalog PR | ⏳ **hacs/default#16250**（待 HACS team review；review 通過後 Marketplace 可安装／更新） |
 
 M6-3b 重新定義：Marketplace 链路 gate 待 catalog PR 合并後，於使用者瀏覽器經 Marketplace custom repository link 或 catalog 安裝驗證（agent session 之 Marketplace 面板表格不載入＝已知環境限制）。
+
+## M6-3b .223 安装测试（2026-12-12、用户授权 restart）
+
+拓跋更正：.223 为 **Supervised 安装**（hassio config entry 存在）→ `homeassistant.restart` service 可用，restart 经 REST 执行（先前「无 supervisor」判断错误）。
+
+| 测试 | 结果 |
+|---|---|
+| restart 后 entry 自动 loaded | ✅ `01M9NA43AP6R395T1N9XE8FV3D`（后 uninstall 测试重建为 `01M9NAPFRZYED1N7R2FJK925R9` loaded） |
+| service 注册 | ✅ |
+| evaluate_health 负路径（未监控 entity） | ✅ 400 "Entity is not monitored or unavailable"（fail-closed） |
+| evaluate_health 正路径（监控中 helper） | ✅ 200 level=healthy reasons=[] |
+| monitoring 写入／读回／还原 | ✅ rev 24→25（helper）→26/28（还原空） |
+| card live 渲染（import 部署模块＋真实 hass、shadowRoot 读取） | ✅ helper 列＋操作历史证据列＋CARD_VERSION 0.7.0 |
+| uninstall 残留（此 runtime＝修复前代码） | ⚠️ DELETE entry 后 service 仍注册至 restart＝残留缺陷重现确认；修复在 main、随下一 release（v0.7.1）出厂 |
+| Marketplace 面板（agent session） | ⚠️ 仍空白（#26）；WS 指令名不可猜（13 候选全 Unknown）；catalog 路径待 hacs/default#16250 review |
+
+方法学：HA WS connection 要求 message id 单调递增（否则 ERR_ID_REUSE "Identifier values have to increase."）；monitoring_catalog 分页需带同一 catalog_id＋next_cursor；File editor 面板于 agent session 路由切换后可能空壳（无 iframe），验证改以 WS/REST 为主通道。
