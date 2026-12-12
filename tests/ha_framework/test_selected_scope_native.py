@@ -474,7 +474,8 @@ class SelectedScopeNativeTests(unittest.IsolatedAsyncioTestCase):
         )["result"]
         self.assertEqual(second["rows"], again["rows"])
         catalogs = self.hass.data[DOMAIN]["monitoring_catalogs"]
-        catalogs.clock = lambda: catalogs.items[first["catalog_id"]]["created"] + 300
+        # +301 (not +300): float subtraction (created+301)-created can round to just under 301; a boundary-exact +300 could round below the >=300 gate and silently pass (CI flake root cause, run 48999467867 diag).
+        catalogs.clock = lambda: catalogs.items[first["catalog_id"]]["created"] + 301
         expired = await self.call(
             "monitoring_catalog", catalog_id=first["catalog_id"], cursor=first["next_cursor"]
         )

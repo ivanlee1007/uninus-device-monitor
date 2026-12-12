@@ -185,5 +185,5 @@ M6-3b 重新定義：Marketplace 链路 gate 待 catalog PR 合并後，於使�
 - 验证链（v0.7.4、Marketplace WS install、restart 以 connection-refused 证实真重启）：
   entry loaded → DELETE → `/api/services` domain residue **[]**（四服務全Removed）→ re-add → entry loaded＋四服務重注册。
 - 观察更正（2026-12-12 复核实证）：先前记的「update 後 entry 消失」实为 v0.7.3 验验收时 self-delete 未重建所致（v0.7.4 install 前 registry 本无 entry）；entry `01M9NGPD` 经真实 restart 存活（loaded＋四服务）——installer 无删 entry 行为，non-issue。
-- Open item 1（pagination flake）：仅见於 stale sha `7e2297a` 一次（run 48991773013、line 481 `KeyError: 'error'`）；本地 6/6 绿、其後 CI 连续 6+ commits 绿；当前代码静态分析 expiry 路径确定（clock override 差值恰 300 >= 300）；状态＝monitoring、不复现即结。
+- Open item 1（pagination flake）**已根因**：test clock override 用 `created + 300`，binary float 下 `(created+300)-created` 可能＝299.99999999999994 < 300 → expiry 静默通過（diag run 48999467867：same_obj=True、clock=lambda、store_probe=no-raise）。修复＝override 改 `+301` 留裕度；产品码 expiry 语义不变。先前「stale one-off」判断撤回。
 - .223 終態：entry `01M9NGPD…` loaded、card 0.7.4（served sha == zip sha `391d6d76…`）。
