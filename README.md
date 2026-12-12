@@ -180,4 +180,4 @@ docs/                                     architecture、roadmap、ADR
 
 ## 授權
 
-此為 UNiNUS 私有專案；授權條款待專案所有者決定。目前不授予複製、散布或衍生使用權。
+本專案採 [Apache License 2.0](LICENSE) 授權（與 UNiNUS 其他公開倉一致）；條款全文見 LICENSE 檔。
