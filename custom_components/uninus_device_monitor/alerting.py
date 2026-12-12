@@ -154,7 +154,7 @@ def validate_action(source):
     _require(
         type(action["service"]) is str
         and len(action["service"]) <= 255
-        and re.fullmatch(r"[a-z_][a-z0-9_]*\.[a-z_][a-z0-9_]*", action["service"])
+        and re.fullmatch(r"[a-z_][a-z0-9_]*\.[a-z0-9_]+", action["service"])
     )
     _require(type(action["data"]) is dict and type(action["target"]) is dict)
     _require(not set(action["data"]) & set(action["target"]))

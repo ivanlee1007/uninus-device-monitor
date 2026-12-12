@@ -80,6 +80,26 @@ class MemoryStore:
 
 
 class EngineTests(unittest.IsolatedAsyncioTestCase):
+    async def test_action_service_with_leading_digit_object_id_roundtrips(self):
+        model = load_pure_module("alerting")
+        store = MemoryStore(selected=True)
+
+        async def dispatch(action):
+            return None
+
+        engine = model.AlertEngine(store, dispatch)
+        await engine.async_load()
+        action = {"service": "script.1627266428150", "data": {"message": "Numeric"}}
+        await engine.async_save_rule(rule(action=action), 0)
+        self.assertEqual(
+            "script.1627266428150", store.data["rules"][0]["action"]["service"]
+        )
+        model.validate_document(store.data)
+        with self.assertRaises(model.ValidationError):
+            model.validate_action({"service": "script.-bad", "data": {}})
+        with self.assertRaises(model.ValidationError):
+            model.validate_action({"service": "Script.turn_on", "data": {}})
+
     async def test_delayed_intent_uses_dispatch_clock_not_queued_duration_clock(self):
         import asyncio
 

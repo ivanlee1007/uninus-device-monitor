@@ -113,6 +113,26 @@ test('registered service actions validate without execution, roundtrip target/da
   assert.doesNotMatch(card.shadowRoot.innerHTML,/>Test<|>Run<|測試執行/);
   card.disconnectedCallback();
 });
+test('entity-derived service names with leading digits load and save', async()=>{
+  const a=row('opaque:a','sensor.a'); let revision=0, rules=[];
+  const services=[{service:'script.1627266428150',name:'Numeric script',description:'Registered service',fields:{},target:{},schema_checked:false,supports_response:'none'}];
+  const {card,calls}=setup(p=>{
+    if(p.type.endsWith('/inventory')) return {schema_version:2,counts:{devices:0,entities:0,orphan_entities:0},areas:[],devices:[],orphan_entities:[]};
+    if(p.type.endsWith('/action_services')) return {services};
+    if(p.type.endsWith('/validate_action')) return {valid:true,schema_checked:false};
+    if(p.type.endsWith('/save_rule')) { rules=[p.rule]; return {schema_version:2,revision:++revision,rules,alerts:[],available:true,error:null,action_mode:'registered_services',authorized_rule_ids:[p.rule.id]}; }
+    throw Error('unexpected route '+p.type);
+  },true,()=>scope([a],1,true)); await flush();
+  card.shadowRoot.querySelector('#new-rule').click(); await flush();
+  assert.ok(card._actionServices,'catalog containing leading-digit service must load');
+  assert.equal(card._actionServices[0].service,'script.1627266428150');
+  Object.assign(card._ruleDraft,{id:'numeric',name:'Numeric',monitored_key:a.key,entity_id:a.entity_id,threshold:10,action_opt_in:true,service:'script.1627266428150',target_json:'{}',data_json:JSON.stringify({message:'x'})});
+  card._render();
+  await card._saveRule(); await flush();
+  const sent=calls.filter(p=>p.type.endsWith('/save_rule')).at(-1);
+  assert.deepEqual(sent.rule.action,{service:'script.1627266428150',target:{},data:{message:'x'}});
+  card.disconnectedCallback();
+});
 test('rule conflict preserves original draft and CAS; empty scope is setup not websocket error', async()=>{
   const {card,calls}=setup(p=>{
     if(p.type.endsWith('/inventory')) return {schema_version:2,counts:{devices:0,entities:0,orphan_entities:0},areas:[],devices:[],orphan_entities:[]};

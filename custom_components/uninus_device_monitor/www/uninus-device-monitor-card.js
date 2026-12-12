@@ -810,7 +810,7 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
     if (value === null) return null;
     if (!value || typeof value !== "object" || Array.isArray(value)
       || !Object.keys(value).every(key => ["service", "target", "data"].includes(key))
-      || typeof value.service !== "string" || !/^[a-z_][a-z0-9_]*\.[a-z_][a-z0-9_]*$/.test(value.service)) throw new Error("服務格式無效。");
+      || typeof value.service !== "string" || !/^[a-z_][a-z0-9_]*\.[a-z0-9_]+$/.test(value.service)) throw new Error("服務格式無效。");
     const target = Object.hasOwn(value, "target") ? value.target : {}, data = value.data;
     if (!target || typeof target !== "object" || Array.isArray(target) || !data || typeof data !== "object" || Array.isArray(data)
       || Object.keys(target).some(key => Object.hasOwn(data, key))) throw new Error("Target / Data 須為 JSON 物件且不可有重複欄位。");
@@ -827,7 +827,7 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
       if (!this._exact(result, ["services"]) || !Array.isArray(result.services) || result.services.length > 5000
         || new Set(result.services.map(row => row?.service)).size !== result.services.length
         || !result.services.every(row => this._exact(row, ["service", "name", "description", "fields", "target", "schema_checked", "supports_response"])
-          && typeof row.service === "string" && /^[a-z_][a-z0-9_]*\.[a-z_][a-z0-9_]*$/.test(row.service)
+          && typeof row.service === "string" && /^[a-z_][a-z0-9_]*\.[a-z0-9_]+$/.test(row.service)
           && typeof row.name === "string" && row.name.length <= 512 && typeof row.description === "string" && row.description.length <= 8192
           && row.fields !== null && typeof row.fields === "object" && !Array.isArray(row.fields)
           && (row.target === null || typeof row.target === "object" && !Array.isArray(row.target))
