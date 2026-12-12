@@ -135,3 +135,25 @@ M6-3b 重新定義：Marketplace 链路 gate 待 catalog PR 合并後，於使�
 | Marketplace 面板（agent session） | ⚠️ 仍空白（#26）；WS 指令名不可猜（13 候选全 Unknown）；catalog 路径待 hacs/default#16250 review |
 
 方法学：HA WS connection 要求 message id 单调递增（否则 ERR_ID_REUSE "Identifier values have to increase."）；monitoring_catalog 分页需带同一 catalog_id＋next_cursor；File editor 面板于 agent session 路由切换后可能空壳（无 iframe），验证改以 WS/REST 为主通道。
+
+## Marketplace WS API（agent 可驱动、不需面板 UI）＋ .223 v0.7.1 安装（2026-12-12）
+
+前端 chunk 38161（`frontend_latest/38161.*.js`）导出之 Marketplace WS 指令（`hass.callWS`）：
+
+| 指令 | 參數 |
+|---|---|
+| `marketplace/repositories/list` | — |
+| `marketplace/repositories/add` | `repository`（owner/name）、`category` |
+| `marketplace/repositories/remove` / `detect` / `clear_new` | `repository` / `repository` / `repository`或`categories` |
+| `marketplace/repository/info` / `releases` | `repository_id`（數字 id） |
+| `marketplace/repository/install` | `repository`（**數字 id**，非 owner/name）、`version`（tag 如 `v0.7.1`） |
+| `marketplace/repository/uninstall` / `refresh` / `beta` | `repository` / `repository` / `repository`+`show_beta` |
+
+清單欄位為 `full_name`／`id`／`installed`／`installed_version`／`local_path`。
+
+### .223 安装结果
+- `repositories/add` ivanlee1007/uninus-device-monitor（integration）→ id 1354809511、`detect` 回 categories=[integration]；
+- `repository/releases` 回 v0.7.1／v0.7.0；
+- `repository/install`（id＋v0.7.1）→ 回 null（成功）：served card sha `2414e62d…` == release zip card、entry 原地更新 loaded；
+- **未解矛盾**：restart 後 uninstall-fix 行為測試仍見 service 殘留（DELETE entry 後 service 在），但 release zip 的 `__init__.py` sha `b2752eec…` 確含 fix、且 served card 確為 zip bytes。可能原因：.223 磁碟 `__init__.py` 未被 Marketplace 写入（或寫入他處）、或 live unload 路徑擲例外中斷 removal 段。诊断需 HA log 或檔案讀通道（agent session File editor 空壳、無 log 存取）——**留待用户端通道恢复或提供 log**。
+- 測試後還原：entry 重建 `01M9NBHX…` loaded、monitoring rev 28 空、card HTTP 200。
