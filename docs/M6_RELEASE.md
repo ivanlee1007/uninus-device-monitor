@@ -81,3 +81,22 @@
 | native ha_framework 全矩陣（含 test_service_uninstall 2 項） | ✅ OK（第四跑；前三跑為環境缺陷：缺 NODE／MSYS 路徑／mock 未遷移） |
 | card 契約 | ✅ |
 | CI exact-head | ⏳ |
+
+## M6-4 升級／回滾演練（.223 proxy、2026-12-12）
+
+- drill zip：0.7.1 版本字串替换（manifest／const／card），sha256 `03bd648b…`、card `2414e62d…`；上傳 .223 後 served card == drill bytes、含 0.7.1 ✓。
+- 回滚：以 **release v0.7.0 zip 解壓 bytes** 重上传三檔；served card sha256 `8d866867…` == 0.7.0 release zip card、含 0.7.0 ✓。
+- 教訓：drill 與回滚皆以 zip bytes 為 provenance（非工作樹），避免「部署的不等于發行的」。
+- .223 runtime manifest 版本顯示需重啟才更新（本演練不重啟；served-bytes 與 zip manifest 版本已核對）。
+
+## M6-5 发行（外部副作用、用戶 2026-12-12 核准）
+
+| 動作 | 結果 |
+|---|---|
+| PR#16 squash 合并 main | ✅ `13d3d76` |
+| tag `v0.7.0`（於 main head） | ✅ |
+| GitHub release `v0.7.0`（asset `uninus-device-monitor-0.7.0.zip`、88586 bytes、sha256 `d2827f87…`） | ✅ https://github.com/ivanlee1007/uninus-device-monitor/releases/tag/v0.7.0 |
+
+## M6-3b HACS 真實安装 gate（.223 temporary、验完移除 HACS）
+
+⏳ 進行中。
