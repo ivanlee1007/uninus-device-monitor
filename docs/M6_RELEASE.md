@@ -175,3 +175,14 @@ M6-3b 重新定義：Marketplace 链路 gate 待 catalog PR 合并後，於使�
 - .223 的 service 殘留矛盾（zip `__init__` 含 fix、served card 為 zip bytes、restart 後 DELETE 仍殘留）**仍待 log 诊断**；官方契約不改变此矛盾需要 runtime log 或檔案通道的事實。本輪不再盲試 .223。
 
 **本地 native 矩陣**：51 errors＝`KeyError: 'NODE'`、5 failures＝WinError 5 storage 权限＝環境性（與既往同類）；gate 以 CI `ha-framework` job（Linux＋NODE）為準。
+
+## .223 實機驗證 v0.7.4（2026-12-12、M6 驗收閉環）
+
+- 法證通道：File editor addon（`core_configurator` supervisor addon）ingress API 直讀磁碟——
+  `GET {ingress}/api/listdir?path=…`（含 mtime）、`GET {ingress}/api/file?filename=…`；
+  证实 disk `__init__.py` 為新版（含 finally／async_loaded_entries）、全檔 mtime 同 install 時刻、無 __pycache__；
+  殘留真凶＝integration-level 注册的 `acknowledge_alert`／`pause_rule_notifications`／`resume_rule_notifications`。
+- 验证链（v0.7.4、Marketplace WS install、restart 以 connection-refused 证实真重启）：
+  entry loaded → DELETE → `/api/services` domain residue **[]**（四服務全Removed）→ re-add → entry loaded＋四服務重注册。
+- 观察：Marketplace update 已 loaded 整合後restart，config entry 曾消失（entry []）——installer/update 語義待观察，不阻塞验收起。
+- .223 終態：entry `01M9NGPD…` loaded、card 0.7.4（served sha == zip sha `391d6d76…`）。
