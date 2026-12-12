@@ -32,3 +32,22 @@
 ## 邊界
 
 不操作正式站 `.222` 或實體設備；完整 M5 backlog 不因本計畫擴張。
+## M6-3 proxy gate 結果（.223 real-instance、2026-12-12）
+
+**偏離記錄**：本地乾淨實例 gate 被主機能力阻塞——HA Core 拒绝 Windows 原生執行（"only supports Linux, OSX and Windows using WSL"）、WSL2 無 Hyper-V（HCS_E_HYPERV_NOT_INSTALLED，set-version 1 亦失敗）、無 Docker。用戶選定以 `.223:8123`（HA 2026.12.2）作 real-instance proxy gate。
+
+| 項目 | 結果 |
+|---|---|
+| 0.7.0 bytes 部署 .223（manifest／const／www card 經 File editor） | ✅ bytes 與 zip 一致（370／604／136171） |
+| served card sha256 == release zip card | ✅ `8d86686700e361fe…` |
+| config entry load（REST flow create_entry） | ✅ state=loaded |
+| integration runtime（WS inventory／alerting） | ✅ 活著（alerting rev 保存） |
+| storage 随 entry 刪除保留（不刪稽核歷史） | ✅ rev 未重置 |
+| 移除／重裝演練（DELETE entry → flow 重裝） | ✅ delete 200、create_entry 200、entry loaded |
+| **移除後 runtime service 殘留** | ❌ **缺陷**：`evaluate_health` service 在最後 entry 刪除後仍註冊至重啟（`async_unload_entry` 無 `async_remove`；service 於 `async_setup` 註冊）——違反 M6「移除不遺留 runtime service」驗收；**release 前需修復 slice（TDD）** |
+
+**方法學陷阱**：HA 2026.12 `/api/services` 回傳 **list**（`[{domain, services}]`）而非 dict；用 dict 解析會產生 false negative（本輪曾誤判 service 消失／存在）。
+
+## M6-4 升級／回滾演練
+
+⏳ 待執行（與 M6-3 殘留修復 slice 同批或之後）。
