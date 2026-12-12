@@ -1,17 +1,21 @@
 """Release-zip packaging contract tests (verification coverage for the M6 builder)."""
 from __future__ import annotations
 
+import importlib.util
 import io
 import json
-import sys
 import unittest
 import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "scripts"))
 
-import build_release_zip as builder  # noqa: E402
+_spec = importlib.util.spec_from_file_location(
+    "build_release_zip", ROOT / "scripts" / "build_release_zip.py"
+)
+assert _spec is not None and _spec.loader is not None
+builder = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(builder)
 
 
 class ReleaseZipContractTests(unittest.TestCase):
