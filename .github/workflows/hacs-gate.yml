@@ -1,0 +1,35 @@
+name: HACS install-chain gate
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release tag to install through HACS (e.g. v0.7.4)"
+        required: true
+        default: "v0.7.4"
+  release:
+    types: [published]
+
+jobs:
+  hacs-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install Home Assistant (gate target version)
+        run: python -m pip install --quiet "homeassistant==2026.9.1"
+      - name: Run HACS install-chain gate
+        run: >
+          python scripts/hacs_gate.py
+          --config /tmp/udm-gate-cfg
+          --python "$(which python)"
+          --version "${{ github.event.inputs.version || github.event.release.tag_name }}"
+      - name: Upload HA log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hass-gate-log
+          path: /tmp/udm-gate-cfg/hass-gate.log
