@@ -100,3 +100,21 @@
 ## M6-3b HACS 真實安装 gate（.223 temporary、验完移除 HACS）
 
 ⏳ 進行中。
+
+## Marketplace 提交（用戶 2026-12-12 選定方向：HA Marketplace 可安裝形式）
+
+背景：HA 2026.11 起 Marketplace 內建於 Core；HACS action 與 Marketplace 只讀公開倉。本機無 Linux/Hyper-V/Docker 使 .223 HACS temporary gate 不可行（HACS zip 2260 檔 vs File editor 單檔通道），用戶改選 Marketplace 路線並核准倉庫轉 public。
+
+| 項目 | 狀態 |
+|---|---|
+| 倉庫 visibility | ✅ public（用戶核准；後果：stars/watchers 清零、Actions 日志公開） |
+| manifest | ✅ issue_tracker＋codeowners＋key 排序（hassfest ERROR 修復；squash 重複 key  Artifact 经 PR#19 清除） |
+| brand icon | ✅ `custom_components/uninus_device_monitor/brand/icon.png`（HACS brands check） |
+| HACS action | ✅ main success（48980410456） |
+| Hassfest action | ✅ main success（48980179839；CONFIG_SCHEMA warning 保留、不阻斷） |
+| LICENSE | ✅ Apache-2.0（用戶核准，與 sibling 公開倉一致；README 授權章節更新） |
+| release v0.7.0＋zip asset | ✅（M6-5 已記錄） |
+| description／topics／issues | ✅ 既有 |
+| catalog PR | ⏳ **hacs/default#16250**（待 HACS team review；review 通過後 Marketplace 可安装／更新） |
+
+M6-3b 重新定義：Marketplace 链路 gate 待 catalog PR 合并後，於使用者瀏覽器經 Marketplace custom repository link 或 catalog 安裝驗證（agent session 之 Marketplace 面板表格不載入＝已知環境限制）。
