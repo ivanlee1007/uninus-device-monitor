@@ -60,6 +60,7 @@ async def async_setup(hass: HomeAssistant, config: dict[str, Any]) -> bool:
         ]
     )
     from .action_services_ha import async_register_action_services_websocket
+    from .history_ha import async_register_history_websocket
     from .monitoring_ha import async_register_monitoring_websocket
 
     async_register_action_services_websocket(hass)
@@ -69,6 +70,7 @@ async def async_setup(hass: HomeAssistant, config: dict[str, Any]) -> bool:
     async_register_operations_service(hass)
     async_register_operations_websocket(hass)
     async_register_rule_notifications(hass)
+    async_register_history_websocket(hass)
     return True
 
 

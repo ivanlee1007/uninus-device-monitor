@@ -1,0 +1,153 @@
+FEEFEEEEE
+======================================================================
+ERROR: test_export_bytes_are_reproducible_and_hash_verified (test_history.HistoryNativeTests.test_export_bytes_are_reproducible_and_hash_verified)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\AppData\Local\hermes\tools\python-3.14.9+20261021-win32-x64\Lib\asyncio\runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\ivanl\AppData\Local\hermes\tools\python-3.14.9+20261021-win32-x64\Lib\asyncio\base_events.py", line 720, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "C:\Users\ivanl\AppData\Local\hermes\kanban\workspaces\t_9b982b28\repo\tests\ha_framework\test_history.py", line 251, in test_export_bytes_are_reproducible_and_hash_verified
+    await self.seed()
+  File "C:\Users\ivanl\AppData\Local\hermes\kanban\workspaces\t_9b982b28\repo\tests\ha_framework\test_history.py", line 47, in seed
+    await self.hass.states.async_set("sensor.framework_temperature", "30")
+TypeError: 'NoneType' object can't be awaited
+
+======================================================================
+ERROR: test_export_survives_reload_with_identical_sha256 (test_history.HistoryNativeTests.test_export_survives_reload_with_identical_sha256)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\AppData\Local\hermes\tools\python-3.14.9+20261021-win32-x64\Lib\asyncio\runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\ivanl\AppData\Local\hermes\tools\python-3.14.9+20261021-win32-x64\Lib\asyncio\base_events.py", line 720, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "C:\Users\ivanl\AppData\Local\hermes\kanban\workspaces\t_9b982b28\repo\tests\ha_framework\test_history.py", line 296, in test_export_survives_reload_with_identical_sha256
+    alert_id = await self.seed()
+               ^^^^^^^^^^^^^^^^^
+  File "C:\Users\ivanl\AppData\Local\hermes\kanban\workspaces\t_9b982b28\repo\tests\ha_framework\test_history.py", line 47, in seed
+    await self.hass.states.async_set("sensor.framework_temperature", "30")
+TypeError: 'NoneType' object can't be awaited
+
+======================================================================
+ERROR: test_internal_errors_are_sanitized (test_history.HistoryNativeTests.test_internal_errors_are_sanitized)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\AppData\Local\hermes\tools\python-3.14.9+20261021-win32-x64\Lib\asyncio\runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\ivanl\AppData\Local\hermes\tools\python-3.14.9+20261021-win32-x64\Lib\asyncio\base_events.py", line 720, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "C:\Users\ivanl\AppData\Local\hermes\kanban\workspaces\t_9b982b28\repo\tests\ha_framework\test_history.py", line 330, in test_internal_errors_are_sanitized
+    await self.seed()
+  File "C:\Users\ivanl\AppData\Local\hermes\kanban\workspaces\t_9b982b28\repo\tests\ha_framework\test_history.py", line 47, in seed
+    await self.hass.states.async_set("sensor.framework_temperature", "30")
+TypeError: 'NoneType' object can't be awaited
+
+======================================================================
+ERROR: test_pagination_walks_every_record_exactly_once_natively (test_history.HistoryNativeTests.test_pagination_walks_every_record_exactly_once_natively)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\AppData\Local\hermes\tools\python-3.14.9+20261021-win32-x64\Lib\asyncio\runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\ivanl\AppData\Local\hermes\tools\python-3.14.9+20261021-win32-x64\Lib\asyncio\base_events.py", line 720, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "C:\Users\ivanl\AppData\Local\hermes\kanban\workspaces\t_9b982b28\repo\tests\ha_framework\test_history.py", line 223, in test_pagination_walks_every_record_exactly_once_natively
+    await self.seed()
+  File "C:\Users\ivanl\AppData\Local\hermes\kanban\workspaces\t_9b982b28\repo\tests\ha_framework\test_history.py", line 47, in seed
+    await self.hass.states.async_set("sensor.framework_temperature", "30")
+TypeError: 'NoneType' object can't be awaited
+
+======================================================================
+ERROR: test_query_returns_three_kinds_and_filters_exactly (test_history.HistoryNativeTests.test_query_returns_three_kinds_and_filters_exactly)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\AppData\Local\hermes\tools\python-3.14.9+20261021-win32-x64\Lib\asyncio\runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\ivanl\AppData\Local\hermes\tools\python-3.14.9+20261021-win32-x64\Lib\asyncio\base_events.py", line 720, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "C:\Users\ivanl\AppData\Local\hermes\kanban\workspaces\t_9b982b28\repo\tests\ha_framework\test_history.py", line 146, in test_query_returns_three_kinds_and_filters_exactly
+    alert_id = await self.seed()
+               ^^^^^^^^^^^^^^^^^
+  File "C:\Users\ivanl\AppData\Local\hermes\kanban\workspaces\t_9b982b28\repo\tests\ha_framework\test_history.py", line 47, in seed
+    await self.hass.states.async_set("sensor.framework_temperature", "30")
+TypeError: 'NoneType' object can't be awaited
+
+======================================================================
+ERROR: test_unavailable_ledger_fails_closed_without_partial_export (test_history.HistoryNativeTests.test_unavailable_ledger_fails_closed_without_partial_export)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\AppData\Local\hermes\tools\python-3.14.9+20261021-win32-x64\Lib\asyncio\runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\ivanl\AppData\Local\hermes\tools\python-3.14.9+20261021-win32-x64\Lib\asyncio\base_events.py", line 720, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "C:\Users\ivanl\AppData\Local\hermes\kanban\workspaces\t_9b982b28\repo\tests\ha_framework\test_history.py", line 311, in test_unavailable_ledger_fails_closed_without_partial_export
+    await self.seed()
+  File "C:\Users\ivanl\AppData\Local\hermes\kanban\workspaces\t_9b982b28\repo\tests\ha_framework\test_history.py", line 47, in seed
+    await self.hass.states.async_set("sensor.framework_temperature", "30")
+TypeError: 'NoneType' object can't be awaited
+
+======================================================================
+ERROR: test_wall_clock_filters_use_exact_ledger_timestamps (test_history.HistoryNativeTests.test_wall_clock_filters_use_exact_ledger_timestamps)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\AppData\Local\hermes\tools\python-3.14.9+20261021-win32-x64\Lib\asyncio\runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\ivanl\AppData\Local\hermes\tools\python-3.14.9+20261021-win32-x64\Lib\asyncio\base_events.py", line 720, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "C:\Users\ivanl\AppData\Local\hermes\kanban\workspaces\t_9b982b28\repo\tests\ha_framework\test_history.py", line 344, in test_wall_clock_filters_use_exact_ledger_timestamps
+    alert_id = await self.seed()
+               ^^^^^^^^^^^^^^^^^
+  File "C:\Users\ivanl\AppData\Local\hermes\kanban\workspaces\t_9b982b28\repo\tests\ha_framework\test_history.py", line 47, in seed
+    await self.hass.states.async_set("sensor.framework_temperature", "30")
+TypeError: 'NoneType' object can't be awaited
+
+======================================================================
+FAIL: test_absent_engines_are_not_loaded_not_empty_success (test_history.HistoryNativeTests.test_absent_engines_are_not_loaded_not_empty_success)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\AppData\Local\hermes\tools\python-3.14.9+20261021-win32-x64\Lib\asyncio\runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\ivanl\AppData\Local\hermes\tools\python-3.14.9+20261021-win32-x64\Lib\asyncio\base_events.py", line 720, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "C:\Users\ivanl\AppData\Local\hermes\kanban\workspaces\t_9b982b28\repo\tests\ha_framework\test_history.py", line 111, in test_absent_engines_are_not_loaded_not_empty_success
+    self.assertTrue(absent["success"], absent)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : {'id': 1, 'type': 'result', 'success': False, 'error': {'code': 'unknown_command', 'message': 'Unknown command.'}}
+
+======================================================================
+FAIL: test_history_and_export_are_admin_only_before_any_lookup (test_history.HistoryNativeTests.test_history_and_export_are_admin_only_before_any_lookup)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ivanl\AppData\Local\hermes\tools\python-3.14.9+20261021-win32-x64\Lib\asyncio\runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\ivanl\AppData\Local\hermes\tools\python-3.14.9+20261021-win32-x64\Lib\asyncio\base_events.py", line 720, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "C:\Users\ivanl\AppData\Local\hermes\kanban\workspaces\t_9b982b28\repo\tests\ha_framework\test_history.py", line 85, in test_history_and_export_are_admin_only_before_any_lookup
+    self.assertEqual("unauthorized", denied_viewer["error"]["code"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'unauthorized' != 'unknown_command'
+- unauthorized
++ unknown_command
+
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.955s
+
+FAILED (failures=2, errors=7)

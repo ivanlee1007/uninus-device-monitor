@@ -2377,3 +2377,4 @@ test("close flow rejects blank reasons, conflicts and unconfirmed receipts witho
 
 // Keep M5 included in the existing dependency-free Card contract gate.
 require("./card.operations.test.cjs");
+require("./card.history.test.cjs");

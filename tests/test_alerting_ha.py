@@ -690,6 +690,9 @@ class InitBoundaryTests(ExplicitScopeFixture, unittest.IsolatedAsyncioTestCase):
                     load_pure_module("action_services_ha"),
                     "async_register_action_services_websocket",
                 ),
+                patch.object(
+                    load_pure_module("history_ha"), "async_register_history_websocket"
+                ) as history,
                 patch.object(bootstrap, "async_register_alerting_websocket") as alerting,
                 patch.object(bootstrap, "async_register_operations_service"),
                 patch.object(bootstrap, "async_register_operations_websocket"),
@@ -709,6 +712,7 @@ class InitBoundaryTests(ExplicitScopeFixture, unittest.IsolatedAsyncioTestCase):
                 self.assertTrue(await bootstrap.async_setup(hass, {}))
                 inventory.assert_called_once_with(hass)
                 alerting.assert_called_once_with(hass)
+                history.assert_called_once_with(hass)
                 self.assertTrue(await bootstrap.async_setup_entry(hass, entry))
                 self.assertIs(runtime, entry.runtime_data)
                 self.assertIs(runtime, hass.data["uninus_device_monitor"]["alerting_runtime"])

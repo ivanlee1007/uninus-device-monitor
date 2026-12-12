@@ -1,0 +1,26 @@
+E
+======================================================================
+ERROR: test_history (unittest.loader._FailedTest.test_history)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_history
+Traceback (most recent call last):
+  File "C:\Users\ivanl\AppData\Local\hermes\tools\python-3.14.9+20261021-win32-x64\Lib\unittest\loader.py", line 433, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "C:\Users\ivanl\AppData\Local\hermes\tools\python-3.14.9+20261021-win32-x64\Lib\unittest\loader.py", line 374, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "C:\Users\ivanl\AppData\Local\hermes\kanban\workspaces\t_9b982b28\repo\tests\test_history.py", line 19, in <module>
+    history = load_pure_module("history")
+  File "C:\Users\ivanl\AppData\Local\hermes\kanban\workspaces\t_9b982b28\repo\tests\pure_module_loader.py", line 39, in load_pure_module
+    spec.loader.exec_module(module)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^
+  File "<frozen importlib._bootstrap_external>", line 759, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 896, in get_code
+  File "<frozen importlib._bootstrap_external>", line 954, in get_data
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\ivanl\\AppData\\Local\\hermes\\kanban\\workspaces\\t_9b982b28\\repo\\custom_components\\uninus_device_monitor\\history.py'
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (errors=1)
