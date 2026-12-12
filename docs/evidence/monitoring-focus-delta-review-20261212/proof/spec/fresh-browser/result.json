@@ -1,0 +1,19 @@
+{
+  "rc": 0,
+  "command": [
+    "C:/Users/ivanl/.hermes/cache/scratch/selected-node20-compat-mgjo80x5/node.exe",
+    "--experimental-websocket",
+    "--test",
+    "--test-reporter=tap",
+    "tests/card.geometry.test.cjs",
+    "tests/card.selected-scope.browser.test.cjs"
+  ],
+  "counts": {
+    "tests": 5,
+    "pass": 5,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  "raw_log_sha256": "2113a5ddd23f6dc0c44c555065afcf5f1c9c7eec15e8bfe1231d18f21aa5cbfd"
+}

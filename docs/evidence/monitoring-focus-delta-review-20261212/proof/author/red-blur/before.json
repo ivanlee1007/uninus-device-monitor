@@ -1,0 +1,30 @@
+{
+  "start": "2026-10-20T16:30:47.114888+00:00",
+  "command": [
+    "C:/Users/ivanl/.hermes/cache/scratch/selected-node20-compat-mgjo80x5/node.exe",
+    "--experimental-websocket",
+    "--test",
+    "--test-reporter=tap",
+    "tests/card.selected-scope.browser.test.cjs"
+  ],
+  "cwd": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\device-monitor-m4-live",
+  "env": {
+    "NODE": "C:/Users/ivanl/.hermes/cache/scratch/selected-node20-compat-mgjo80x5/node.exe",
+    "TMPDIR": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\red-blur\\tmp",
+    "TEMP": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\red-blur\\tmp",
+    "TMP": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\red-blur\\tmp",
+    "PYTHONNOUSERSITE": "1",
+    "CHROME_PATH": "C:/Users/ivanl/AppData/Local/ms-playwright/chromium-1248/chrome-win64/chrome.exe",
+    "BROWSER_PATH_ONLY": "1",
+    "REQUIRE_BROWSER": "1",
+    "CARD_SCOPE_PROOF_DIR": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\red-blur\\proof"
+  },
+  "hashes": {
+    "custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js": "123074169af2c76374dfff7c35ca537b918d3745eb6c52e21e016ca6a426dcee",
+    "tests/card.selected-scope.browser.test.cjs": "29edd27eca6c11ef81702719253683aa85db56f2884c4520d37ee4e25669551e",
+    "tests/card.selected-scope.browser.html": "9e1c3c1ea688dad8087e05ab8bcfd759cd0780f96ab2c1e00febaed533830112",
+    "tests/card.selected-scope.test.cjs": "d85918b6f244dab93b883083d498ab879f1035f6e7c7672bbfeceda1c5458fd1",
+    "tests/card.test.cjs": "f035751f7a56e26472bbd1a7f12f084bed8e024ad53673869d086d0bc83e352f",
+    "tests/card.geometry.test.cjs": "399b2eaa4e32085977de055ee3cdb86363e3a2a7f0d1091d9e20b8adf1a05fb4"
+  }
+}

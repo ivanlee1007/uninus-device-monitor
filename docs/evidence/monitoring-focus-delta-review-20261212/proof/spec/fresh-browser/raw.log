@@ -1,0 +1,37 @@
+TAP version 13
+# Subtest: M5 synthetic-local shipped Card operations geometry and retained native form
+ok 1 - M5 synthetic-local shipped Card operations geometry and retained native form
+  ---
+  duration_ms: 8312.7798
+  ...
+# Subtest: required browser mode fails when the configured browser is unavailable
+ok 2 - required browser mode fails when the configured browser is unavailable
+  ---
+  duration_ms: 170.2677
+  ...
+# Subtest: 50-device A/B/C views have no horizontal overflow at desktop, 4K, and phone widths
+ok 3 - 50-device A/B/C views have no horizontal overflow at desktop, 4K, and phone widths
+  ---
+  duration_ms: 11538.5841
+  ...
+# UI_PROOF C:\\Users\\ivanl\\.hermes\\cache\\scratch\\spec-focus-independent-f4qaelsl\\fresh-browser\\tmp\\card-scope-browser-1792548507897\\430
+# Subtest: synthetic native HA event-contract shipped Card 430px keyboard, focus, save/reopen and no overflow
+ok 4 - synthetic native HA event-contract shipped Card 430px keyboard, focus, save/reopen and no overflow
+  ---
+  duration_ms: 4061.7111
+  ...
+# UI_PROOF C:\\Users\\ivanl\\.hermes\\cache\\scratch\\spec-focus-independent-f4qaelsl\\fresh-browser\\tmp\\card-scope-browser-1792548511958\\1920
+# Subtest: synthetic native HA event-contract shipped Card 1920px keyboard, focus, save/reopen and no overflow
+ok 5 - synthetic native HA event-contract shipped Card 1920px keyboard, focus, save/reopen and no overflow
+  ---
+  duration_ms: 4180.2663
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 20124.1752

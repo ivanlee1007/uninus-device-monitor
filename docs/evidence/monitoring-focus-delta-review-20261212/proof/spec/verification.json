@@ -1,0 +1,207 @@
+{
+  "manifest_sha256": "64a2e94109d19ec2f7914237d682040fd19acac0146b92aab9aba2ec820e033e",
+  "head": "d6254597ee904567d8cb25d6472d253e7360baf0",
+  "tracked_count": 712,
+  "frozen_mismatches": [],
+  "changed": [
+    "README.md",
+    "custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js",
+    "docs/CURRENT_PRODUCT_GOALS.md",
+    "docs/ROADMAP.md",
+    "docs/SELECTED_MONITORING_DEVELOPMENT.md",
+    "docs/plans/2026-10-20-selected-entities-service-actions.md",
+    "tests/card.selected-scope.browser.test.cjs"
+  ],
+  "untracked": [],
+  "unchanged_vs_HEAD": 705,
+  "all_original_browser_lines_preserved": true,
+  "canonical_archive_members_verified": 22,
+  "prior75_to_HEAD_canonical_drift": [
+    ".github/workflows/ci.yml"
+  ],
+  "prior_canonical_note": "Only prior75->HEAD drift is separately reviewed CI TMPDIR fix. HEAD->candidate exactly seven bounded reviewed files.",
+  "prior_spec_sha256": "37ad115c768ca6e8dc7dc8d53fd6bc348a87657311ef1638525e3d20e6729944",
+  "prior_quality_sha256": "e6a037c3a70f5c48cbef8d22c436e5e5e1d9d40bf8d491a91a3d534b17c760b7",
+  "implementer_gates": {
+    "contracts-final": {
+      "counts": {
+        "tests": 192,
+        "pass": 192,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "log_sha256": "c8e55a9905e159689d19d83d74f232631675ed0670008b085930e65d10804d34",
+      "snapshot_files_verified": 6,
+      "command": [
+        "C:/Users/ivanl/.hermes/cache/scratch/selected-node20-compat-mgjo80x5/node.exe",
+        "--test",
+        "--test-reporter=tap",
+        "tests/card.test.cjs",
+        "tests/card.selected-scope.test.cjs"
+      ]
+    },
+    "browser-final-2": {
+      "counts": {
+        "tests": 5,
+        "pass": 5,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "log_sha256": "d28a832063c6f66a083be48bed81237cddbcf6d02084431cc0185f28142da67f",
+      "snapshot_files_verified": 6,
+      "command": [
+        "C:/Users/ivanl/.hermes/cache/scratch/selected-node20-compat-mgjo80x5/node.exe",
+        "--experimental-websocket",
+        "--test",
+        "--test-reporter=tap",
+        "tests/card.geometry.test.cjs",
+        "tests/card.selected-scope.browser.test.cjs"
+      ]
+    },
+    "browser-final-unset": {
+      "counts": {
+        "tests": 5,
+        "pass": 5,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "log_sha256": "50d40c9573fb100a621990e28ad2b08915c35046a88a051ed1fe9a6773ee5a60",
+      "snapshot_files_verified": 6,
+      "command": [
+        "C:/Users/ivanl/.hermes/cache/scratch/selected-node20-compat-mgjo80x5/node.exe",
+        "--experimental-websocket",
+        "--test",
+        "--test-reporter=tap",
+        "tests/card.geometry.test.cjs",
+        "tests/card.selected-scope.browser.test.cjs"
+      ]
+    },
+    "native-2026.9.1-capture-unset": {
+      "counts": {
+        "tests": 23,
+        "ok": true
+      },
+      "log_sha256": "1f98091e844868d05fa5c519873cde9cef8ffb178bedf838c115cf61dc2cee8b",
+      "snapshot_files_verified": 6,
+      "command": [
+        "uv",
+        "run",
+        "--no-project",
+        "--offline",
+        "--python",
+        "3.14",
+        "--with",
+        "homeassistant==2026.9.1",
+        "python",
+        "-m",
+        "unittest",
+        "-v",
+        "test_selected_scope_card_wire",
+        "test_rule_notifications_card_wire",
+        "test_card_operations_bridge"
+      ]
+    },
+    "native-2026.10.2-capture-unset": {
+      "counts": {
+        "tests": 23,
+        "ok": true
+      },
+      "log_sha256": "d18cd52269c3d293d1dd30dc1140e410bb89c2e8b7ddf2f7538318d4618fe02a",
+      "snapshot_files_verified": 6,
+      "command": [
+        "uv",
+        "run",
+        "--no-project",
+        "--offline",
+        "--python",
+        "3.14",
+        "--with",
+        "homeassistant==2026.10.2",
+        "python",
+        "-m",
+        "unittest",
+        "-v",
+        "test_selected_scope_card_wire",
+        "test_rule_notifications_card_wire",
+        "test_card_operations_bridge"
+      ]
+    }
+  },
+  "baseline_red_files": [
+    "result.json",
+    "proof\\1920\\result.json",
+    "proof\\430\\result.json"
+  ],
+  "baseline_red_logs": {
+    "raw.log": "6:32'\n  failureType: 'testCodeFailure'\n  error: |-\n    trusted character 1 must not blur the native search\n    + actual - expected\n    \n    + [\n    +   {\n    +     related: null,\n    +     trusted: true\n    +   }\n    + ]\n    - []\n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected:\n  actual:\n    0:\n      trusted: true\n      related: ~\n  operator: 'deepStrictEqual'\n  stack: |-\n    TestContext.<anonymous> (C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\baseline-replay-repo\\tests\\card.selected-scope.browser.test.cjs:43:14)\n    async Test.run (node:internal/test_runner/test:797:9)\n    async Test.processPendingSubtests (node:internal/test_runner/test:526:7)\n  ...\n# UI_PROOF C:\\\\Users\\\\ivanl\\\\.hermes\\\\cache\\\\scratch\\\\monitoring-focus-repair\\\\red-final-baseline-replay\\\\proof\\\\1920\n# Subtest: synthetic native HA event-contract shipped Card 1920px keyboard, focus, save/reopen and no overflow\nnot ok 2 - synthetic native HA event-contract shipped Card 1920px keyboard, focus, save/reopen and no overflow\n  ---\n  duration_ms: 1371.1693\n  location: 'C:\\\\Users\\\\ivanl\\\\.hermes\\\\cache\\\\scratch\\\\monitoring-focus-repair\\\\baseline-replay-repo\\\\tests\\\\card.selected-scope.browser.test.cjs:6:32'\n  failureType: 'testCodeFailure'\n  error: |-\n    trusted character 1 must not blur the native search\n    + actual - expected\n    \n    + [\n    +   {\n    +     related: null,\n    +     trusted: true\n    +   }\n    + ]\n    - []\n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected:\n  actual:\n    0:\n      trusted: true\n      related: ~\n  operator: 'deepStrictEqual'\n  stack: |-\n    TestContext.<anonymous> (C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\baseline-replay-repo\\tests\\card.selected-scope.browser.test.cjs:43:14)\n    async Test.run (node:internal/test_runner/test:797:9)\n    async Test.processPendingSubtests (node:internal/test_runner/test:526:7)\n  ...\n1..2\n# tests 2\n# suites 0\n# pass 0\n# fail 2\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 17832.0209\n"
+  },
+  "fresh_gates": {
+    "fresh-contracts": {
+      "rc": 0,
+      "command": [
+        "C:/Users/ivanl/.hermes/cache/scratch/selected-node20-compat-mgjo80x5/node.exe",
+        "--test",
+        "--test-reporter=tap",
+        "tests/card.test.cjs",
+        "tests/card.selected-scope.test.cjs"
+      ],
+      "counts": {
+        "tests": 192,
+        "pass": 192,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "raw_log_sha256": "62648d7f88a78c76ed472eaf18ea8433734a8f99afa9985cfbf4e3332e7653fe"
+    },
+    "fresh-browser": {
+      "rc": 0,
+      "command": [
+        "C:/Users/ivanl/.hermes/cache/scratch/selected-node20-compat-mgjo80x5/node.exe",
+        "--experimental-websocket",
+        "--test",
+        "--test-reporter=tap",
+        "tests/card.geometry.test.cjs",
+        "tests/card.selected-scope.browser.test.cjs"
+      ],
+      "counts": {
+        "tests": 5,
+        "pass": 5,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "raw_log_sha256": "2113a5ddd23f6dc0c44c555065afcf5f1c9c7eec15e8bfe1231d18f21aa5cbfd"
+    }
+  },
+  "post_frozen_mismatches": [],
+  "probe_sha256": "dc95d54e187d196a8a1f214981389cf6f1a3448471a6242a6b7946b3a7e40575",
+  "probe_results_sha256": "a68ca741e99d024d75bdebe5bcf9553654f6120ed99348402f0cdbe57c8c765d",
+  "independent_probe": [
+    {
+      "width": 430,
+      "checks": [
+        "trusted repeated typing + background continuity, 5 characters",
+        "actual source distinction, filtered bulk + single edit + removed checkbox stale event",
+        "selected-range replacement retains caret and empties filtered rows",
+        "old CAS conflict, escaped error add/remove, Cancel + stale no resurrection",
+        "late Save response after identity/admin loss cannot restore editor or private state"
+      ],
+      "passed": true
+    },
+    {
+      "width": 1920,
+      "checks": [
+        "trusted repeated typing + background continuity, 5 characters",
+        "actual source distinction, filtered bulk + single edit + removed checkbox stale event",
+        "selected-range replacement retains caret and empties filtered rows",
+        "old CAS conflict, escaped error add/remove, Cancel + stale no resurrection",
+        "late Save response after identity/admin loss cannot restore editor or private state"
+      ],
+      "passed": true
+    }
+  ]
+}

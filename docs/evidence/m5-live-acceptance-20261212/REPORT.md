@@ -1,0 +1,46 @@
+# M5 實機驗收證據（.223 驗證機）— 2026-12-12
+
+環境：Home Assistant 2026.12.x @ `http://192.168.1.223:8123`（驗證機）；
+工作樹 `D:/UNiNUS Projects/uninus-device-monitor-m5`，branch `feature/m5-operations-workflow`，HEAD `3e2c21a`。
+
+## 部署核對
+
+| 層 | 本地 bytes | .223 served/running | 結論 |
+|---|---|---|---|
+| Card JS | `3e2c21a` sha256 `53386dc8…` | sha256 `53386dc8…`（HTTP 200） | **已部署一致** |
+| Backend `alerting.py` | `3e2c21a`（leading-digit regex 放寬） | live 探針：save_rule with `script.1627266428150` → `validation_error` | **PRE-fix，待部署＋重啟** |
+
+Backend 探針方式：WS `uninus_device_monitor/save_rule`（disabled rule、threshold 9999 不觸發、探測後即刪）。
+
+## 測試矩陣（修復後基線）
+
+- pure Python：179/179 PASS（Py 3.14.9）
+- card contracts：192/192 PASS（Node 26.12.1）
+- browser（geometry＋selected-scope）：5/5 PASS（Chrome）
+- native ha_framework（HA 2026.9.1 venv）：212/212 PASS（background exit 0）
+- `3e2c21a` 新增迴歸：`tests/card.selected-scope.test.cjs`＋`tests/test_alerting.py` 各 +20 行（leading-digit catalog/action）
+
+## C 階段 live 驗收結果
+
+1. **規則保存／重開持久化**：m5c-zero／m5c1-setvalue／m5c-owner 經 shipped card UI 保存成功；WS 重讀一致。
+2. **Owner 撤權拒絕路徑**：U2（`udm_m5_owner`，system-admin）存 `m5c-owner` → 刪除 U2 → set A=85（>80）→ alert 開啟但 `action_status: failed`、目標 B 維持 42.0（dispatch 被拒、註冊服務未呼叫）。**通過**。
+3. **非管理員拒絕**：U3（`udm_m5_viewer`，admin=false）於 `/profile/dashboard` WS 探針：`monitoring_catalog`／`save_monitoring`／`save_rule` → `unauthorized`；`monitoring` 讀取 → success。**通過**。
+4. **Catalog leading-digit bug（C 階段發現之真 bug）**：.223 實 catalog 含 `script.1627266428150`／`script.1628653681611`，旧 regex 整份 catalog fail-closed（UI「無法讀取註冊服務」）。Card 層修復已部署（hash 一致）；backend 層待部署。部署後 live catalog 重驗未做（資源與 dashboard 已於清理移除；由 `3e2c21a` 迴歸測試覆蓋）。
+
+## 清理基線（驗收後）
+
+- rules：`[]`；alerts：全部 resolved（含歷史 m5c*／udm_live_aq8_create）
+- monitoring：confirmed=true、entities=0（還原空基線）
+- Lovelace resource `…/uninus-device-monitor-card.js?v=0.6.0`：已刪（51 條、ours 0）
+- Dashboard `udm-m5-accept`：已刪（list 無該項）
+- 臨時帳號 U2／U3：已刪（`config/auth/delete`）
+- 隔離瀏覽器情境分頁：已關閉
+- persistent notification：本輪規則動作均為 `input_number.set_value`，未經 PN 路徑；`/api/notifications` 非 core REST 端點（404），未另行盤點
+
+## 殘留與發現（後續 slice／用戶動作項）
+
+1. **Backend `alerting.py` 待部署 .223**：需 File editor 上傳＋HA 重啟（重啟無法經 API 執行）——用戶動作項。
+2. **YAML 層 Helper 殘留**：`input_number.udm_m5_accept_a/b`（config_entry_id=None、REST 無 config entry → configuration.yaml 定義）。刪除需改 configuration.yaml＋重啟——用戶動作項。值：A=0、B=42。
+3. **發現②（finding-orphan）**：C view orphan 列硬編碼「未知」，不讀 backend health 投影；屬獨立 slice，延後修復。
+4. **環境觀察（非本整合）**：非管理員 session 於 .223 Lovelace 頁面 reproducibly 凍結 renderer（2/2；起於非管理員存取 admin-only dashboard；fallback dashboard 不含本 card）。WS 層拒絕已於非 Lovelace 頁驗證通過。
+5. **舊 alert 記錄**：`udm_live_aq8_create`（resolved）等歷史 alert 記錄仍存於 alerting store（僅記錄、無規則）；未清除（屬歷史證據）。

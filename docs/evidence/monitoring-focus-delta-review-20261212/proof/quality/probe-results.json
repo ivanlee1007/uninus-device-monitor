@@ -1,0 +1,28 @@
+[
+  {
+    "width": 430,
+    "checks": [
+      "native Space after 15 reconciliations toggles exactly once, stable duplicate-name identity, catalog XSS escaped",
+      "new reversed catalog/draft: detached old checkbox/search/cancel cannot mutate or dismiss replacement",
+      "native modal Tab and outside-focus inertness; trusted Escape returns focus and never writes",
+      "incomplete async catalog background render gates Save/bulk; Cancel before late reply cannot resurrect",
+      "DOM disconnect purges editing/private state and fences late catalog completion",
+      "simultaneous monitoring/native rule drafts retain independent original CAS; detached native control events inert",
+      "transport disconnect during pending native service validation: late reply cannot save, dispatch or resurrect"
+    ],
+    "passed": true
+  },
+  {
+    "width": 1920,
+    "checks": [
+      "native Space after 15 reconciliations toggles exactly once, stable duplicate-name identity, catalog XSS escaped",
+      "new reversed catalog/draft: detached old checkbox/search/cancel cannot mutate or dismiss replacement",
+      "native modal Tab and outside-focus inertness; trusted Escape returns focus and never writes",
+      "incomplete async catalog background render gates Save/bulk; Cancel before late reply cannot resurrect",
+      "DOM disconnect purges editing/private state and fences late catalog completion",
+      "simultaneous monitoring/native rule drafts retain independent original CAS; detached native control events inert",
+      "transport disconnect during pending native service validation: late reply cannot save, dispatch or resurrect"
+    ],
+    "passed": true
+  }
+]

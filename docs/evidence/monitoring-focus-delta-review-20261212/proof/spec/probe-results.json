@@ -1,0 +1,24 @@
+[
+  {
+    "width": 430,
+    "checks": [
+      "trusted repeated typing + background continuity, 5 characters",
+      "actual source distinction, filtered bulk + single edit + removed checkbox stale event",
+      "selected-range replacement retains caret and empties filtered rows",
+      "old CAS conflict, escaped error add/remove, Cancel + stale no resurrection",
+      "late Save response after identity/admin loss cannot restore editor or private state"
+    ],
+    "passed": true
+  },
+  {
+    "width": 1920,
+    "checks": [
+      "trusted repeated typing + background continuity, 5 characters",
+      "actual source distinction, filtered bulk + single edit + removed checkbox stale event",
+      "selected-range replacement retains caret and empties filtered rows",
+      "old CAS conflict, escaped error add/remove, Cancel + stale no resurrection",
+      "late Save response after identity/admin loss cannot restore editor or private state"
+    ],
+    "passed": true
+  }
+]

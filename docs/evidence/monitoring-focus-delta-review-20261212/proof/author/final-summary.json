@@ -1,0 +1,681 @@
+{
+  "date": "2026-10-20T16:45:43.445900+00:00",
+  "hashes": {
+    "custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js": "b6aaa84504b6adbc9f5487a73203685bf73984dfcc2d98ea058c8aa15461fb8b",
+    "tests/card.selected-scope.browser.test.cjs": "96799999296a6be196098cbca1a6a7309a95332c918b0c62881c0194c05e550b"
+  },
+  "tracked_file_count": 712,
+  "gates": {
+    "red": {
+      "rc": 1,
+      "counts": {
+        "tests": 2,
+        "pass": 0,
+        "fail": 2,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "current_source_match": false,
+      "current_test_match": false,
+      "command": [
+        "C:/Users/ivanl/.hermes/cache/scratch/selected-node20-compat-mgjo80x5/node.exe",
+        "--experimental-websocket",
+        "--test",
+        "--test-reporter=tap",
+        "tests/card.selected-scope.browser.test.cjs"
+      ],
+      "env": {
+        "NODE": "C:/Users/ivanl/.hermes/cache/scratch/selected-node20-compat-mgjo80x5/node.exe",
+        "TMPDIR": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\red\\tmp",
+        "TEMP": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\red\\tmp",
+        "TMP": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\red\\tmp",
+        "PYTHONNOUSERSITE": "1",
+        "CHROME_PATH": "C:/Users/ivanl/AppData/Local/ms-playwright/chromium-1248/chrome-win64/chrome.exe",
+        "BROWSER_PATH_ONLY": "1",
+        "REQUIRE_BROWSER": "1",
+        "CARD_SCOPE_PROOF_DIR": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\red\\proof"
+      }
+    },
+    "red-keyboard": {
+      "rc": 1,
+      "counts": {
+        "tests": 2,
+        "pass": 0,
+        "fail": 2,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "current_source_match": false,
+      "current_test_match": false,
+      "command": [
+        "C:/Users/ivanl/.hermes/cache/scratch/selected-node20-compat-mgjo80x5/node.exe",
+        "--experimental-websocket",
+        "--test",
+        "--test-reporter=tap",
+        "tests/card.selected-scope.browser.test.cjs"
+      ],
+      "env": {
+        "NODE": "C:/Users/ivanl/.hermes/cache/scratch/selected-node20-compat-mgjo80x5/node.exe",
+        "TMPDIR": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\red-keyboard\\tmp",
+        "TEMP": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\red-keyboard\\tmp",
+        "TMP": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\red-keyboard\\tmp",
+        "PYTHONNOUSERSITE": "1",
+        "CHROME_PATH": "C:/Users/ivanl/AppData/Local/ms-playwright/chromium-1248/chrome-win64/chrome.exe",
+        "BROWSER_PATH_ONLY": "1",
+        "REQUIRE_BROWSER": "1",
+        "CARD_SCOPE_PROOF_DIR": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\red-keyboard\\proof"
+      }
+    },
+    "red-blur": {
+      "rc": 1,
+      "counts": {
+        "tests": 2,
+        "pass": 0,
+        "fail": 2,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "current_source_match": false,
+      "current_test_match": false,
+      "command": [
+        "C:/Users/ivanl/.hermes/cache/scratch/selected-node20-compat-mgjo80x5/node.exe",
+        "--experimental-websocket",
+        "--test",
+        "--test-reporter=tap",
+        "tests/card.selected-scope.browser.test.cjs"
+      ],
+      "env": {
+        "NODE": "C:/Users/ivanl/.hermes/cache/scratch/selected-node20-compat-mgjo80x5/node.exe",
+        "TMPDIR": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\red-blur\\tmp",
+        "TEMP": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\red-blur\\tmp",
+        "TMP": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\red-blur\\tmp",
+        "PYTHONNOUSERSITE": "1",
+        "CHROME_PATH": "C:/Users/ivanl/AppData/Local/ms-playwright/chromium-1248/chrome-win64/chrome.exe",
+        "BROWSER_PATH_ONLY": "1",
+        "REQUIRE_BROWSER": "1",
+        "CARD_SCOPE_PROOF_DIR": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\red-blur\\proof"
+      }
+    },
+    "green": {
+      "rc": 1,
+      "counts": {
+        "tests": 2,
+        "pass": 0,
+        "fail": 2,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "current_source_match": false,
+      "current_test_match": false,
+      "command": [
+        "C:/Users/ivanl/.hermes/cache/scratch/selected-node20-compat-mgjo80x5/node.exe",
+        "--experimental-websocket",
+        "--test",
+        "--test-reporter=tap",
+        "tests/card.selected-scope.browser.test.cjs"
+      ],
+      "env": {
+        "NODE": "C:/Users/ivanl/.hermes/cache/scratch/selected-node20-compat-mgjo80x5/node.exe",
+        "TMPDIR": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\green\\tmp",
+        "TEMP": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\green\\tmp",
+        "TMP": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\green\\tmp",
+        "PYTHONNOUSERSITE": "1",
+        "CHROME_PATH": "C:/Users/ivanl/AppData/Local/ms-playwright/chromium-1248/chrome-win64/chrome.exe",
+        "BROWSER_PATH_ONLY": "1",
+        "REQUIRE_BROWSER": "1",
+        "CARD_SCOPE_PROOF_DIR": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\green\\proof"
+      }
+    },
+    "contracts": {
+      "rc": 0,
+      "counts": {
+        "tests": 192,
+        "pass": 192,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "current_source_match": false,
+      "current_test_match": false,
+      "command": [
+        "C:/Users/ivanl/.hermes/cache/scratch/selected-node20-compat-mgjo80x5/node.exe",
+        "--test",
+        "--test-reporter=tap",
+        "tests/card.test.cjs",
+        "tests/card.selected-scope.test.cjs"
+      ],
+      "env": {
+        "NODE": "C:/Users/ivanl/.hermes/cache/scratch/selected-node20-compat-mgjo80x5/node.exe",
+        "TMPDIR": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\contracts\\tmp",
+        "TEMP": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\contracts\\tmp",
+        "TMP": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\contracts\\tmp",
+        "PYTHONNOUSERSITE": "1",
+        "CHROME_PATH": "C:/Users/ivanl/AppData/Local/ms-playwright/chromium-1248/chrome-win64/chrome.exe",
+        "BROWSER_PATH_ONLY": "1",
+        "REQUIRE_BROWSER": "1",
+        "CARD_SCOPE_PROOF_DIR": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\contracts\\proof"
+      }
+    },
+    "green-2": {
+      "rc": 0,
+      "counts": {
+        "tests": 5,
+        "pass": 5,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "current_source_match": false,
+      "current_test_match": false,
+      "command": [
+        "C:/Users/ivanl/.hermes/cache/scratch/selected-node20-compat-mgjo80x5/node.exe",
+        "--experimental-websocket",
+        "--test",
+        "--test-reporter=tap",
+        "tests/card.geometry.test.cjs",
+        "tests/card.selected-scope.browser.test.cjs"
+      ],
+      "env": {
+        "NODE": "C:/Users/ivanl/.hermes/cache/scratch/selected-node20-compat-mgjo80x5/node.exe",
+        "TMPDIR": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\green-2\\tmp",
+        "TEMP": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\green-2\\tmp",
+        "TMP": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\green-2\\tmp",
+        "PYTHONNOUSERSITE": "1",
+        "CHROME_PATH": "C:/Users/ivanl/AppData/Local/ms-playwright/chromium-1248/chrome-win64/chrome.exe",
+        "BROWSER_PATH_ONLY": "1",
+        "REQUIRE_BROWSER": "1",
+        "CARD_SCOPE_PROOF_DIR": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\green-2\\proof"
+      }
+    },
+    "green-3": {
+      "rc": 1,
+      "counts": {
+        "tests": 2,
+        "pass": 0,
+        "fail": 2,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "current_source_match": false,
+      "current_test_match": false,
+      "command": [
+        "C:/Users/ivanl/.hermes/cache/scratch/selected-node20-compat-mgjo80x5/node.exe",
+        "--experimental-websocket",
+        "--test",
+        "--test-reporter=tap",
+        "tests/card.selected-scope.browser.test.cjs"
+      ],
+      "env": {
+        "NODE": "C:/Users/ivanl/.hermes/cache/scratch/selected-node20-compat-mgjo80x5/node.exe",
+        "TMPDIR": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\green-3\\tmp",
+        "TEMP": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\green-3\\tmp",
+        "TMP": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\green-3\\tmp",
+        "PYTHONNOUSERSITE": "1",
+        "CHROME_PATH": "C:/Users/ivanl/AppData/Local/ms-playwright/chromium-1248/chrome-win64/chrome.exe",
+        "BROWSER_PATH_ONLY": "1",
+        "REQUIRE_BROWSER": "1",
+        "CARD_SCOPE_PROOF_DIR": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\green-3\\proof"
+      }
+    },
+    "green-final": {
+      "rc": 1,
+      "counts": {
+        "tests": 5,
+        "pass": 4,
+        "fail": 1,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "current_source_match": false,
+      "current_test_match": true,
+      "command": [
+        "C:/Users/ivanl/.hermes/cache/scratch/selected-node20-compat-mgjo80x5/node.exe",
+        "--experimental-websocket",
+        "--test",
+        "--test-reporter=tap",
+        "tests/card.geometry.test.cjs",
+        "tests/card.selected-scope.browser.test.cjs"
+      ],
+      "env": {
+        "NODE": "C:/Users/ivanl/.hermes/cache/scratch/selected-node20-compat-mgjo80x5/node.exe",
+        "TMPDIR": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\green-final\\tmp",
+        "TEMP": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\green-final\\tmp",
+        "TMP": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\green-final\\tmp",
+        "PYTHONNOUSERSITE": "1",
+        "CHROME_PATH": "C:/Users/ivanl/AppData/Local/ms-playwright/chromium-1248/chrome-win64/chrome.exe",
+        "BROWSER_PATH_ONLY": "1",
+        "REQUIRE_BROWSER": "1",
+        "CARD_SCOPE_PROOF_DIR": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\green-final\\proof"
+      }
+    },
+    "native-2026.9.1": {
+      "rc": 1,
+      "counts": {
+        "tests": 23,
+        "ok": false
+      },
+      "current_source_match": false,
+      "current_test_match": true,
+      "command": [
+        "uv",
+        "run",
+        "--no-project",
+        "--offline",
+        "--python",
+        "3.14",
+        "--with",
+        "homeassistant==2026.9.1",
+        "python",
+        "-m",
+        "unittest",
+        "-v",
+        "test_selected_scope_card_wire",
+        "test_rule_notifications_card_wire",
+        "test_card_operations_bridge"
+      ],
+      "env": {
+        "NODE": "C:/Users/ivanl/.hermes/cache/scratch/selected-node20-compat-mgjo80x5/node.exe",
+        "TMPDIR": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\native-2026.9.1\\tmp",
+        "TEMP": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\native-2026.9.1\\tmp",
+        "TMP": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\native-2026.9.1\\tmp",
+        "PYTHONNOUSERSITE": "1",
+        "PYTHONPATH": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\device-monitor-m4-live;C:\\Users\\ivanl\\.hermes\\cache\\scratch\\device-monitor-m4-live\\tests;C:\\Users\\ivanl\\.hermes\\cache\\scratch\\device-monitor-m4-live\\tests\\ha_framework",
+        "CARD_SCOPE_PROOF_DIR": null,
+        "CARD_BRIDGE_CAPTURE": null,
+        "RULE_CARD_CAPTURE": null
+      }
+    },
+    "native-2026.10.2": {
+      "rc": 1,
+      "counts": {
+        "tests": 23,
+        "ok": false
+      },
+      "current_source_match": false,
+      "current_test_match": true,
+      "command": [
+        "uv",
+        "run",
+        "--no-project",
+        "--offline",
+        "--python",
+        "3.14",
+        "--with",
+        "homeassistant==2026.10.2",
+        "python",
+        "-m",
+        "unittest",
+        "-v",
+        "test_selected_scope_card_wire",
+        "test_rule_notifications_card_wire",
+        "test_card_operations_bridge"
+      ],
+      "env": {
+        "NODE": "C:/Users/ivanl/.hermes/cache/scratch/selected-node20-compat-mgjo80x5/node.exe",
+        "TMPDIR": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\native-2026.10.2\\tmp",
+        "TEMP": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\native-2026.10.2\\tmp",
+        "TMP": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\native-2026.10.2\\tmp",
+        "PYTHONNOUSERSITE": "1",
+        "PYTHONPATH": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\device-monitor-m4-live;C:\\Users\\ivanl\\.hermes\\cache\\scratch\\device-monitor-m4-live\\tests;C:\\Users\\ivanl\\.hermes\\cache\\scratch\\device-monitor-m4-live\\tests\\ha_framework",
+        "CARD_SCOPE_PROOF_DIR": null,
+        "CARD_BRIDGE_CAPTURE": null,
+        "RULE_CARD_CAPTURE": null
+      }
+    },
+    "native-2026.9.1-final": {
+      "rc": 0,
+      "counts": {
+        "tests": 23,
+        "ok": true
+      },
+      "current_source_match": true,
+      "current_test_match": true,
+      "command": [
+        "uv",
+        "run",
+        "--no-project",
+        "--offline",
+        "--python",
+        "3.14",
+        "--with",
+        "homeassistant==2026.9.1",
+        "python",
+        "-m",
+        "unittest",
+        "-v",
+        "test_selected_scope_card_wire",
+        "test_rule_notifications_card_wire",
+        "test_card_operations_bridge"
+      ],
+      "env": {
+        "NODE": "C:/Users/ivanl/.hermes/cache/scratch/selected-node20-compat-mgjo80x5/node.exe",
+        "TMPDIR": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\native-2026.9.1-final\\tmp",
+        "TEMP": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\native-2026.9.1-final\\tmp",
+        "TMP": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\native-2026.9.1-final\\tmp",
+        "PYTHONNOUSERSITE": "1",
+        "PYTHONPATH": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\device-monitor-m4-live;C:\\Users\\ivanl\\.hermes\\cache\\scratch\\device-monitor-m4-live\\tests;C:\\Users\\ivanl\\.hermes\\cache\\scratch\\device-monitor-m4-live\\tests\\ha_framework",
+        "CARD_SCOPE_PROOF_DIR": null,
+        "CARD_BRIDGE_CAPTURE": null,
+        "RULE_CARD_CAPTURE": null
+      }
+    },
+    "native-2026.10.2-final": {
+      "rc": 0,
+      "counts": {
+        "tests": 23,
+        "ok": true
+      },
+      "current_source_match": true,
+      "current_test_match": true,
+      "command": [
+        "uv",
+        "run",
+        "--no-project",
+        "--offline",
+        "--python",
+        "3.14",
+        "--with",
+        "homeassistant==2026.10.2",
+        "python",
+        "-m",
+        "unittest",
+        "-v",
+        "test_selected_scope_card_wire",
+        "test_rule_notifications_card_wire",
+        "test_card_operations_bridge"
+      ],
+      "env": {
+        "NODE": "C:/Users/ivanl/.hermes/cache/scratch/selected-node20-compat-mgjo80x5/node.exe",
+        "TMPDIR": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\native-2026.10.2-final\\tmp",
+        "TEMP": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\native-2026.10.2-final\\tmp",
+        "TMP": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\native-2026.10.2-final\\tmp",
+        "PYTHONNOUSERSITE": "1",
+        "PYTHONPATH": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\device-monitor-m4-live;C:\\Users\\ivanl\\.hermes\\cache\\scratch\\device-monitor-m4-live\\tests;C:\\Users\\ivanl\\.hermes\\cache\\scratch\\device-monitor-m4-live\\tests\\ha_framework",
+        "CARD_SCOPE_PROOF_DIR": null,
+        "CARD_BRIDGE_CAPTURE": null,
+        "RULE_CARD_CAPTURE": null
+      }
+    },
+    "browser-final": {
+      "rc": 1,
+      "counts": {
+        "tests": 5,
+        "pass": 3,
+        "fail": 0,
+        "cancelled": 2,
+        "skipped": 0
+      },
+      "current_source_match": true,
+      "current_test_match": true,
+      "command": [
+        "C:/Users/ivanl/.hermes/cache/scratch/selected-node20-compat-mgjo80x5/node.exe",
+        "--experimental-websocket",
+        "--test",
+        "--test-reporter=tap",
+        "tests/card.geometry.test.cjs",
+        "tests/card.selected-scope.browser.test.cjs"
+      ],
+      "env": {
+        "NODE": "C:/Users/ivanl/.hermes/cache/scratch/selected-node20-compat-mgjo80x5/node.exe",
+        "TMPDIR": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\browser-final\\tmp",
+        "TEMP": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\browser-final\\tmp",
+        "TMP": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\browser-final\\tmp",
+        "PYTHONNOUSERSITE": "1",
+        "CHROME_PATH": "C:/Users/ivanl/AppData/Local/ms-playwright/chromium-1248/chrome-win64/chrome.exe",
+        "BROWSER_PATH_ONLY": "1",
+        "REQUIRE_BROWSER": "1",
+        "CARD_SCOPE_PROOF_DIR": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\browser-final\\proof"
+      }
+    },
+    "browser-final-2": {
+      "rc": 0,
+      "counts": {
+        "tests": 5,
+        "pass": 5,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "current_source_match": true,
+      "current_test_match": true,
+      "command": [
+        "C:/Users/ivanl/.hermes/cache/scratch/selected-node20-compat-mgjo80x5/node.exe",
+        "--experimental-websocket",
+        "--test",
+        "--test-reporter=tap",
+        "tests/card.geometry.test.cjs",
+        "tests/card.selected-scope.browser.test.cjs"
+      ],
+      "env": {
+        "NODE": "C:/Users/ivanl/.hermes/cache/scratch/selected-node20-compat-mgjo80x5/node.exe",
+        "TMPDIR": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\browser-final-2\\tmp",
+        "TEMP": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\browser-final-2\\tmp",
+        "TMP": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\browser-final-2\\tmp",
+        "PYTHONNOUSERSITE": "1",
+        "CHROME_PATH": "C:/Users/ivanl/AppData/Local/ms-playwright/chromium-1248/chrome-win64/chrome.exe",
+        "BROWSER_PATH_ONLY": "1",
+        "REQUIRE_BROWSER": "1",
+        "CARD_SCOPE_PROOF_DIR": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\browser-final-2\\proof"
+      }
+    },
+    "browser-final-unset": {
+      "rc": 0,
+      "counts": {
+        "tests": 5,
+        "pass": 5,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "current_source_match": true,
+      "current_test_match": true,
+      "command": [
+        "C:/Users/ivanl/.hermes/cache/scratch/selected-node20-compat-mgjo80x5/node.exe",
+        "--experimental-websocket",
+        "--test",
+        "--test-reporter=tap",
+        "tests/card.geometry.test.cjs",
+        "tests/card.selected-scope.browser.test.cjs"
+      ],
+      "env": {
+        "NODE": "C:/Users/ivanl/.hermes/cache/scratch/selected-node20-compat-mgjo80x5/node.exe",
+        "TMPDIR": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\browser-final-unset\\tmp",
+        "TEMP": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\browser-final-unset\\tmp",
+        "TMP": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\browser-final-unset\\tmp",
+        "PYTHONNOUSERSITE": "1",
+        "CHROME_PATH": "C:/Users/ivanl/AppData/Local/ms-playwright/chromium-1248/chrome-win64/chrome.exe",
+        "BROWSER_PATH_ONLY": "1",
+        "REQUIRE_BROWSER": "1",
+        "CARD_SCOPE_PROOF_DIR": null
+      }
+    },
+    "contracts-final": {
+      "rc": 0,
+      "counts": {
+        "tests": 192,
+        "pass": 192,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "current_source_match": true,
+      "current_test_match": true,
+      "command": [
+        "C:/Users/ivanl/.hermes/cache/scratch/selected-node20-compat-mgjo80x5/node.exe",
+        "--test",
+        "--test-reporter=tap",
+        "tests/card.test.cjs",
+        "tests/card.selected-scope.test.cjs"
+      ],
+      "env": {
+        "NODE": "C:/Users/ivanl/.hermes/cache/scratch/selected-node20-compat-mgjo80x5/node.exe",
+        "TMPDIR": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\contracts-final\\tmp",
+        "TEMP": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\contracts-final\\tmp",
+        "TMP": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\contracts-final\\tmp",
+        "PYTHONNOUSERSITE": "1",
+        "CHROME_PATH": "C:/Users/ivanl/AppData/Local/ms-playwright/chromium-1248/chrome-win64/chrome.exe",
+        "BROWSER_PATH_ONLY": "1",
+        "REQUIRE_BROWSER": "1",
+        "CARD_SCOPE_PROOF_DIR": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\contracts-final\\proof"
+      }
+    },
+    "red-final-baseline-replay": {
+      "rc": 1,
+      "counts": {
+        "tests": 2,
+        "pass": 0,
+        "fail": 2,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "current_source_match": false,
+      "current_test_match": true,
+      "command": [
+        "C:/Users/ivanl/.hermes/cache/scratch/selected-node20-compat-mgjo80x5/node.exe",
+        "--experimental-websocket",
+        "--test",
+        "--test-reporter=tap",
+        "tests/card.selected-scope.browser.test.cjs"
+      ],
+      "env": {
+        "NODE": "C:/Users/ivanl/.hermes/cache/scratch/selected-node20-compat-mgjo80x5/node.exe",
+        "TMPDIR": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\red-final-baseline-replay\\tmp",
+        "TEMP": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\red-final-baseline-replay\\tmp",
+        "TMP": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\red-final-baseline-replay\\tmp",
+        "PYTHONNOUSERSITE": "1",
+        "CHROME_PATH": "C:/Users/ivanl/AppData/Local/ms-playwright/chromium-1248/chrome-win64/chrome.exe",
+        "BROWSER_PATH_ONLY": "1",
+        "REQUIRE_BROWSER": "1",
+        "CARD_SCOPE_PROOF_DIR": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\red-final-baseline-replay\\proof"
+      }
+    },
+    "native-2026.9.1-capture-unset": {
+      "rc": 0,
+      "counts": {
+        "tests": 23,
+        "ok": true
+      },
+      "current_source_match": true,
+      "current_test_match": true,
+      "command": [
+        "uv",
+        "run",
+        "--no-project",
+        "--offline",
+        "--python",
+        "3.14",
+        "--with",
+        "homeassistant==2026.9.1",
+        "python",
+        "-m",
+        "unittest",
+        "-v",
+        "test_selected_scope_card_wire",
+        "test_rule_notifications_card_wire",
+        "test_card_operations_bridge"
+      ],
+      "env": {
+        "NODE": "C:/Users/ivanl/.hermes/cache/scratch/selected-node20-compat-mgjo80x5/node.exe",
+        "TMPDIR": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\native-2026.9.1-capture-unset\\tmp",
+        "TEMP": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\native-2026.9.1-capture-unset\\tmp",
+        "TMP": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\native-2026.9.1-capture-unset\\tmp",
+        "PYTHONNOUSERSITE": "1",
+        "PYTHONPATH": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\device-monitor-m4-live;C:\\Users\\ivanl\\.hermes\\cache\\scratch\\device-monitor-m4-live\\tests;C:\\Users\\ivanl\\.hermes\\cache\\scratch\\device-monitor-m4-live\\tests\\ha_framework",
+        "CARD_SCOPE_PROOF_DIR": null,
+        "CARD_BRIDGE_CAPTURE": null,
+        "RULE_CARD_CAPTURE": null,
+        "SELECTED_WIRE_CAPTURE": null
+      }
+    },
+    "native-2026.10.2-capture-unset": {
+      "rc": 0,
+      "counts": {
+        "tests": 23,
+        "ok": true
+      },
+      "current_source_match": true,
+      "current_test_match": true,
+      "command": [
+        "uv",
+        "run",
+        "--no-project",
+        "--offline",
+        "--python",
+        "3.14",
+        "--with",
+        "homeassistant==2026.10.2",
+        "python",
+        "-m",
+        "unittest",
+        "-v",
+        "test_selected_scope_card_wire",
+        "test_rule_notifications_card_wire",
+        "test_card_operations_bridge"
+      ],
+      "env": {
+        "NODE": "C:/Users/ivanl/.hermes/cache/scratch/selected-node20-compat-mgjo80x5/node.exe",
+        "TMPDIR": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\native-2026.10.2-capture-unset\\tmp",
+        "TEMP": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\native-2026.10.2-capture-unset\\tmp",
+        "TMP": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\monitoring-focus-repair\\native-2026.10.2-capture-unset\\tmp",
+        "PYTHONNOUSERSITE": "1",
+        "PYTHONPATH": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\device-monitor-m4-live;C:\\Users\\ivanl\\.hermes\\cache\\scratch\\device-monitor-m4-live\\tests;C:\\Users\\ivanl\\.hermes\\cache\\scratch\\device-monitor-m4-live\\tests\\ha_framework",
+        "CARD_SCOPE_PROOF_DIR": null,
+        "CARD_BRIDGE_CAPTURE": null,
+        "RULE_CARD_CAPTURE": null,
+        "SELECTED_WIRE_CAPTURE": null
+      }
+    }
+  },
+  "checks": [
+    {
+      "command": [
+        "C:/Users/ivanl/.hermes/cache/scratch/selected-node20-compat-mgjo80x5/node.exe",
+        "--check",
+        "custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js"
+      ],
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:/Users/ivanl/.hermes/cache/scratch/selected-node20-compat-mgjo80x5/node.exe",
+        "--check",
+        "tests/card.selected-scope.browser.test.cjs"
+      ],
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "rc": 0,
+      "stdout": "",
+      "stderr": "warning: in the working copy of 'tests/card.selected-scope.browser.test.cjs', LF will be replaced by CRLF the next time Git touches it\n"
+    },
+    {
+      "command": [
+        "git",
+        "status",
+        "--short"
+      ],
+      "rc": 0,
+      "stdout": " M custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js\n M tests/card.selected-scope.browser.test.cjs\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "rc": 0,
+      "stdout": "d6254597ee904567d8cb25d6472d253e7360baf0\n",
+      "stderr": ""
+    }
+  ]
+}

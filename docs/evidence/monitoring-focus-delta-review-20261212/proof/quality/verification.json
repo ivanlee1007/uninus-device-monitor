@@ -1,0 +1,198 @@
+{
+  "candidate_manifest": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\selected-goal-alignment-79s6nvv6\\candidate.json",
+  "candidate_manifest_sha256": "64a2e94109d19ec2f7914237d682040fd19acac0146b92aab9aba2ec820e033e",
+  "head": "d6254597ee904567d8cb25d6472d253e7360baf0",
+  "tracked": 712,
+  "changed_inventory": {
+    "README.md": "93ff784b521c52f1d0ea68aab2ed57e3b2978e342d32c51b5db8264288c68dce",
+    "custom_components/uninus_device_monitor/www/uninus-device-monitor-card.js": "b6aaa84504b6adbc9f5487a73203685bf73984dfcc2d98ea058c8aa15461fb8b",
+    "docs/CURRENT_PRODUCT_GOALS.md": "abeaaac793b8822ad761e15c127637932176bbce38a9a1072689f9f74e68666a",
+    "docs/ROADMAP.md": "3f34a788eac6d499ffd70a3cb8e4ab507efb21b7a6ad18febaad41892b83e8ce",
+    "docs/SELECTED_MONITORING_DEVELOPMENT.md": "98078b80f82cb56820d877390bc5edba992f1ffc58723a2cad7dbb2709153b48",
+    "docs/plans/2026-10-20-selected-entities-service-actions.md": "6f5ef274950c4bf001e486973eabf8af01506c3ed76840dd532eea4eec1c524f",
+    "tests/card.selected-scope.browser.test.cjs": "96799999296a6be196098cbca1a6a7309a95332c918b0c62881c0194c05e550b"
+  },
+  "modified": 7,
+  "unchanged_vs_HEAD": 705,
+  "untracked": [],
+  "drift_before": [],
+  "original_browser_lines_preserved": 54,
+  "composition": {
+    "prior75_manifest_sha256": "e1fa50eee0ba0420dfac3814fd8325856a809b68097276850a9ea53b6f182e0a",
+    "canonical_map_entries_verified": 75,
+    "archive_members_verified": 22,
+    "prior75_to_HEAD_drift": [
+      ".github/workflows/ci.yml"
+    ],
+    "ci_fix_verdict_sha256": "d5317e77268749c9f65c6ed06deaf44bfe7f4001407f256b29da7eb3700bdcb3",
+    "whole75_quality_verdict_sha256": "e6a037c3a70f5c48cbef8d22c436e5e5e1d9d40bf8d491a91a3d534b17c760b7",
+    "current_SPEC_verdict_sha256": "099defc468d74b6c5d45e27508e6dd65f033b2d98476a076fd70f506fc773176"
+  },
+  "prior_quality_runs_reverified_not_rerun": [
+    {
+      "suite": "native",
+      "core": "2026.9.1",
+      "tests": 49,
+      "skipped": 0,
+      "raw_child_rc": 0,
+      "raw_log_sha256": "6beff0493e126c9bed600ac01a7bf62f804379a33dc0876f036026f2406e78a3",
+      "command_sha256": "be77097af732600759717ef5e5f37cdbf5fe69b6fbe77b742d72161329b2a9c8",
+      "result_sha256": "b57c5fcf2bd5945cedbc9faefbf2e03d30ac52df43307ae8b316fdb402280a34"
+    },
+    {
+      "suite": "native",
+      "core": "2026.10.2",
+      "tests": 49,
+      "skipped": 0,
+      "raw_child_rc": 0,
+      "raw_log_sha256": "8a9e4ab14e1b53e5d562a10d7e9e7f589c606fe280464c5a8317a5b6b0863bd8",
+      "command_sha256": "e75f9367bbf758a7ea69b30553994ade222b01838ab9a2a90b6ff3795dd2a98e",
+      "result_sha256": "54eae97551a02b379ccf52ea9c343cf73d20fa68dd723fe48ab929f601e0b399"
+    },
+    {
+      "suite": "receipt-expiry",
+      "core": "2026.9.1",
+      "tests": 3,
+      "skipped": 0,
+      "raw_child_rc": 0,
+      "raw_log_sha256": "bf0fa91aa746edbd821e482bbf20fecf2335a8c44b5e62c092497c311a6472ee",
+      "command_sha256": "7227ee779d1716b44e328ca05a59f8c7f67e44706cc7260b438c7d8a4d37d120",
+      "result_sha256": "6dd2c878283d18c1ce3ec96acf1712a9af29338bd051773c0fd2cae6ef40ba3b"
+    },
+    {
+      "suite": "receipt-expiry",
+      "core": "2026.10.2",
+      "tests": 3,
+      "skipped": 0,
+      "raw_child_rc": 0,
+      "raw_log_sha256": "ada16842516850186b99dfbede0603d845be375cb7c084077ba06bc7e5afa1a6",
+      "command_sha256": "63dac2d979817238fb5712599a65175bb73246838897e1af24663a6f69a62aba",
+      "result_sha256": "97ac55b93c81b84e275dff903a3ee6e59254142d67d5c25f2fb5f6aaba2dd435"
+    }
+  ],
+  "implementer_gates_verified_not_rerun": {
+    "contracts-final": {
+      "counts": {
+        "tests": 192,
+        "pass": 192,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "log_sha256": "c8e55a9905e159689d19d83d74f232631675ed0670008b085930e65d10804d34",
+      "consumed_snapshot_files_verified": 6
+    },
+    "browser-final-2": {
+      "counts": {
+        "tests": 5,
+        "pass": 5,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "log_sha256": "d28a832063c6f66a083be48bed81237cddbcf6d02084431cc0185f28142da67f",
+      "consumed_snapshot_files_verified": 6
+    },
+    "browser-final-unset": {
+      "counts": {
+        "tests": 5,
+        "pass": 5,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "log_sha256": "50d40c9573fb100a621990e28ad2b08915c35046a88a051ed1fe9a6773ee5a60",
+      "consumed_snapshot_files_verified": 6
+    },
+    "native-2026.9.1-capture-unset": {
+      "counts": {
+        "tests": 23,
+        "ok": true
+      },
+      "log_sha256": "1f98091e844868d05fa5c519873cde9cef8ffb178bedf838c115cf61dc2cee8b",
+      "consumed_snapshot_files_verified": 6
+    },
+    "native-2026.10.2-capture-unset": {
+      "counts": {
+        "tests": 23,
+        "ok": true
+      },
+      "log_sha256": "d18cd52269c3d293d1dd30dc1140e410bb89c2e8b7ddf2f7538318d4618fe02a",
+      "consumed_snapshot_files_verified": 6
+    }
+  },
+  "foundation_verified_not_rerun": {
+    "native-2026.9.1": {
+      "tests": 212,
+      "log_sha256": "d818493f37090b77b4b3e06f60a32071b05fcb27717c6f3343565a4f75b8b986"
+    },
+    "native-2026.10.2": {
+      "tests": 212,
+      "log_sha256": "f09f71042596eadeef79e2867ee2c9264dcb566ca0646735b79276ebed87e575"
+    },
+    "pure-3.11": {
+      "tests": 179,
+      "log_sha256": "788485d5c2c6ae1d026abf0c232f5608922e11168f5c4e48762ce245b8786e52"
+    },
+    "pure-3.14": {
+      "tests": 179,
+      "log_sha256": "842ec9952fce8d93ef8fb0e3881413db73912047c8a717957678742551e2a798"
+    }
+  },
+  "static_matches": [],
+  "fresh_gates": {
+    "fresh-contracts": {
+      "rc": 0,
+      "command": [
+        "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\selected-node20-compat-mgjo80x5\\node.exe",
+        "--test",
+        "--test-reporter=tap",
+        "tests/card.test.cjs",
+        "tests/card.selected-scope.test.cjs"
+      ],
+      "counts": {
+        "tests": 192,
+        "pass": 192,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "raw_log_sha256": "9e34344b0107d0ca816e129b9e37b5e6386a0900087eb1bf736beb8fd5aa7701",
+      "capture_env": "UNSET",
+      "tmp": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\quality-focus-independent-mgom0ohk\\fresh-contracts\\tmp"
+    },
+    "fresh-browser": {
+      "rc": 0,
+      "command": [
+        "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\selected-node20-compat-mgjo80x5\\node.exe",
+        "--experimental-websocket",
+        "--test",
+        "--test-reporter=tap",
+        "tests/card.geometry.test.cjs",
+        "tests/card.selected-scope.browser.test.cjs"
+      ],
+      "counts": {
+        "tests": 5,
+        "pass": 5,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "raw_log_sha256": "7c185f82c84b0ee40a1d1bbec5dca249390f904d8faf47ff4a0348400a38e39e",
+      "capture_env": "UNSET",
+      "tmp": "C:\\Users\\ivanl\\.hermes\\cache\\scratch\\quality-focus-independent-mgom0ohk\\fresh-browser\\tmp"
+    }
+  },
+  "independent_probe": {
+    "scenarios": 2,
+    "widths": [
+      430,
+      1920
+    ],
+    "check_groups_each": 7,
+    "passed": true,
+    "probe_sha256": "639464035f9a07e690ce507b312c4b8c85a93a39673050c3cc52449759781df3",
+    "results_sha256": "cb0450a5a0f2f5e2d8ef9d7d93d6c649c48b2933c7f3c33a6cd73b9b642af7b4"
+  },
+  "drift_after": []
+}
