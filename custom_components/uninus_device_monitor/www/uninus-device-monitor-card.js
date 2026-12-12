@@ -558,20 +558,22 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
       closureRequests.add(closure.request_id);
     }
     require(Array.isArray(snapshot.audit) && snapshot.audit.length === Math.min(snapshot.revision, 500));
-    // This prototype accepts rule policy records and incident manual closures.
-    // Other policy capabilities fail closed locally and never affect the older
-    // acknowledgement feature.
+    // B4 accepts rule, device and incident policy records; the per-rule toggle
+    // stays rule-scoped and anything else still fails closed locally.
+    const scopeOf = value => ["rule", "device", "incident"].includes(value);
+    const targetOk = (scope, target_id) => (scope === "rule" ? rule(target_id) : id(target_id));
     const targets = new Set(), requests = new Set();
     for (const policy of snapshot.policies) {
       require(exact(policy, ["policy_id", "scope", "target_id", "actor_user_id", "created_at", "expires_at", "request_id"]));
       require(id(policy.policy_id) && policy.policy_id === policy.request_id && id(policy.actor_user_id)
-        && policy.scope === "rule" && rule(policy.target_id) && !targets.has(policy.target_id));
+        && scopeOf(policy.scope) && targetOk(policy.scope, policy.target_id)
+        && !targets.has(policy.scope + ":" + policy.target_id));
       require(utc(policy.created_at) && utc(policy.expires_at) && time(policy.created_at) <= time(snapshot.clock_floor)
         && time(policy.expires_at) > time(snapshot.clock_floor));
       const duration = (Date.parse(policy.expires_at) - Date.parse(policy.created_at)) / 1000;
       require(Number.isInteger(duration) && duration >= 60 && duration <= 604800
         && time(policy.created_at).slice(20) === time(policy.expires_at).slice(20));
-      targets.add(policy.target_id);
+      targets.add(policy.scope + ":" + policy.target_id);
     }
     let previous = "";
     for (const [index, row] of snapshot.audit.entries()) {
@@ -579,22 +581,27 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
       require(revision(row.revision) && row.revision === snapshot.revision - snapshot.audit.length + index + 1
         && row.expected_revision === row.revision - 1 && utc(row.occurred_at)
         && time(row.occurred_at) >= previous && time(row.occurred_at) <= time(snapshot.clock_floor));
-      require(exact(row.target, ["scope", "target_id"]));
-      if (row.action === "close_alert") {
-        require(row.target.scope === "incident" && id(row.target.target_id));
-      } else {
-        require(row.target.scope === "rule" && rule(row.target.target_id));
-      }
+      require(exact(row.target, ["scope", "target_id"]) && scopeOf(row.target.scope)
+        && targetOk(row.target.scope, row.target.target_id));
+      // M5-B3: close_alert rows always target an incident.
+      if (row.action === "close_alert") require(row.target.scope === "incident" && id(row.target.target_id));
       if (row.actor_kind === "human") {
         require(id(row.request_id) && id(row.actor_user_id) && !requests.has(row.request_id));
         requests.add(row.request_id);
         if (row.action === "set_suppression") {
           require(row.outcome === "set" && Number.isInteger(row.parameters.duration_seconds)
             && row.parameters.duration_seconds >= 60 && row.parameters.duration_seconds <= 604800);
+          // Union of the B1 ttl_source and B4 include_siblings audit shapes;
+          // pre-B1 duration-only rows stay valid.
+          const pk = Object.keys(row.parameters);
+          require(pk.includes("duration_seconds")
+            && pk.every(key => ["duration_seconds", "ttl_source", "include_siblings"].includes(key)));
           // B1: new rows record ttl_source; pre-B1 duration-only rows stay valid.
-          if (Object.hasOwn(row.parameters, "ttl_source")) require(exact(row.parameters, ["duration_seconds", "ttl_source"])
-            && ["service", "entry_option", "default"].includes(row.parameters.ttl_source));
-          else require(exact(row.parameters, ["duration_seconds"]));
+          if (Object.hasOwn(row.parameters, "ttl_source"))
+            require(["service", "entry_option", "default"].includes(row.parameters.ttl_source));
+          // B4: the sparse sibling linkage rides the audit parameters only.
+          if (Object.hasOwn(row.parameters, "include_siblings"))
+            require(row.parameters.include_siblings === true && row.target.scope === "rule");
         }
         else if (row.action === "clear_suppression") require(["cleared", "already_clear"].includes(row.outcome) && exact(row.parameters, []));
         else if (row.action === "close_alert") require(["closed", "already_closed"].includes(row.outcome)
@@ -662,12 +669,18 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
   _ruleNotificationsContent(rule) {
     if (!this._canOperate()) return "";
     const snapshot = this._ruleNotificationsSnapshot;
-    const policy = snapshot?.policies.find(item => item.target_id === rule.id);
+    const policy = snapshot?.policies.find(item => item.scope === "rule" && item.target_id === rule.id);
+    const siblings = Boolean(policy) && snapshot.audit.some(row => row.request_id === policy.policy_id
+      && row.action === "set_suppression" && row.parameters.include_siblings === true);
     const ready = snapshot && snapshot.source_revision === this._alertSnapshot?.revision;
     // B1: remaining time is computed at render from the cached expiry; the
     // display is only replaced by an authoritative read (existing contract).
+    // B4: a sibling-linked pause keeps its own "已暫停至" wording plus the
+    // same-device linkage hint.
     let status;
-    if (policy) {
+    if (policy && siblings) {
+      status = `此規則通知已暫停至 ${this._alertText(policy.expires_at)}（含同設備 sibling）`;
+    } else if (policy) {
       const remaining = Math.ceil((Date.parse(policy.expires_at) - Date.now()) / 1000);
       status = remaining > 0
         ? `此規則通知已暫停，剩餘 ${this._formatPauseDuration(remaining)}（至 ${this._alertText(policy.expires_at)}）`
@@ -687,9 +700,10 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
     const labels = { set_suppression: "暫停此規則通知", clear_suppression: "取消暫停", expire_suppression: "暫停到期", retire_rule: "規則變更取消暫停", close_alert: "手動結案" };
     const results = { set: "已暫停", cleared: "已取消", already_clear: "原已取消", expired: "已到期", retired: "已撤銷", closed: "已結案", already_closed: "原已結案" };
     const sources = { service: "指定時長", entry_option: "整合設定", default: "預設" };
+    const scopeTags = { rule: "", device: "・裝置範圍", incident: "・事件範圍" };
     return `${this._ruleNotificationsError ? `<p role="alert">${this._alertText(this._ruleNotificationsError)}</p>` : ""}
       <button type="button" id="retry-rule-notifications">重讀通知暫停資料</button>
-      <h4>最近規則通知操作（最多5筆）</h4><ul>${(this._ruleNotificationsSnapshot?.audit ?? []).slice(-5).reverse().map(row => `<li>${this._alertText(row.target.target_id)} · ${labels[row.action]}${row.action === "set_suppression" ? ` ${row.parameters.duration_seconds} 秒${sources[row.parameters.ttl_source] ? `（${sources[row.parameters.ttl_source]}）` : ""}` : ""} · ${row.actor_kind === "system" ? "系統" : this._alertText(row.actor_user_id)} · ${this._alertText(row.occurred_at)} · ${results[row.outcome]}</li>`).join("") || "<li>無可用紀錄</li>"}</ul>`;
+      <h4>最近規則通知操作（最多5筆）</h4><ul>${(this._ruleNotificationsSnapshot?.audit ?? []).slice(-5).reverse().map(row => `<li>${this._alertText(row.target.target_id)}${scopeTags[row.target.scope]} · ${labels[row.action]}${row.action === "set_suppression" && row.parameters.include_siblings === true ? "・含同設備" : ""}${row.action === "set_suppression" ? ` ${row.parameters.duration_seconds} 秒${sources[row.parameters.ttl_source] ? `（${sources[row.parameters.ttl_source]}）` : ""}` : ""} · ${row.actor_kind === "system" ? "系統" : this._alertText(row.actor_user_id)} · ${this._alertText(row.occurred_at)} · ${results[row.outcome]}</li>`).join("") || "<li>無可用紀錄</li>"}</ul>`;
   }
 
   _newOperationRequest() {
@@ -705,7 +719,7 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
     let request;
     try { request = this._newOperationRequest(); }
     catch (_error) { this._ruleNotificationsError = "無法安全產生請求識別碼；未送出。"; this._render(true); return; }
-    const paused = snapshot.policies.some(policy => policy.target_id === ruleId);
+    const paused = snapshot.policies.some(policy => policy.scope === "rule" && policy.target_id === ruleId);
     const owner = { ...this._operationOwner(), rule: ruleId, request, revision: snapshot.revision, sourceRevision: snapshot.source_revision,
       action: paused ? "clear_suppression" : "set_suppression" };
     this._operationsFlight = this._operationsPending = owner;

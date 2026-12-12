@@ -42,11 +42,27 @@
     },
     "pause_rule_notifications": {
       "name": "Pause rule notifications",
-      "description": "Administrator-only and response-only. Pause for the given duration, the integration's configured default when omitted, or 3600 seconds; condition observations and summaries continue. The audit records the TTL source and the pause expires automatically.",
+      "description": "Administrator-only and response-only. Pause this rule's notifications for the given duration, the integration's configured default when omitted, or 3600 seconds; condition observations and summaries continue. The audit records the TTL source and the pause expires automatically. scope selects rule (default), device or incident: a device pause covers every rule of that device only, an incident pause covers that incident only; include_siblings (exactly true, rule scope only) also pauses same-device sibling rules.",
       "fields": {
+        "scope": {
+          "name": "Scope",
+          "description": "rule (default), device or incident. Exactly one target field must match the scope."
+        },
         "rule_id": {
           "name": "Rule ID",
-          "description": "Exact rule ID in the current source configuration."
+          "description": "Exact rule ID in the current source configuration; required for scope rule."
+        },
+        "device_id": {
+          "name": "Device ID",
+          "description": "Exact registry device ID (32 lowercase hexadecimal characters); required for scope device."
+        },
+        "incident_id": {
+          "name": "Incident ID",
+          "description": "Exact retained active alert ID (32 lowercase hexadecimal characters); required for scope incident."
+        },
+        "include_siblings": {
+          "name": "Include same-device siblings",
+          "description": "Must be exactly true; rule scope pauses only. Also pauses sibling rules whose entity belongs to the same device."
         },
         "duration_seconds": {
           "name": "Pause duration",
@@ -68,11 +84,23 @@
     },
     "resume_rule_notifications": {
       "name": "Resume rule notifications",
-      "description": "Administrator-only and response-only. Clear this rule pause; future incidents still respect existing cooldown.",
+      "description": "Administrator-only and response-only. Clear the pause of one scope; future incidents still respect existing cooldown.",
       "fields": {
+        "scope": {
+          "name": "Scope",
+          "description": "rule (default), device or incident. Exactly one target field must match the scope."
+        },
         "rule_id": {
           "name": "Rule ID",
-          "description": "Exact rule ID in the current source configuration."
+          "description": "Exact rule ID in the current source configuration; required for scope rule."
+        },
+        "device_id": {
+          "name": "Device ID",
+          "description": "Exact registry device ID (32 lowercase hexadecimal characters); required for scope device."
+        },
+        "incident_id": {
+          "name": "Incident ID",
+          "description": "Exact retained alert ID (32 lowercase hexadecimal characters); required for scope incident."
         },
         "expected_source_revision": {
           "name": "Expected source configuration revision",

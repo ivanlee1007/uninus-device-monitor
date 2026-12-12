@@ -94,7 +94,15 @@ def validate_document(data, retained_ids=()):
                 _require(row["parameters"] == {"cause": "rule_write_attempt"})
         elif row["action"] == "set_suppression":
             _require(row["outcome"] == "set")
-            _suppression_parameters(row["parameters"])
+            parameters = row["parameters"]
+            _suppression_parameters(parameters)
+            # B4: the optional sibling linkage is recorded sparsely; legacy
+            # duration-only rows from before B4 stay valid without quarantine.
+            if "include_siblings" in parameters:
+                _require(
+                    parameters["include_siblings"] is True
+                    and row["target"]["scope"] == "rule"
+                )
         elif row["action"] == "clear_suppression":
             _require(row["outcome"] in ("cleared", "already_clear") and row["parameters"] == {})
         else:
@@ -240,15 +248,20 @@ def _duration(value):
 
 
 def _suppression_parameters(parameters):
-    """Accept the legacy duration-only shape and the B1 ttl_source shape."""
+    """Accept duration-only, B1 ttl_source, and B4 include_siblings shapes."""
     _require(type(parameters) is dict)
     keys = set(parameters)
-    _require(keys == {"duration_seconds"} or keys == {"duration_seconds", "ttl_source"})
+    base = {"duration_seconds"}
+    _require(keys in (base, base | {"ttl_source"}, base | {"include_siblings"},
+                      base | {"ttl_source", "include_siblings"}))
     _duration(parameters["duration_seconds"])
     if "ttl_source" in parameters:
         _require(
             type(parameters["ttl_source"]) is str and parameters["ttl_source"] in TTL_SOURCES
         )
+    if "include_siblings" in parameters:
+        # Sparse linkage: present only when explicitly enabled.
+        _require(parameters["include_siblings"] is True)
 
 
 def _target(target):
@@ -519,6 +532,7 @@ class OperationPolicyEngine:
         expected_source_revision=None,
         admission=None,
         ttl_source=None,
+        include_siblings=False,
     ):
         target = dict(scope=scope, target_id=target_id)
         _target(target)
@@ -528,9 +542,14 @@ class OperationPolicyEngine:
         _revision(expected_revision)
         _identifier(request_id)
         _identifier(actor_user_id)
+        # The sibling linkage only exists for rule pauses and is recorded
+        # sparsely in the audit parameters; the policy row shape never changes.
+        _require(type(include_siblings) is bool and (not include_siblings or scope == "rule"))
         parameters = dict(duration_seconds=duration_seconds)
         if ttl_source is not None:
             parameters["ttl_source"] = ttl_source
+        if include_siblings:
+            parameters["include_siblings"] = True
         async with self.source.lock, self.lock:
             # _prepare can persist expiry maintenance: authorize before it.
             if admission is not None:
