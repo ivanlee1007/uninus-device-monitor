@@ -181,15 +181,30 @@ async def async_unload_entry(hass: HomeAssistant, entry: Any) -> bool:
         policy = getattr(runtime, "policy_engine", None)
         runtime.pause()
         try:
-            await runtime.async_drain()
-            unloaded = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
-        except BaseException:
-            runtime.resume()
-            raise
-        if not unloaded:
-            runtime.resume()
-            return False
-        await runtime.async_shutdown()
+            try:
+                await runtime.async_drain()
+                unloaded = await hass.config_entries.async_unload_platforms(
+                    entry, PLATFORMS
+                )
+            except BaseException:
+                runtime.resume()
+                raise
+            if not unloaded:
+                runtime.resume()
+                return False
+            await runtime.async_shutdown()
+        finally:
+            # Official contract (core PR #138522 / contributors config-entries
+            # blog): during async_unload_entry the entry state is
+            # UNLOAD_IN_PROGRESS, so async_loaded_entries excludes the entry
+            # being unloaded; an empty list means the last loaded entry is
+            # going away -> release shared resources. Core swallows unload
+            # exceptions (FAILED_UNLOAD) and refused unloads must not orphan
+            # the shared service either, so this runs in finally.
+            if not hass.config_entries.async_loaded_entries(
+                DOMAIN
+            ) and hass.services.has_service(DOMAIN, SERVICE_EVALUATE_HEALTH):
+                hass.services.async_remove(DOMAIN, SERVICE_EVALUATE_HEALTH)
         data = hass.data.get(DOMAIN, {})
         if data.get("alerting_runtime") is runtime:
             data.pop("alerting_runtime", None)
@@ -203,12 +218,4 @@ async def async_unload_entry(hass: HomeAssistant, entry: Any) -> bool:
             data.pop("rule_notifications_engine", None)
         if entry.runtime_data is runtime:
             entry.runtime_data = None
-        # Official contract (core PR #138522 / contributors config-entries blog):
-        # during async_unload_entry the entry state is UNLOAD_IN_PROGRESS, so
-        # async_loaded_entries excludes the entry being unloaded; an empty list
-        # means the last loaded entry is going away -> release shared resources.
-        if not hass.config_entries.async_loaded_entries(
-            DOMAIN
-        ) and hass.services.has_service(DOMAIN, SERVICE_EVALUATE_HEALTH):
-            hass.services.async_remove(DOMAIN, SERVICE_EVALUATE_HEALTH)
         return True

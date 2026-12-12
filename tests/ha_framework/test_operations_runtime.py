@@ -31,7 +31,10 @@ class OperationsCoreTests(unittest.IsolatedAsyncioTestCase):
             async_forward_entry_setups=AsyncMock(),
             async_unload_platforms=AsyncMock(return_value=True),
             async_entries=lambda domain: [self.entry],
-            async_loaded_entries=lambda domain: [self.entry],
+            # During async_unload_entry the unloading entry is UNLOAD_IN_PROGRESS,
+            # so real core excludes it from loaded entries; default mock reflects
+            # the sole-entry unload case. Tests override as needed.
+            async_loaded_entries=lambda domain: [],
         )
         self.entry = SimpleNamespace(
             entry_id="test-entry", async_on_unload=lambda callback: None

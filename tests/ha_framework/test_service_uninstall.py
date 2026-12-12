@@ -1,6 +1,7 @@
 """Uninstall must not leave the registered service behind (M6 acceptance)."""
 
 import unittest
+from unittest.mock import AsyncMock
 
 import test_operations_runtime as helpers
 
@@ -9,6 +10,10 @@ from custom_components.uninus_device_monitor.const import (
     SERVICE_EVALUATE_HEALTH,
 )
 from custom_components.uninus_device_monitor import async_unload_entry
+
+
+async def _noop():
+    return None
 
 
 class ServiceUninstallCoreTests(unittest.IsolatedAsyncioTestCase):
@@ -41,6 +46,54 @@ class ServiceUninstallCoreTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(
             self.hass.services.has_service(DOMAIN, SERVICE_EVALUATE_HEALTH),
             "service must survive while another config entry remains",
+        )
+
+    async def test_service_removed_when_drain_raises(self):
+        await self.setup_boundary()
+        await self.setup_runtime()
+        runtime = self.entry.runtime_data
+
+        async def boom():
+            raise RuntimeError("drain exploded")
+
+        runtime.async_drain = boom
+        # Teardown calls runtime.async_shutdown; keep a no-op so the
+        # paused-but-never-drained runtime cannot explode in asyncTearDown.
+        runtime.async_shutdown = lambda: _noop()
+        with self.assertRaises(RuntimeError):
+            await async_unload_entry(self.hass, self.entry)
+        self.assertFalse(
+            self.hass.services.has_service(DOMAIN, SERVICE_EVALUATE_HEALTH),
+            "last-entry service cleanup must run even when teardown raises",
+        )
+
+    async def test_service_removed_when_platforms_refuse(self):
+        await self.setup_boundary()
+        await self.setup_runtime()
+        self.hass.config_entries.async_unload_platforms = AsyncMock(return_value=False)
+        self.assertFalse(await async_unload_entry(self.hass, self.entry))
+        self.assertFalse(
+            self.hass.services.has_service(DOMAIN, SERVICE_EVALUATE_HEALTH),
+            "last-entry service cleanup must run on refused unload",
+        )
+
+    async def test_service_removed_when_shutdown_raises(self):
+        await self.setup_boundary()
+        await self.setup_runtime()
+        runtime = self.entry.runtime_data
+
+        async def boom():
+            raise RuntimeError("shutdown exploded")
+
+        runtime.async_shutdown = boom
+        try:
+            with self.assertRaises(RuntimeError):
+                await async_unload_entry(self.hass, self.entry)
+        finally:
+            runtime.async_shutdown = lambda: _noop()
+        self.assertFalse(
+            self.hass.services.has_service(DOMAIN, SERVICE_EVALUATE_HEALTH),
+            "last-entry service cleanup must run when shutdown raises",
         )
 
 
