@@ -1,4 +1,4 @@
-"""Rule-only notification controls; observations and acknowledgements stay independent."""
+"""Rule notification controls and incident manual close; other workflows stay independent."""
 
 from .alerting import ConflictError, StorageError, ValidationError
 from .const import (
@@ -161,6 +161,56 @@ def async_register_rule_notifications(hass):
                 "Operation failed", translation_domain=DOMAIN, translation_key="operation_failed"
             ) from None
 
+    async def close(call):
+        try:
+            user_id = call.context.user_id
+
+            async def admission():
+                user = None if user_id is None else await hass.auth.async_get_user(user_id)
+                if user is None or user.system_generated or not user.is_active or not user.is_admin:
+                    raise Unauthorized(context=call.context)
+
+            await admission()  # Retain authorization before runtime/target lookup.
+            engine = hass.data.get(DOMAIN, {}).get("rule_notifications_engine")
+            if engine is None:
+                raise StorageError("Policy unavailable")
+            result = await engine.async_close_alert(
+                call.data["alert_id"],
+                call.data["confirm_condition_active"],
+                call.data["reason"],
+                call.data["expected_revision"],
+                call.data["request_id"],
+                actor_user_id=user_id,
+                admission=admission,
+            )
+            if result["snapshot"]["available"] is not True:
+                raise StorageError("Policy unavailable")
+            return result
+        except Unauthorized:
+            raise
+        except ConflictError:
+            raise ServiceValidationError(
+                "Operation revision conflict",
+                translation_domain=DOMAIN,
+                translation_key="operation_conflict",
+            ) from None
+        except ValidationError:
+            raise ServiceValidationError(
+                "Invalid operation data",
+                translation_domain=DOMAIN,
+                translation_key="operation_invalid",
+            ) from None
+        except StorageError:
+            raise ServiceValidationError(
+                "Operations unavailable",
+                translation_domain=DOMAIN,
+                translation_key="operation_unavailable",
+            ) from None
+        except Exception:
+            raise HomeAssistantError(
+                "Operation failed", translation_domain=DOMAIN, translation_key="operation_failed"
+            ) from None
+
     from homeassistant.components import websocket_api
 
     @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/rule_notifications"})
@@ -223,3 +273,23 @@ def async_register_rule_notifications(hass):
                 schema=vol.Schema(fields),
                 supports_response=SupportsResponse.ONLY,
             )
+
+    if not hass.services.has_service(DOMAIN, "close_alert"):
+        hass.services.async_register(
+            DOMAIN,
+            "close_alert",
+            close,
+            schema=vol.Schema(
+                {
+                    vol.Required(key): object
+                    for key in (
+                        "alert_id",
+                        "confirm_condition_active",
+                        "reason",
+                        "expected_revision",
+                        "request_id",
+                    )
+                }
+            ),
+            supports_response=SupportsResponse.ONLY,
+        )

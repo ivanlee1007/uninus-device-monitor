@@ -87,6 +87,32 @@
           "description": "32 位小寫十六進位唯一識別碼；重試時保留相同識別碼和資料。"
         }
       }
+    },
+    "close_alert": {
+      "name": "手動結案",
+      "description": "僅限管理員，必須要求回應。手動結案作用中的持久事件：結案後不再升級、保留稽核歷史，之後的新觸發會另開新事件；結案不會發送任何恢復通知。記錄當前操作者。回傳 operation、snapshot 與 replayed。",
+      "fields": {
+        "alert_id": {
+          "name": "警報 ID",
+          "description": "保留的作用中事件識別碼：32 位小寫十六進位。"
+        },
+        "confirm_condition_active": {
+          "name": "確認條件仍作用中",
+          "description": "必須為 true；確認條件可能仍被觸發。"
+        },
+        "reason": {
+          "name": "原因",
+          "description": "純文字結案原因，1..240 字元；保留於稽核軌跡。"
+        },
+        "expected_revision": {
+          "name": "預期通知政策修訂版",
+          "description": "讀取畫面的政策 revision 整數；不是確認紀錄或來源修訂版。"
+        },
+        "request_id": {
+          "name": "請求 ID",
+          "description": "32 位小寫十六進位唯一識別碼；重試時保留相同識別碼和資料。"
+        }
+      }
     }
   },
   "exceptions": {

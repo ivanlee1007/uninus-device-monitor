@@ -104,7 +104,7 @@ class FakeShadowRoot {
       control.id = id;
       const field = attrs.match(/data-rule-field="([^"]+)"/)?.[1];
       if (field) control.dataset.ruleField = field;
-      for (const [attribute, property] of [["data-rule-edit", "ruleEdit"], ["data-rule-delete", "ruleDelete"], ["data-ack-id", "ackId"]]) {
+      for (const [attribute, property] of [["data-rule-edit", "ruleEdit"], ["data-rule-delete", "ruleDelete"], ["data-ack-id", "ackId"], ["data-close-id", "closeId"]]) {
         const index = attrs.match(new RegExp(`${attribute}="([^"]+)"`))?.[1];
         if (index !== undefined) control.dataset[property] = index;
       }
@@ -114,6 +114,7 @@ class FakeShadowRoot {
   get innerHTML() { return this._innerHTML; }
   querySelectorAll(selector) {
     if (selector === "button[data-ack-id]") return this.controls.filter(item => item.dataset.ackId);
+    if (selector === "button[data-close-id]") return this.controls.filter(item => item.dataset.closeId);
     if (selector === "[data-rule-field]") return this.controls.filter(item => item.dataset.ruleField);
     if (selector === "button[data-rule-edit]") return this.controls.filter(item => item.dataset.ruleEdit !== undefined);
     if (selector === "button[data-rule-delete]") return this.controls.filter(item => item.dataset.ruleDelete !== undefined);

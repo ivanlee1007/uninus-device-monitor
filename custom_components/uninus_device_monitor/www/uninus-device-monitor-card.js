@@ -74,6 +74,7 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
     this._alertWriting = false;
     this._editingRuleId = null;
     this._deleteCandidate = null;
+    this._closeCandidate = null;
     this._renderedMarkup = null;
     this._renderedDialogContent = null;
   }
@@ -529,14 +530,37 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
       && Number.isFinite(Date.parse(value)) && Date.parse(value) >= 0 && Date.parse(value) <= 253402300799000
       && new Date(value).toISOString().slice(0, 19) === value.slice(0, 19);
     const time = value => value.slice(0, 19) + "." + (value.match(/\.(\d+)/)?.[1] ?? "").padEnd(6, "0");
+    // M5-B3 closure reason mirrors the backend validate_closure: 1..240 code
+    // points, non-blank, and no Unicode Cc/Cf/Cs code points. The banned-class
+    // ranges below are generated from Python unicodedata (exact, not approximated).
+    // A single /u regex is required: without /u the engine matches UTF-16 code
+    // units, so the \u{D800}-\u{DFFF} (Cs) range would wrongly reject every
+    // well-formed supplementary pair; /u matches whole code points instead.
+    const closureReason = value => typeof value === "string"
+      && Array.from(value).length <= 240 && value.trim().length > 0
+      && !/[\u{0}-\u{1F}\u{7F}-\u{9F}\u{AD}\u{600}-\u{605}\u{61C}\u{6DD}\u{70F}\u{890}-\u{891}\u{8E2}\u{180E}\u{200B}-\u{200F}\u{202A}-\u{202E}\u{2060}-\u{2064}\u{2066}-\u{206F}\u{D800}-\u{DFFF}\u{FEFF}\u{FFF9}-\u{FFFB}\u{110BD}\u{110CD}\u{13430}-\u{1343F}\u{1BCA0}-\u{1BCA3}\u{1D173}-\u{1D17A}\u{E0001}\u{E0020}-\u{E007F}]/u.test(value);
     require(exact(snapshot, ["schema_version", "revision", "source_revision", "available", "error", "clock_floor", "default_duration_seconds", "policies", "closures", "audit"]));
     require(snapshot.schema_version === 1 && revision(snapshot.revision) && revision(snapshot.source_revision));
     require(snapshot.available === true && snapshot.error === null && utc(snapshot.clock_floor));
     require(Number.isSafeInteger(snapshot.default_duration_seconds) && snapshot.default_duration_seconds >= 60 && snapshot.default_duration_seconds <= 604800);
-    require(Array.isArray(snapshot.policies) && snapshot.policies.length <= 1100
-      && exact(snapshot.closures, []) && Array.isArray(snapshot.audit) && snapshot.audit.length === Math.min(snapshot.revision, 500));
-    // This prototype accepts only rule policy records. Other policy capabilities
-    // fail closed locally and never affect the older acknowledgement feature.
+    require(Array.isArray(snapshot.policies) && snapshot.policies.length <= 1100);
+    // M5-B3: closures are incident-ID-keyed manual-close metadata; the shape is
+    // strict and bounded, and unknown policy capabilities still fail closed.
+    require(snapshot.closures !== null && typeof snapshot.closures === "object"
+      && !Array.isArray(snapshot.closures) && Object.keys(snapshot.closures).length <= 500);
+    const closureRequests = new Set();
+    for (const [incidentId, closure] of Object.entries(snapshot.closures)) {
+      require(id(incidentId));
+      require(exact(closure, ["actor_user_id", "closed_at", "request_id", "reason"]));
+      require(id(closure.actor_user_id) && id(closure.request_id) && utc(closure.closed_at)
+        && closureReason(closure.reason));
+      require(!closureRequests.has(closure.request_id));
+      closureRequests.add(closure.request_id);
+    }
+    require(Array.isArray(snapshot.audit) && snapshot.audit.length === Math.min(snapshot.revision, 500));
+    // This prototype accepts rule policy records and incident manual closures.
+    // Other policy capabilities fail closed locally and never affect the older
+    // acknowledgement feature.
     const targets = new Set(), requests = new Set();
     for (const policy of snapshot.policies) {
       require(exact(policy, ["policy_id", "scope", "target_id", "actor_user_id", "created_at", "expires_at", "request_id"]));
@@ -555,7 +579,12 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
       require(revision(row.revision) && row.revision === snapshot.revision - snapshot.audit.length + index + 1
         && row.expected_revision === row.revision - 1 && utc(row.occurred_at)
         && time(row.occurred_at) >= previous && time(row.occurred_at) <= time(snapshot.clock_floor));
-      require(exact(row.target, ["scope", "target_id"]) && row.target.scope === "rule" && rule(row.target.target_id));
+      require(exact(row.target, ["scope", "target_id"]));
+      if (row.action === "close_alert") {
+        require(row.target.scope === "incident" && id(row.target.target_id));
+      } else {
+        require(row.target.scope === "rule" && rule(row.target.target_id));
+      }
       if (row.actor_kind === "human") {
         require(id(row.request_id) && id(row.actor_user_id) && !requests.has(row.request_id));
         requests.add(row.request_id);
@@ -567,7 +596,11 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
             && ["service", "entry_option", "default"].includes(row.parameters.ttl_source));
           else require(exact(row.parameters, ["duration_seconds"]));
         }
-        else require(row.action === "clear_suppression" && ["cleared", "already_clear"].includes(row.outcome) && exact(row.parameters, []));
+        else if (row.action === "clear_suppression") require(["cleared", "already_clear"].includes(row.outcome) && exact(row.parameters, []));
+        else if (row.action === "close_alert") require(["closed", "already_closed"].includes(row.outcome)
+          && exact(row.parameters, ["confirm_condition_active", "reason"])
+          && row.parameters.confirm_condition_active === true && closureReason(row.parameters.reason));
+        else require(false);
       } else {
         require(row.actor_kind === "system" && row.request_id === null && row.actor_user_id === null);
         if (row.action === "expire_suppression") require(row.outcome === "expired" && exact(row.parameters, ["policy_id", "expires_at"])
@@ -651,8 +684,8 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
 
   _ruleNotificationsHistory() {
     if (!this._canOperate()) return "";
-    const labels = { set_suppression: "暫停此規則通知", clear_suppression: "取消暫停", expire_suppression: "暫停到期", retire_rule: "規則變更取消暫停" };
-    const results = { set: "已暫停", cleared: "已取消", already_clear: "原已取消", expired: "已到期", retired: "已撤銷" };
+    const labels = { set_suppression: "暫停此規則通知", clear_suppression: "取消暫停", expire_suppression: "暫停到期", retire_rule: "規則變更取消暫停", close_alert: "手動結案" };
+    const results = { set: "已暫停", cleared: "已取消", already_clear: "原已取消", expired: "已到期", retired: "已撤銷", closed: "已結案", already_closed: "原已結案" };
     const sources = { service: "指定時長", entry_option: "整合設定", default: "預設" };
     return `${this._ruleNotificationsError ? `<p role="alert">${this._alertText(this._ruleNotificationsError)}</p>` : ""}
       <button type="button" id="retry-rule-notifications">重讀通知暫停資料</button>
@@ -733,11 +766,51 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
   _operationAlertContent(alert) {
     const projected = this._operationsSnapshot?.alerts?.find(item => item.id === alert.id);
     if (!projected) return "";
+    const closure = this._ruleNotificationsSnapshot?.closures?.[projected.id] ?? null;
     const label = projected.condition_status === "resolved" ? "已解除"
       : projected.acknowledgement ? "已確認（條件仍作用中）" : "待確認";
     const ack = projected.acknowledgement;
-    return `<p>${label}${ack ? ` · ${this._alertText(ack.actor_user_id)} · ${this._alertText(ack.acknowledged_at)}` : ""}</p>
-      ${projected.status === "active" ? `<div class="rule-actions"><button id="ack-${projected.id}" type="button" data-ack-id="${projected.id}" ${this._operationsFlight ? "disabled" : ""}>${this._operationsPending?.incident === projected.id ? "確認中…" : "確認告警"}</button></div>` : ""}`;
+    const candidate = this._closeCandidate?.incident === projected.id ? this._closeCandidate : null;
+    const closable = projected.condition_status === "active" && projected.reason === "condition_met"
+      && !closure && !candidate && this._closeFeedReady();
+    const pendingAction = this._operationsPending?.incident === projected.id
+      ? this._operationsPending?.action ?? "acknowledge" : null;
+    return `<p>${label}${ack ? ` · ${this._alertText(ack.actor_user_id)} · ${this._alertText(ack.acknowledged_at)}` : ""}</p>`
+      + (closure ? `<p>已手動結案 · ${this._alertText(closure.actor_user_id)} · ${this._alertText(closure.closed_at)} · 原因 ${this._alertText(closure.reason, 240)}</p>` : "")
+      + (projected.status === "active" ? `<div class="rule-actions"><button id="ack-${projected.id}" type="button" data-ack-id="${projected.id}" ${this._operationsFlight ? "disabled" : ""}>${pendingAction === "acknowledge" ? "確認中…" : "確認告警"}</button></div>` : "")
+      + (candidate
+        ? `<p>結案原因（必填，1..240 字元；保留於稽核歷史，結案不會發送通知）：</p><input id="close-reason" type="text" value="${this._escape(candidate.draft ?? "")}"><div class="rule-actions"><button id="confirm-close" type="button" ${this._operationsFlight ? "disabled" : ""}>確定結案</button><button id="cancel-close" type="button" ${this._operationsFlight ? "disabled" : ""}>取消結案</button></div>`
+        : closable
+          ? `<div class="rule-actions"><button id="close-${projected.id}" type="button" data-close-id="${projected.id}" ${this._operationsFlight ? "disabled" : ""}>${pendingAction === "close_alert" ? "結案中…" : "手動結案"}</button></div>`
+          : "");
+  }
+
+  _closeFeedReady() {
+    const snapshot = this._ruleNotificationsSnapshot;
+    return Boolean(snapshot && snapshot.source_revision === this._alertSnapshot?.revision);
+  }
+
+  _openCloseCandidate(incident) {
+    const projected = this._operationsSnapshot?.alerts?.find(item => item.id === incident);
+    const closure = this._ruleNotificationsSnapshot?.closures?.[incident];
+    if (!this._canOperate() || this._operationsFlight || !projected
+      || projected.condition_status !== "active" || projected.reason !== "condition_met"
+      || closure || !this._closeFeedReady()) return;
+    this._closeCandidate = { incident, draft: "" };
+    this._render(true);
+  }
+
+  _confirmClose() {
+    const candidate = this._closeCandidate;
+    if (!candidate || this._operationsFlight) return;
+    const input = this.shadowRoot.querySelector("#close-reason");
+    const reason = input?.value ?? "";
+    if (!reason.trim() || Array.from(reason).length > 240) {
+      this._operationsError = "請輸入結案原因（必填，1..240 字元）。";
+      this._render(true);
+      return;
+    }
+    this._closeAlert(candidate.incident, reason);
   }
 
   _validateAcknowledgement(result, owner) {
@@ -808,6 +881,93 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
       if (this._operationsPending === owner) this._operationsPending = null;
       if (this._canOperate()) this._render(true);
       if (this._ownsOperation(owner) && !this._operationsRead) this._scheduleOperationsPoll();
+    }
+  }
+
+  _validateClose(result, owner) {
+    const exact = (value, keys) => value !== null && typeof value === "object" && !Array.isArray(value)
+      && Object.keys(value).length === keys.length && keys.every(key => Object.hasOwn(value, key));
+    const fail = () => { throw new Error("Unconfirmed manual close"); };
+    if (!exact(result, ["context", "response"]) || !exact(result.context, ["id", "parent_id", "user_id"])
+      || result.context.user_id !== owner.user || typeof result.context.id !== "string" || !result.context.id.length || result.context.id.length > 64
+      || !(result.context.parent_id === null || typeof result.context.parent_id === "string" && result.context.parent_id.length <= 64)
+      || !exact(result.response, ["operation", "snapshot", "replayed"]) || typeof result.response.replayed !== "boolean") fail();
+    const { operation, snapshot, replayed } = result.response;
+    const accepted = this._validateRuleNotifications(snapshot);
+    const durable = accepted.audit.find(row => row.request_id === owner.request);
+    if (!durable || !operation || Object.keys(operation).length !== Object.keys(durable).length
+      || !Object.keys(durable).every(key => JSON.stringify(operation[key]) === JSON.stringify(durable[key]))
+      || operation.request_id !== owner.request || operation.action !== "close_alert"
+      || operation.actor_user_id !== owner.user
+      || operation.target.scope !== "incident" || operation.target.target_id !== owner.incident
+      || operation.parameters.confirm_condition_active !== true || operation.parameters.reason !== owner.reason
+      || operation.expected_revision !== owner.revision || operation.revision !== owner.revision + 1
+      || !replayed && accepted.revision !== operation.revision) fail();
+    const closure = accepted.closures[owner.incident];
+    if (!closure) fail();
+    // First closure metadata wins: a fresh already_closed receipt keeps the
+    // original actor/request, while a fresh closed receipt must be this card's.
+    if (!replayed && operation.outcome === "closed"
+      && (closure.actor_user_id !== owner.user || closure.request_id !== owner.request)) fail();
+    return accepted;
+  }
+
+  async _closeAlert(incident, reason) {
+    const snapshot = this._ruleNotificationsSnapshot;
+    if (!this._canOperate() || this._operationsFlight || !snapshot || !this._operationsSnapshot
+      || !this._closeFeedReady()
+      || typeof reason !== "string" || !reason.trim() || Array.from(reason).length > 240
+      || !this._operationsSnapshot.alerts.some(alert => alert.id === incident
+        && alert.condition_status === "active" && alert.reason === "condition_met"
+        && !snapshot.closures?.[incident])) return;
+    let request;
+    try {
+      request = this._newOperationRequest();
+    } catch (_error) {
+      this._operationsError = "無法安全產生請求識別碼；未送出結案。";
+      this._render(true);
+      return;
+    }
+    const owner = { ...this._operationOwner(), incident, request, revision: snapshot.revision,
+      reason, action: "close_alert" };
+    this._operationsPending = owner;
+    this._operationsFlight = owner;
+    this._operationsRead = null;
+    owner.timeout = setTimeout(() => {
+      if (!this._ownsOperation(owner) || this._operationsPending !== owner || this._operationsFlight !== owner) return;
+      owner.timeout = null;
+      this._ruleNotificationsSnapshot = null;
+      this._operationsError = "結案等待逾時；後端仍可能完成，請重讀。不會自動重送。";
+      this._render(true);
+    }, 10000);
+    owner.timeout?.unref?.();
+    this._render(true);
+    try {
+      const result = await this._hass.callWS({ type: "call_service", domain: "uninus_device_monitor", service: "close_alert",
+        service_data: { alert_id: incident, confirm_condition_active: true, reason,
+          expected_revision: owner.revision, request_id: request }, return_response: true });
+      if (!this._ownsOperation(owner) || this._operationsPending !== owner) return;
+      this._acceptRuleNotifications(this._validateClose(result, owner));
+      this._closeCandidate = null;
+      this._operationsError = null;
+    } catch (error) {
+      if (!this._ownsOperation(owner) || this._operationsPending !== owner) return;
+      const mapped = this._operationError(error);
+      if (mapped.kind === "denied") { this._denyOperations(mapped.message); return; }
+      this._closeCandidate = null;
+      this._ruleNotificationsSnapshot = null;
+      this._operationsError = mapped.kind === "conflict"
+        ? "版本衝突：請重讀通知暫停資料後再結案；不會自動重送。" : "結案未確認儲存；請重讀。";
+      if (mapped.kind === "conflict") {
+        await this._loadRuleNotifications();
+        if (this._ownsOperation(owner)) this._operationsError = "版本衝突：已重讀；請檢查後再次操作，不會自動重送。";
+      }
+    } finally {
+      clearTimeout(owner.timeout);
+      owner.timeout = null;
+      if (this._operationsFlight === owner) this._operationsFlight = null;
+      if (this._operationsPending === owner) this._operationsPending = null;
+      if (this._canOperate()) this._render(true);
     }
   }
 
@@ -960,7 +1120,7 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
     if (!this._canAlert()) return "";
     const snapshot = this._alertSnapshot;
     return `<section id="alerting" class="alerting" aria-label="管理員持久告警"><h3>持久告警 · 管理員</h3>
-      <p class="scope-note">後端持久規則與告警紀錄，與上方即時設備健康狀態分開；確認不代表條件恢復。暫停僅影響此規則未來新告警的通知，已送出的通知不會撤回；既有作用中告警不會重複通知。不提供手動解除。</p>
+      <p class="scope-note">後端持久規則與告警紀錄，與上方即時設備健康狀態分開；確認不代表條件恢復。暫停僅影響此規則未來新告警的通知，已送出的通知不會撤回；既有作用中告警不會重複通知。管理員可手動結案作用中事件：結案後不再升級、保留稽核歷史；新觸發會另開新事件；結案不會發送通知。</p>
       ${this._alertError ? `<p role="alert">${this._alertText(this._alertError)}</p>` : ""}
       ${this._operationsError ? `<p role="alert">${this._alertText(this._operationsError)}</p><button type="button" id="retry-operations">重讀確認資料</button>` : ""}
       ${this._alertNotice ? `<p role="status">${this._alertText(this._alertNotice)}</p>` : ""}
@@ -1197,6 +1357,10 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
     this._installNativeActionHandlers();
     this.shadowRoot.querySelector('#retry-action-services')?.addEventListener('click', () => this._loadActionServices());
     this.shadowRoot.querySelectorAll("button[data-ack-id]").forEach(button => button.addEventListener("click", () => this._acknowledgeAlert(button.dataset.ackId)));
+    this.shadowRoot.querySelectorAll("button[data-close-id]").forEach(button => button.addEventListener("click", () => this._openCloseCandidate(button.dataset.closeId)));
+    this.shadowRoot.querySelector("#confirm-close")?.addEventListener("click", () => this._confirmClose());
+    this.shadowRoot.querySelector("#cancel-close")?.addEventListener("click", () => { if (this._operationsFlight) return; this._closeCandidate = null; this._render(true); });
+    this.shadowRoot.querySelector("#close-reason")?.addEventListener("input", event => { if (this._closeCandidate) this._closeCandidate.draft = event.currentTarget.value; });
     this.shadowRoot.querySelector("#retry-operations")?.addEventListener("click", () => this._loadOperations());
     for (const rule of this._alertSnapshot?.rules ?? []) this.shadowRoot.querySelector(`#rule-notifications-${rule.id}`)?.addEventListener("click", () => this._changeRuleNotifications(rule.id));
     this.shadowRoot.querySelector("#retry-rule-notifications")?.addEventListener("click", () => this._loadRuleNotifications());
