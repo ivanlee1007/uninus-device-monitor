@@ -135,7 +135,6 @@ class RuleNotificationsCoreTests(unittest.IsolatedAsyncioTestCase):
 
         for extra in (
             {"actor_user_id": self.admin.id},
-            {"duration_seconds": 60},
             {"scope": "device"},
         ):
             with self.subTest(extra=extra), self.assertRaises(vol.Invalid):
@@ -204,12 +203,14 @@ class RuleNotificationsCoreTests(unittest.IsolatedAsyncioTestCase):
                 "available",
                 "error",
                 "clock_floor",
+                "default_duration_seconds",
                 "policies",
                 "closures",
                 "audit",
             },
             set(response["result"]),
         )
+        self.assertEqual(3600, response["result"]["default_duration_seconds"])
         self.assertEqual("rule", response["result"]["policies"][0]["scope"])
         self.assertEqual({}, response["result"]["closures"])
         await self.hass.auth.async_deactivate_user(operator)
@@ -527,11 +528,23 @@ class RuleNotificationsCoreTests(unittest.IsolatedAsyncioTestCase):
         print("RULE_PROTOTYPE_NATIVE_CLEAR=" + json.dumps(cleared, sort_keys=True))
         directory = Path(__file__).resolve().parents[2] / "custom_components" / DOMAIN
         metadata = yaml.safe_load((directory / "services.yaml").read_text(encoding="utf-8"))
+        expected_fields = {
+            "pause_rule_notifications": {
+                "rule_id",
+                "expected_source_revision",
+                "expected_revision",
+                "request_id",
+                "duration_seconds",
+            },
+            "resume_rule_notifications": {
+                "rule_id",
+                "expected_source_revision",
+                "expected_revision",
+                "request_id",
+            },
+        }
         for service in ("pause_rule_notifications", "resume_rule_notifications"):
-            self.assertEqual(
-                {"rule_id", "expected_source_revision", "expected_revision", "request_id"},
-                set(metadata[service]["fields"]),
-            )
+            self.assertEqual(expected_fields[service], set(metadata[service]["fields"]))
             for locale in ("strings.json", "translations/en.json", "translations/zh-Hant.json"):
                 translated = json.loads((directory / locale).read_text(encoding="utf-8"))
                 self.assertEqual(
@@ -623,3 +636,139 @@ class RuleNotificationsCoreTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertTrue(replay["replayed"])
         self.assertEqual([], replay["snapshot"]["policies"])
+
+    async def test_custom_ttl_service_override_expires_at_custom_duration(self):
+        from datetime import datetime
+
+        await self.prepare()
+        runtime = self.entry.runtime_data
+        policy = self.hass.data[DOMAIN]["rule_notifications_engine"]
+        base = runtime.wall_time() + 10
+        runtime.wall_time = lambda: base
+        result = await self.control("pause_rule_notifications", duration_seconds=120)
+        operation = result["operation"]
+        self.assertEqual(
+            {"duration_seconds": 120, "ttl_source": "service"}, operation["parameters"]
+        )
+        created = result["snapshot"]["policies"][0]
+        delta = (
+            datetime.fromisoformat(created["expires_at"])
+            - datetime.fromisoformat(created["created_at"])
+        ).total_seconds()
+        self.assertEqual(120, delta)
+        await self.sample("36")
+        self.assertEqual([], self.calls)
+        self.assertEqual("suppressed", runtime.engine.document["alerts"][-1]["action_status"])
+        runtime.wall_time = lambda: base + 121
+        await self.sample("30")
+        await self.sample("37")
+        self.assertEqual(1, len(self.calls))
+        self.assertEqual({}, policy.document["policies"])
+        self.assertEqual("expire_suppression", policy.document["audit"][-1]["action"])
+
+    async def test_entry_option_default_ttl_is_live_with_compat_fallback(self):
+        from custom_components.uninus_device_monitor.const import CONF_PAUSE_DURATION_SECONDS
+
+        await self.prepare()
+        # Compat: an entry without the option falls back to the built-in default.
+        result = await self.control("pause_rule_notifications")
+        self.assertEqual(
+            {"duration_seconds": 3600, "ttl_source": "default"},
+            result["operation"]["parameters"],
+        )
+        self.assertEqual(3600, result["snapshot"]["default_duration_seconds"])
+        await self.control("resume_rule_notifications", revision=1, request_id="b" * 32)
+        # The entry option becomes the effective default and is read live per call.
+        self.entry.options = {CONF_PAUSE_DURATION_SECONDS: 300}
+        result = await self.control("pause_rule_notifications", revision=2, request_id="c" * 32)
+        self.assertEqual(
+            {"duration_seconds": 300, "ttl_source": "entry_option"},
+            result["operation"]["parameters"],
+        )
+        self.assertEqual(300, result["snapshot"]["default_duration_seconds"])
+        self.entry.options = {CONF_PAUSE_DURATION_SECONDS: 600}
+        await self.control("resume_rule_notifications", revision=3, request_id="d" * 32)
+        result = await self.control("pause_rule_notifications", revision=4, request_id="e" * 32)
+        self.assertEqual(600, result["operation"]["parameters"]["duration_seconds"])
+        self.assertEqual("entry_option", result["operation"]["parameters"]["ttl_source"])
+        self.assertEqual(600, result["snapshot"]["default_duration_seconds"])
+        # An invalid stored option fails safe to the built-in default.
+        self.entry.options = {CONF_PAUSE_DURATION_SECONDS: "300"}
+        await self.control("resume_rule_notifications", revision=5, request_id="f" * 32)
+        result = await self.control("pause_rule_notifications", revision=6, request_id="0" * 32)
+        self.assertEqual(
+            {"duration_seconds": 3600, "ttl_source": "default"},
+            result["operation"]["parameters"],
+        )
+        self.assertEqual(3600, result["snapshot"]["default_duration_seconds"])
+
+    async def test_invalid_duration_seconds_rejected_without_write(self):
+        await self.prepare()
+        policy = self.hass.data[DOMAIN]["rule_notifications_engine"]
+        for index, bad in enumerate((59, 604801, "3600", 1.5, True, None, 3600.0)):
+            with self.subTest(bad=bad), self.assertRaises(ServiceValidationError) as caught:
+                await self.control(
+                    "pause_rule_notifications",
+                    duration_seconds=bad,
+                    request_id=f"{index:032x}",
+                )
+            self.assertEqual("operation_invalid", caught.exception.translation_key)
+        self.assertEqual(0, policy.document["revision"])
+        self.assertFalse(Path(policy.store.store.path).exists())
+
+    async def test_legacy_ledger_without_ttl_source_loads_after_upgrade(self):
+        await self.prepare()
+        policy = self.hass.data[DOMAIN]["rule_notifications_engine"]
+        await self.control("pause_rule_notifications")
+        path = Path(policy.store.store.path)
+        document = json.loads(path.read_text(encoding="utf-8"))
+        # Simulate a pre-B1 persisted ledger: duration-only suppression rows.
+        for row in document["data"]["audit"]:
+            row["parameters"].pop("ttl_source", None)
+        path.write_text(json.dumps(document), encoding="utf-8")
+        await policy.async_load()
+        self.assertTrue(policy.available)
+        self.assertEqual({"duration_seconds": 3600}, policy.document["audit"][0]["parameters"])
+        result = await self.control("pause_rule_notifications", revision=1, request_id="b" * 32)
+        self.assertFalse(result["replayed"])
+        self.assertEqual(
+            {"duration_seconds": 3600, "ttl_source": "default"},
+            result["operation"]["parameters"],
+        )
+
+    async def test_options_flow_pre_fills_validates_and_creates_entry(self):
+        import voluptuous as vol
+
+        from custom_components.uninus_device_monitor.config_flow import (
+            UNiNUSDeviceMonitorConfigFlow,
+            UNiNUSDeviceMonitorOptionsFlow,
+        )
+        from custom_components.uninus_device_monitor.const import CONF_PAUSE_DURATION_SECONDS
+
+        await self.prepare()
+        self.entry.options = {CONF_PAUSE_DURATION_SECONDS: 300}
+        self.hass.config_entries.async_get_known_entry = lambda entry_id: self.entry
+        self.assertIsInstance(
+            UNiNUSDeviceMonitorConfigFlow.async_get_options_flow(self.entry),
+            UNiNUSDeviceMonitorOptionsFlow,
+        )
+        flow = UNiNUSDeviceMonitorOptionsFlow()
+        flow.hass = self.hass
+        flow.handler = self.entry.entry_id
+        form = await flow.async_step_init(None)
+        self.assertEqual("init", form["step_id"])
+        schema = form["data_schema"]
+        suggested = [
+            (getattr(key, "description", None) or {}).get("suggested_value")
+            for key in schema.schema
+        ]
+        self.assertIn(300, suggested)
+        self.assertEqual(
+            600, schema({CONF_PAUSE_DURATION_SECONDS: "600"})[CONF_PAUSE_DURATION_SECONDS]
+        )
+        for bad in ("59", "604801", "abc"):
+            with self.subTest(bad=bad), self.assertRaises(vol.Invalid):
+                schema({CONF_PAUSE_DURATION_SECONDS: bad})
+        done = await flow.async_step_init({CONF_PAUSE_DURATION_SECONDS: 600})
+        self.assertEqual("create_entry", done["type"])
+        self.assertEqual({CONF_PAUSE_DURATION_SECONDS: 600}, done["data"])

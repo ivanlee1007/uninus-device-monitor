@@ -40,6 +40,9 @@ from datetime import UTC, datetime, timedelta
 
 from .alerting import ValidationError
 
+# B1: closed audit literals recording where a pause TTL came from.
+TTL_SOURCES = ("service", "entry_option", "default")
+
 
 def _require(condition):
     if not condition:

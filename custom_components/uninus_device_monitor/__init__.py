@@ -89,7 +89,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: Any) -> bool:
             operations = await async_create_operations_engine(hass, runtime.engine)
             data["operations_engine"] = operations
             runtime.operations_engine = operations
-            await async_create_rule_notifications(hass, runtime)
+            await async_create_rule_notifications(hass, runtime, entry)
             await runtime.async_start(prepared=True)
             await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
         except BaseException:

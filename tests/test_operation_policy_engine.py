@@ -1712,3 +1712,117 @@ class PolicyEngineTests(unittest.IsolatedAsyncioTestCase):
             self.assertFalse(result["available"])
             self.assertEqual("storage_invalid", result["error"])
             self.assertEqual([], result["policies"])
+
+
+class PauseTtlSourceTests(unittest.IsolatedAsyncioTestCase):
+    """B1: audit rows record the TTL source; legacy documents stay valid."""
+
+    async def asyncSetUp(self):
+        self.source = model.AlertEngine(MemoryStore(selected=True))
+        await self.source.async_load()
+        await self.source.async_save_rule(rule(), 0)
+        await self.source.async_evaluate({"sensor.temp": "11"}, 1000, 0)
+        self.alert_id = self.source.snapshot()["alerts"][0]["id"]
+        self.store = LatestStore()
+        self.now = 1001.0
+
+    async def engine(self, store=None):
+        module = load_pure_module("operation_policy_engine")
+        engine = module.OperationPolicyEngine(
+            store or self.store, self.source, clock=lambda: self.now, device_exists=lambda _: True
+        )
+        await engine.async_load()
+        return engine
+
+    async def test_ttl_source_is_recorded_persisted_and_replayable(self):
+        engine = await self.engine()
+        result = await engine.async_set_suppression(
+            "incident", self.alert_id, 300, 0, "a" * 32,
+            actor_user_id="b" * 32, ttl_source="service",
+        )
+        self.assertEqual(
+            {"duration_seconds": 300, "ttl_source": "service"}, result["operation"]["parameters"]
+        )
+        self.assertEqual(
+            {"duration_seconds": 300, "ttl_source": "service"},
+            self.store.data["audit"][0]["parameters"],
+        )
+        restored = await self.engine(LatestStore(deepcopy(self.store.data)))
+        self.assertTrue(restored.available)
+        replay = await restored.async_set_suppression(
+            "incident", self.alert_id, 300, 0, "a" * 32,
+            actor_user_id="b" * 32, ttl_source="service",
+        )
+        self.assertTrue(replay["replayed"])
+        self.assertEqual(1, self.store.writes)
+
+    async def test_omitted_ttl_source_keeps_the_legacy_shape_and_stays_valid(self):
+        engine = await self.engine()
+        result = await engine.async_set_suppression(
+            "incident", self.alert_id, 60, 0, "a" * 32, actor_user_id="b" * 32
+        )
+        self.assertEqual({"duration_seconds": 60}, result["operation"]["parameters"])
+        restored = await self.engine(LatestStore(deepcopy(self.store.data)))
+        self.assertTrue(restored.available)
+        self.assertEqual({"duration_seconds": 60}, restored.document["audit"][0]["parameters"])
+
+    async def test_legacy_document_without_ttl_source_loads_unchanged(self):
+        """A pre-B1 persisted ledger (duration-only rows) must not quarantine."""
+        engine = await self.engine()
+        await engine.async_set_suppression(
+            "incident", self.alert_id, 300, 0, "a" * 32,
+            actor_user_id="b" * 32, ttl_source="service",
+        )
+        data = deepcopy(self.store.data)
+        for row in data["audit"]:
+            row["parameters"].pop("ttl_source", None)
+        restored = await self.engine(LatestStore(data))
+        self.assertTrue(restored.available)
+        self.assertEqual({"duration_seconds": 300}, restored.document["audit"][0]["parameters"])
+
+    async def test_ttl_source_must_be_one_of_the_closed_literals(self):
+        engine = await self.engine()
+        for bad in ("bogus", "Service", "", 5, True, ["service"], {"service"}):
+            with self.subTest(bad=bad), self.assertRaises(model.ValidationError):
+                await engine.async_set_suppression(
+                    "incident", self.alert_id, 60, 0, "a" * 32,
+                    actor_user_id="b" * 32, ttl_source=bad,
+                )
+        self.assertEqual(0, self.store.writes)
+
+    async def test_replay_with_a_different_ttl_source_is_rejected(self):
+        engine = await self.engine()
+        await engine.async_set_suppression(
+            "incident", self.alert_id, 300, 0, "a" * 32,
+            actor_user_id="b" * 32, ttl_source="service",
+        )
+        with self.assertRaises(model.ValidationError):
+            await engine.async_set_suppression(
+                "incident", self.alert_id, 300, 0, "a" * 32,
+                actor_user_id="b" * 32, ttl_source="entry_option",
+            )
+        self.assertEqual(1, self.store.writes)
+
+    async def test_stored_document_with_unknown_ttl_source_is_invalid(self):
+        engine = await self.engine()
+        await engine.async_set_suppression(
+            "incident", self.alert_id, 300, 0, "a" * 32,
+            actor_user_id="b" * 32, ttl_source="service",
+        )
+        data = deepcopy(self.store.data)
+        data["audit"][0]["parameters"]["ttl_source"] = "bogus"
+        restored = await self.engine(LatestStore(data))
+        self.assertFalse(restored.available)
+        self.assertEqual("storage_invalid", restored.error)
+
+    async def test_ttl_source_row_with_missing_duration_stays_invalid(self):
+        engine = await self.engine()
+        await engine.async_set_suppression(
+            "incident", self.alert_id, 300, 0, "a" * 32,
+            actor_user_id="b" * 32, ttl_source="service",
+        )
+        data = deepcopy(self.store.data)
+        del data["audit"][0]["parameters"]["duration_seconds"]
+        restored = await self.engine(LatestStore(data))
+        self.assertFalse(restored.available)
+        self.assertEqual("storage_invalid", restored.error)

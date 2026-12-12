@@ -1,9 +1,32 @@
 """Rule-only notification controls; observations and acknowledgements stay independent."""
 
 from .alerting import ConflictError, StorageError, ValidationError
-from .const import DOMAIN
+from .const import (
+    CONF_PAUSE_DURATION_SECONDS,
+    DEFAULT_PAUSE_DURATION_SECONDS,
+    DOMAIN,
+    MAX_PAUSE_DURATION_SECONDS,
+    MIN_PAUSE_DURATION_SECONDS,
+)
 from .operation_policy_engine import OperationPolicyEngine
 from .operations import _revision
+
+
+def resolve_default_pause_duration(entry):
+    """Valid entry-level default TTL; None when unset or invalid (fail-safe)."""
+    options = getattr(entry, "options", None)
+    if not isinstance(options, dict):
+        return None
+    value = options.get(CONF_PAUSE_DURATION_SECONDS)
+    if type(value) is int and MIN_PAUSE_DURATION_SECONDS <= value <= MAX_PAUSE_DURATION_SECONDS:
+        return value
+    return None
+
+
+def default_pause_duration_seconds(engine):
+    """Effective default used when a pause call omits duration_seconds."""
+    default = resolve_default_pause_duration(getattr(engine, "pause_options_entry", None))
+    return DEFAULT_PAUSE_DURATION_SECONDS if default is None else default
 
 
 async def deny_notification(_context):
@@ -11,7 +34,7 @@ async def deny_notification(_context):
     return False
 
 
-async def async_create_rule_notifications(hass, runtime):
+async def async_create_rule_notifications(hass, runtime, entry=None):
     from .operation_policy_store_ha import create_policy_store
 
     data = hass.data[DOMAIN]
@@ -26,6 +49,9 @@ async def async_create_rule_notifications(hass, runtime):
 
     store = create_policy_store(hass, owner_is_current=current)
     engine = OperationPolicyEngine(store, runtime.engine, clock=lambda: runtime.wall_time())
+    # B1: the entry is retained for live option reads; options-flow saves apply
+    # without an entry reload (plain OptionsFlow persists options only).
+    engine.pause_options_entry = entry
     data["rule_notifications_engine"] = engine
     runtime.policy_engine = engine
 
@@ -86,12 +112,30 @@ def async_register_rule_notifications(hass):
                 admission=admission,
             )
             if call.service == "pause_rule_notifications":
-                result = await engine.async_set_suppression(duration_seconds=3600, **arguments)
+                # B1: explicit call parameter > entry option > built-in default.
+                option = resolve_default_pause_duration(
+                    getattr(engine, "pause_options_entry", None)
+                )
+                if "duration_seconds" in call.data:
+                    duration, source = call.data["duration_seconds"], "service"
+                elif option is not None:
+                    duration, source = option, "entry_option"
+                else:
+                    duration, source = DEFAULT_PAUSE_DURATION_SECONDS, "default"
+                result = await engine.async_set_suppression(
+                    duration_seconds=duration, ttl_source=source, **arguments
+                )
             else:
                 result = await engine.async_clear_suppression(**arguments)
             if result["snapshot"]["available"] is not True:
                 raise StorageError("Policy unavailable")
-            return result
+            return {
+                **result,
+                "snapshot": {
+                    **result["snapshot"],
+                    "default_duration_seconds": default_pause_duration_seconds(engine),
+                },
+            }
         except Unauthorized:
             raise
         except ConflictError:
@@ -138,12 +182,16 @@ def async_register_rule_notifications(hass):
                     available=False,
                     error="not_loaded",
                     clock_floor="1970-01-01T00:00:00+00:00",
+                    default_duration_seconds=DEFAULT_PAUSE_DURATION_SECONDS,
                     policies=[],
                     closures={},
                     audit=[],
                 )
                 if engine is None
-                else await engine.async_snapshot(admission=admission)
+                else {
+                    **(await engine.async_snapshot(admission=admission)),
+                    "default_duration_seconds": default_pause_duration_seconds(engine),
+                }
             )
             connection.send_result(msg["id"], result)
         except Unauthorized:
@@ -155,20 +203,23 @@ def async_register_rule_notifications(hass):
 
     for service in ("pause_rule_notifications", "resume_rule_notifications"):
         if not hass.services.has_service(DOMAIN, service):
+            fields = {
+                vol.Required(key): object
+                for key in (
+                    "rule_id",
+                    "expected_source_revision",
+                    "expected_revision",
+                    "request_id",
+                )
+            }
+            if service == "pause_rule_notifications":
+                # B1: optional custom TTL; strict type/range validation stays
+                # in the pure engine (house pattern for revision fields).
+                fields[vol.Optional("duration_seconds")] = object
             hass.services.async_register(
                 DOMAIN,
                 service,
                 control,
-                schema=vol.Schema(
-                    {
-                        vol.Required(key): object
-                        for key in (
-                            "rule_id",
-                            "expected_source_revision",
-                            "expected_revision",
-                            "request_id",
-                        )
-                    }
-                ),
+                schema=vol.Schema(fields),
                 supports_response=SupportsResponse.ONLY,
             )

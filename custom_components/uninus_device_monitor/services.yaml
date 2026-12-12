@@ -55,16 +55,31 @@ acknowledge_alert:
         text: {}
 
 pause_rule_notifications:
-  name: Pause rule notifications for one hour
+  name: Pause rule notifications
   description: >-
     Administrator-only, response-only action. Requires return_response=true.
-    Pause this rule for exactly 3600 seconds; observations and summaries continue.
+    Pause this rule's notifications for the given duration, the integration's
+    configured default when omitted, or 3600 seconds; observations and summaries
+    continue. The audit records the TTL source and the pause expires automatically.
   fields:
     rule_id:
       name: Rule ID
       required: true
       selector:
         text: {}
+    duration_seconds:
+      name: Pause duration
+      description: >-
+        Optional custom TTL in seconds (60-604800). When omitted, the
+        integration's configured default pause duration applies, falling back
+        to 3600 seconds for entries without the option.
+      required: false
+      selector:
+        number:
+          min: 60
+          max: 604800
+          mode: box
+          unit_of_measurement: s
     expected_source_revision:
       name: Expected source configuration revision
       required: true
