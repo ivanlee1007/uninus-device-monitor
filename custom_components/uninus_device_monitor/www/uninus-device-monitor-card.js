@@ -1734,13 +1734,20 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
     return `<section aria-labelledby="view-title"><h3 id="view-title">B · 區域泳道</h3><div class="lanes">${lanes}</div></section>`;
   }
 
+  _orphanLine(entity) {
+    const meta = STATUS_META[entity.health?.level] || STATUS_META.unknown;
+    const codes = (entity.health?.reasons ?? []).map((reason) => reason.code);
+    const capped = codes.slice(0, 3).join("、") + (codes.length > 3 ? "…" : "");
+    return `<li><code>${this._escape(entity.entity_id)}</code> — ${this._escape(meta.label)}${capped ? " · " + this._escape(capped) : ""}</li>`;
+  }
+
   _command(devices) {
     const prioritized = [...devices].sort((left, right) => STATUS_ORDER[left._status] - STATUS_ORDER[right._status] || this._compareName(left, right));
     const orphans = this._snapshot?.orphan_entities ?? [];
     return `<section aria-labelledby="view-title"><h3 id="view-title">C · 告警指揮台</h3>
       <p class="scope-note">此處為即時設備健康狀態，不是持久告警紀錄。管理員持久告警另列下方；確認與延後不在本版範圍。</p>
       <div class="command-list">${prioritized.map((device) => this._deviceTile(device, true)).join("")}</div>
-      ${orphans.length ? `<section class="orphans"><h4>未歸屬 Entity (${orphans.length})</h4><ul>${orphans.map((entity) => `<li><code>${this._escape(entity.entity_id)}</code> — 未知</li>`).join("")}</ul></section>` : ""}
+      ${orphans.length ? `<section class="orphans"><h4>未歸屬 Entity (${orphans.length})</h4><ul>${orphans.map((entity) => this._orphanLine(entity)).join("")}</ul></section>` : ""}
     </section>`;
   }
 

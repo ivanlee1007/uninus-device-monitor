@@ -1130,6 +1130,46 @@ test("command view renders orphan entities even when no devices match", async ()
   assert.doesNotMatch(card.shadowRoot.innerHTML, /沒有符合條件的設備/);
 });
 
+test("command view orphan rows show backend health projection, not a hardcoded unknown", async () => {
+  const card = new Card();
+  card.setConfig({ default_view: "command" });
+  card.hass = makeHass({
+    ...snapshot,
+    devices: [],
+    orphan_entities: [
+      entity({
+        entity_id: "sensor.orphan_bad",
+        name: "Bad",
+        state: null,
+        availability: "unavailable",
+        health: {
+          level: "unavailable",
+          reasons: [
+            { code: "state_missing", rule_id: "entity.state_missing" },
+            { code: "entity_unavailable", rule_id: "entity.unavailable" },
+            { code: "third_code", rule_id: "entity.third" },
+            { code: "fourth_code", rule_id: "entity.fourth" },
+          ],
+        },
+      }),
+      entity({
+        entity_id: "sensor.orphan_ok",
+        name: "Ok",
+        state: "21",
+        availability: "available",
+        health: { level: "healthy", reasons: [] },
+      }),
+    ],
+    counts: { devices: 0, entities: 2, orphan_entities: 2 },
+  });
+  await waitForAsyncWork();
+
+  const html = card.shadowRoot.innerHTML;
+  assert.match(html, /sensor\.orphan_bad<\/code> — 無法使用 · state_missing、entity_unavailable、third_code…/);
+  assert.match(html, /sensor\.orphan_ok<\/code> — 健康/);
+  assert.doesNotMatch(html, /orphan_bad<\/code> — 未知/);
+});
+
 test("an initial websocket failure without a selected device does not fabricate a removal notice", async () => {
   const card = new Card();
   card.setConfig({});
