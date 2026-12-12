@@ -174,6 +174,10 @@ class OperationEngine:
         alerts = source["alerts"] if available else []
         for alert in alerts:
             alert["condition_status"] = alert["status"]
+            # The operations ledger is a separate strict read contract: B2
+            # recovery facts stay in the alerting contract and never leak here
+            # (same whitelist discipline as the Card's _rememberResolved import).
+            alert.pop("recovery_action_status", None)
             ack = deepcopy(self.document["acknowledgements"].get(alert["id"]))
             alert["acknowledgement"] = ack
             if ack and alert["status"] == "active":

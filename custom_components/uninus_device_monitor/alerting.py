@@ -45,6 +45,7 @@ RULE_FIELDS = {
     "severity",
     "action",
     "monitored_key",
+    "notify_on_recovery",
 }
 
 
@@ -98,9 +99,18 @@ def numeric_state(value):
 
 
 def validate_rule(source):
-    _require(type(source) is dict and set(source) in (RULE_FIELDS, RULE_FIELDS - {"monitored_key"}))
+    # Historical shapes: v1 rules predate monitored_key, pre-B2 rules predate
+    # notify_on_recovery. Any combination of the two optional fields loads;
+    # normalized output always carries the full key set.
+    _require(
+        type(source) is dict
+        and set(source) <= RULE_FIELDS
+        and set(source) >= RULE_FIELDS - {"monitored_key", "notify_on_recovery"}
+    )
     rule = dict(source)
     rule.setdefault("monitored_key", None)
+    rule.setdefault("notify_on_recovery", False)
+    _require(type(rule["notify_on_recovery"]) is bool)
     key = rule["monitored_key"]
     _require(
         key is None
@@ -207,6 +217,7 @@ ALERT_FIELDS = {
     "value",
     "reason",
     "action_status",
+    "recovery_action_status",
 }
 
 
@@ -250,6 +261,12 @@ def validate_document(source):
     _require(type(source["schema_version"]) is int and source["schema_version"] == SCHEMA_VERSION)
     _require(type(source["revision"]) is int and 0 <= source["revision"] < 2**53 - 1)
     _require(type(source["rules"]) is list and len(source["rules"]) <= MAX_RULES)
+    for rule in source["rules"]:
+        # Pre-B2 storage predates notify_on_recovery; normalize in place so an
+        # upgrade loads instead of quarantining, and validators stay strict after.
+        _require(type(rule) is dict)
+        rule.setdefault("monitored_key", None)
+        rule.setdefault("notify_on_recovery", False)
     rules = [validate_rule(rule) for rule in source["rules"]]
     _require(all(set(rule) == RULE_FIELDS for rule in source["rules"]))
     monitoring = source["monitoring"]
@@ -304,7 +321,13 @@ def validate_document(source):
     ids = set()
     active_rules = set()
     for alert in alerts:
-        _require(type(alert) is dict and set(alert) == ALERT_FIELDS)
+        # Pre-B2 storage predates recovery_action_status; the same normalize-in-place
+        # upgrade rule applies as for rules. "none" is honest: no recovery was offered.
+        _require(
+            type(alert) is dict
+            and set(alert) in (ALERT_FIELDS, ALERT_FIELDS - {"recovery_action_status"})
+        )
+        alert.setdefault("recovery_action_status", "none")
         _require(isinstance(alert["id"], str) and re.fullmatch(r"[a-f0-9]{32}", alert["id"]))
         _require(alert["id"] not in ids)
         ids.add(alert["id"])
@@ -328,11 +351,18 @@ def validate_document(source):
             alert["action_status"]
             in ("none", "pending", "succeeded", "failed", "suppressed", "interrupted")
         )
+        _require(
+            alert["recovery_action_status"]
+            in ("none", "pending", "succeeded", "failed", "suppressed", "interrupted")
+        )
         if alert["status"] == "active":
             _require(
                 alert["resolved_at"] is None
                 and alert["rule_id"] in rule_ids
                 and alert["rule_id"] not in active_rules
+                # Recovery outcomes exist only on resolved records; an active
+                # alert never carries a recovery notification result.
+                and alert["recovery_action_status"] == "none"
             )
             _require(
                 any(
@@ -453,6 +483,8 @@ class AlertEngine:
                 for alert in interrupted["alerts"]:
                     if alert["action_status"] == "pending":
                         alert["action_status"] = "interrupted"
+                    if alert["recovery_action_status"] == "pending":
+                        alert["recovery_action_status"] = "interrupted"
                 if interrupted != document:
                     try:
                         await self._publish(interrupted)
@@ -690,6 +722,24 @@ class AlertEngine:
                             updated_at=now,
                             value=value,
                         )
+                        # M5-B2: opt-in recovery notification reuses the rule's
+                        # alert action channel and the shared per-rule cooldown
+                        # window. Only condition-based recovery qualifies here;
+                        # rule edits, deletions and the future manual close
+                        # resolve through _resolve() and never notify (B3 line).
+                        if rule["notify_on_recovery"] and rule["action"] is not None:
+                            last_attempt = self.cooldown_started.get(rid)
+                            if (
+                                last_attempt is not None
+                                and execution_mono - last_attempt < rule["cooldown_seconds"]
+                            ):
+                                active["recovery_action_status"] = "suppressed"
+                            else:
+                                active["recovery_action_status"] = "pending"
+                                # Same durable reservation as alert actions: an
+                                # unfinished intent keeps a full cooldown on restart.
+                                document["cooldowns"][rid] = 253402300799
+                                actions.append((active["id"], rid, rule["action"], "recovery"))
                     continue
                 if active:
                     if active["value"] != value or active["reason"] != "condition_met":
@@ -712,6 +762,7 @@ class AlertEngine:
                     "value": value,
                     "reason": "condition_met",
                     "action_status": "none",
+                    "recovery_action_status": "none",
                 }
                 if rule["action"] is not None:
                     last_attempt = self.cooldown_started.get(rid)
@@ -726,13 +777,13 @@ class AlertEngine:
                         # if persistence stalls arbitrarily before dispatch. Completion
                         # replaces this conservative UTC anchor with the attempt time.
                         document["cooldowns"][rid] = 253402300799
-                        actions.append((alert["id"], rid, rule["action"]))
+                        actions.append((alert["id"], rid, rule["action"], "alert"))
                 document["alerts"].append(alert)
             if document != self.document:
                 await self._publish(document)
         # Durable intent above is serialized. External handlers must never inherit
         # source.lock: a registered script can legitimately call our own APIs.
-        for alert_id, rid, action in actions:
+        for alert_id, rid, action, kind in actions:
             async with self.lock:
                 rule = next((r for r in self.document["rules"] if r["id"] == rid), None)
                 invalidated = (
@@ -795,19 +846,22 @@ class AlertEngine:
                 status = "failed"
             async with self.lock:
                 completion = deepcopy(self.document)
+                # Alert and recovery intents live on different fields of the
+                # same incident record; each completes only its own intent.
+                field = "action_status" if kind == "alert" else "recovery_action_status"
                 alert = next(
                     (
                         a
                         for a in completion["alerts"]
                         if a["id"] == alert_id
                         and a["rule_id"] == rid
-                        and a["action_status"] == "pending"
+                        and a[field] == "pending"
                     ),
                     None,
                 )
                 if alert is None:
                     continue
-                alert["action_status"] = status
+                alert[field] = status
                 if rid in completion["cooldowns"] and generation.get(
                     rid
                 ) == self.observation_generation().get(rid):

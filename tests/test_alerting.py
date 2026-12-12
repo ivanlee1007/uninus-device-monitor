@@ -19,6 +19,7 @@ def rule(**changes):
         cooldown_seconds=60,
         severity="warning",
         action=None,
+        notify_on_recovery=False,
     )
     result = dict(data, **changes)
     result.setdefault("monitored_key", "registry:" + result["entity_id"])
@@ -574,6 +575,215 @@ class EngineTests(unittest.IsolatedAsyncioTestCase):
         await engine.async_evaluate({"sensor.temp": "11"}, 120, 30)
         self.assertEqual(2, len(engine.snapshot()["alerts"]))
         self.assertEqual(store.data["revision"], engine.snapshot()["revision"])
+
+
+class RecoveryNotificationTests(unittest.IsolatedAsyncioTestCase):
+    """M5-B2: opt-in active→normal recovery notifications reuse the alert channel."""
+
+    ACTION = {"service": "persistent_notification.create", "data": {"message": "Hot"}}
+
+    def engine(self, store, calls):
+        model = load_pure_module("alerting")
+
+        async def dispatch(action):
+            last = store.data["alerts"][-1]
+            self.assertTrue(
+                last["action_status"] == "pending" or last["recovery_action_status"] == "pending",
+                "Durable intent must precede every dispatch",
+            )
+            calls.append(action)
+
+        engine = model.AlertEngine(store, dispatch)
+        return engine
+
+    async def test_recovery_fires_once_on_transition_and_never_repeats(self):
+        model = load_pure_module("alerting")
+        store = MemoryStore(selected=True)
+        calls = []
+        engine = self.engine(store, calls)
+        await engine.async_load()
+        await engine.async_save_rule(
+            rule(action=self.ACTION, notify_on_recovery=True, cooldown_seconds=0), 0
+        )
+        await engine.async_evaluate({"sensor.temp": "11"}, 100, 0)
+        self.assertEqual(1, len(calls))
+        self.assertEqual("succeeded", engine.snapshot()["alerts"][-1]["action_status"])
+        await engine.async_evaluate({"sensor.temp": "10"}, 101, 1)
+        alert = engine.snapshot()["alerts"][-1]
+        self.assertEqual("resolved", alert["status"])
+        self.assertEqual("recovered", alert["reason"])
+        self.assertEqual("succeeded", alert["recovery_action_status"])
+        self.assertEqual(2, len(calls), "Recovery fires exactly once on the transition")
+        self.assertEqual(
+            self.ACTION["data"]["message"], calls[-1]["data"]["message"], "Same service channel"
+        )
+        self.assertEqual("succeeded", store.data["alerts"][-1]["recovery_action_status"])
+        for wall, mono in ((102, 2), (9, 3), (10, 4)):
+            await engine.async_evaluate({"sensor.temp": "10"}, wall, mono)
+        self.assertEqual(2, len(calls), "Steady normal must never repeat a recovery")
+        # A new breach opens a new incident; its recovery fires independently.
+        await engine.async_evaluate({"sensor.temp": "11"}, 200, 100)
+        self.assertEqual(3, len(calls))
+        self.assertNotEqual(alert["id"], engine.snapshot()["alerts"][-1]["id"])
+        await engine.async_evaluate({"sensor.temp": "10"}, 201, 101)
+        self.assertEqual(4, len(calls))
+        self.assertEqual("succeeded", engine.snapshot()["alerts"][-1]["recovery_action_status"])
+
+    async def test_zero_calls_when_not_opted_in_or_without_action(self):
+        model = load_pure_module("alerting")
+        store = MemoryStore(selected=True)
+        calls = []
+        engine = self.engine(store, calls)
+        await engine.async_load()
+        await engine.async_save_rule(rule(action=self.ACTION), 0)
+        await engine.async_evaluate({"sensor.temp": "11"}, 100, 0)
+        self.assertEqual(1, len(calls))
+        await engine.async_evaluate({"sensor.temp": "10"}, 101, 1)
+        self.assertEqual(
+            "none", engine.snapshot()["alerts"][-1]["recovery_action_status"]
+        )
+        self.assertEqual(1, len(calls), "Default rules must never fire recovery")
+        other = MemoryStore(selected=True)
+        other_calls = []
+        other_engine = self.engine(other, other_calls)
+        await other_engine.async_load()
+        await other_engine.async_save_rule(
+            rule(id="plain", notify_on_recovery=True, action=None), 0
+        )
+        await other_engine.async_evaluate({"sensor.temp": "11"}, 100, 0)
+        await other_engine.async_evaluate({"sensor.temp": "10"}, 101, 1)
+        self.assertEqual([], other_calls, "Opt-in without a service channel stays silent")
+        self.assertEqual("none", other_engine.snapshot()["alerts"][-1]["recovery_action_status"])
+
+    async def test_recovery_reuses_the_shared_rule_cooldown_window(self):
+        model = load_pure_module("alerting")
+        store = MemoryStore(selected=True)
+        calls = []
+        engine = self.engine(store, calls)
+        await engine.async_load()
+        await engine.async_save_rule(
+            rule(action=self.ACTION, notify_on_recovery=True, cooldown_seconds=60), 0
+        )
+        await engine.async_evaluate({"sensor.temp": "11"}, 100, 0)
+        self.assertEqual(1, len(calls))
+        await engine.async_evaluate({"sensor.temp": "10"}, 101, 1)
+        self.assertEqual(
+            "suppressed", engine.snapshot()["alerts"][-1]["recovery_action_status"]
+        )
+        self.assertEqual(1, len(calls), "Recovery inside the cooldown window is suppressed")
+        self.assertEqual("suppressed", store.data["alerts"][-1]["recovery_action_status"])
+        await engine.async_evaluate({"sensor.temp": "11"}, 160, 60)
+        self.assertEqual(2, len(calls), "Alert actions share the same window")
+        await engine.async_evaluate({"sensor.temp": "10"}, 161, 61)
+        self.assertEqual(
+            "suppressed", engine.snapshot()["alerts"][-1]["recovery_action_status"]
+        )
+        self.assertEqual(2, len(calls))
+
+    async def test_rule_change_resolution_never_fires_recovery(self):
+        model = load_pure_module("alerting")
+        store = MemoryStore(selected=True)
+        calls = []
+        engine = self.engine(store, calls)
+        await engine.async_load()
+        await engine.async_save_rule(
+            rule(action=self.ACTION, notify_on_recovery=True, cooldown_seconds=0), 0
+        )
+        await engine.async_evaluate({"sensor.temp": "11"}, 100, 0)
+        self.assertEqual(1, len(calls))
+        await engine.async_save_rule(
+            rule(action=self.ACTION, notify_on_recovery=True, cooldown_seconds=0, enabled=False),
+            engine.snapshot()["revision"],
+        )
+        alert = engine.snapshot()["alerts"][-1]
+        self.assertEqual("rule_changed", alert["reason"])
+        self.assertEqual("none", alert["recovery_action_status"])
+        self.assertEqual(1, len(calls), "Only condition-based recovery notifies (B3 boundary)")
+        await engine.async_delete_rule("hot", engine.snapshot()["revision"])
+        self.assertEqual([], engine.snapshot()["rules"])
+        # Resolved history is immutable: deletion never relabels it, and never notifies.
+        self.assertEqual("rule_changed", engine.snapshot()["alerts"][-1]["reason"])
+        self.assertEqual("none", engine.snapshot()["alerts"][-1]["recovery_action_status"])
+        self.assertEqual(1, len(calls))
+
+    async def test_pending_recovery_intent_is_interrupted_on_restart(self):
+        model = load_pure_module("alerting")
+        document = selected_document()
+        document["rules"] = [rule(action=self.ACTION, notify_on_recovery=True)]
+        document["alerts"] = [
+            dict(
+                id="a" * 32,
+                rule_id="hot",
+                entity_id="sensor.temp",
+                name="Hot",
+                severity="warning",
+                status="resolved",
+                opened_at="2026-12-13T00:00:00+00:00",
+                updated_at="2026-12-13T00:01:00+00:00",
+                resolved_at="2026-12-13T00:01:00+00:00",
+                value=10,
+                reason="recovered",
+                action_status="succeeded",
+                recovery_action_status="pending",
+            )
+        ]
+        document["cooldowns"] = {"hot": 253402300799}
+        store = MemoryStore(document)
+        engine = model.AlertEngine(store)
+        await engine.async_load()
+        self.assertEqual(
+            "interrupted", engine.snapshot()["alerts"][-1]["recovery_action_status"]
+        )
+
+    async def test_legacy_shapes_load_and_normalize_without_quarantine(self):
+        model = load_pure_module("alerting")
+        legacy_rule = rule(action=self.ACTION)
+        del legacy_rule["notify_on_recovery"]
+        normalized = model.validate_rule(legacy_rule)
+        self.assertIs(False, normalized["notify_on_recovery"])
+        document = selected_document()
+        document["rules"] = [legacy_rule]
+        document["alerts"] = [
+            dict(
+                id="b" * 32,
+                rule_id="hot",
+                entity_id="sensor.temp",
+                name="Hot",
+                severity="warning",
+                status="resolved",
+                opened_at="2026-12-13T00:00:00+00:00",
+                updated_at="2026-12-13T00:01:00+00:00",
+                resolved_at="2026-12-13T00:01:00+00:00",
+                value=10,
+                reason="recovered",
+                action_status="succeeded",
+            )
+        ]
+        validated = model.validate_document(document)
+        self.assertIs(False, validated["rules"][0]["notify_on_recovery"])
+        self.assertEqual("none", validated["alerts"][0]["recovery_action_status"])
+        legacy_without_key = rule(action=None)
+        del legacy_without_key["monitored_key"]
+        del legacy_without_key["notify_on_recovery"]
+        self.assertIsNone(model.validate_rule(legacy_without_key)["monitored_key"])
+        # Strictness survives normalization: wrong types and unknown keys still fail.
+        for broken in (
+            rule(notify_on_recovery="yes"),
+            rule(notify_on_recovery=1),
+            dict(rule(), unexpected=True),
+        ):
+            with self.assertRaises(model.ValidationError):
+                model.validate_rule(broken)
+        active = dict(document["alerts"][0])
+        active.update(status="active", resolved_at=None, recovery_action_status="succeeded")
+        document["alerts"] = [active]
+        with self.assertRaises(model.ValidationError):
+            model.validate_document(document)
+        document["alerts"] = [
+            dict(document["alerts"][0], status="resolved", recovery_action_status="bogus")
+        ]
+        with self.assertRaises(model.ValidationError):
+            model.validate_document(document)
 
 
 class RuleTests(unittest.TestCase):

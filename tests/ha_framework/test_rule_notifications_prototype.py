@@ -46,15 +46,17 @@ class RuleNotificationsCoreTests(unittest.IsolatedAsyncioTestCase):
             context=Context(user_id=self.admin.id if user_id is None else user_id),
         )
 
-    async def prepare(self):
+    async def prepare(self, **rule_overrides):
         await self.setup_boundary()
         self.calls = []
 
         @callback
         def notification(call):
             path = Path(self.directory.name, ".storage", f"{DOMAIN}.alerting")
-            self.assertEqual(
-                "pending", json.loads(path.read_text())["data"]["alerts"][-1]["action_status"]
+            last = json.loads(path.read_text())["data"]["alerts"][-1]
+            self.assertTrue(
+                last["action_status"] == "pending" or last["recovery_action_status"] == "pending",
+                "Durable intent must precede every dispatch",
             )
             self.calls.append(dict(call.data))
 
@@ -64,7 +66,7 @@ class RuleNotificationsCoreTests(unittest.IsolatedAsyncioTestCase):
 
         await seed_scope(self.hass, self.entry.runtime_data.engine)
         await self.entry.runtime_data.async_save_rule(
-            rule(cooldown_seconds=0), 0, owner_id=self.admin.id
+            rule(cooldown_seconds=0, **rule_overrides), 0, owner_id=self.admin.id
         )
 
     async def sample(self, state):
@@ -111,6 +113,25 @@ class RuleNotificationsCoreTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(2, policy.document["revision"])
         self.assertEqual({}, policy.document["policies"])
         self.assertEqual(2, source.document["revision"])
+
+    async def test_recovery_suppressed_while_rule_paused_and_fires_after_resume(self):
+        await self.prepare(notify_on_recovery=True)
+        await self.sample("36")
+        self.assertEqual(1, len(self.calls))
+        await self.control("pause_rule_notifications")
+        await self.sample("30")
+        alert = self.entry.runtime_data.engine.document["alerts"][-1]
+        self.assertEqual("resolved", alert["status"])
+        self.assertEqual("recovered", alert["reason"])
+        self.assertEqual("suppressed", alert["recovery_action_status"])
+        self.assertEqual(1, len(self.calls), "Rule pause suppresses recovery notifications")
+        await self.control("resume_rule_notifications", revision=1, request_id="b" * 32)
+        await self.sample("37")
+        self.assertEqual(2, len(self.calls))
+        await self.sample("30")
+        alert = self.entry.runtime_data.engine.document["alerts"][-1]
+        self.assertEqual("succeeded", alert["recovery_action_status"])
+        self.assertEqual(3, len(self.calls), "Recovery fires again after resume")
 
     async def test_native_strict_source_revision_and_no_spoofed_actor(self):
         await self.prepare()

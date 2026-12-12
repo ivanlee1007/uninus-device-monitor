@@ -51,9 +51,13 @@ Rule fields (no additional fields accepted):
   "duration_seconds": 60,             // finite integer 0..86400 (not boolean)
   "cooldown_seconds": 300,            // finite integer 0..604800 (not boolean)
   "severity": "warning",             // warning | critical
-  "action": null                      // optional approved notification action below
+  "action": null,                    // optional approved notification action below
+  "notify_on_recovery": false        // M5-B2 opt-in: recovery notification on active→normal
 }
 ```
+
+`notify_on_recovery` is inert without an `action` (no channel, no notification) and
+pre-B2 rules/storage that omit it load as `false` (normalize-in-place, never quarantine).
 
 `above` and `below` are strict comparisons; `range` means OUTSIDE the inclusive
 normal range: value < minimum OR value > maximum. Non-numeric, non-finite,
@@ -82,7 +86,8 @@ Alert public fields:
  "opened_at": "UTC ISO timestamp", "updated_at": "UTC ISO timestamp",
  "resolved_at": null, "value": 36.0,
  "reason": "condition_met", // includes source_unavailable, recovered, rule_changed, rule_deleted
- "action_status": "none" // none | suppressed | pending | succeeded | failed | interrupted
+ "action_status": "none", // none | suppressed | pending | succeeded | failed | interrupted
+ "recovery_action_status": "none" // M5-B2; same domain as action_status; resolved records only
 }
 ```
 
@@ -92,6 +97,23 @@ Recovery resolves the active record. A new breach after recovery creates a new r
 notification attempts during cooldown are suppressed. Save intent/state BEFORE action
 execution. On save failure, no action; never automatically retry uncertain actions
 after restart. Persist action completion and expose failure without service internals.
+
+M5-B2 recovery notification: when an opted-in rule (`notify_on_recovery: true` with an
+`action`) transitions active→normal, the same rule action fires once through the same
+service channel as the alert; the outcome is recorded on the resolved record's
+`recovery_action_status` (durable intent → dispatch → completion, identical lifecycle
+to alert actions, including pending→interrupted on restart). Recovery shares the
+rule's per-rule cooldown window: a recovery inside `cooldown_seconds` of the last
+notification attempt (alert or recovery) is recorded `suppressed` without dispatch.
+Steady normal never repeats a recovery. Only condition-based recovery (`reason:
+recovered`) notifies; rule edits/deletes resolve through `_resolve()` (`rule_changed`/
+`rule_deleted`) and never notify — the B3 manual-close boundary: a future manual
+close resolves incidents without a `recovered` reason and therefore stays silent.
+Rule pause (`pause_rule_notifications`) suppresses recovery exactly like alert actions
+(the notification gate denies dispatch → `suppressed`); lifecycle pause/stopping
+invalidates pre-dispatch recovery intents. The operations acknowledgement ledger is a
+separate strict read contract: its projection strips `recovery_action_status`, so B2
+facts never leak into operations snapshots.
 
 - Health snapshots and numeric alerts remain separate; availability alone is not process safety.
 - Pending duration uses observed monotonic time; notification cooldown uses the actual
