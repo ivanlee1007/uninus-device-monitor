@@ -157,3 +157,21 @@ M6-3b 重新定義：Marketplace 链路 gate 待 catalog PR 合并後，於使�
 - `repository/install`（id＋v0.7.1）→ 回 null（成功）：served card sha `2414e62d…` == release zip card、entry 原地更新 loaded；
 - **未解矛盾**：restart 後 uninstall-fix 行為測試仍見 service 殘留（DELETE entry 後 service 在），但 release zip 的 `__init__.py` sha `b2752eec…` 確含 fix、且 served card 確為 zip bytes。可能原因：.223 磁碟 `__init__.py` 未被 Marketplace 写入（或寫入他處）、或 live unload 路徑擲例外中斷 removal 段。诊断需 HA log 或檔案讀通道（agent session File editor 空壳、無 log 存取）——**留待用户端通道恢复或提供 log**。
 - 測試後還原：entry 重建 `01M9NBHX…` loaded、monitoring rev 28 空、card HTTP 200。
+
+## 官方 install/uninstall 契約對齊（2026-12-12、用戶指示查原廠文件）
+
+來源：contributors.home-assistant.io `core/integrations/config-entries/`、blog 2025-02-19「Changed config entry state transitions」（core PR #138522）、`marketplace/how-it-works`、home-assistant.io marketplace 文件。
+
+**Config entry 契約**
+- `async_unload_entry`：state 先設 `UNLOAD_IN_PROGRESS` 再呼叫；回 False → `FAILED_UNLOAD`。
+- 最後 entry 清理官方簡化形（min HA ≥ 2025.3）：`if not hass.config_entries.async_loaded_entries(DOMAIN):` 釋放共享資源／unregister services（unload 期間自身不在 loaded 清單）。
+- entry 自 `hass.config_entries` 移除**後**才呼叫 `async_remove_entry`。
+- 本整合原写法（`async_entries` 全態＋排除自身）在有非 loaded 殘留 entry 時會誤留 service；已對齊官方形＋TDD（`test_service_uninstall.py` 改 mocks `async_loaded_entries`；RED→GREEN；harness 三處 mock 遷移）。
+
+**Marketplace 契約（官方）**
+- Integration 安装到 `custom_components/<domain>/`；寫檔後校验 manifest domain/version，失敗還原檔案。
+- 已 loaded 之整合的更新／移除**需要 restart**（Marketplace 開 repair 附 restart 按鈕）。
+- 整合仍 configured 時**不可 uninstall**；须先移除 setup（View integration 或 Delete and uninstall）。
+- .223 的 service 殘留矛盾（zip `__init__` 含 fix、served card 為 zip bytes、restart 後 DELETE 仍殘留）**仍待 log 诊断**；官方契約不改变此矛盾需要 runtime log 或檔案通道的事實。本輪不再盲試 .223。
+
+**本地 native 矩陣**：51 errors＝`KeyError: 'NODE'`、5 failures＝WinError 5 storage 权限＝環境性（與既往同類）；gate 以 CI `ha-framework` job（Linux＋NODE）為準。

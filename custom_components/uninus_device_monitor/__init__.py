@@ -203,14 +203,12 @@ async def async_unload_entry(hass: HomeAssistant, entry: Any) -> bool:
             data.pop("rule_notifications_engine", None)
         if entry.runtime_data is runtime:
             entry.runtime_data = None
-        remaining = [
-            other
-            for other in hass.config_entries.async_entries(DOMAIN)
-            if getattr(other, "entry_id", None)
-            != getattr(entry, "entry_id", None)
-        ]
-        if not remaining and hass.services.has_service(
-            DOMAIN, SERVICE_EVALUATE_HEALTH
-        ):
+        # Official contract (core PR #138522 / contributors config-entries blog):
+        # during async_unload_entry the entry state is UNLOAD_IN_PROGRESS, so
+        # async_loaded_entries excludes the entry being unloaded; an empty list
+        # means the last loaded entry is going away -> release shared resources.
+        if not hass.config_entries.async_loaded_entries(
+            DOMAIN
+        ) and hass.services.has_service(DOMAIN, SERVICE_EVALUATE_HEALTH):
             hass.services.async_remove(DOMAIN, SERVICE_EVALUATE_HEALTH)
         return True
