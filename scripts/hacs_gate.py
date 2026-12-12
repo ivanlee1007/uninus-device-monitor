@@ -128,7 +128,7 @@ async def main() -> int:
 
     env = dict(os.environ)
     proc = subprocess.Popen(
-        [args.python, "-m", "homeassistant", "--config", str(cfg), "--quiet"],
+        [args.python, "-m", "homeassistant", "--config", str(cfg)],
         env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     base = "http://127.0.0.1:8123"
     try:
@@ -137,7 +137,8 @@ async def main() -> int:
             if proc.poll() is not None:
                 out, _ = proc.communicate()
                 raise SystemExit(
-                    f"hacs gate: HA subprocess exited early rc={proc.returncode}:\n{out[-4000:]}"
+                    f"hacs gate: HA subprocess exited early rc={proc.returncode}:\n"
+                    f"{(out or '')[:2000]}\n...(tail)\n{(out or '')[-2000:]}"
                 )
             try:
                 status, _ = http_json("GET", base + "/api/")
