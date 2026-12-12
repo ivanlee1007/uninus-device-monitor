@@ -1,6 +1,21 @@
 # 指定監控範圍與 service 告警：交付狀態
 
-## 最新狀態（2026-10-21）
+## 最新狀態（2026-12-12）
+
+M5C 主線已合併進 main：PR#13（`290043b`，指定監控清單＋已註冊 service 告警）與 PR#14（`29f62c1`，C view orphan 列改讀後端健康投影）。`.223:8123` 實機驗收與清理已於 2026-12-12 完成，逐項證據見 [m5-live-acceptance-20261212](evidence/m5-live-acceptance-20261212/REPORT.md)：
+
+- leading-digit catalog／action 修复（`3e2c21a`）部署 .223 並於主機層重啟後 live 探針 ACCEPTED；card 與 backend 雙層 bytes 核對一致。
+- Owner 撤權：U2 存規則→刪 U2→觸發→alert 開啟但 dispatch 被拒、目標值未動。
+- 非管理員（U3）：catalog／save_monitoring／save_rule 原生 WS 全 unauthorized；monitoring 讀取 success。
+- 規則保存／重開持久化、監控清單基線還原、resource／dashboard／臨時帳號／隔離分頁清理完成。
+- orphan 列 live 渲染：helper 注册進監控清單後 C view 顯示「— 健康」（後端 health.level），取代硬編碼「未知」。
+- 2026-10-21 節「仍須完成」清單（Helper 保存／重開／持久化、安全 service 通知、owner 撤權、AQ8／Helper／頁面／resource／通知／loopback 清理）已逐項由本輪驗收與清理閉環。
+- 已知殘留（用戶決策接受）：YAML 層 `input_number.udm_m5_accept_a/b`（live `/config/configuration.yaml` 定義、File editor 不可達；刪除步驟見 REPORT 項目 8）。
+- 探針方法學教訓（save_rule 需監控來源在清單內、save_monitoring 需新 catalog_id、catalog 分頁、card.js 在 www/ 子目錄、configurator restart 於無 supervisor core 為 no-op）已記錄於 REPORT。
+
+剩餘產品範圍仍依 [CURRENT_PRODUCT_GOALS](CURRENT_PRODUCT_GOALS.md) 明列延期：完整 M5 backlog（確認／靜音／解除／歷史／匯出等）與 M6 HACS 發行。兩者具外部副作用或範圍擴張，未經用戶明確指示不自行啟動。
+
+## 舊狀態（2026-10-21，保留歷史）
 
 目前有效產品範圍只有 CURRENT_PRODUCT_GOALS 的三項新要求及明列保留功能；舊全站盤點、僅PN allowlist、完整M5/M6均不重新加入。沿用已保存的實作、審查與測試證據，不從零重做。
 
