@@ -194,8 +194,10 @@ M6-3b 重新定義：Marketplace 链路 gate 待 catalog PR 合并後，於使�
 - With both set: pure suite OK＋ha_framework **217/217 OK**（the former "5F/51E environmental" baseline was entirely missing-env; the WinError5/JSON log lines during the run are the fault-injection tests' own asserted paths, not failures）。
 - CI remains the gate for merges; the local script is for fast iteration only.
 
-## Release asset line endings (2026-12-13, gate run 49106966638 diagnosis)
+## Release asset line endings (2026-12-13, gate runs 49106627142/49106966638/49107347142 diagnosis)
 
-- The published v0.7.4 asset `uninus-device-monitor-0.7.4.zip` carries **CRLF** bytes inside (zipped on a Windows build machine with autocrlf); the git tree and tag archives are LF.
-- HACS installed the **tag source archive** (LF) rather than the asset zip (asset naming did not match its expectation), so disk bytes matched the tag archive, not the raw asset.
-- Gate invariant adjusted accordingly: disk bytes must equal (a) the tag archive bytes exactly, and (b) the release asset bytes after CRLF normalization. Future release builds should zip on Linux (or with `git archive`) to keep asset bytes LF-identical to the tree.
+- The v0.7.4 tag tree has **mixed line endings**: `www/uninus-device-monitor-card.js` was committed with CRLF (136171 B), the `.py` files are LF (`__init__.py` 9774 B).
+- The published asset `uninus-device-monitor-0.7.4.zip` was zipped through a Windows build that normalized text files to CRLF (`__init__.py` becomes 10012 B); the asset therefore does **not** byte-match the tree for LF files.
+- HACS installed the **tag source archive** (tree bytes), not the asset zip (asset naming did not match HACS's expectation), so installed bytes == tree bytes.
+- The tag archive also carries a stale committed evidence snapshot at `docs/evidence/monitoring-focus-delta-review-20261212/proof/reviewed-inputs/custom_components/.../uninus-device-monitor-card.js` (133776 B, LF); gate path matching is anchored under the archive top directory so it can never be mistaken for the installed tree.
+- Gate invariants: installed bytes == tag archive bytes **raw**, and == asset zip bytes after normalizing CRLF→LF on **both** sides. Future release builds should zip via `git archive` (or on Linux) so asset bytes equal tree bytes exactly.

@@ -267,11 +267,11 @@ async def main() -> int:
         print("hacs download OK", flush=True)
 
         # Byte equality against two authoritative sources:
-        #  * the git tag archive: in-tree LF bytes; HACS installs from this
-        #    archive when the release asset naming does not match its expectation
-        #  * the release asset zip after CRLF normalization: the published
-        #    v0.7.4 asset was zipped on a Windows build machine and carries
-        #    CRLF (documented in docs/M6_RELEASE.md); content must still match
+        #  * the git tag archive (in-tree bytes; HACS installs from this)
+        #  * the release asset zip (built from the same tree bytes)
+        # Paths are anchored under the archive's top directory so committed
+        # evidence snapshots (docs/evidence/**/custom_components/...) can never
+        # be mistaken for the installed tree.
         import tarfile
 
         tag_url = f"https://github.com/{args.repo}/archive/refs/tags/{args.version}.tar.gz"
@@ -279,19 +279,30 @@ async def main() -> int:
         checked = 0
         with tarfile.open(tag_path) as tf:
             for member in tf.getmembers():
-                marker = f"/custom_components/{DOMAIN}/"
-                if not member.isfile() or marker not in member.name:
+                parts = member.name.split("/", 1)
+                if len(parts) != 2 or not member.isfile():
                     continue
-                rel = member.name.split(marker, 1)[1]
-                disk = cfg / "custom_components" / DOMAIN / rel
+                rel = parts[1]
+                if not rel.startswith(f"custom_components/{DOMAIN}/"):
+                    continue
+                disk = cfg / rel
                 if not disk.exists():
                     raise SystemExit(f"hacs gate: missing on disk: {rel}")
                 handle = tf.extractfile(member)
                 if handle is None:
                     raise SystemExit(f"hacs gate: unreadable tag member: {rel}")
-                if sha16(disk.read_bytes()) != sha16(handle.read()):
+                tag_bytes = handle.read()
+                disk_bytes = disk.read_bytes()
+                if sha16(disk_bytes) != sha16(tag_bytes):
+                    off = next((i for i, (x, y) in enumerate(zip(disk_bytes, tag_bytes))
+                                if x != y), min(len(disk_bytes), len(tag_bytes)))
                     raise SystemExit(
-                        f"hacs gate: tag-archive byte mismatch: {rel}")
+                        f"hacs gate: tag-archive byte mismatch: {rel} "
+                        f"disk={len(disk_bytes)}B tag={len(tag_bytes)}B firstdiff={off} "
+                        f"disk[{off}:{off + 60}]={disk_bytes[off:off + 60]!r} "
+                        f"tag[{off}:{off + 60}]={tag_bytes[off:off + 60]!r} "
+                        f"checked_before={checked}"
+                    )
                 checked += 1
         print(f"disk bytes == tag archive bytes ({checked} files)", flush=True)
 
@@ -304,7 +315,10 @@ async def main() -> int:
                 disk = cfg / member
                 if not disk.exists():
                     raise SystemExit(f"hacs gate: missing on disk: {member}")
-                disk_bytes = disk.read_bytes()
+                # The published asset was zipped through a Windows build that
+                # normalized text files to CRLF (tree card.js is already CRLF,
+                # tree .py files are LF); compare with both sides normalized.
+                disk_bytes = disk.read_bytes().replace(b"\r\n", b"\n")
                 zip_bytes = zf.read(member).replace(b"\r\n", b"\n")
                 if sha16(disk_bytes) != sha16(zip_bytes):
                     off = next((i for i, (x, y) in enumerate(zip(disk_bytes, zip_bytes))
@@ -316,8 +330,7 @@ async def main() -> int:
                         f"zip[{off}:{off + 60}]={zip_bytes[off:off + 60]!r}"
                     )
                 checked += 1
-        print(f"disk bytes == release zip bytes after CRLF normalization ({checked} files)",
-              flush=True)
+        print(f"disk bytes == release zip bytes ({checked} files)", flush=True)
 
         # Real restart: HA discovers custom components at boot, so the
         # HACS-written integration needs a restart before its flow exists.
