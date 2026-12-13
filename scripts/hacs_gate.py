@@ -72,7 +72,8 @@ async def ws_call(url: str, token: str, msg: dict, timeout: float = 60.0):
     import aiohttp
 
     async with aiohttp.ClientSession() as session:
-        async with session.ws_connect(url) as ws:
+        # HACS repositories/list can exceed aiohttp's 4 MiB default frame limit.
+        async with session.ws_connect(url, max_msg_size=64 * 1024 * 1024) as ws:
             await ws.send_json({"type": "auth", "access_token": token})
             # The server prompts with auth_required on connect; skip prompts
             # until the auth verdict arrives.
