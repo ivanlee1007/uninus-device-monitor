@@ -276,8 +276,17 @@ async def main() -> int:
                 disk = cfg / member
                 if not disk.exists():
                     raise SystemExit(f"hacs gate: missing on disk: {member}")
-                if sha16(disk.read_bytes()) != sha16(zf.read(member)):
-                    raise SystemExit(f"hacs gate: byte mismatch: {member}")
+                disk_bytes = disk.read_bytes()
+                zip_bytes = zf.read(member)
+                if sha16(disk_bytes) != sha16(zip_bytes):
+                    off = next((i for i, (x, y) in enumerate(zip(disk_bytes, zip_bytes))
+                                if x != y), min(len(disk_bytes), len(zip_bytes)))
+                    raise SystemExit(
+                        f"hacs gate: byte mismatch: {member} "
+                        f"disk={len(disk_bytes)}B zip={len(zip_bytes)}B firstdiff={off} "
+                        f"disk[{off}:{off + 60}]={disk_bytes[off:off + 60]!r} "
+                        f"zip[{off}:{off + 60}]={zip_bytes[off:off + 60]!r}"
+                    )
                 checked += 1
         print(f"disk bytes == release zip bytes ({checked} files)", flush=True)
 
