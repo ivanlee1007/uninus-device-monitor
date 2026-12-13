@@ -266,7 +266,35 @@ async def main() -> int:
             raise SystemExit(f"hacs gate: hacs download failed: {reply}")
         print("hacs download OK", flush=True)
 
-        # Bytes on disk must equal the release zip bytes.
+        # Byte equality against two authoritative sources:
+        #  * the git tag archive: in-tree LF bytes; HACS installs from this
+        #    archive when the release asset naming does not match its expectation
+        #  * the release asset zip after CRLF normalization: the published
+        #    v0.7.4 asset was zipped on a Windows build machine and carries
+        #    CRLF (documented in docs/M6_RELEASE.md); content must still match
+        import tarfile
+
+        tag_url = f"https://github.com/{args.repo}/archive/refs/tags/{args.version}.tar.gz"
+        tag_path = download(tag_url, scratch / f"tag-{args.version}.tar.gz")
+        checked = 0
+        with tarfile.open(tag_path) as tf:
+            for member in tf.getmembers():
+                marker = f"/custom_components/{DOMAIN}/"
+                if not member.isfile() or marker not in member.name:
+                    continue
+                rel = member.name.split(marker, 1)[1]
+                disk = cfg / "custom_components" / DOMAIN / rel
+                if not disk.exists():
+                    raise SystemExit(f"hacs gate: missing on disk: {rel}")
+                handle = tf.extractfile(member)
+                if handle is None:
+                    raise SystemExit(f"hacs gate: unreadable tag member: {rel}")
+                if sha16(disk.read_bytes()) != sha16(handle.read()):
+                    raise SystemExit(
+                        f"hacs gate: tag-archive byte mismatch: {rel}")
+                checked += 1
+        print(f"disk bytes == tag archive bytes ({checked} files)", flush=True)
+
         with zipfile.ZipFile(release_zip) as zf:
             prefix = f"custom_components/{DOMAIN}/"
             checked = 0
@@ -277,7 +305,7 @@ async def main() -> int:
                 if not disk.exists():
                     raise SystemExit(f"hacs gate: missing on disk: {member}")
                 disk_bytes = disk.read_bytes()
-                zip_bytes = zf.read(member)
+                zip_bytes = zf.read(member).replace(b"\r\n", b"\n")
                 if sha16(disk_bytes) != sha16(zip_bytes):
                     off = next((i for i, (x, y) in enumerate(zip(disk_bytes, zip_bytes))
                                 if x != y), min(len(disk_bytes), len(zip_bytes)))
@@ -288,7 +316,8 @@ async def main() -> int:
                         f"zip[{off}:{off + 60}]={zip_bytes[off:off + 60]!r}"
                     )
                 checked += 1
-        print(f"disk bytes == release zip bytes ({checked} files)", flush=True)
+        print(f"disk bytes == release zip bytes after CRLF normalization ({checked} files)",
+              flush=True)
 
         # Real restart: HA discovers custom components at boot, so the
         # HACS-written integration needs a restart before its flow exists.
