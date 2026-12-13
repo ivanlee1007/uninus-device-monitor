@@ -2636,6 +2636,8 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
           else form.querySelector('[role="status"]').before(nextError);
         } else error?.remove();
         const list = form.querySelector('.catalog-list');
+        // Native picker mode renders no catalog list; skip row reconciliation.
+        if (list) {
         const existing = new Map([...list.children].map(item => [item.querySelector('input').id, item]));
         const wanted = [...next.querySelector('.catalog-list').children];
         const ids = new Set(wanted.map(item => item.querySelector('input').id));
@@ -2645,6 +2647,7 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
           const checkbox = current.querySelector('input');
           checkbox.checked = input.checked; checkbox.disabled = input.disabled;
           if (list.children[index] !== current) list.insertBefore(current, list.children[index] ?? null);
+        }
         }
       }
       const patchAroundForm = (target, source) => {
