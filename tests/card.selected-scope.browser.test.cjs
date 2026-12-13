@@ -27,7 +27,7 @@ for(const width of [430,1920]) test(`synthetic native HA event-contract shipped 
     // Real Chrome keyboard Escape cancels without a write and restores invoker.
     await cdp.send('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});await cdp.send('Input.dispatchKeyEvent',{type:'keyUp',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});await wait(40);
     result.escape=await evaluate(`({closed:fixture.card._monitoringDraft===null,focus:fixture.card.shadowRoot.activeElement?.id,writes:fixture.calls.filter(p=>p.type.endsWith('/save_monitoring')).length})`);
-    assert.deepEqual(result.escape,{closed:true,focus:'manage-monitoring',writes:0});
+    assert.deepEqual(result.escape,{closed:true,focus:result.start.invoker,writes:0});
     await evaluate(`fixture.start(${width})`);
     // Do not refill/refocus after input: every character must reach the same
     // connected native search inside the same open top-layer dialog.

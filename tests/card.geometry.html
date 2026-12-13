@@ -169,7 +169,7 @@
 
     window.addEventListener("load", () => setTimeout(async () => {
       const results = [];
-      for (const view of ["A", "B", "C"]) {
+      for (const view of ["A", "B", "L"]) {
         card.shadowRoot.querySelector(`button[data-view="${view}"]`)?.click();
         const shell = card.shadowRoot.querySelector(".shell");
         const main = card.shadowRoot.querySelector("main");
@@ -249,6 +249,8 @@
         await new Promise((resolve) => setTimeout(resolve, 0));
       }
 
+      card.shadowRoot.querySelector('button[data-view="A"]')?.click();
+      await new Promise((resolve) => setTimeout(resolve, 0));
       const search = card.shadowRoot.querySelector("#device-filter");
       search.value = "Device-name";
       search.focus();
@@ -302,7 +304,7 @@
 
       let selectedFailure = false;
       const selectedFailureCard = document.createElement("uninus-device-monitor-card");
-      selectedFailureCard.setConfig({});
+      selectedFailureCard.setConfig({ default_view: "A" });
       selectedFailureCard.hass = {
         states: {},
         async callWS(payload) {
@@ -330,7 +332,7 @@
       const alertCalls = [];
       let failAlertRead = false;
       const adminCard = document.createElement("uninus-device-monitor-card");
-      adminCard.setConfig({ refresh_debounce: 0 });
+      adminCard.setConfig({ refresh_debounce: 0, default_view: "L" });
       adminCard.hass = { states: {}, user: { id: "geometry-admin", is_admin: true }, async callWS(payload) {
         alertCalls.push(payload);
         if (payload.type.endsWith("/monitoring")) return selectedMonitoring();
@@ -407,7 +409,7 @@
       const draftPreserved = q("#rule-name").value === '<img src=x onerror="window.__alertXss=1">'
         && adminCard.shadowRoot.activeElement === q("#rule-name") && q("#rule-name").selectionStart === 2 && q("#rule-name").selectionEnd === 7;
       const formResults = [];
-      for (const view of ["A", "B", "C"]) {
+      for (const view of ["L"]) {
         q(`button[data-view="${view}"]`).click();
         const section = q("#alerting");
         const sectionRect = section.getBoundingClientRect();

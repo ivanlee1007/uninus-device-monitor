@@ -94,7 +94,9 @@ test("M5 synthetic-local shipped Card operations geometry and retained native fo
       assert.ok(measured.kept.beforeScroll > 0, "scroll probe must actually scroll");
       assert.deepEqual(measured.unavailable, { sameForm: true, sameInput: true, value: "-5", draft: true, safeNotice: true, noInjection: true, buttons: 0 });
       assert.deepEqual(measured.idle, { button: true, form: true });
-      assert.equal(measured.results.length, 12);
+      // New IA: only the L panel carries the alerting section, so the
+      // measured matrix is 1 view × 4 states (was 3 views × 4 states).
+      assert.equal(measured.results.length, 4);
       for (const row of measured.results) {
         assert.deepEqual({ document: row.document, card: row.card, section: row.section, form: row.form, controls: row.controls, outside: row.outside }, { document: 0, card: 0, section: 0, form: 0, controls: 0, outside: [] }, `${width}px ${row.view}/${row.state}`);
         for (const action of row.actions) { assert.ok(action.width >= 44 && action.height >= 44); assert.equal(action.disabled, row.state === "pending"); }
@@ -124,7 +126,7 @@ test("required browser mode fails when the configured browser is unavailable", {
   assert.match(`${run.stdout}\n${run.stderr}`, /browser.+required|required.+browser/i);
 });
 
-test("50-device A/B/C views have no horizontal overflow at desktop, 4K, and phone widths", {
+test("50-device A/B/L views have no horizontal overflow at desktop, 4K, and phone widths", {
   skip: browser || process.env.REQUIRE_BROWSER === "1" ? false : "Chrome/Chromium is not installed; browser geometry gate was not run",
 }, () => {
   assert.ok(browser, "a browser is required when REQUIRE_BROWSER=1");
@@ -140,9 +142,9 @@ test("50-device A/B/C views have no horizontal overflow at desktop, 4K, and phon
     }
     assert.equal(measured.mountWidth, expectedCardWidth, `browser did not honor ${width}px mount profile`);
     assert.equal(measured.cardWidth, expectedCardWidth, `browser did not honor ${width}px card profile`);
-    assert.deepEqual(measured.results.map((result) => result.view), ["A", "B", "C"]);
+    assert.deepEqual(measured.results.map((result) => result.view), ["A", "B", "L"]);
     if (width === 430) {
-      const commandView = measured.results.find((result) => result.view === "C");
+      const commandView = measured.results.find((result) => result.view === "L");
       assert.deepEqual({
         mainOverflow: commandView.mainOverflow,
         orphanListOverflow: commandView.orphanListOverflow,

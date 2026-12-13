@@ -1,14 +1,21 @@
 "use strict";
 const assert = require("node:assert/strict");
-const { test } = require("node:test");
-const { Card } = require("./card-harness.cjs").installHarness();
+const { beforeEach, test } = require("node:test");
+const { Card, storage } = require("./card-harness.cjs").installHarness();
 const { selectedMonitoring, actionServices } = require("./card-selected-fixtures.cjs");
 const actor = "a".repeat(32), incident = "b".repeat(32), at = "2026-10-18T00:00:00+00:00";
 const sourceAlert = () => ({ id: incident, rule_id: "temperature", entity_id: "sensor.temperature", name: "Temperature", severity: "critical", status: "active", opened_at: at, updated_at: at, resolved_at: null, value: 36, reason: "condition_met", action_status: "none" });
 const feed = () => ({ schema_version: 1, revision: 0, source_revision: 0, available: true, error: null, alerts: [{ ...sourceAlert(), condition_status: "active", acknowledgement: null }], audit: [] });
 const alerting = () => ({ schema_version: 2, revision: 0, available: true, error: null, rules: [], alerts: [sourceAlert()], action_mode: "registered_services", authorized_rule_ids: [] });
-const inventory = { schema_version: 2, devices: [], orphan_entities: [], areas: [] };
+// The refactored card only opens the L tab's command/alerting panel when the
+// inventory carries devices or orphan entities; one neutral orphan keeps the
+// moved controls reachable without changing any device-count assertion.
+const fixtureOrphan = { entity_id: "sensor.fixture_orphan", name: "Fixture Orphan", domain: "sensor", platform: null, state: null, unit_of_measurement: null, last_changed: null, last_updated: null, safe_attributes: {}, projection: { safe_attribute_count: 0, attributes_omitted: false }, availability: "missing", disabled: false, area: null, health: { level: "unknown", reasons: [] } };
+const inventory = { schema_version: 2, devices: [], orphan_entities: [fixtureOrphan], areas: [] };
 const tick = () => new Promise(resolve => setImmediate(resolve));
+// Tab switches persist the selected view into the harness storage; keep every
+// test on the documented default view instead of leaking the previous test's tab.
+beforeEach(() => { storage.clear(); });
 function nativeResult(payload, snapshot = feed()) {
   const operation = { request_id: payload.service_data.request_id, alert_id: incident, actor_user_id: actor, action: "acknowledge", expected_revision: 0, revision: 1, occurred_at: at, outcome: "acknowledged" };
   snapshot.revision = 1; snapshot.audit = [operation];
@@ -37,6 +44,9 @@ async function setup(mutate, options = {}) {
 test("M5 actual stable-ID button emits native response-only service and installs authoritative acknowledgement", async () => {
   const { card, calls } = await setup();
   try {
+    // Acknowledgement controls moved into the L tab; open it before touching them.
+    card.shadowRoot.querySelector("#monitor-tab-L").click();
+    await tick();
     const button = card.shadowRoot.querySelector(`#ack-${incident}`);
     assert.ok(button, "the shipped persistent-alert list needs an acknowledgement button");
     assert.match(card.shadowRoot.innerHTML, /待確認/);
@@ -155,6 +165,9 @@ test("M5 source recovery is terminal even at equal revisions before a late ackno
   let settle;
   const { card } = await setup(payload => new Promise(resolve => { settle = () => resolve(nativeResult(payload)); }));
   try {
+    // Recovery labels render in the L tab's alerting section; open it before asserting markup.
+    card.shadowRoot.querySelector("#monitor-tab-L").click();
+    await tick();
     const writing = card._acknowledgeAlert(incident);
     const recovered = alerting(); recovered.alerts[0] = { ...sourceAlert(), status: "resolved", resolved_at: at, reason: "recovered" };
     card._acceptAlertSnapshot(recovered); card._render(true);
@@ -270,6 +283,9 @@ test("M5 HTTP-compatible crypto without randomUUID works and missing randomness 
   try {
     Object.defineProperty(globalThis, "crypto", { configurable: true, value: { getRandomValues(bytes) { bytes.fill(17); return bytes; } } });
     let state = await setup();
+    // The acknowledgement button moved into the L tab; open it before clicking it.
+    state.card.shadowRoot.querySelector("#monitor-tab-L").click();
+    await tick();
     try { await state.card.shadowRoot.querySelector(`#ack-${incident}`).click(); assert.equal(state.calls.find(p => p.type === "call_service").service_data.request_id, "11".repeat(16)); }
     finally { state.card.disconnectedCallback(); }
     Object.defineProperty(globalThis, "crypto", { configurable: true, value: undefined });
@@ -304,6 +320,9 @@ test("M5 exact 500 source alerts are bounded, literal-escaped and independently 
   const s = feed(); s.alerts = Array.from({ length: 500 }, (_, index) => ({ ...s.alerts[0], id: index.toString(16).padStart(32, "0"), rule_id: `r${index}`, name: '<img src=x onerror="bad()">' }));
   const { card } = await setup(null, { read: () => s });
   try {
+    // The 500-alert acknowledgement list renders in the L tab; open it before counting buttons.
+    card.shadowRoot.querySelector("#monitor-tab-L").click();
+    await tick();
     assert.equal(card._operationsSnapshot.alerts.length, 500);
     assert.equal(card.shadowRoot.querySelectorAll("button[data-ack-id]").length, 500);
     assert.doesNotMatch(card.shadowRoot.innerHTML, /<img/);
@@ -317,6 +336,9 @@ test("M5 repeated clicks are suppressed while a genuine native write is pending"
   let settle;
   const { card, calls } = await setup(payload => new Promise(resolve => { settle = () => resolve(nativeResult(payload)); }));
   try {
+    // The acknowledgement button moved into the L tab; open it before clicking it.
+    card.shadowRoot.querySelector("#monitor-tab-L").click();
+    await tick();
     const button = card.shadowRoot.querySelector(`#ack-${incident}`), writing = button.click();
     button.click(); await card._acknowledgeAlert(incident);
     assert.equal(calls.filter(p => p.type === "call_service").length, 1);
@@ -439,6 +461,9 @@ test("M5 M4 alerting denial revokes a pending acknowledgement across both admin 
   let settle;
   const { card, calls, hass } = await setup(payload => new Promise(resolve => { settle = () => resolve(nativeResult(payload)); }));
   try {
+    // The stale acknowledgement button lives in the L tab; open it before capturing it.
+    card.shadowRoot.querySelector("#monitor-tab-L").click();
+    await tick();
     card._newRule(); card._ruleDraft.name = "private unsaved draft";
     const staleButton = card.shadowRoot.querySelector(`#ack-${incident}`);
     const writing = staleButton.click(), owner = card._operationsPending;
@@ -476,6 +501,9 @@ test("M5 M4 denial without a write blocks new writes and quarantines late reads"
     const { card, calls, hass } = await setup();
     let finishOperations, finishAlerting;
     try {
+      // The stale acknowledgement button lives in the L tab; open it before capturing it.
+      card.shadowRoot.querySelector("#monitor-tab-L").click();
+      await tick();
       const staleButton = card.shadowRoot.querySelector(`#ack-${incident}`);
       card.hass = { ...hass, callWS(payload) {
         if (payload.type.endsWith("/operations")) return new Promise(resolve => { finishOperations = resolve; });
@@ -580,6 +608,9 @@ for (const command of ["save_rule", "delete_rule"]) {
       let settle;
       const { card, calls, hass } = await setup(payload => new Promise(resolve => { settle = () => resolve(nativeResult(payload)); }));
       try {
+        // The stale acknowledgement button lives in the L tab; open it before capturing it.
+        card.shadowRoot.querySelector("#monitor-tab-L").click();
+        await tick();
         card._newRule(); card._ruleDraft.name = "private unsaved draft";
         assert.ok(card._alertTimer); assert.ok(card._operationsTimer);
         let rejectMutation;
@@ -727,6 +758,9 @@ const privateInventory = () => ({ ...inventory, devices: [{ device_id: "private"
 
 for (const inflight of [false, true]) test(`ownership role demotion automatically quarantines ${inflight ? "inflight" : "loaded"} inventory with identical states`, async () => {
   const { card, hass } = await setup();
+  // Device tiles render in the A matrix tab; open it so loaded inventory stays visible.
+  card.shadowRoot.querySelector("#monitor-tab-A").click();
+  await tick();
   let finishAdmin, finishViewer, reads = 0;
   const transport = hass.connection;
   const next = { ...hass, connection: transport, callWS(payload) {

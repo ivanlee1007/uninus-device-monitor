@@ -91,7 +91,7 @@ views:
     panel: true
     cards:
       - type: custom:uninus-device-monitor-card
-        default_view: matrix
+        default_view: overview
         allow_view_switch: true
         storage_key: main-device-center
         area_ids:
@@ -106,7 +106,7 @@ views:
 
 | 欄位 | 預設 | 說明 |
 |---|---:|---|
-| `default_view` | `A` | `A`/`B`/`C`，或 `matrix`/`zone`/`command` aliases |
+| `default_view` | `O` | `O`/`A`/`B`/`L`/`M`/`H`，或 `overview`/`matrix`/`zone`/`alerts`（`command` 同義）/`monitoring`/`history` aliases |
 | `allow_view_switch` | `true` | `false` 時固定單一 view，不顯示切換 tab |
 | `storage_key` | `default` | 區分多張 card 的本機 view preference |
 | `device_ids` | `[]` | 傳給 inventory command 的 Device filter |
