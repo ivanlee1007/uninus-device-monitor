@@ -23,7 +23,7 @@ M4: state events + periodic tick ──> numeric policy ──> guarded HA Store
 
 ## 啟動路徑
 
-`async_setup` 註冊 bundled `www` 靜態路徑、`evaluate_health` service、inventory 及管理員 alerting WebSocket commands。`async_setup_entry` 建立 singleton AlertRuntime、載入 guarded Store、註冊 state events 與 5 秒 tick，再 forward summary sensor。Unload/stop 先同步禁止新動作，再移除 listeners 並等待進行中工作完成。Lovelace resource 暫採手動設定。
+`async_setup` 註冊 bundled `www` 靜態路徑、`evaluate_health` service、inventory 及管理員 alerting WebSocket commands。`async_setup_entry` 建立 singleton AlertRuntime、載入 guarded Store、註冊 state events 與 5 秒 tick，再 forward summary sensor；並**冪等自動註冊 Lovelace card resource**（best-effort、失敗不阻斷 setup、以路徑忽略 `?v=` 比對避免重複）。Unload/stop 先同步禁止新動作，再移除 listeners 並等待進行中工作完成。
 
 ## M2 前端資料流與競態
 

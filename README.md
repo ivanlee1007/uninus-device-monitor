@@ -71,13 +71,13 @@ state events、Store、ServiceRegistry、WebSocket dispatch、重建 Core 後讀
    ```text
    /uninus_device_monitor/uninus-device-monitor-card.js?v=<release 版本>
    ```
-   Card URL 由後端 `const.py` 的 `CARD_URL` 以 `VERSION` 生成；**升級後必須同步更新 `?v=` query 或重加資源**，並以 served-byte hash 核對（與 release zip 內 `www/uninus-device-monitor-card.js` 的 sha256 比對）。本版仍刻意不自動寫入 Lovelace resource；自動註冊不在當期範圍。
+   Card URL 由後端 `const.py` 的 `CARD_URL` 以 `VERSION` 生成；v0.8.2 起整合於 `async_setup_entry` **自動註冊 Lovelace resource**（冪等、best-effort），升級後無需手動重加資源；仍建議以 served-byte hash 核對（與 release zip 內 `www/uninus-device-monitor-card.js` 的 sha256 比對）。
 
 ### 升級
-以新 release zip 替換整合目錄（或經 HACS 升級），重啟 HA，同步更新資源 `?v=`，核對 served bytes＝新版本 zip bytes。
+以新 release zip 替換整合目錄（或經 HACS／Marketplace 升級），重啟 HA；resource 由整合自動註冊（冪等），無需手動；核對 served bytes＝新版本 zip bytes。
 
 ### 移除與回滾
-移除：刪除整合 entry 與資源（及 panel dashboard）→ 確認無殘留 entity／service／panel。回滾：以舊 release zip 替換目錄、重啟、同步更新 `?v=`。移除／回滾演練 gate 於隔離實例執行（M6-3／M6-4）。
+移除：刪除整合 entry 與資源（及 panel dashboard）→ 確認無殘留 entity／service／panel。回滾：以舊 release zip 替換目錄、重啟；resource 路徑穩定（自動註冊冪等），無需更動。移除／回滾演練 gate 於隔離實例執行（M6-3／M6-4）。
 
 ## 獨立 Dashboard / panel view
 

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 from datetime import timedelta
 from pathlib import Path
 from typing import Any
@@ -13,6 +14,8 @@ from homeassistant.const import ATTR_ENTITY_ID, Platform
 from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
 from homeassistant.helpers import config_validation as cv
 from homeassistant.util import dt as dt_util
+
+_LOGGER = logging.getLogger(__name__)
 
 from .alerting_ha import AlertRuntime, async_register_alerting_websocket
 from .const import (
@@ -74,6 +77,35 @@ async def async_setup(hass: HomeAssistant, config: dict[str, Any]) -> bool:
     return True
 
 
+async def _ensure_lovelace_card_resource(hass: HomeAssistant) -> None:
+    """Register the card's Lovelace resource once (idempotent, best-effort).
+
+    Marketplace and HACS installs do not register card resources, so without
+    this the installed card stays invisible to dashboards. Matching is by
+    path ignoring any ``?v=`` query, so version bumps and re-registrations
+    never create duplicates. Failures never break entry setup.
+    """
+    from homeassistant.components.lovelace.const import LOVELACE_DATA
+
+    data = hass.data.get(LOVELACE_DATA)
+    collection = getattr(data, "resources", None)
+    if collection is None:
+        return
+    path = f"/{DOMAIN}/uninus-device-monitor-card.js"
+    try:
+        items = collection.async_items()
+    except Exception:  # noqa: BLE001 - best-effort registration
+        return
+    for item in items:
+        url = item.get("url", "") if isinstance(item, dict) else ""
+        if url.split("?", 1)[0] == path:
+            return
+    try:
+        await collection.async_create_item({"url": path, "res_type": "module"})
+    except Exception as err:  # noqa: BLE001 - best-effort registration
+        _LOGGER.warning("could not register Lovelace card resource: %s", err)
+
+
 async def async_setup_entry(hass: HomeAssistant, entry: Any) -> bool:
     """Own one durable engine and its subscriptions through the config entry."""
     data = hass.data.setdefault(DOMAIN, {})
@@ -114,6 +146,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: Any) -> bool:
         # make the async_setup process-level fallback a no-op here).
         async_register_operations_service(hass)
         async_register_rule_notifications(hass)
+        await _ensure_lovelace_card_resource(hass)
 
         async def async_evaluate_health(call: ServiceCall) -> dict[str, Any]:
             from homeassistant.auth.permissions.const import POLICY_READ

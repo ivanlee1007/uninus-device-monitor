@@ -25,7 +25,7 @@
 
 ### 風險
 - HA static path/config flow API 仍需實機 smoke test。
-- 手動 Lovelace resource 步驟可能造成設定遺漏；本階段不做未驗證的自動註冊。
+- Lovelace resource 已於 v0.8.2 起於 `async_setup_entry` 冪等自動註冊（Marketplace／HACS 裝完即註冊，無需手動）。
 
 ## M1 — Device inventory（Issue #2）
 
