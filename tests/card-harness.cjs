@@ -104,6 +104,11 @@ class FakeShadowRoot {
       control.id = id;
       const field = attrs.match(/data-rule-field="([^"]+)"/)?.[1];
       if (field) control.dataset.ruleField = field;
+      // The 6-tab bar renders id="monitor-tab-<X>" buttons carrying data-view;
+      // propagate it so the card's querySelectorAll("button[data-view]") wiring
+      // (click + keyboard nav) attaches to the real tab controls.
+      const viewAttr = attrs.match(/\bdata-view="([^"]+)"/)?.[1];
+      if (viewAttr) control.dataset.view = viewAttr;
       for (const [attribute, property] of [["data-rule-edit", "ruleEdit"], ["data-rule-delete", "ruleDelete"], ["data-ack-id", "ackId"], ["data-close-id", "closeId"]]) {
         const index = attrs.match(new RegExp(`${attribute}="([^"]+)"`))?.[1];
         if (index !== undefined) control.dataset[property] = index;
@@ -128,7 +133,7 @@ class FakeShadowRoot {
         || this.controls.map((item) => item.querySelector?.(selector)).find(Boolean)
         || null;
     }
-    const view = selector.match(/button\[data-view="([ABC])"\]/)?.[1];
+    const view = selector.match(/button\[data-view="([A-Z])"\]/)?.[1];
     if (view) return this.controls.find((item) => item.dataset.view === view) || null;
     const deviceId = selector.match(/button\[data-device-id="([^"]+)"\]/)?.[1];
     return deviceId ? this.controls.find((item) => item.dataset.deviceId === deviceId) || null : null;

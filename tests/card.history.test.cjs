@@ -150,6 +150,9 @@ test("history panel queries the wire, renders escaped records and paginates with
     throw new Error("Unexpected route " + payload.type);
   } });
   try {
+    // History/export moved into the H tab; open it before touching its controls.
+    card.shadowRoot.querySelector("#monitor-tab-H").click();
+    await tick();
     assert.match(card.shadowRoot.innerHTML, /id="history-toggle"/);
     await card.shadowRoot.querySelector("#history-toggle").click();
     await tick(); await tick();
@@ -191,6 +194,8 @@ test("history export verifies the server sha256 and downloads only verified byte
     throw new Error("Unexpected route " + payload.type);
   } });
   try {
+    card.shadowRoot.querySelector("#monitor-tab-H").click();
+    await tick();
     await card.shadowRoot.querySelector("#history-toggle").click();
     await tick();
     await card.shadowRoot.querySelector("#history-export").click();
@@ -236,6 +241,8 @@ test("history export hash mismatch fails closed without any download", async () 
     throw new Error("Unexpected route " + payload.type);
   } });
   try {
+    card.shadowRoot.querySelector("#monitor-tab-H").click();
+    await tick();
     await card.shadowRoot.querySelector("#history-toggle").click();
     await tick();
     await card.shadowRoot.querySelector("#history-export").click();
@@ -258,6 +265,8 @@ test("history export without WebCrypto marks the result unverified but still off
     throw new Error("Unexpected route " + payload.type);
   } });
   try {
+    card.shadowRoot.querySelector("#monitor-tab-H").click();
+    await tick();
     await card.shadowRoot.querySelector("#history-toggle").click();
     await tick();
     await card.shadowRoot.querySelector("#history-export").click();
@@ -289,6 +298,8 @@ test("history validation and denial errors fail closed with safe notices", async
     throw new Error("Unexpected route " + payload.type);
   } });
   try {
+    card.shadowRoot.querySelector("#monitor-tab-H").click();
+    await tick();
     await card.shadowRoot.querySelector("#history-toggle").click();
     await tick();
     await card.shadowRoot.querySelector("#history-query").click();
@@ -319,6 +330,8 @@ test("unavailable history renders a fail-closed notice instead of an empty succe
     throw new Error("Unexpected route " + payload.type);
   } });
   try {
+    card.shadowRoot.querySelector("#monitor-tab-H").click();
+    await tick();
     await card.shadowRoot.querySelector("#history-toggle").click();
     await tick();
     await card.shadowRoot.querySelector("#history-query").click();
@@ -334,6 +347,11 @@ test("unavailable history renders a fail-closed notice instead of an empty succe
 test("non-admin never sees the history entry and permission loss clears it", async () => {
   const viewer = await historyCard({}, { id: "viewer", is_admin: false });
   try {
+    // The history surface now lives in the H tab; a non-admin must still see
+    // nothing there, so prove absence inside the tab instead of the default view.
+    viewer.card.shadowRoot.querySelector("#monitor-tab-H").click();
+    await tick();
+    assert.equal(viewer.card._view, "H", "viewer can reach the history tab");
     assert.doesNotMatch(viewer.card.shadowRoot.innerHTML, /id="history-toggle"/);
     assert.doesNotMatch(viewer.card.shadowRoot.innerHTML, /id="history-query"/);
     assert.equal(viewer.calls.filter(p => p.type.endsWith("/history") || p.type.endsWith("/export")).length, 0);
@@ -343,6 +361,8 @@ test("non-admin never sees the history entry and permission loss clears it", asy
     throw new Error("Unexpected route " + payload.type);
   } });
   try {
+    card.shadowRoot.querySelector("#monitor-tab-H").click();
+    await tick();
     await card.shadowRoot.querySelector("#history-toggle").click();
     await tick();
     await card.shadowRoot.querySelector("#history-query").click();

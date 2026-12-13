@@ -1,10 +1,13 @@
 const CARD_VERSION = "0.8.2";
 const INVENTORY_COMMAND = "uninus_device_monitor/inventory";
-const VIEW_ALIASES = Object.freeze({ A: "A", B: "B", C: "C", MATRIX: "A", ZONE: "B", COMMAND: "C" });
+const VIEW_ALIASES = Object.freeze({ O: "O", OVERVIEW: "O", A: "A", MATRIX: "A", B: "B", ZONE: "B", C: "C", COMMAND: "C", L: "L", ALERTS: "L", ALERT: "L", M: "M", MONITORING: "M", MONITOR: "M", H: "H", HISTORY: "H" });
 const VIEWS = Object.freeze([
+  { id: "O", label: "總覽", hint: "Overview" },
   { id: "A", label: "色彩矩陣", hint: "Matrix" },
   { id: "B", label: "區域泳道", hint: "Zone" },
-  { id: "C", label: "告警指揮台", hint: "Command" },
+  { id: "L", label: "告警", hint: "Alerts" },
+  { id: "M", label: "監控清單", hint: "Monitoring" },
+  { id: "H", label: "歷史／匯出", hint: "History" },
 ]);
 const STATUS_ORDER = Object.freeze({ unavailable: 0, degraded: 1, unknown: 2, disabled: 3, healthy: 4 });
 const SAFE_ATTRIBUTE_NAMES = new Set(["friendly_name", "device_class", "state_class", "unit_of_measurement", "icon"]);
@@ -90,7 +93,7 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
   }
 
   static getStubConfig() {
-    return { default_view: "A", allow_view_switch: true };
+    return { default_view: "O", allow_view_switch: true };
   }
 
   setConfig(config) {
@@ -106,10 +109,10 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
       }
       normalized[field] = [...new Set(value)].sort();
     }
-    const viewKey = String(config.default_view ?? "A").trim().toUpperCase();
+    const viewKey = String(config.default_view ?? "O").trim().toUpperCase();
     const defaultView = VIEW_ALIASES[viewKey];
     if (!defaultView) {
-      throw new Error("default_view must be A/B/C or matrix/zone/command");
+      throw new Error("default_view must be O/A/B/L/M/H or overview/matrix/zone/alerts/command/monitoring/history");
     }
     if (config.allow_view_switch !== undefined && typeof config.allow_view_switch !== "boolean") {
       throw new Error("allow_view_switch must be a boolean");
@@ -1433,8 +1436,7 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
     if (!this._canAlert()) return "";
     const snapshot = this._alertSnapshot;
     return `<section id="alerting" class="alerting" aria-label="管理員持久告警"><h3>持久告警 · 管理員</h3>
-      <p class="scope-note">後端持久規則與告警紀錄，與上方即時設備健康狀態分開；確認不代表條件恢復。暫停僅影響此規則未來新告警的通知，已送出的通知不會撤回；既有作用中告警不會重複通知。管理員可手動結案作用中事件：結案後不再升級、保留稽核歷史；新觸發會另開新事件；結案不會發送通知。</p>
-      ${this._historyContent()}
+      <p class="scope-note">後端持久規則與告警紀錄，與即時設備健康狀態分開。<span class="help" tabindex="0">?<span class="help-tip" role="tooltip">確認不代表條件恢復。暫停僅影響此規則未來新告警的通知，已送出的通知不會撤回；既存作用中告警不會重複通知。管理員可手動結案作用中事件：結案後不再升級、保留稽核歷史；新觸發會另開新事件；結案不會發送通知。</span></span></p>
       ${this._alertError ? `<p role="alert">${this._alertText(this._alertError)}</p>` : ""}
       ${this._operationsError ? `<p role="alert">${this._alertText(this._operationsError)}</p><button type="button" id="retry-operations">重讀確認資料</button>` : ""}
       ${this._alertNotice ? `<p role="status">${this._alertText(this._alertNotice)}</p>` : ""}
@@ -1830,6 +1832,11 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
 
   _installMonitoringHandlers() {
     this.shadowRoot.querySelector('#manage-monitoring')?.addEventListener('click', () => this._openMonitoring());
+    this.shadowRoot.querySelector('#empty-manage-monitoring')?.addEventListener('click', () => this._openMonitoring());
+    this.shadowRoot.querySelector('#empty-open-settings')?.addEventListener('click', () => { window.location.assign("/config/integrations"); });
+    for (const btn of this.shadowRoot.querySelectorAll('[data-goto-view]')) {
+      btn.addEventListener('click', () => this._selectView(btn.dataset.gotoView, true));
+    }
     const dialog = this.shadowRoot.querySelector('#monitoring-editor');
     if (!dialog) return;
     if (!dialog.open) dialog.showModal?.();
@@ -2278,8 +2285,8 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
   _command(devices) {
     const prioritized = [...devices].sort((left, right) => STATUS_ORDER[left._status] - STATUS_ORDER[right._status] || this._compareName(left, right));
     const orphans = this._snapshot?.orphan_entities ?? [];
-    return `<section aria-labelledby="view-title"><h3 id="view-title">C · 告警指揮台</h3>
-      <p class="scope-note">此處為即時設備健康狀態，不是持久告警紀錄。管理員持久告警另列下方；確認與延後不在本版範圍。</p>
+    return `<section aria-labelledby="view-title"><h3 id="view-title">告警 · 即時設備健康</h3>
+      <p class="scope-note">此處為即時設備健康狀態，不是持久告警紀錄。<span class="help" tabindex="0">?<span class="help-tip" role="tooltip">管理員持久告警列於下方；確認＝已知悉，不代表條件恢復；暫停＝僅影響此規則未來新告警的通知，已送出通知不會撤回；結案＝不再升級、保留稽核歷史，新觸發另開新事件，結案不會發送通知。</span></span></p>
       <div class="command-list">${prioritized.map((device) => this._deviceTile(device, true)).join("")}</div>
       ${orphans.length ? `<section class="orphans"><h4>未歸屬 Entity (${orphans.length})</h4><ul>${orphans.map((entity) => this._orphanLine(entity)).join("")}</ul></section>` : ""}
     </section>`;
@@ -2287,12 +2294,57 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
 
   _content(devices) {
     if (this._loading) return '<div class="state-message" role="status"><span class="spinner" aria-hidden="true"></span>Loading / 載入設備快照…</div>';
-    if (this._monitoring && (!this._monitoring.confirmed || !this._monitoring.entities.length)) return '<div class="state-message" role="status">尚未選擇監控 Entity；請在整合監控設定中選擇 Entity。</div>';
+    if (this._view === "M") return this._monitoringPanel();
+    if (this._view === "H") return this._historyContent();
+    const unconfigured = this._monitoring && (!this._monitoring.confirmed || !this._monitoring.entities.length);
+    if (unconfigured) return this._emptyState();
     if (!this._snapshot) return `<div class="state-message error" role="alert"><strong>WebSocket error</strong><span>${this._escape(this._error ?? "Inventory unavailable")}</span><button id="retry-inventory" type="button">重試</button></div>`;
-    if (!devices.length && !(this._view === "C" && this._snapshot.orphan_entities.length)) return '<div class="state-message" role="status">沒有符合條件的設備 / No matching devices</div>';
+    if (!devices.length && !(this._view === "L" && this._snapshot.orphan_entities.length)) return '<div class="state-message" role="status">沒有符合條件的設備 / No matching devices</div>';
     if (this._view === "B") return this._zones(devices);
-    if (this._view === "C") return this._command(devices);
+    if (this._view === "L") return this._alertsPanel(devices);
+    if (this._view === "O") return this._overview(devices);
     return this._matrix(devices);
+  }
+
+  _emptyState() {
+    return `<div class="empty-state" role="status">
+      <h3>尚未選擇監控 Entity</h3>
+      <p>監控清單決定本卡片監看與告警的對象；尚未選取時不會呈現設備數據，這不是全域健康狀態。</p>
+      <div class="empty-actions">
+        ${this._canAlert() ? '<button id="empty-manage-monitoring" type="button" class="primary">＋ 選擇監控 Entity</button>' : ""}
+        <button id="empty-open-settings" type="button">開啟整合設定</button>
+      </div>
+    </div>`;
+  }
+
+  _monitoringPanel() {
+    const unconfigured = !this._monitoring?.confirmed || !this._monitoring.entities.length;
+    if (unconfigured) return this._emptyState();
+    return this._monitoringContent();
+  }
+
+  _overview(devices) {
+    const counts = { healthy: 0, degraded: 0, unavailable: 0, unknown: 0, disabled: 0 };
+    for (const device of devices) counts[device._status] = (counts[device._status] ?? 0) + 1;
+    const active = this._persistentAlerts().filter((alert) => (alert.condition_status ?? alert.status) === "active");
+    const tile = (value, label, tone) => `<div class="kpi ${tone}"><div class="kpi-n">${value}</div><div class="kpi-l">${label}</div></div>`;
+    return `<section aria-labelledby="view-title" class="overview">
+      <h3 id="view-title">總覽</h3>
+      <div class="kpi-grid">
+        ${tile(devices.length, "監控中 Entity", "")}
+        ${tile(counts.healthy, "健康", "ok")}
+        ${tile(counts.degraded, "警告", "warn")}
+        ${tile(counts.unavailable, "無法使用", "crit")}
+        ${tile(counts.unknown + counts.disabled, "未知／未監控", "off")}
+      </div>
+      <h4>作用中持久告警（前 3 筆）<span class="help" tabindex="0">?<span class="help-tip" role="tooltip">確認＝已知悉，不代表條件恢復；暫停＝僅影響此規則未來新告警的通知，已送出通知不會撤回；結案＝不再升級、保留稽核歷史，新觸發另開新事件，結案不會發送通知。</span></span></h4>
+      ${active.length ? `<ul class="overview-alerts">${active.slice(0, 3).map((alert) => `<li><span class="sev sev-${this._escape(alert.severity ?? "unknown")}">${this._escape(alert.severity ?? "?")}</span> ${this._alertText(alert.name, 120)} · 值 ${this._alertText(alert.value)} · ${this._alertText(alert.entity_id)}<div class="row-actions"><button type="button" data-goto-view="L">至告警分頁處置</button></div></li>`).join("")}</ul>` : '<p class="muted">目前沒有作用中持久告警。</p>'}
+      <p class="scope-note">設備明細見「色彩矩陣／區域泳道」分頁；清單管理見「監控清單」；事件處置與規則見「告警」。</p>
+    </section>`;
+  }
+
+  _alertsPanel(devices) {
+    return `${this._command(devices)}${this._alertingContent()}`;
   }
 
   _selectView(view, focus = false) {
@@ -2308,8 +2360,8 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
     let target = null;
     if (event.key === "ArrowRight" || event.key === "ArrowDown") target = VIEWS[(index + 1) % VIEWS.length].id;
     if (event.key === "ArrowLeft" || event.key === "ArrowUp") target = VIEWS[(index + VIEWS.length - 1) % VIEWS.length].id;
-    if (event.key === "Home") target = "A";
-    if (event.key === "End") target = "C";
+    if (event.key === "Home") target = "O";
+    if (event.key === "End") target = "H";
     if (event.key === "Enter" || event.key === " ") target = current;
     if (target) {
       event.preventDefault();
@@ -2372,12 +2424,38 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
         :host { display:block; width:100%; min-width:0; contain:content; }
         * { box-sizing:border-box; }
         .shell { width:100%; min-width:0; color:var(--primary-text-color); background:var(--ha-card-background,var(--card-background-color)); border-radius:var(--ha-card-border-radius,12px); box-shadow:var(--ha-card-box-shadow); overflow:hidden; }
-        header { padding:clamp(16px,3cqw,28px); color:var(--text-primary-color,#fff); background:linear-gradient(120deg,var(--primary-color,#1565c0),var(--accent-color,#00897b)); }
-        h2,h3,h4,p { margin:0; } header p { margin-top:6px; opacity:.9; }
-        nav { display:flex; flex-wrap:wrap; gap:8px; padding:12px 16px; border-bottom:1px solid var(--divider-color); }
+        header.appbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding:12px 16px; color:var(--primary-text-color); background:var(--card-background-color); border-bottom:1px solid var(--divider-color); }
+        header.appbar .brand { display:flex; align-items:center; gap:10px; min-width:0; }
+        header.appbar h2 { font-size:1.05rem; }
+        header.appbar p { margin:0; font-size:.78rem; color:var(--secondary-text-color); }
+        .ver-chip { flex:none; padding:2px 8px; border-radius:999px; font-size:.72rem; color:var(--secondary-text-color); background:var(--secondary-background-color); }
+        h2,h3,h4,p { margin:0; }
+        nav { display:flex; flex-wrap:wrap; gap:2px; padding:0 10px; border-bottom:1px solid var(--divider-color); }
         button,select,input { font:inherit; }
-        nav button { min-height:42px; padding:0 16px; border:2px solid transparent; border-radius:999px; cursor:pointer; color:var(--primary-text-color); background:var(--secondary-background-color); }
-        nav button[aria-selected="true"] { color:var(--text-primary-color,#fff); background:var(--primary-color); }
+        nav button { display:flex; align-items:center; gap:6px; min-height:44px; padding:0 14px; border:0; border-bottom:2px solid transparent; margin-bottom:-1px; border-radius:0; cursor:pointer; color:var(--secondary-text-color); background:transparent; }
+        nav button small { color:var(--secondary-text-color); font-size:.72rem; }
+        nav button:hover { color:var(--primary-text-color); }
+        nav button[aria-selected="true"] { color:var(--primary-color); border-bottom-color:var(--primary-color); font-weight:700; }
+        .kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:10px; margin:12px 0; }
+        .kpi { padding:10px 12px; border:1px solid var(--divider-color); border-radius:10px; }
+        .kpi-n { font-size:1.5rem; font-weight:800; font-variant-numeric:tabular-nums; }
+        .kpi-l { font-size:.78rem; color:var(--secondary-text-color); }
+        .kpi.ok .kpi-n { color:var(--success-color,#2e7d32); } .kpi.warn .kpi-n { color:var(--warning-color,#ed6c02); } .kpi.crit .kpi-n { color:var(--error-color,#c62828); }
+        .kpi.off .kpi-n { color:var(--disabled-text-color,#757575); }
+        .overview-alerts { list-style:none; padding:0; margin:10px 0; display:grid; gap:8px; }
+        .overview-alerts li { padding:10px 12px; border:1px solid var(--divider-color); border-left:4px solid var(--warning-color,#ed6c02); border-radius:8px; }
+        .sev { display:inline-block; padding:1px 8px; border-radius:999px; font-size:.72rem; font-weight:700; background:var(--secondary-background-color); }
+        .sev-critical, .sev-crit { color:var(--error-color,#c62828); } .sev-warning, .sev-warn { color:var(--warning-color,#ed6c02); }
+        .help { position:relative; display:inline-grid; place-items:center; width:16px; height:16px; margin-left:6px; border:1px solid var(--divider-color); border-radius:50%; font-size:.68rem; color:var(--secondary-text-color); cursor:help; vertical-align:middle; }
+        .help .help-tip { display:none; position:absolute; z-index:9; top:20px; right:-8px; width:min(340px,70vw); padding:10px 12px; border-radius:8px; background:#22303c; color:#e8eef2; font-size:.78rem; line-height:1.7; text-align:start; box-shadow:0 2px 8px rgb(0 0 0 / .25); }
+        .help:hover .help-tip, .help:focus .help-tip, .help:focus-within .help-tip { display:block; }
+        .empty-state { display:grid; place-items:center; gap:10px; min-height:220px; padding:32px 20px; text-align:center; color:var(--secondary-text-color); }
+        .empty-state h3 { color:var(--primary-text-color); }
+        .empty-state p { max-width:520px; line-height:1.7; }
+        .empty-actions { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
+        .empty-actions button { min-height:42px; padding:0 16px; border:1px solid var(--divider-color); border-radius:8px; cursor:pointer; color:var(--primary-text-color); background:var(--card-background-color); }
+        .empty-actions button.primary { color:#fff; background:var(--primary-color); border-color:var(--primary-color); }
+        .detail-notice { margin:12px 16px 0; padding:10px 12px; border:1px solid color-mix(in srgb,var(--warning-color,#ed6c02) 45%,transparent); border-left:4px solid var(--warning-color,#ed6c02); border-radius:8px; background:color-mix(in srgb,var(--warning-color,#ed6c02) 10%,transparent); overflow-wrap:anywhere; }
         button:focus-visible,input:focus-visible,select:focus-visible { outline:3px solid var(--accent-color); outline-offset:2px; }
         .toolbar { display:grid; grid-template-columns:minmax(140px,2fr) minmax(120px,1fr) minmax(120px,1fr); gap:10px; padding:12px 16px; border-bottom:1px solid var(--divider-color); }
         .toolbar label { display:grid; gap:4px; min-width:0; font-size:.78rem; color:var(--secondary-text-color); }
@@ -2434,22 +2512,20 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
         @media (max-width:560px) { .toolbar { grid-template-columns:1fr; } nav button { flex:1 1 90px; padding-inline:8px; } header,main { padding:14px; } }
       </style>
       <ha-card class="shell ${this._compact ? "compact" : ""}">
-        <header><h2>UNiNUS Device Monitoring Center</h2><p>M5 開發中 · 設備監看與持久數值告警 · v${CARD_VERSION}</p></header>
-        ${this._config.allow_view_switch ? `<nav role="tablist" aria-label="監控檢視">${VIEWS.map((view) => `<button type="button" role="tab" id="monitor-tab-${view.id}" data-view="${view.id}" aria-selected="${this._view === view.id}" tabindex="${this._view === view.id ? 0 : -1}" aria-controls="monitor-view">${view.id} · ${view.label}<small>${view.hint}</small></button>`).join("")}</nav>` : ""}
-        <section class="toolbar" aria-label="篩選與排序">
+        <header class="appbar"><div class="brand"><h2>UNiNUS Device Monitoring Center</h2><span class="ver-chip">v${CARD_VERSION}</span></div><p>M5 開發中 · 設備監看與持久數值告警</p></header>
+        ${this._config.allow_view_switch ? `<nav role="tablist" aria-label="監控檢視">${VIEWS.map((view) => `<button type="button" role="tab" id="monitor-tab-${view.id}" data-view="${view.id}" aria-selected="${this._view === view.id}" tabindex="${this._view === view.id ? 0 : -1}" aria-controls="monitor-view">${view.label}<small>${view.hint}</small></button>`).join("")}</nav>` : ""}
+        ${["A", "B"].includes(this._view) ? `<section class="toolbar" aria-label="篩選與排序">
           <label>搜尋設備<input id="device-filter" type="search" value="${this._escape(this._search)}" placeholder="名稱、ID、區域"></label>
           <label>健康狀態<select id="status-filter"><option value="all"${this._statusFilter === "all" ? " selected" : ""}>全部</option><option value="healthy"${this._statusFilter === "healthy" ? " selected" : ""}>健康</option><option value="degraded"${this._statusFilter === "degraded" ? " selected" : ""}>降級</option><option value="unavailable"${this._statusFilter === "unavailable" ? " selected" : ""}>無法使用</option><option value="unknown"${this._statusFilter === "unknown" ? " selected" : ""}>未知</option><option value="disabled"${this._statusFilter === "disabled" ? " selected" : ""}>已停用</option></select></label>
           <label>排序<select id="sort-order"><option value="name"${this._sortOrder === "name" ? " selected" : ""}>名稱</option><option value="status"${this._sortOrder === "status" ? " selected" : ""}>異常優先</option><option value="area"${this._sortOrder === "area" ? " selected" : ""}>區域</option></select></label>
-        </section>
+        </section>` : ""}
         ${this._source === "legacy" ? `<p class="source-warning" role="alert">WebSocket inventory 無法使用；目前為 entity_ids 相容模式 / legacy fallback，並非完整 Registry 設備資料。${this._error ? ` ${this._escape(this._error)}` : ""}</p>` : this._error ? `<p class="source-warning" role="alert">WebSocket: ${this._escape(this._error)}</p>` : ""}
         ${this._detailNotice ? `<p class="detail-notice" role="status">${this._escape(this._detailNotice)}</p>` : ""}
         ${showSummary ? this._summary(devices) : ""}
         <main id="monitor-view"${this._config.allow_view_switch ? ` role="tabpanel" aria-labelledby="monitor-tab-${this._view}"` : ""} aria-live="polite">${this._content(devices)}</main>
         <dialog id="device-detail" aria-labelledby="device-detail-title"></dialog>
         ${this._permissionNotice ? `<p class="source-warning" role="alert">${this._escape(this._permissionNotice)}</p>` : ""}
-        ${this._monitoringContent()}
         ${this._monitoringEditor()}
-        ${this._alertingContent()}
       </ha-card>`;
     const selectedDevice = this._selectedDeviceId === null ? null : this._findDevice(this._selectedDeviceId);
     const dialogContent = selectedDevice && this._snapshot?.schema_version === 2 ? this._dialogContent(selectedDevice) : null;

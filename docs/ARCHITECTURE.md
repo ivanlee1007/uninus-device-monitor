@@ -16,7 +16,7 @@ M4: state events + periodic tick ──> numeric policy ──> guarded HA Store
 
 - **後端 integration**：健康判定、數值規則、告警生命週期與持久化唯一權威；M4 新功能仍待 Live HA gate。
 - **純 Python domain**：`health.py` 不 import Home Assistant，可快速測試所有邊界。
-- **前端 card**：同一 custom element 內切換 A/B/C；三個 view 與設備詳情共用一次 `uninus_device_monitor/inventory` schema v2 snapshot。Card 使用 backend health 與 permission-filtered detail projection，不自行接觸 Registry private commands，也不假造持久告警。
+- **前端 card**：同一 custom element 內以六分頁組織（O 總覽／A 色彩矩陣／B 區域泳道／L 告警／M 監控清單／H 歷史匯出）；各分頁與設備詳情共用一次 `uninus_device_monitor/inventory` schema v2 snapshot。Card 使用 backend health 與 permission-filtered detail projection，不自行接觸 Registry private commands，也不假造持久告警。
 - **M1 identity / M2 presentation**：inventory 以 registry `device_id` 為穩定識別；Entity ID 改名不改變設備歸屬。`entity_ids` 僅在 WebSocket 失敗時作明確標示的 legacy fallback。
 - **權限邊界**：管理員可取得完整 snapshot；非管理員只取得至少一個可讀 Entity 所關聯的設備、區域與標籤，避免繞過 HA Entity permission。
 - **Dashboard**：使用者建立獨立 Lovelace dashboard，view 設 `panel: true`，只承載一張 card。

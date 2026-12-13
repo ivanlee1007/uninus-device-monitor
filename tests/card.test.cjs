@@ -117,7 +117,9 @@ const alertSnapshot = (overrides = {}) => ({ schema_version: 2, revision: 0, ava
 async function adminCard(handler = async () => alertSnapshot()) {
   const calls = [];
   const card = new Card();
-  card.setConfig({});
+  // The alerting console (#alerting, rule editor, ack/close) moved from the
+  // always-rendered shell tail into the L tab; admin fixtures start there.
+  card.setConfig({ default_view: "L" });
   card.hass = { user: { id: "admin", is_admin: true }, states: {}, async callWS(payload) {
     calls.push(payload);
     if (payload.type.endsWith("/monitoring")) return selectedMonitoring();
@@ -663,7 +665,7 @@ test("registers the card and loads one filtered backend snapshot using default-v
   assert.match(card.shadowRoot.innerHTML, /Lab &lt;North&gt;/);
 });
 
-test("A matrix, B zone lanes, and C command console share counts and textual health", async () => {
+test("A matrix, B zone lanes, and L alerts console share counts and textual health", async () => {
   const card = new Card();
   card.setConfig({ default_view: "matrix" });
   card.hass = makeHass();
@@ -679,9 +681,10 @@ test("A matrix, B zone lanes, and C command console share counts and textual hea
   assert.match(card.shadowRoot.innerHTML, /區域泳道/);
   assert.match(card.shadowRoot.innerHTML, /未分區/);
 
-  card.shadowRoot.querySelector('button[data-view="C"]').click();
+  // The old C command console is now the L alerts tab; its heading copy changed too.
+  card.shadowRoot.querySelector('button[data-view="L"]').click();
   assert.match(card.shadowRoot.innerHTML, summary);
-  assert.match(card.shadowRoot.innerHTML, /告警指揮台/);
+  assert.match(card.shadowRoot.innerHTML, /告警 · 即時設備健康/);
   assert.ok(card.shadowRoot.innerHTML.indexOf("Pump") < card.shadowRoot.innerHTML.indexOf("Gateway"));
 });
 
@@ -779,14 +782,14 @@ test("a deferred native close stays closed across an immediate resize or refresh
   }
 });
 
-test("A/B/C device buttons keep identical selected detail open across rerenders", async () => {
+test("A/B/L device buttons keep identical selected detail open across rerenders", async () => {
   const card = new Card();
   card.setConfig({ default_view: "A" });
   card.hass = makeHass();
   await waitForAsyncWork();
 
   let expected = null;
-  for (const view of ["A", "B", "C"]) {
+  for (const view of ["A", "B", "L"]) {
     card.shadowRoot.querySelector(`button[data-view="${view}"]`).click();
     const origin = card.shadowRoot.querySelectorAll("button[data-device-id]")
       .find((button) => button.dataset.deviceId === "dev-a");
@@ -811,7 +814,7 @@ test("authoritative refresh updates an open detail and clears it when the device
     { ...snapshot, devices: snapshot.devices.filter((item) => item.device_id !== "dev-a"), counts: { devices: 2, entities: 3, orphan_entities: 1 } },
   ];
   const card = new Card();
-  card.setConfig({});
+  card.setConfig({ default_view: "A" });
   card.hass = { states: {}, async callWS(payload) { if (payload.type.endsWith("/monitoring")) return selectedMonitoring(); return responses.shift(); } };
   await waitForAsyncWork();
   card._findDeviceButton("dev-a").click();
@@ -837,7 +840,7 @@ test("a successful retry clears a stale device-removal notice", async () => {
     snapshot,
   ];
   const card = new Card();
-  card.setConfig({});
+  card.setConfig({ default_view: "A" });
   card.hass = { states: {}, async callWS(payload) { if (payload.type.endsWith("/monitoring")) return selectedMonitoring(); return responses.shift(); } };
   await waitForAsyncWork();
   card._findDeviceButton("dev-a").click();
@@ -857,7 +860,7 @@ test("refreshed snapshot updates an open dialog while preserving close focus and
     { ...snapshot, devices: snapshot.devices.map((item) => item.device_id === "dev-a" ? { ...item, name: "Fresh focused gateway" } : item) },
   ];
   const card = new Card();
-  card.setConfig({});
+  card.setConfig({ default_view: "A" });
   card.hass = { states: {}, async callWS(payload) { if (payload.type.endsWith("/monitoring")) return selectedMonitoring(); return responses.shift(); } };
   await waitForAsyncWork();
   card._findDeviceButton("dev-a").click();
@@ -877,20 +880,20 @@ test("refreshed snapshot updates an open dialog while preserving close focus and
 
 test("scope change and disconnect synchronously clear selected detail without leaking its data", async () => {
   const card = new Card();
-  card.setConfig({ device_ids: ["dev-a"] });
+  card.setConfig({ device_ids: ["dev-a"], default_view: "A" });
   card.hass = makeHass();
   await waitForAsyncWork();
   card._findDeviceButton("dev-a").click();
   assert.equal(card.shadowRoot.querySelector("#device-detail").open, true);
 
-  card.setConfig({ device_ids: ["dev-b"] });
+  card.setConfig({ device_ids: ["dev-b"], default_view: "A" });
   assert.equal(card._selectedDeviceId, null);
   assert.equal(card.shadowRoot.querySelector("#device-detail").open, false);
   assert.doesNotMatch(card.shadowRoot.innerHTML, /Gateway &lt;script/);
   assert.match(card.shadowRoot.innerHTML, /role="status"[^>]*>Selected device is no longer available\./);
 
   const disconnected = new Card();
-  disconnected.setConfig({});
+  disconnected.setConfig({ default_view: "A" });
   disconnected.hass = makeHass();
   await waitForAsyncWork();
   disconnected._findDeviceButton("dev-a").click();
@@ -936,12 +939,17 @@ test("schema-v2 health is authoritative and degraded participates in summary, fi
     health: { level: "healthy", reasons: [] },
   });
   const card = new Card();
-  card.setConfig({ default_view: "C" });
+  card.setConfig({ default_view: "A" });
   card.hass = makeHass({ ...snapshot, devices: [healthy, contradictory], orphan_entities: [], counts: { devices: 2, entities: 2, orphan_entities: 0 } });
   await waitForAsyncWork();
 
   assert.match(card.shadowRoot.innerHTML, /<b>1<\/b> 降級/);
   assert.match(card.shadowRoot.innerHTML, /data-status="degraded"/);
+  // View A sorts by name by default; pick the status-priority sort so the
+  // ordering assertion still verifies status-sorted rendering, as view C did.
+  const sortOrder = card.shadowRoot.querySelector("#sort-order");
+  sortOrder.value = "status";
+  sortOrder.dispatch("change");
   assert.ok(card.shadowRoot.innerHTML.indexOf("A degraded") < card.shadowRoot.innerHTML.indexOf("Z healthy"));
   const filter = card.shadowRoot.querySelector("#status-filter");
   filter.value = "degraded";
@@ -995,7 +1003,7 @@ test("safe attributes accept only the backend allowlist and never render an inje
     orphan_entities: [],
   };
   const allowedCard = new Card();
-  allowedCard.setConfig({});
+  allowedCard.setConfig({ default_view: "A" });
   allowedCard.hass = makeHass(allowedSnapshot);
   await waitForAsyncWork();
   allowedCard._findDeviceButton("dev-a").click();
@@ -1039,7 +1047,7 @@ test("device and entity health reasons render in deterministic key order", async
     ] },
   });
   const card = new Card();
-  card.setConfig({});
+  card.setConfig({ default_view: "A" });
   card.hass = makeHass({ ...snapshot, devices: [reasonDevice], orphan_entities: [], counts: { devices: 1, entities: 1, orphan_entities: 0 } });
   await waitForAsyncWork();
   card._findDeviceButton("reason-device").click();
@@ -1085,7 +1093,7 @@ test("device detail renders complete deterministic safe schema-v2 content and es
     ],
   });
   const card = new Card();
-  card.setConfig({});
+  card.setConfig({ default_view: "A" });
   card.hass = makeHass({ ...snapshot, devices: [detailedDevice], orphan_entities: [], counts: { devices: 1, entities: 2, orphan_entities: 0 } });
   await waitForAsyncWork();
   card.shadowRoot.querySelectorAll("button[data-device-id]")[0].click();
@@ -1159,9 +1167,11 @@ test("malformed nested inventory shapes become WebSocket errors instead of rende
   }
 });
 
-test("command view renders orphan entities even when no devices match", async () => {
+test("alerts view renders orphan entities even when no devices match", async () => {
   const card = new Card();
-  card.setConfig({ default_view: "command" });
+  // Orphan rendering without devices lives behind the L tab now; the alias
+  // still exercises default_view validation.
+  card.setConfig({ default_view: "alerts" });
   card.hass = makeHass({
     ...snapshot,
     devices: [],
@@ -1170,15 +1180,15 @@ test("command view renders orphan entities even when no devices match", async ()
   });
   await waitForAsyncWork();
 
-  assert.match(card.shadowRoot.innerHTML, /告警指揮台/);
+  assert.match(card.shadowRoot.innerHTML, /告警 · 即時設備健康/);
   assert.match(card.shadowRoot.innerHTML, /未歸屬 Entity \(1\)/);
   assert.match(card.shadowRoot.innerHTML, /sensor\.orphan/);
   assert.doesNotMatch(card.shadowRoot.innerHTML, /沒有符合條件的設備/);
 });
 
-test("command view orphan rows show backend health projection, not a hardcoded unknown", async () => {
+test("alerts view orphan rows show backend health projection, not a hardcoded unknown", async () => {
   const card = new Card();
-  card.setConfig({ default_view: "command" });
+  card.setConfig({ default_view: "alerts" });
   card.hass = makeHass({
     ...snapshot,
     devices: [],
@@ -1233,7 +1243,7 @@ test("an initial websocket failure without a selected device does not fabricate 
 test("a websocket failure dismisses an actually selected device with the removal notice", async () => {
   let fail = false;
   const card = new Card();
-  card.setConfig({});
+  card.setConfig({ default_view: "A" });
   card.hass = {
     states: {},
     async callWS(payload) { if (payload.type.endsWith("/monitoring")) return selectedMonitoring();
@@ -1256,7 +1266,7 @@ test("a websocket failure dismisses an actually selected device with the removal
 test("presents and retries a standalone websocket error without legacy fallback", async () => {
   let calls = 0;
   const card = new Card();
-  card.setConfig({});
+  card.setConfig({ default_view: "A" });
   card.hass = {
     states: {},
     async callWS(payload) { if (payload.type.endsWith("/monitoring")) return selectedMonitoring();
@@ -1282,7 +1292,7 @@ test("setConfig quarantines a loaded snapshot whenever inventory or legacy scope
   for (const field of ["device_ids", "area_ids", "label_ids", "entity_ids"]) {
     const pending = [];
     const card = new Card();
-    card.setConfig({ [field]: ["old-scope"] });
+    card.setConfig({ [field]: ["old-scope"], default_view: "A" });
     card.hass = {
       states: {},
       callWS(payload) { if (payload.type.endsWith("/monitoring")) return selectedMonitoring(); return new Promise((resolve) => pending.push({ payload, resolve })); },
@@ -1292,7 +1302,7 @@ test("setConfig quarantines a loaded snapshot whenever inventory or legacy scope
     await waitForAsyncWork();
     assert.match(card.shadowRoot.innerHTML, /OLD SNAPSHOT/);
 
-    card.setConfig({ [field]: ["new-scope"] });
+    card.setConfig({ [field]: ["new-scope"], default_view: "A" });
     assert.match(card.shadowRoot.innerHTML, /載入設備快照|Loading/);
     assert.doesNotMatch(card.shadowRoot.innerHTML, /OLD SNAPSHOT/, `${field} leaked the old scope`);
     await waitForAsyncWork();
@@ -1344,7 +1354,7 @@ test("disconnect cancels a debounced refresh and reconnect schedules one replace
 test("disconnect invalidates an in-flight response and reconnect starts one non-duplicate replacement", async () => {
   const pending = [];
   const card = new Card();
-  card.setConfig({});
+  card.setConfig({ default_view: "A" });
   card.hass = {
     states: {},
     callWS(payload) { if (payload.type.endsWith("/monitoring")) return selectedMonitoring(); return new Promise((resolve) => pending.push(resolve)); },
@@ -1371,7 +1381,7 @@ test("reconnect refreshes an invalid snapshot but does not duplicate an already 
   let calls = 0;
   const pending = [];
   const card = new Card();
-  card.setConfig({});
+  card.setConfig({ default_view: "A" });
   card.hass = {
     states: {},
     callWS(payload) { if (payload.type.endsWith("/monitoring")) return selectedMonitoring();
@@ -1395,7 +1405,7 @@ test("reconnect refreshes an invalid snapshot but does not duplicate an already 
 
 test("same-state hass assignment does not rebuild visible controls", async () => {
   const card = new Card();
-  card.setConfig({});
+  card.setConfig({ default_view: "A" });
   const hass = makeHass();
   card.hass = hass;
   await waitForAsyncWork();
@@ -1419,7 +1429,7 @@ test("debounces HA state changes and ignores stale websocket responses", async (
         },
   };
   const card = new Card();
-  card.setConfig({ refresh_debounce: 10 });
+  card.setConfig({ refresh_debounce: 10, default_view: "A" });
   card.hass = hassOne;
   await waitForAsyncWork();
   assert.equal(pending.length, 1);
@@ -1483,12 +1493,13 @@ test("persists view choice and implements ARIA keyboard navigation", async () =>
   assert.match(card.shadowRoot.innerHTML, /<main id="monitor-view" role="tabpanel" aria-labelledby="monitor-tab-B"/);
   assert.equal(global.document.activeElement.dataset.view, "B");
   assert.equal(card.shadowRoot.querySelector('button[data-view="B"]').keydown("End"), true);
-  assert.match(card.shadowRoot.innerHTML, /data-view="C" aria-selected="true"/);
-  assert.equal(storage.get("uninus-device-monitor:view:keyboard"), "C");
+  // End now lands on the last tab (H · 歷史／匯出); the C console is retired.
+  assert.match(card.shadowRoot.innerHTML, /data-view="H" aria-selected="true"/);
+  assert.equal(storage.get("uninus-device-monitor:view:keyboard"), "H");
 
   const restored = new Card();
   restored.setConfig({ default_view: "matrix", storage_key: "keyboard" });
-  assert.match(restored.shadowRoot.innerHTML, /data-view="C" aria-selected="true"/);
+  assert.match(restored.shadowRoot.innerHTML, /data-view="H" aria-selected="true"/);
 
   const fixed = new Card();
   storage.set("uninus-device-monitor:view:fixed", "A");
@@ -1509,20 +1520,24 @@ test("supports every arrow, Home, End, Enter, and Space tab key path", () => {
     assert.equal(global.document.activeElement.dataset.view, expected);
   };
 
-  useKey("A", "ArrowLeft", "C");
-  useKey("C", "ArrowDown", "A");
-  useKey("A", "ArrowUp", "C");
-  useKey("C", "Home", "A");
-  useKey("A", "ArrowRight", "B");
-  useKey("B", "End", "C");
-  useKey("C", "Enter", "C");
-  useKey("C", " ", "C");
-  assert.equal(storage.get("uninus-device-monitor:view:all-keys"), "C");
+  // 6-tab cycle O->A->B->L->M->H keeps the old key coverage (ArrowLeft,
+  // ArrowDown, ArrowUp, Home, ArrowRight, End, Enter, Space) plus both
+  // wrap directions; Home lands on O and End on H.
+  useKey("A", "ArrowLeft", "O");
+  useKey("O", "ArrowLeft", "H");
+  useKey("H", "ArrowDown", "O");
+  useKey("O", "ArrowUp", "H");
+  useKey("H", "Home", "O");
+  useKey("O", "ArrowRight", "A");
+  useKey("A", "End", "H");
+  useKey("H", "Enter", "H");
+  useKey("H", " ", "H");
+  assert.equal(storage.get("uninus-device-monitor:view:all-keys"), "H");
 });
 
 test("input-driven search render preserves an exact mid-string selection", async () => {
   const card = new Card();
-  card.setConfig({});
+  card.setConfig({ default_view: "A" });
   card.hass = makeHass();
   await waitForAsyncWork();
 
@@ -1542,7 +1557,7 @@ test("input-driven search render preserves an exact mid-string selection", async
 
 test("resize rebuild preserves search selection, sort/device/dialog focus, dialog scroll, and close origin", async () => {
   const card = new Card();
-  card.setConfig({});
+  card.setConfig({ default_view: "A" });
   card.connectedCallback();
   card.hass = makeHass();
   await waitForAsyncWork();
@@ -1827,7 +1842,8 @@ async function prototypeRuleCard(options = {}) {
     if (options.write) return options.write(payload);
     const result = rulePolicyResult(payload, stored); stored = result.response.snapshot; return result;
   } };
-  card.setConfig({}); card.hass = hass; card.connectedCallback(); await waitForAsyncWork();
+  // Rule controls live in the L tab alerting section; the fixture starts there.
+  card.setConfig({ default_view: "L" }); card.hass = hass; card.connectedCallback(); await waitForAsyncWork();
   return { card, calls, hass };
 }
 
@@ -1844,7 +1860,8 @@ test("rule prototype actual buttons use fixed four-key CAS wire and authoritativ
     assert.match(writes[0].service_data.request_id, /^[a-f0-9]{32}$/);
     assert.match(card.shadowRoot.innerHTML, /此規則通知暫停已到期（至 2026-10-20T01:00:00\.000001\+00:00）；請重讀確認/);
     assert.match(card.shadowRoot.innerHTML, /未來新告警的通知，已送出的通知不會撤回/);
-    assert.match(card.shadowRoot.innerHTML, /既有作用中告警不會重複通知/);
+    // The refactor rewrote this scope note into a help-tip and changed 既有→既存.
+    assert.match(card.shadowRoot.innerHTML, /既存作用中告警不會重複通知/);
     await card.shadowRoot.querySelector("#rule-notifications-temperature").click();
     writes = calls.filter(p => p.type === "call_service");
     assert.equal(writes[1].service, "resume_rule_notifications");
@@ -1901,7 +1918,7 @@ test("rule prototype generic/unsupported reads stay feature-local and leave ackn
     assert.match(card.shadowRoot.innerHTML, /id="rule-notifications-temperature"[^>]*disabled/);
     assert.doesNotMatch(card.shadowRoot.innerHTML, /private\(\)|<img/);
     const before = calls.length;
-    for (let i = 0; i < 8; i++) { card.setConfig({}); card.hass = { ...card._hass }; }
+    for (let i = 0; i < 8; i++) { card.setConfig({ default_view: "L" }); card.hass = { ...card._hass }; }
     await waitForAsyncWork();
     assert.equal(calls.length, before, "no immediate generic-error retry storm");
     await card.shadowRoot.querySelector(`#ack-${ruleIncident}`).click();
@@ -1914,7 +1931,7 @@ test("rule prototype late policy denial and success cannot cross authority scope
   const { card, calls, hass } = await prototypeRuleCard({ read: () => new Promise((resolve, reject) => { resolveRead = resolve; rejectRead = reject; }) });
   try {
     const obsoleteReject = rejectRead;
-    card.setConfig({ entity_ids: ["sensor.temperature"] });
+    card.setConfig({ entity_ids: ["sensor.temperature"], default_view: "L" });
     await waitForAsyncWork();
     obsoleteReject({ code: "forbidden" }); await waitForAsyncWork();
     assert.equal(card._canOperate(), true, "old-scope denial cannot revoke current authority");

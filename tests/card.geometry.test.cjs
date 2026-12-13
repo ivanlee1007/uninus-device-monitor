@@ -124,7 +124,7 @@ test("required browser mode fails when the configured browser is unavailable", {
   assert.match(`${run.stdout}\n${run.stderr}`, /browser.+required|required.+browser/i);
 });
 
-test("50-device A/B/C views have no horizontal overflow at desktop, 4K, and phone widths", {
+test("50-device A/B/L views have no horizontal overflow at desktop, 4K, and phone widths", {
   skip: browser || process.env.REQUIRE_BROWSER === "1" ? false : "Chrome/Chromium is not installed; browser geometry gate was not run",
 }, () => {
   assert.ok(browser, "a browser is required when REQUIRE_BROWSER=1");
@@ -140,9 +140,9 @@ test("50-device A/B/C views have no horizontal overflow at desktop, 4K, and phon
     }
     assert.equal(measured.mountWidth, expectedCardWidth, `browser did not honor ${width}px mount profile`);
     assert.equal(measured.cardWidth, expectedCardWidth, `browser did not honor ${width}px card profile`);
-    assert.deepEqual(measured.results.map((result) => result.view), ["A", "B", "C"]);
+    assert.deepEqual(measured.results.map((result) => result.view), ["A", "B", "L"]);
     if (width === 430) {
-      const commandView = measured.results.find((result) => result.view === "C");
+      const commandView = measured.results.find((result) => result.view === "L");
       assert.deepEqual({
         mainOverflow: commandView.mainOverflow,
         orphanListOverflow: commandView.orphanListOverflow,
