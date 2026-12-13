@@ -8,12 +8,22 @@ class FakeControl {
     this.checked = attributes.checked === true;
     this.listeners = new Map();
     this.isConnected = true;
+    this.children = [];
+    this.parentNode = null;
     this.scrollTop = 0;
     this.selectionStart = 0;
     this.selectionEnd = 0;
     this.selectionDirection = "none";
   }
   addEventListener(type, listener) { this.listeners.set(type, listener); }
+  appendChild(child) {
+    if (child.parentNode && child.parentNode !== this) child.parentNode.children = child.parentNode.children.filter((item) => item !== child);
+    this.children.push(child);
+    child.parentNode = this;
+    child.isConnected = true;
+    return child;
+  }
+  dispatchEvent(event) { this.listeners.get(event?.type)?.(event); return true; }
   click() { return this.listeners.get("click")?.({ currentTarget: this, preventDefault() {} }); }
   dispatch(type) { this.listeners.get(type)?.({ currentTarget: this, preventDefault() {} }); }
   keydown(key) {
@@ -84,7 +94,7 @@ class FakeShadowRoot {
       dialog.id = match[1];
       this.controls.push(dialog);
     }
-    for (const id of ["device-filter", "status-filter", "sort-order", "retry-inventory"]) {
+    for (const id of ["device-filter", "status-filter", "sort-order", "retry-inventory", "monitoring-native-picker"]) {
       if (value.includes(`id="${id}"`)) {
         const control = new FakeControl();
         control.id = id;
@@ -153,7 +163,14 @@ function installHarness() {
   if (harness) return harness;
   const storage = new Map();
   global.HTMLElement = FakeHTMLElement;
-  global.document = { activeElement: null };
+  global.document = {
+    activeElement: null,
+    createElement(tag) {
+      const element = new FakeControl();
+      element.tagName = tag;
+      return element;
+    },
+  };
   global.requestAnimationFrame = callback => setTimeout(callback, 0);
   global.cancelAnimationFrame = clearTimeout;
   global.window = {
