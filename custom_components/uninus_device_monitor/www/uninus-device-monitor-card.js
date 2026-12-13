@@ -1872,6 +1872,28 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
           });
         }
         if (selector.parentNode !== pickerHost) pickerHost.appendChild?.(selector);
+        // The HA frontend's internal picker → ha-selector-entity → ha-selector
+        // value-changed propagation can stall inside embedded dialogs (verified
+        // live on HA 2026.12: the nested entities picker updates its own value
+        // without re-emitting). Bridge the picker directly so selections always
+        // reach the draft; guarded optional chaining keeps older/newer frontends
+        // and the fallback path working when the internal chain is absent.
+        const entityEl = selector.shadowRoot?.querySelector?.("ha-selector-entity");
+        const pickerEl = entityEl?.shadowRoot?.querySelector?.("ha-entities-picker");
+        if (pickerEl && !pickerEl._uninusBridgeBound) {
+          pickerEl._uninusBridgeBound = true;
+          pickerEl.addEventListener("value-changed", event => {
+            if (!this._canAlert() || this._monitoringDraft !== draft || this._scopeFlight) return;
+            if (!this.shadowRoot.querySelector("#monitoring-editor")) return;
+            // Ignore stale pickers replaced by a frontend re-render.
+            if (entityEl?.shadowRoot?.querySelector?.("ha-entities-picker") !== pickerEl) return;
+            const detail = event?.detail;
+            const value = Array.isArray(detail) ? detail
+              : Array.isArray(detail?.value) ? detail.value
+                : Array.isArray(pickerEl.value) ? pickerEl.value : null;
+            if (value) this._applySelectorValue(draft, value);
+          });
+        }
       }
     }
     if (dialog._monitoringBound) return;
