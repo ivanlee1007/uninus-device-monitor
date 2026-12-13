@@ -130,6 +130,39 @@ async def main() -> int:
             dest.parent.mkdir(parents=True, exist_ok=True)
             dest.write_bytes(zf.read(member))
 
+    # HACS config entries normally require the interactive GitHub device
+    # flow (no headless path). The device flow is config-flow-only: HACS
+    # runtime needs no account. Seed the entry via HA's own storage file
+    # (the fixture technique HA's test suite uses) before first boot.
+    import uuid
+
+    seed = {
+        "data": {
+            "minor_version": 1,
+            "entries": [{
+                "entry_id": str(uuid.uuid4()),
+                "version": 1,
+                "minor_version": 1,
+                "domain": "hacs",
+                "title": "HACS",
+                "data": {},
+                "options": {},
+                "pref_disable_new_entities": False,
+                "pref_disable_polling": False,
+                "source": "user",
+                "unique_id": None,
+                "disabled_by": None,
+            }],
+        },
+        "key": "core.config_entries",
+        "minor_version": 1,
+        "version": 1,
+    }
+    storage = cfg / ".storage"
+    storage.mkdir(parents=True, exist_ok=True)
+    (storage / "core.config_entries").write_text(
+        json.dumps(seed), encoding="utf-8")
+
     container = "udm-hacs-gate"
     subprocess.run(["docker", "rm", "-f", container], capture_output=True)
     subprocess.run([
@@ -176,17 +209,15 @@ async def main() -> int:
         token = body["access_token"]
         print("onboarding+token OK", flush=True)
 
-        # HACS config entry (zero-step flow).
-        status, body = http_json("POST", base + "/api/config/config_entries/flow",
-                                 token=token, body={"handler": "hacs"})
-        flow_id = body.get("flow_id")
-        while status == 200 and flow_id and body.get("type") not in ("create_entry", None):
-            status, body = http_json("POST",
-                                     base + f"/api/config/config_entries/flow/{flow_id}",
-                                     token=token, body={"user_input": {}})
-            flow_id = body.get("flow_id")
-        entry = body.get("result") if isinstance(body, dict) else None
-        print(f"hacs entry: {body if not entry else entry.get('entry_id')}", flush=True)
+        # The seeded HACS entry must be loaded; the interactive device flow
+        # has no headless path and is not part of HACS runtime.
+        entries = http_json("GET", base + "/api/config/config_entries/entry",
+                            token=token)[1]
+        hacs = [e for e in entries if e.get("domain") == "hacs"]
+        if not hacs:
+            raise SystemExit(
+                f"hacs gate: seeded HACS entry not loaded: {entries}")
+        print(f"hacs entry loaded: {hacs[0]['entry_id']}", flush=True)
 
         ws_url = base.replace("http://", "ws://") + "/api/websocket"
         for _ in range(60):
