@@ -2012,8 +2012,12 @@ test("rule prototype remaining time renders from cached expiry and marks elapsed
   const { card } = await prototypeRuleCard();
   try {
     const iso = (date) => date.toISOString().replace("Z", "+00:00");
-    const created = iso(new Date());
-    const expires = iso(new Date(Date.now() + 3600 * 1000));
+    // Single instant: two separate Date reads can straddle a millisecond
+    // boundary, which makes created/expires differ in fractional seconds and
+    // trips the validator's fraction-equality check (CI-only flake).
+    const now = new Date();
+    const created = iso(now);
+    const expires = iso(new Date(now.getTime() + 3600 * 1000));
     const request = "d".repeat(32);
     const feed = { ...structuredClone(rulePolicyFeed()), revision: 1, clock_floor: created,
       policies: [{ policy_id: request, scope: "rule", target_id: "temperature", actor_user_id: ruleActor,
