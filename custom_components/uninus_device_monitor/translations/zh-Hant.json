@@ -10,6 +10,17 @@
       "already_configured": "此整合已設定。"
     }
   },
+  "options": {
+    "step": {
+      "init": {
+        "title": "UNiNUS Device Monitoring Center 選項",
+        "description": "設定暫停規則通知時未指定時長所用的預設期限。未設定此選項的項目回落為 3600 秒。",
+        "data": {
+          "pause_duration_seconds": "預設暫停時長（秒）"
+        }
+      }
+    }
+  },
   "services": {
     "acknowledge_alert": {
       "name": "確認告警",
@@ -30,12 +41,16 @@
       }
     },
     "pause_rule_notifications": {
-      "name": "暫停規則通知一小時",
-      "description": "僅限管理員，必須要求回應。固定暫停 3600 秒；條件觀察與警報摘要持續運作。",
+      "name": "暫停規則通知",
+      "description": "僅限管理員，必須要求回應。依指定時長暫停；未指定時使用整合設定的預設值，無設定時為 3600 秒。條件觀察與警報摘要持續運作。稽核紀錄記錄 TTL 來源，暫停到期後自動恢復。",
       "fields": {
         "rule_id": {
           "name": "規則 ID",
           "description": "目前設定中的規則識別碼。"
+        },
+        "duration_seconds": {
+          "name": "暫停時長",
+          "description": "選填自訂 TTL（秒，60-604800）。未指定時使用整合設定的預設暫停時長；無設定的項目回落為 3600 秒。"
         },
         "expected_source_revision": {
           "name": "預期規則設定修訂版",

@@ -115,7 +115,7 @@
 
 原型操作見[快速說明](M5_PROTOTYPE_QUICKSTART.md)，當期範圍以[目前產品目標](CURRENT_PRODUCT_GOALS.md)與[新實作計畫](plans/2026-10-20-selected-entities-service-actions.md)優先；舊可用原型計畫與[原型驗證](M5_PROTOTYPE_VERIFICATION.md)僅保留原始保留功能、延期範圍及歷史證據。Task4A／4B及Store STOP基礎已完成並被本原型重用，歷史紀錄保留於[Task4B](M5_TASK4B_VERIFICATION.md)及[Store聯合驗證](M5_STORE_STOP_JOINT_VERIFICATION.md)，不重新開發或作分層重複交付。
 
-**以下為完整M5的原始範圍／後續backlog，不作本次限縮原型的新增gate。** 設備／incident獨立scope、自訂TTL、人工結案、恢復通知、進階歷史／匯出及M6延期。
+**以下為完整M5的原始範圍／後續backlog，不作本次限縮原型的新增gate。** 設備／incident獨立scope、自訂TTL（2026-12-13已交付：見[M5 backlog計畫](plans/2026-12-13-m5-backlog.md)§B1交付記錄與[ADR 0005](decisions/0005-custom-pause-ttl.md)）、人工結案、恢復通知、進階歷史／匯出及M6延期。
 
 ### 範圍
 - 告警佇列、確認、靜音、解除、歷史與操作稽核

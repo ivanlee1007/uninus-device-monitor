@@ -529,9 +529,10 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
       && Number.isFinite(Date.parse(value)) && Date.parse(value) >= 0 && Date.parse(value) <= 253402300799000
       && new Date(value).toISOString().slice(0, 19) === value.slice(0, 19);
     const time = value => value.slice(0, 19) + "." + (value.match(/\.(\d+)/)?.[1] ?? "").padEnd(6, "0");
-    require(exact(snapshot, ["schema_version", "revision", "source_revision", "available", "error", "clock_floor", "policies", "closures", "audit"]));
+    require(exact(snapshot, ["schema_version", "revision", "source_revision", "available", "error", "clock_floor", "default_duration_seconds", "policies", "closures", "audit"]));
     require(snapshot.schema_version === 1 && revision(snapshot.revision) && revision(snapshot.source_revision));
     require(snapshot.available === true && snapshot.error === null && utc(snapshot.clock_floor));
+    require(Number.isSafeInteger(snapshot.default_duration_seconds) && snapshot.default_duration_seconds >= 60 && snapshot.default_duration_seconds <= 604800);
     require(Array.isArray(snapshot.policies) && snapshot.policies.length <= 1100
       && exact(snapshot.closures, []) && Array.isArray(snapshot.audit) && snapshot.audit.length === Math.min(snapshot.revision, 500));
     // This prototype accepts only rule policy records. Other policy capabilities
@@ -558,8 +559,14 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
       if (row.actor_kind === "human") {
         require(id(row.request_id) && id(row.actor_user_id) && !requests.has(row.request_id));
         requests.add(row.request_id);
-        if (row.action === "set_suppression") require(row.outcome === "set" && exact(row.parameters, ["duration_seconds"])
-          && Number.isInteger(row.parameters.duration_seconds) && row.parameters.duration_seconds >= 60 && row.parameters.duration_seconds <= 604800);
+        if (row.action === "set_suppression") {
+          require(row.outcome === "set" && Number.isInteger(row.parameters.duration_seconds)
+            && row.parameters.duration_seconds >= 60 && row.parameters.duration_seconds <= 604800);
+          // B1: new rows record ttl_source; pre-B1 duration-only rows stay valid.
+          if (Object.hasOwn(row.parameters, "ttl_source")) require(exact(row.parameters, ["duration_seconds", "ttl_source"])
+            && ["service", "entry_option", "default"].includes(row.parameters.ttl_source));
+          else require(exact(row.parameters, ["duration_seconds"]));
+        }
         else require(row.action === "clear_suppression" && ["cleared", "already_clear"].includes(row.outcome) && exact(row.parameters, []));
       } else {
         require(row.actor_kind === "system" && row.request_id === null && row.actor_user_id === null);
@@ -605,22 +612,51 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
     }
   }
 
+  _formatPauseDuration(seconds) {
+    const total = Math.max(0, Math.floor(seconds));
+    const days = Math.floor(total / 86400);
+    const hours = Math.floor((total % 86400) / 3600);
+    const minutes = Math.floor((total % 3600) / 60);
+    const secs = total % 60;
+    const parts = [];
+    if (days) parts.push(`${days} 天`);
+    if (hours) parts.push(`${hours} 小時`);
+    if (minutes) parts.push(`${minutes} 分`);
+    if (secs || parts.length === 0) parts.push(`${secs} 秒`);
+    return parts.join(" ");
+  }
+
   _ruleNotificationsContent(rule) {
     if (!this._canOperate()) return "";
     const snapshot = this._ruleNotificationsSnapshot;
     const policy = snapshot?.policies.find(item => item.target_id === rule.id);
     const ready = snapshot && snapshot.source_revision === this._alertSnapshot?.revision;
-    return `<p>${policy ? `此規則通知已暫停至 ${this._alertText(policy.expires_at)}` : ready ? "此規則通知未暫停" : "此規則通知暫停狀態無法使用"}</p>
-      <div class="rule-actions"><button id="rule-notifications-${rule.id}" data-rule-notifications="${rule.id}" type="button" ${!ready || this._operationsFlight || this._alertWriting ? "disabled" : ""}>${policy ? "取消暫停" : "暫停此規則通知1小時"}</button></div>`;
+    // B1: remaining time is computed at render from the cached expiry; the
+    // display is only replaced by an authoritative read (existing contract).
+    let status;
+    if (policy) {
+      const remaining = Math.ceil((Date.parse(policy.expires_at) - Date.now()) / 1000);
+      status = remaining > 0
+        ? `此規則通知已暫停，剩餘 ${this._formatPauseDuration(remaining)}（至 ${this._alertText(policy.expires_at)}）`
+        : `此規則通知暫停已到期（至 ${this._alertText(policy.expires_at)}）；請重讀確認`;
+    } else {
+      status = ready ? "此規則通知未暫停" : "此規則通知暫停狀態無法使用";
+    }
+    const label = policy ? "取消暫停"
+      : snapshot ? `暫停此規則通知（預設 ${this._formatPauseDuration(snapshot.default_duration_seconds)}）`
+      : "暫停此規則通知";
+    return `<p>${status}</p>
+      <div class="rule-actions"><button id="rule-notifications-${rule.id}" data-rule-notifications="${rule.id}" type="button" ${!ready || this._operationsFlight || this._alertWriting ? "disabled" : ""}>${label}</button></div>`;
   }
 
   _ruleNotificationsHistory() {
     if (!this._canOperate()) return "";
     const labels = { set_suppression: "暫停此規則通知", clear_suppression: "取消暫停", expire_suppression: "暫停到期", retire_rule: "規則變更取消暫停" };
     const results = { set: "已暫停", cleared: "已取消", already_clear: "原已取消", expired: "已到期", retired: "已撤銷" };
+    const sources = { service: "指定時長", entry_option: "整合設定", default: "預設" };
     return `${this._ruleNotificationsError ? `<p role="alert">${this._alertText(this._ruleNotificationsError)}</p>` : ""}
       <button type="button" id="retry-rule-notifications">重讀通知暫停資料</button>
-      <h4>最近規則通知操作（最多5筆）</h4><ul>${(this._ruleNotificationsSnapshot?.audit ?? []).slice(-5).reverse().map(row => `<li>${this._alertText(row.target.target_id)} · ${labels[row.action]} · ${row.actor_kind === "system" ? "系統" : this._alertText(row.actor_user_id)} · ${this._alertText(row.occurred_at)} · ${results[row.outcome]}</li>`).join("") || "<li>無可用紀錄</li>"}</ul>`;
+      <h4>最近規則通知操作（最多5筆）</h4><ul>${(this._ruleNotificationsSnapshot?.audit ?? []).slice(-5).reverse().map(row => `<li>${this._alertText(row.target.target_id)} · ${labels[row.action]}${row.action === "set_suppression" ? ` ${row.parameters.duration_seconds} 秒${sources[row.parameters.ttl_source] ? `（${sources[row.parameters.ttl_source]}）` : ""}` : ""} · ${row.actor_kind === "system" ? "系統" : this._alertText(row.actor_user_id)} · ${this._alertText(row.occurred_at)} · ${results[row.outcome]}</li>`).join("") || "<li>無可用紀錄</li>"}</ul>`;
   }
 
   _newOperationRequest() {
@@ -666,7 +702,9 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
         || !Object.keys(durable).every(key => JSON.stringify(operation[key]) === JSON.stringify(durable[key]))
         || operation.actor_user_id !== owner.user || operation.action !== owner.action || operation.target.target_id !== ruleId
         || operation.expected_revision !== owner.revision || operation.revision !== owner.revision + 1
-        || operation.action === "set_suppression" && operation.parameters.duration_seconds !== 3600
+        || operation.action === "set_suppression" && (operation.parameters.duration_seconds !== snapshot.default_duration_seconds
+          || !(operation.parameters.ttl_source === undefined
+            || ["entry_option", "default"].includes(operation.parameters.ttl_source)))
         || !response.replayed && checked.revision !== operation.revision) throw new Error("Unconfirmed rule notification operation");
       this._acceptRuleNotifications(checked);
       this._ruleNotificationsError = null;

@@ -88,6 +88,7 @@ class RuleNotificationsCardWireTests(unittest.IsolatedAsyncioTestCase):
         durable = json.loads(Path(self.operations.store.store.path).read_text())["data"]
         self.assertEqual(policy, durable["policies"]["rule:" + rule()["id"]])
         self.assertIn("取消暫停", paused["markup"])
+        self.assertIn("剩餘", paused["markup"], "paused display must show remaining time")
         self.assertIn(policy["expires_at"], paused["markup"])
         self.assertIn(self.admin.id, paused["markup"])
         await self.sample("30")
@@ -98,7 +99,7 @@ class RuleNotificationsCardWireTests(unittest.IsolatedAsyncioTestCase):
         )
         cleared = await self.command("click", rule=rule()["id"])
         self.assertEqual([], cleared["snapshot"]["policies"])
-        self.assertIn("暫停此規則通知1小時", cleared["markup"])
+        self.assertIn("暫停此規則通知（預設 1 小時）", cleared["markup"])
         self.assertIsNone(cleared["error"])
         await self.sample("30")
         await self.sample("38")
@@ -174,7 +175,7 @@ class RuleNotificationsCardWireTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(result["privileged"])
         self.assertIn("權限", result["error"])
         self.assertNotIn("確認告警", result["markup"])
-        self.assertNotIn("暫停此規則通知1小時", result["markup"])
+        self.assertNotIn("暫停此規則通知", result["markup"])
         self.assertEqual(0, self.operations.document["revision"])
 
     async def test_last_rule_deletion_refreshes_authoritative_retirement_history(self):

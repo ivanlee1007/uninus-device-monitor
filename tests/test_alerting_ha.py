@@ -663,7 +663,7 @@ class InitBoundaryTests(ExplicitScopeFixture, unittest.IsolatedAsyncioTestCase):
             adapter = load_pure_module("alerting_ha")
             runtime = selected_runtime(adapter, hass, MemoryStore(selected=True))
 
-            async def create_rule_notifications(hass, runtime):
+            async def create_rule_notifications(hass, runtime, entry=None):
                 # Pure lifecycle fixture only: native tests own Auth and Store proof.
                 policy = SimpleNamespace(source=runtime.engine, lock=asyncio.Lock())
                 runtime.policy_engine = policy

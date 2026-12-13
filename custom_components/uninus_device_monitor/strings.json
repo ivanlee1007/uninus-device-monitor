@@ -10,6 +10,17 @@
       "already_configured": "This integration is already configured."
     }
   },
+  "options": {
+    "step": {
+      "init": {
+        "title": "UNiNUS Device Monitoring Center options",
+        "description": "Set the default duration used when pausing rule notifications without an explicit duration. Entries without this option fall back to 3600 seconds.",
+        "data": {
+          "pause_duration_seconds": "Default pause duration (seconds)"
+        }
+      }
+    }
+  },
   "services": {
     "acknowledge_alert": {
       "name": "Acknowledge alert",
@@ -30,12 +41,16 @@
       }
     },
     "pause_rule_notifications": {
-      "name": "Pause rule notifications for one hour",
-      "description": "Administrator-only and response-only. Pause for exactly 3600 seconds; condition observations and summaries continue.",
+      "name": "Pause rule notifications",
+      "description": "Administrator-only and response-only. Pause for the given duration, the integration's configured default when omitted, or 3600 seconds; condition observations and summaries continue. The audit records the TTL source and the pause expires automatically.",
       "fields": {
         "rule_id": {
           "name": "Rule ID",
           "description": "Exact rule ID in the current source configuration."
+        },
+        "duration_seconds": {
+          "name": "Pause duration",
+          "description": "Optional custom TTL in seconds (60-604800). When omitted, the integration's configured default pause duration applies, falling back to 3600 seconds for entries without the option."
         },
         "expected_source_revision": {
           "name": "Expected source configuration revision",

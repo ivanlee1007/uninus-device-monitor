@@ -6,6 +6,7 @@ from copy import deepcopy
 
 from .alerting import ConflictError, StorageError, ValidationError, finite, timestamp
 from .operation_policy import (
+    TTL_SOURCES,
     _identifier,
     _require,
     _utc,
@@ -92,8 +93,8 @@ def validate_document(data, retained_ids=()):
                 _require(row["target"]["scope"] == "rule")
                 _require(row["parameters"] == {"cause": "rule_write_attempt"})
         elif row["action"] == "set_suppression":
-            _require(row["outcome"] == "set" and set(row["parameters"]) == {"duration_seconds"})
-            _duration(row["parameters"]["duration_seconds"])
+            _require(row["outcome"] == "set")
+            _suppression_parameters(row["parameters"])
         elif row["action"] == "clear_suppression":
             _require(row["outcome"] in ("cleared", "already_clear") and row["parameters"] == {})
         else:
@@ -236,6 +237,18 @@ def _validate_history(data, retained_ids):
 
 def _duration(value):
     _require(type(value) is int and 60 <= value <= 604800)
+
+
+def _suppression_parameters(parameters):
+    """Accept the legacy duration-only shape and the B1 ttl_source shape."""
+    _require(type(parameters) is dict)
+    keys = set(parameters)
+    _require(keys == {"duration_seconds"} or keys == {"duration_seconds", "ttl_source"})
+    _duration(parameters["duration_seconds"])
+    if "ttl_source" in parameters:
+        _require(
+            type(parameters["ttl_source"]) is str and parameters["ttl_source"] in TTL_SOURCES
+        )
 
 
 def _target(target):
@@ -505,14 +518,19 @@ class OperationPolicyEngine:
         actor_user_id,
         expected_source_revision=None,
         admission=None,
+        ttl_source=None,
     ):
         target = dict(scope=scope, target_id=target_id)
         _target(target)
         _duration(duration_seconds)
+        if ttl_source is not None:
+            _require(type(ttl_source) is str and ttl_source in TTL_SOURCES)
         _revision(expected_revision)
         _identifier(request_id)
         _identifier(actor_user_id)
         parameters = dict(duration_seconds=duration_seconds)
+        if ttl_source is not None:
+            parameters["ttl_source"] = ttl_source
         async with self.source.lock, self.lock:
             # _prepare can persist expiry maintenance: authorize before it.
             if admission is not None:

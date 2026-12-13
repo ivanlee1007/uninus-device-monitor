@@ -1749,13 +1749,14 @@ test("M4 actual Python AlertEngine accepts card submissions and renders persiste
 const ruleActor = "a".repeat(32), ruleIncident = "b".repeat(32);
 const ruleAt = "2026-10-20T00:00:00.000001+00:00";
 const rulePolicyFeed = () => ({ schema_version: 1, revision: 0, source_revision: 1,
-  available: true, error: null, clock_floor: "1970-01-01T00:00:00+00:00", policies: [], closures: {}, audit: [] });
+  available: true, error: null, clock_floor: "1970-01-01T00:00:00+00:00", default_duration_seconds: 3600,
+  policies: [], closures: {}, audit: [] });
 function rulePolicyResult(payload, prior = rulePolicyFeed()) {
   const next = structuredClone(prior), data = payload.service_data;
   const paused = payload.service === "pause_rule_notifications";
   const operation = { request_id: data.request_id, actor_kind: "human", actor_user_id: ruleActor,
     action: paused ? "set_suppression" : "clear_suppression", target: { scope: "rule", target_id: data.rule_id },
-    parameters: paused ? { duration_seconds: 3600 } : {}, expected_revision: data.expected_revision,
+    parameters: paused ? { duration_seconds: 3600, ttl_source: "default" } : {}, expected_revision: data.expected_revision,
     revision: data.expected_revision + 1, occurred_at: ruleAt, outcome: paused ? "set" : "cleared" };
   next.revision = operation.revision; next.clock_floor = ruleAt; next.audit.push(operation);
   next.policies = paused ? [{ policy_id: data.request_id, scope: "rule", target_id: data.rule_id,
@@ -1795,7 +1796,7 @@ test("rule prototype actual buttons use fixed four-key CAS wire and authoritativ
     assert.equal(writes[0].service_data.expected_source_revision, 1);
     assert.equal(writes[0].service_data.expected_revision, 0);
     assert.match(writes[0].service_data.request_id, /^[a-f0-9]{32}$/);
-    assert.match(card.shadowRoot.innerHTML, /此規則通知已暫停至 2026-10-20T01:00:00.000001\+00:00/);
+    assert.match(card.shadowRoot.innerHTML, /此規則通知暫停已到期（至 2026-10-20T01:00:00\.000001\+00:00）；請重讀確認/);
     assert.match(card.shadowRoot.innerHTML, /未來新告警的通知，已送出的通知不會撤回/);
     assert.match(card.shadowRoot.innerHTML, /既有作用中告警不會重複通知/);
     await card.shadowRoot.querySelector("#rule-notifications-temperature").click();
@@ -1945,12 +1946,59 @@ test("rule prototype validates bounded exact records, calendar UTC and microseco
     s => { s.audit[0].parameters.duration_seconds = "3600"; }, s => { s.audit[0].action = "<script>"; },
     s => { s.audit[0].target.extra = true; }, s => { s.audit[0].occurred_at = "2026-10-20T00:00:00.000002+00:00"; },
     s => { s.audit[0].expected_revision = false; }, s => { s.audit = []; },
+    s => { delete s.default_duration_seconds; }, s => { s.default_duration_seconds = "3600"; },
+    s => { s.default_duration_seconds = 59; }, s => { s.audit[0].parameters.ttl_source = "bogus"; },
+    s => { s.audit[0].parameters.ttl_source = 5; }, s => { s.audit[0].parameters.extra = 1; },
+    s => { delete s.audit[0].parameters.duration_seconds; },
   ]) {
     const input = structuredClone(valid); corrupt(input);
     assert.throws(() => card._validateRuleNotifications(input), /Invalid rule notifications snapshot/, String(corrupt));
   }
   assert.deepEqual(card._validateRuleNotifications(valid), valid);
   assert.notEqual(card._validateRuleNotifications(valid), valid);
+  // A pre-B1 ledger row (duration only, no ttl_source) stays valid on read.
+  const legacy = structuredClone(valid);
+  delete legacy.audit[0].parameters.ttl_source;
+  assert.deepEqual(card._validateRuleNotifications(legacy), legacy);
+});
+
+test("rule prototype remaining time renders from cached expiry and marks elapsed honestly", async () => {
+  const { card } = await prototypeRuleCard();
+  try {
+    const iso = (date) => date.toISOString().replace("Z", "+00:00");
+    const created = iso(new Date());
+    const expires = iso(new Date(Date.now() + 3600 * 1000));
+    const request = "d".repeat(32);
+    const feed = { ...structuredClone(rulePolicyFeed()), revision: 1, clock_floor: created,
+      policies: [{ policy_id: request, scope: "rule", target_id: "temperature", actor_user_id: ruleActor,
+        created_at: created, expires_at: expires, request_id: request }],
+      audit: [{ request_id: request, actor_kind: "human", actor_user_id: ruleActor, action: "set_suppression",
+        target: { scope: "rule", target_id: "temperature" },
+        parameters: { duration_seconds: 3600, ttl_source: "default" },
+        expected_revision: 0, revision: 1, occurred_at: created, outcome: "set" }] };
+    card._acceptRuleNotifications(feed);
+    card._render(true);
+    assert.match(card.shadowRoot.innerHTML, /此規則通知已暫停，剩餘 .+（至/);
+    assert.ok(card.shadowRoot.innerHTML.includes(expires));
+    // Once the cached expiry has passed, the display must not claim an active pause.
+    card._ruleNotificationsSnapshot.policies[0].expires_at = iso(new Date(Date.now() - 1000));
+    card._render(true);
+    assert.match(card.shadowRoot.innerHTML, /暫停已到期/);
+    assert.doesNotMatch(card.shadowRoot.innerHTML, /已暫停，剩餘/);
+  } finally { card.disconnectedCallback(); }
+});
+
+test("rule prototype pause duration formatter is deterministic across the TTL bounds", () => {
+  const card = new Card();
+  assert.equal(card._formatPauseDuration(60), "1 分");
+  assert.equal(card._formatPauseDuration(90), "1 分 30 秒");
+  assert.equal(card._formatPauseDuration(1800), "30 分");
+  assert.equal(card._formatPauseDuration(3600), "1 小時");
+  assert.equal(card._formatPauseDuration(5400), "1 小時 30 分");
+  assert.equal(card._formatPauseDuration(86400), "1 天");
+  assert.equal(card._formatPauseDuration(90000), "1 天 1 小時");
+  assert.equal(card._formatPauseDuration(604800), "7 天");
+  card.disconnectedCallback();
 });
 
 test("rule prototype recent history shows only newest five actor/time/results without extra writes", async () => {
