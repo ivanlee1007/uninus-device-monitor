@@ -1851,7 +1851,7 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
     if (dialog._monitoringBound) return;
     dialog._monitoringBound = true;
     dialog._catalogComplete = draft.complete;
-    const cancel = () => { if (!owns()) return; this._monitoringDraft = null; this._render(); this.shadowRoot.querySelector('#manage-monitoring')?.focus(); };
+    const cancel = () => { if (!owns()) return; this._monitoringDraft = null; this._render(); (this.shadowRoot.querySelector('#manage-monitoring') ?? this.shadowRoot.querySelector('#empty-manage-monitoring'))?.focus(); };
     dialog.addEventListener('cancel', event => { event.preventDefault(); cancel(); });
     this.shadowRoot.querySelector('#cancel-monitoring')?.addEventListener('click', cancel);
     this.shadowRoot.querySelector('#monitoring-source')?.addEventListener('change', event => { if (owns()) { draft.source = event.currentTarget.value; this._render(); } });

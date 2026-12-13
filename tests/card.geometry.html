@@ -249,6 +249,8 @@
         await new Promise((resolve) => setTimeout(resolve, 0));
       }
 
+      card.shadowRoot.querySelector('button[data-view="A"]')?.click();
+      await new Promise((resolve) => setTimeout(resolve, 0));
       const search = card.shadowRoot.querySelector("#device-filter");
       search.value = "Device-name";
       search.focus();
@@ -302,7 +304,7 @@
 
       let selectedFailure = false;
       const selectedFailureCard = document.createElement("uninus-device-monitor-card");
-      selectedFailureCard.setConfig({});
+      selectedFailureCard.setConfig({ default_view: "A" });
       selectedFailureCard.hass = {
         states: {},
         async callWS(payload) {
