@@ -19,7 +19,6 @@ import hashlib
 import json
 import os
 import pathlib
-import signal
 import subprocess
 import sys
 import time
@@ -131,19 +130,25 @@ async def main() -> int:
             dest.parent.mkdir(parents=True, exist_ok=True)
             dest.write_bytes(zf.read(member))
 
-    env = dict(os.environ)
-    proc = subprocess.Popen(
-        [args.python, "-m", "homeassistant", "--config", str(cfg)],
-        env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    container = "udm-hacs-gate"
+    subprocess.run(["docker", "rm", "-f", container], capture_output=True)
+    subprocess.run([
+        "docker", "run", "-d", "--name", container,
+        "-p", "8123:8123", "-v", f"{cfg}:/config",
+        "homeassistant/home-assistant:2026.10",
+    ], check=True)
     base = "http://127.0.0.1:8123"
     try:
         for _ in range(90):
             time.sleep(2)
-            if proc.poll() is not None:
-                out, _ = proc.communicate()
+            running = subprocess.run(
+                ["docker", "inspect", "-f", "{{.State.Running}}", container],
+                capture_output=True, text=True).stdout.strip()
+            if running != "true":
+                logs = subprocess.run(["docker", "logs", container],
+                                      capture_output=True, text=True).stdout
                 raise SystemExit(
-                    f"hacs gate: HA subprocess exited early rc={proc.returncode}:\n"
-                    f"{(out or '')[:2000]}\n...(tail)\n{(out or '')[-2000:]}"
+                    f"hacs gate: container exited early:\n{logs[-3000:]}"
                 )
             try:
                 status, _ = http_json("GET", base + "/api/")
@@ -152,10 +157,9 @@ async def main() -> int:
             except Exception:  # noqa: BLE001
                 pass
         else:
-            out, _ = proc.communicate()
-            raise SystemExit(
-                f"hacs gate: HA did not come up:\n{(out or '')[-4000:]}"
-            )
+            logs = subprocess.run(["docker", "logs", container],
+                                  capture_output=True, text=True).stdout
+            raise SystemExit(f"hacs gate: HA did not come up:\n{logs[-3000:]}")
 
         status, body = http_json("POST", base + "/api/onboarding/users", body={
             "name": "Gate Owner", "username": "gateowner",
@@ -245,6 +249,21 @@ async def main() -> int:
                 checked += 1
         print(f"disk bytes == release zip bytes ({checked} files)", flush=True)
 
+        # Real restart: HA discovers custom components at boot, so the
+        # HACS-written integration needs a restart before its flow exists.
+        subprocess.run(["docker", "restart", container], check=True)
+        for _ in range(90):
+            time.sleep(2)
+            try:
+                status, _ = http_json("GET", base + "/api/")
+                if status in (200, 401):
+                    break
+            except Exception:  # noqa: BLE001
+                pass
+        else:
+            raise SystemExit("hacs gate: HA did not come back after restart")
+        print("restart after HACS install OK", flush=True)
+
         # Config entry + services + served card.
         status, body = http_json("POST", base + "/api/config/config_entries/flow",
                                  token=token, body={"handler": DOMAIN})
@@ -307,13 +326,10 @@ async def main() -> int:
         print("HACS_GATE_PASS", flush=True)
         return 0
     finally:
-        proc.send_signal(signal.SIGTERM)
-        try:
-            out, _ = proc.communicate(timeout=30)
-        except subprocess.TimeoutExpired:
-            proc.kill()
-            out, _ = proc.communicate()
-        (cfg / "hass-gate.log").write_text(out or "", encoding="utf-8")
+        logs = subprocess.run(["docker", "logs", container],
+                              capture_output=True, text=True).stdout or ""
+        (cfg / "hass-gate.log").write_text(logs, encoding="utf-8")
+        subprocess.run(["docker", "rm", "-f", container], capture_output=True)
 
 
 if __name__ == "__main__":
