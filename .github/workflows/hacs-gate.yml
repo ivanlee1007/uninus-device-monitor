@@ -19,8 +19,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.14"
-      - name: Install Home Assistant (gate target version)
-        run: python -m pip install --quiet "homeassistant==2026.10.4" hass_frontend
+      - name: Install gate deps (aiohttp for WS driving)
+        run: python -m pip install --quiet aiohttp
       - name: Run HACS install-chain gate
         run: >
           python scripts/hacs_gate.py
