@@ -93,6 +93,32 @@ test('without ha-selector the checkbox catalog list remains as fallback', async 
   card.disconnectedCallback();
 });
 
+test('picker-level value-changed bridge reaches the draft when the internal chain stalls', async () => {
+  const restore = withNativeSelector();
+  const { card } = setup(catalogRoute([row('r:a', 'sensor.a'), row('r:b', 'sensor.b')]));
+  await flush();
+  const host = await openDialog(card);
+  const sel = host.children[0];
+  // Simulate the HA frontend internal chain so the card can bridge the picker.
+  const pickerStub = { listeners: new Map(), value: [],
+    addEventListener(type, fn) { this.listeners.set(type, fn); },
+    dispatch(type, event) { this.listeners.get(type)?.(event); } };
+  const entityStub = { shadowRoot: { querySelector: s => (s === 'ha-entities-picker' ? pickerStub : null) } };
+  sel.shadowRoot = { querySelector: s => (s === 'ha-selector-entity' ? entityStub : null) };
+  // _render memoizes identical markup; call the installer directly the way the
+  // dialog-open render does (the internal chain exists in the live DOM by then).
+  card._installMonitoringHandlers(); await flush();
+  pickerStub.dispatch('value-changed', { detail: { value: ['sensor.b'] } });
+  assert.deepEqual([...card._monitoringDraft.keys], ['r:b'], 'bridge applies picker selections');
+  // detail-as-array and bare-value fallbacks
+  pickerStub.dispatch('value-changed', { detail: ['sensor.a', 'sensor.b'] });
+  assert.deepEqual([...card._monitoringDraft.keys].sort(), ['r:a', 'r:b']);
+  pickerStub.value = ['sensor.a'];
+  pickerStub.dispatch('value-changed', {});
+  assert.deepEqual([...card._monitoringDraft.keys], ['r:a'], 'bare picker.value fallback applies');
+  restore(); card.disconnectedCallback();
+});
+
 test('selector changes preserve missing rows the native catalog cannot show', async () => {
   const restore = withNativeSelector();
   const { card } = setup(catalogRoute([row('r:a', 'sensor.a'), row('r:x', 'sensor.x', ['mqtt'], { missing: true })]));
