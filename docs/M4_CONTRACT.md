@@ -198,6 +198,56 @@ admin gate, races, failure states, escaped content and teardown. Real browser ge
 covers original A/B/C and new form at desktop/4K/430px. Distinguish simulated adapter
 fixtures from real HA tests; no simulated evidence is called Live HA verification.
 
+## Advanced history/export wire contract (M5-B5, schema_version 1)
+
+Administrator-only WebSocket commands over the three durable ledgers
+(alerting records, acknowledgement audit, policy audit). Authorization
+precedes any ledger lookup; the read holds the house lock order
+(source -> operations -> policy) so one query sees one atomic ledger state.
+Unknown keys are rejected by the strict command schema (`invalid_format`);
+domain violations return `validation_error`; internal errors are sanitized.
+An unavailable ledger never looks like a healthy empty history: all three
+ledgers must be available, otherwise `available: false` plus a closed error
+vocabulary, empty records and no partial export.
+
+- `uninus_device_monitor/history`: optional `start`, `end` (UTC ISO strings,
+  inclusive boundaries, `start <= end`), `rule_id` (`[a-z0-9_-]{1,64}`),
+  `scope` (rule|device|incident), `limit` (int 1..500, default 100),
+  `cursor` (opaque, <=2048 chars). Returns `{schema_version: 1, available,
+  error, filters, records, next_cursor, total_matched}`. Records form one
+  deterministic timeline: alert (13-key closed set), acknowledge (9-key) and
+  policy (11-key) rows ordered by (parsed UTC time, kind rank, unique
+  tie-break; system rows tie-break on a zero-padded revision). The cursor is
+  a float-safe keyset token: continuation compares parsed datetimes
+  (integer-microsecond exact) and string tie-breaks, never a boundary-exact
+  float delta against a >= gate (M6_RELEASE flake root cause).
+  `total_matched` counts the whole filtered set and is constant across pages.
+- `uninus_device_monitor/export`: the same filters plus required `format`
+  (json|csv); no pagination. Returns `{schema_version: 1, available, error,
+  format, filename, content, encoding, sha256, byte_length, record_count,
+  filters}`. Bytes are canonical and reproducible — no wall clock, no
+  randomness: JSON is one compact UTF-8 line (sorted keys, no trailing
+  newline); CSV is a fixed 25-column header (always present), LF endings,
+  minimal quoting, sparse cells empty, nested values as compact sorted JSON
+  cells. `sha256` covers the exact UTF-8 bytes of `content`; the Card
+  re-verifies it client-side whenever WebCrypto is available and fails
+  closed (no download) on mismatch. The export includes the full audit
+  chain (acknowledgement and policy rows, including system rows) and is
+  bounded only by the ledgers' own retention (<=1500 records worst case).
+- Filter semantics compose with AND. The time range is inclusive; `rule_id`
+  keeps alerts of that rule and acknowledgement/policy rows linked to them
+  through a retained alert (a pruned alert never links, it is excluded);
+  `scope` returns only policy audit rows of that target scope — alert and
+  acknowledgement records carry no policy scope and are excluded while a
+  scope filter is set.
+- The alert projection is whitelisted to the durable 12-field alert schema
+  plus `kind`: alerting-only fields introduced elsewhere (for example a
+  future recovery status field) never leak into history/export bytes;
+  adopting one is an explicit contract change.
+
+See [ADR 0009](decisions/0009-advanced-history-export.md) for the design
+rationale (keyset pagination, reproducibility, admin boundary).
+
 ## Official API references inspected
 
 - Home Assistant Core `homeassistant/helpers/storage.py` (Store async_load/async_save,

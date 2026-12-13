@@ -1,0 +1,351 @@
+TAP version 13
+# Subtest: history feed validator enforces the strict wire contract
+not ok 1 - history feed validator enforces the strict wire contract
+  ---
+  duration_ms: 2.6352
+  location: 'C:\\Users\\ivanl\\AppData\\Local\\hermes\\kanban\\workspaces\\t_9b982b28\\repo\\tests\\card.history.test.cjs:76:1'
+  failureType: 'testCodeFailure'
+  error: 'card._validateHistory is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (C:\Users\ivanl\AppData\Local\hermes\kanban\workspaces\t_9b982b28\repo\tests\card.history.test.cjs:79:25)
+    Test.runInAsyncScope (node:async_hooks:206:9)
+    Test.run (node:internal/test_runner/test:796:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:527:18)
+    node:internal/test_runner/harness:255:12
+    node:internal/process/task_queues:140:7
+    AsyncResource.runInAsyncScope (node:async_hooks:206:9)
+    AsyncResource.runMicrotask (node:internal/process/task_queues:137:8)
+  ...
+# Subtest: history export validator enforces strict contract, hash shape and byte length
+not ok 2 - history export validator enforces strict contract, hash shape and byte length
+  ---
+  duration_ms: 1.0823
+  location: 'C:\\Users\\ivanl\\AppData\\Local\\hermes\\kanban\\workspaces\\t_9b982b28\\repo\\tests\\card.history.test.cjs:109:1'
+  failureType: 'testCodeFailure'
+  error: 'card._validateExport is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (C:\Users\ivanl\AppData\Local\hermes\kanban\workspaces\t_9b982b28\repo\tests\card.history.test.cjs:113:27)
+    Test.runInAsyncScope (node:async_hooks:206:9)
+    Test.run (node:internal/test_runner/test:796:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:527:18)
+    Test.postRun (node:internal/test_runner/test:889:19)
+    Test.run (node:internal/test_runner/test:835:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:527:7)
+  ...
+# Subtest: history panel queries the wire, renders escaped records and paginates with an opaque cursor
+not ok 3 - history panel queries the wire, renders escaped records and paginates with an opaque cursor
+  ---
+  duration_ms: 19.6245
+  location: 'C:\\Users\\ivanl\\AppData\\Local\\hermes\\kanban\\workspaces\\t_9b982b28\\repo\\tests\\card.history.test.cjs:141:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /id="history-toggle"/. Input:
+    
+    '\n' +
+      '      <style>\n' +
+      '        :host { display:block; width:100%; min-width:0; contain:content; }\n' +
+      '        * { box-sizing:border-box; }\n' +
+      '        .shell { width:100%; min-width:0; color:var(--primary-text-color); background:var(--ha-card-background,var(--card-background-color)); border-radius:var(--ha-card-border-radius,12px); box-shadow:var(--ha-card-box-shadow); overflow:hidden; }\n' +
+      '        header { padding:clamp(16px,3cqw,28px); color:var(--text-primary-color,#fff); background:linear-gradient(120deg,var(--primary-color,#1565c0),var(--accent-color,#00897b)); }\n' +
+      '        h2,h3,h4,p { margin:0; } header p { margin-top:6px; opacity:.9; }\n' +
+      '        nav { display:flex; flex-wrap:wrap; gap:8px; padding:12px 16px; border-bottom:1px solid var(--divider-color); }\n' +
+      '        button,select,input { font:inherit; }\n' +
+      '        nav button { min-height:42px; padding:0 16px; border:2px solid transparent; border-radius:999px; cursor:pointer; color:var(--primary-text-color); background:var(--secondary-background-color); }\n' +
+      '        nav button[aria-selected="true"] { color:var(--text-primary-color,#fff); background:var(--primary-color); }\n' +
+      '        button:focus-visible,input:focus-visible,select:focus-visible { outline:3px solid var(--accent-color); outline-offset:2px; }\n' +
+      '        .toolbar { display:grid; grid-template-columns:minmax(140px,2fr) minmax(120px,1fr) minmax(120px,1fr); gap:10px; padding:12px 16px; border-bottom:1px solid var(--divider-color); }\n' +
+      '        .toolbar label { display:grid; gap:4px; min-width:0; font-size:.78rem; color:var(--secondary-text-color); }\n' +
+      '        .toolbar input,.toolbar select { width:100%; min-width:0; min-height:40px; padding:7px 9px; color:var(--primary-text-color); background:var(--card-background-color); border:1px solid var(--divider-color); border-radius:8px; }\n' +
+      '        .summary { display:flex; flex-wrap:wrap; gap:8px; padding:12px 16px 0; }\n' +
+      '        .summary span { padding:6px 10px; border-radius:8px; background:var(--secondary-background-color); white-space:nowrap; }\n' +
+      '        main { min-width:0; padding:16px; overflow-x:hidden; } h3 { margin-bottom:12px; }\n' +
+      '        .matrix { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr)); gap:12px; }\n' +
+      '        .device-frame { min-width:0; }\n' +
+      '        .device { display:grid; width:100%; min-width:0; gap:8px; padding:14px; text-align:start; color:inherit; font:inherit; cursor:pointer; border:1px solid var(--divider-color); border-left:5px solid var(--divider-color); border-radius:10px; background:var(--card-background-color); overflow:hidden; }\n' +
+      '        .device-title { display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:8px; min-width:0; }\n' +
+      '        .device strong,.device small,.entities code { overflow-wrap:anywhere; }\n' +
+      '        .device small,.entity-count,.scope-note { color:var(--secondary-text-color); }\n' +
+      '        .status { display:inline-flex; align-items:center; gap:5px; flex:none; padding:3px 8px; border-radius:999px; font-size:.78rem; background:var(--secondary-background-color); }\n' +
+      '        .status-shape { width:1.1em; text-align:center; font-style:normal; font-weight:800; }\n' +
+      '        .status-border-healthy { border-left-color:var(--success-color,#2e7d32); } .status-healthy { color:var(--success-color,#2e7d32); }\n' +
+      '        .status-border-unavailable { border-left-color:var(--error-color,#c62828); } .status-unavailable { color:var(--error-color,#c62828); }\n' +
+      '        .status-border-degraded { border-left-color:var(--warning-color,#ed6c02); } .status-degraded { color:var(--warning-color,#ed6c02); }\n' +
+      '        .status-border-unknown { border-left-color:var(--warning-color,#ed6c02); } .status-unknown { color:var(--warning-color,#ed6c02); }\n' +
+      '        .status-border-disabled { border-left-color:var(--disabled-text-color,#757575); } .status-disabled { color:var(--disabled-text-color,#757575); }\n' +
+      '        .lanes { display:grid; gap:14px; } .lane { min-width:0; padding:12px; border:1px solid var(--divider-color); border-radius:12px; }\n' +
+      '        .lane h4 { display:flex; flex-wrap:wrap; justify-content:space-between; min-width:0; margin-bottom:10px; overflow-wrap:anywhere; }\n' +
+      '        .lane-devices { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr)); gap:10px; }\n' +
+      '        .command-list { display:grid; gap:10px; margin-top:12px; }\n' +
+      '        .entities { display:grid; gap:4px; margin:0; padding:0; list-style:none; }\n' +
+      '        .entities li { display:flex; flex-wrap:wrap; justify-content:space-between; gap:5px; }\n' +
+      '        .orphans { margin-top:14px; padding:12px; border:1px dashed var(--warning-color,#ed6c02); border-radius:10px; } .orphans ul { padding-left:20px; } .orphans li { overflow-wrap:anywhere; }\n' +
+      '        .state-message { display:grid; place-items:center; gap:10px; min-height:180px; padding:24px; text-align:center; color:var(--secondary-text-color); }\n' +
+      '        .state-message.error { color:var(--error-color,#c62828); } .state-message button { min-height:40px; padding:0 18px; }\n' +
+      '        .source-warning { margin:12px 16px 0; padding:10px; border-left:4px solid var(--warning-color,#ed6c02); background:color-mix(in srgb,var(--warning-color,#ed6c02) 12%,transparent); overflow-wrap:anywhere; }\n' +
+      '        dialog { width:min(900px,calc(100% - 24px)); max-width:calc(100% - 24px); max-height:calc(100dvh - 24px); padding:0; color:var(--primary-text-color); background:var(--card-background-color,#fff); border:1px solid var(--divider-color,#ccc); border-radius:14px; overflow:auto; }\n' +
+      '        dialog::backdrop { background:rgb(0 0 0 / .58); }\n' +
+      '        .dialog-content { display:grid; min-width:0; gap:16px; padding:clamp(16px,4vw,28px); overflow-wrap:anywhere; }\n' +
+      '        .dialog-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; min-width:0; }\n' +
+      '        .dialog-heading > div { min-width:0; } .dialog-heading button { flex:none; min-height:40px; padding:6px 14px; }\n' +
+      '        .eyebrow { color:var(--secondary-text-color); font-size:.78rem; text-transform:uppercase; letter-spacing:.08em; }\n' +
+      '        .alerting { padding:16px; border-top:2px solid var(--divider-color,#ccc); min-width:0; overflow-wrap:anywhere; }\n' +
+      '        .alerting h4,.alerting p { margin:10px 0; }\n' +
+      '        .alerting ul { padding-left:22px; margin:10px 0; }\n' +
+      '        .alerting li { min-width:0; margin-bottom:12px; }\n' +
+      '        .alerting button { min-height:44px; min-width:44px; max-width:100%; padding:7px 12px; margin:4px 6px 4px 0; white-space:normal; overflow-wrap:anywhere; cursor:pointer; }\n' +
+      '        .alerting button:disabled { cursor:wait; }\n' +
+      '        .alerting [role="alert"] { color:var(--error-color,#c62828); }\n' +
+      '        #rule-form { margin:14px 0; min-width:0; max-width:100%; }\n' +
+      '        #rule-form fieldset { min-inline-size:0; width:100%; margin:0; padding:12px; border:1px solid var(--divider-color,#ccc); border-radius:10px; }\n' +
+      '        #rule-form legend { max-width:100%; overflow-wrap:anywhere; }\n' +
+      '        .rule-fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr)); gap:12px; min-width:0; }\n' +
+      '        .rule-fields label { display:grid; align-content:start; gap:6px; min-width:0; font-size:.9rem; }\n' +
+      '        .rule-fields input,.rule-fields select { width:100%; min-width:0; min-height:40px; padding:7px 9px; color:var(--primary-text-color); background:var(--card-background-color,#fff); border:1px solid var(--divider-color,#aaa); border-radius:6px; }\n' +
+      '        .rule-fields .rule-check { display:flex; align-items:center; grid-column:1 / -1; min-height:44px; }\n' +
+      '        .rule-check input { flex:none; width:20px; min-height:20px; height:20px; margin:0 5px 0 0; }\n' +
+      '        .rule-actions { display:flex; flex-wrap:wrap; }\n' +
+      '        .compact .toolbar { grid-template-columns:1fr; } .compact nav button { flex:1 1 90px; padding-inline:8px; }\n' +
+      '        @media (max-width:560px) { .toolbar { grid-template-columns:1fr; } nav button { flex:1 1 90px; padding-inline:8px; } header,main { padding:14px; } }\n' +
+      '      </style>\n' +
+      '      <ha-card class="shell ">\n' +
+      '        <header><h2>UNiNUS Device Monitoring Center</h2><p>M5 開發中 · 設備監看與持久數值告警 · v0.7.4</p></header>\n' +
+      '        <nav role="tablist" aria-label="監控檢視"><button type="button" role="tab" id="monitor-tab-A" data-view="A" aria-selected="true" tabindex="0" aria-controls="monitor-view">A · 色彩矩陣<small>Matrix</small></button><button type="button" role="tab" id="monitor-tab-B" data-view="B" aria-selected="false" tabindex="-1" aria-controls="monitor-view">B · 區域泳道<small>Zone</small></button><button type="button" role="tab" id="monitor-tab-C" data-view="C" aria-selected="false" tabindex="-1" aria-controls="monitor-view">C · 告警指揮台<small>Command</small></button></nav>\n' +
+      '        <section class="toolbar" aria-label="篩選與排序">\n' +
+      '          <label>搜尋設備<input id="device-filter" type="search" value="" placeholder="名稱、ID、區域"></label>\n' +
+      '          <label>健康狀態<select id="status-filter"><option value="all" selected>全部</option><option value="healthy">健康</option><option value="degraded">降級</option><option value="unavailable">無法使用</option><option value="unknown">未知</option><option value="disabled">已停用</option></select></label>\n' +
+      '          <label>排序<select id="sort-order"><option value="name" selected>名稱</option><option value="status">異常優先</option><option value="area">區域</option></select></label>\n' +
+      '        </section>\n' +
+      '        \n' +
+      '        \n' +
+      '        <section class="summary" aria-label="設備健康摘要">\n' +
+      '      <span><b>0</b> 設備</span>\n' +
+      '      <span class="healthy"><b>0</b> 健康</span>\n' +
+      '      <span class="unavailable"><b>0</b> 無法使用</span>\n' +
+      '      <span class="degraded"><b>0</b> 降級</span>\n' +
+      '      <span class="unknown"><b>0</b> 未知</span>\n' +
+      '      <span class="disabled"><b>0</b> 已停用</span>\n' +
+      '    </section>\n' +
+      '        <main id="monitor-view" role="tabpanel" aria-labelledby="monitor-tab-A" aria-live="polite"><div class="state-message" role="status">沒有符合條件的設備 / No matching devices</div></main>\n' +
+      '        <dialog id="device-detail" aria-labelledby="device-detail-title"></dialog>\n' +
+      '        \n' +
+      '        <section class="alerting" aria-label="整合監控設定"><h3>監控 Entity</h3>\n' +
+      '      <p>已選擇 7 個 Entity；卡片篩選只會縮小此清單。</p>\n' +
+      '      <button '... 735 more characters
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    
+          <style>
+            :host { display:block; width:100%; min-width:0; contain:content; }
+            * { box-sizing:border-box; }
+            .shell { width:100%; min-width:0; color:var(--primary-text-color); background:var(--ha-card-background,var(--card-background-color)); border-radius:var(--ha-card-border-radius,12px); box-shadow:var(--ha-card-box-shadow); overflow:hidden; }
+            header { padding:clamp(16px,3cqw,28px); color:var(--text-primary-color,#fff); background:linear-gradient(120deg,var(--primary-color,#1565c0),var(--accent-color,#00897b)); }
+            h2,h3,h4,p { margin:0; } header p { margin-top:6px; opacity:.9; }
+            nav { display:flex; flex-wrap:wrap; gap:8px; padding:12px 16px; border-bottom:1px solid var(--divider-color); }
+            button,select,input { font:inherit; }
+            nav button { min-height:42px; padding:0 16px; border:2px solid transparent; border-radius:999px; cursor:pointer; color:var(--primary-text-color); background:var(--secondary-background-color); }
+            nav button[aria-selected="true"] { color:var(--text-primary-color,#fff); background:var(--primary-color); }
+            button:focus-visible,input:focus-visible,select:focus-visible { outline:3px solid var(--accent-color); outline-offset:2px; }
+            .toolbar { display:grid; grid-template-columns:minmax(140px,2fr) minmax(120px,1fr) minmax(120px,1fr); gap:10px; padding:12px 16px; border-bottom:1px solid var(--divider-color); }
+            .toolbar label { display:grid; gap:4px; min-width:0; font-size:.78rem; color:var(--secondary-text-color); }
+            .toolbar input,.toolbar select { width:100%; min-width:0; min-height:40px; padding:7px 9px; color:var(--primary-text-color); background:var(--card-background-color); border:1px solid var(--divider-color); border-radius:8px; }
+            .summary { display:flex; flex-wrap:wrap; gap:8px; padding:12px 16px 0; }
+            .summary span { padding:6px 10px; border-radius:8px; background:var(--secondary-background-color); white-space:nowrap; }
+            main { min-width:0; padding:16px; overflow-x:hidden; } h3 { margin-bottom:12px; }
+            .matrix { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr)); gap:12px; }
+            .device-frame { min-width:0; }
+            .device { display:grid; width:100%; min-width:0; gap:8px; padding:14px; text-align:start; color:inherit; font:inherit; cursor:pointer; border:1px solid var(--divider-color); border-left:5px solid var(--divider-color); border-radius:10px; background:var(--card-background-color); overflow:hidden; }
+            .device-title { display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:8px; min-width:0; }
+            .device strong,.device small,.entities code { overflow-wrap:anywhere; }
+            .device small,.entity-count,.scope-note { color:var(--secondary-text-color); }
+            .status { display:inline-flex; align-items:center; gap:5px; flex:none; padding:3px 8px; border-radius:999px; font-size:.78rem; background:var(--secondary-background-color); }
+            .status-shape { width:1.1em; text-align:center; font-style:normal; font-weight:800; }
+            .status-border-healthy { border-left-color:var(--success-color,#2e7d32); } .status-healthy { color:var(--success-color,#2e7d32); }
+            .status-border-unavailable { border-left-color:var(--error-color,#c62828); } .status-unavailable { color:var(--error-color,#c62828); }
+            .status-border-degraded { border-left-color:var(--warning-color,#ed6c02); } .status-degraded { color:var(--warning-color,#ed6c02); }
+            .status-border-unknown { border-left-color:var(--warning-color,#ed6c02); } .status-unknown { color:var(--warning-color,#ed6c02); }
+            .status-border-disabled { border-left-color:var(--disabled-text-color,#757575); } .status-disabled { color:var(--disabled-text-color,#757575); }
+            .lanes { display:grid; gap:14px; } .lane { min-width:0; padding:12px; border:1px solid var(--divider-color); border-radius:12px; }
+            .lane h4 { display:flex; flex-wrap:wrap; justify-content:space-between; min-width:0; margin-bottom:10px; overflow-wrap:anywhere; }
+            .lane-devices { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr)); gap:10px; }
+            .command-list { display:grid; gap:10px; margin-top:12px; }
+            .entities { display:grid; gap:4px; margin:0; padding:0; list-style:none; }
+            .entities li { display:flex; flex-wrap:wrap; justify-content:space-between; gap:5px; }
+            .orphans { margin-top:14px; padding:12px; border:1px dashed var(--warning-color,#ed6c02); border-radius:10px; } .orphans ul { padding-left:20px; } .orphans li { overflow-wrap:anywhere; }
+            .state-message { display:grid; place-items:center; gap:10px; min-height:180px; padding:24px; text-align:center; color:var(--secondary-text-color); }
+            .state-message.error { color:var(--error-color,#c62828); } .state-message button { min-height:40px; padding:0 18px; }
+            .source-warning { margin:12px 16px 0; padding:10px; border-left:4px solid var(--warning-color,#ed6c02); background:color-mix(in srgb,var(--warning-color,#ed6c02) 12%,transparent); overflow-wrap:anywhere; }
+            dialog { width:min(900px,calc(100% - 24px)); max-width:calc(100% - 24px); max-height:calc(100dvh - 24px); padding:0; color:var(--primary-text-color); background:var(--card-background-color,#fff); border:1px solid var(--divider-color,#ccc); border-radius:14px; overflow:auto; }
+            dialog::backdrop { background:rgb(0 0 0 / .58); }
+            .dialog-content { display:grid; min-width:0; gap:16px; padding:clamp(16px,4vw,28px); overflow-wrap:anywhere; }
+            .dialog-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; min-width:0; }
+            .dialog-heading > div { min-width:0; } .dialog-heading button { flex:none; min-height:40px; padding:6px 14px; }
+            .eyebrow { color:var(--secondary-text-color); font-size:.78rem; text-transform:uppercase; letter-spacing:.08em; }
+            .alerting { padding:16px; border-top:2px solid var(--divider-color,#ccc); min-width:0; overflow-wrap:anywhere; }
+            .alerting h4,.alerting p { margin:10px 0; }
+            .alerting ul { padding-left:22px; margin:10px 0; }
+            .alerting li { min-width:0; margin-bottom:12px; }
+            .alerting button { min-height:44px; min-width:44px; max-width:100%; padding:7px 12px; margin:4px 6px 4px 0; white-space:normal; overflow-wrap:anywhere; cursor:pointer; }
+            .alerting button:disabled { cursor:wait; }
+            .alerting [role="alert"] { color:var(--error-color,#c62828); }
+            #rule-form { margin:14px 0; min-width:0; max-width:100%; }
+            #rule-form fieldset { min-inline-size:0; width:100%; margin:0; padding:12px; border:1px solid var(--divider-color,#ccc); border-radius:10px; }
+            #rule-form legend { max-width:100%; overflow-wrap:anywhere; }
+            .rule-fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr)); gap:12px; min-width:0; }
+            .rule-fields label { display:grid; align-content:start; gap:6px; min-width:0; font-size:.9rem; }
+            .rule-fields input,.rule-fields select { width:100%; min-width:0; min-height:40px; padding:7px 9px; color:var(--primary-text-color); background:var(--card-background-color,#fff); border:1px solid var(--divider-color,#aaa); border-radius:6px; }
+            .rule-fields .rule-check { display:flex; align-items:center; grid-column:1 / -1; min-height:44px; }
+            .rule-check input { flex:none; width:20px; min-height:20px; height:20px; margin:0 5px 0 0; }
+            .rule-actions { display:flex; flex-wrap:wrap; }
+            .compact .toolbar { grid-template-columns:1fr; } .compact nav button { flex:1 1 90px; padding-inline:8px; }
+            @media (max-width:560px) { .toolbar { grid-template-columns:1fr; } nav button { flex:1 1 90px; padding-inline:8px; } header,main { padding:14px; } }
+          </style>
+          <ha-card class="shell ">
+            <header><h2>UNiNUS Device Monitoring Center</h2><p>M5 開發中 · 設備監看與持久數值告警 · v0.7.4</p></header>
+            <nav role="tablist" aria-label="監控檢視"><button type="button" role="tab" id="monitor-tab-A" data-view="A" aria-selected="true" tabindex="0" aria-controls="monitor-view">A · 色彩矩陣<small>Matrix</small></button><button type="button" role="tab" id="monitor-tab-B" data-view="B" aria-selected="false" tabindex="-1" aria-controls="monitor-view">B · 區域泳道<small>Zone</small></button><button type="button" role="tab" id="monitor-tab-C" data-view="C" aria-selected="false" tabindex="-1" aria-controls="monitor-view">C · 告警指揮台<small>Command</small></button></nav>
+            <section class="toolbar" aria-label="篩選與排序">
+              <label>搜尋設備<input id="device-filter" type="search" value="" placeholder="名稱、ID、區域"></label>
+              <label>健康狀態<select id="status-filter"><option value="all" selected>全部</option><option value="healthy">健康</option><option value="degraded">降級</option><option value="unavailable">無法使用</option><option value="unknown">未知</option><option value="disabled">已停用</option></select></label>
+              <label>排序<select id="sort-order"><option value="name" selected>名稱</option><option value="status">異常優先</option><option value="area">區域</option></select></label>
+            </section>
+            
+            
+            <section class="summary" aria-label="設備健康摘要">
+          <span><b>0</b> 設備</span>
+          <span class="healthy"><b>0</b> 健康</span>
+          <span class="unavailable"><b>0</b> 無法使用</span>
+          <span class="degraded"><b>0</b> 降級</span>
+          <span class="unknown"><b>0</b> 未知</span>
+          <span class="disabled"><b>0</b> 已停用</span>
+        </section>
+            <main id="monitor-view" role="tabpanel" aria-labelledby="monitor-tab-A" aria-live="polite"><div class="state-message" role="status">沒有符合條件的設備 / No matching devices</div></main>
+            <dialog id="device-detail" aria-labelledby="device-detail-title"></dialog>
+            
+            <section class="alerting" aria-label="整合監控設定"><h3>監控 Entity</h3>
+          <p>已選擇 7 個 Entity；卡片篩選只會縮小此清單。</p>
+          <button id="manage-monitoring" type="button">管理監控清單（整合設定）</button></section>
+            
+            <section id="alerting" class="alerting" aria-label="管理員持久告警"><h3>持久告警 · 管理員</h3>
+          <p class="scope-note">後端持久規則與告警紀錄，與上方即時設備健康狀態分開；確認不代表條件恢復。暫停僅影響此規則未來新告警的通知，已送出的通知不會撤回；既有作用中告警不會重複通知。不提供手動解除。</p>
+          
+          
+          
+          
+          <p>已儲存版本 0</p>
+          <button type="button" id="new-rule" >新增規則（預設停用）</button>
+          
+          
+          <h4>規則 (0)</h4>
+          
+          <button type="button" id="retry-rule-notifications">重讀通知暫停資料</button>
+          <h4>最近規則通知操作（最多5筆）</h4><ul><li>無可用紀錄</li></ul>
+          <ul class="rule-list"><li>無規則</li></ul>
+          
+          <h4>作用中持久告警</h4><ul><li>無紀錄</li></ul><h4>已解除持久告警</h4><ul><li>無紀錄</li></ul>
+        </section>
+          </ha-card>
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (C:\Users\ivanl\AppData\Local\hermes\kanban\workspaces\t_9b982b28\repo\tests\card.history.test.cjs:153:12)
+    async Test.run (node:internal/test_runner/test:797:9)
+    async Test.processPendingSubtests (node:internal/test_runner/test:527:7)
+  ...
+# Subtest: history export verifies the server sha256 and downloads only verified bytes
+not ok 4 - history export verifies the server sha256 and downloads only verified bytes
+  ---
+  duration_ms: 4.8313
+  location: 'C:\\Users\\ivanl\\AppData\\Local\\hermes\\kanban\\workspaces\\t_9b982b28\\repo\\tests\\card.history.test.cjs:186:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of null (reading 'click')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (C:\Users\ivanl\AppData\Local\hermes\kanban\workspaces\t_9b982b28\repo\tests\card.history.test.cjs:194:59)
+    async Test.run (node:internal/test_runner/test:797:9)
+    async Test.processPendingSubtests (node:internal/test_runner/test:527:7)
+  ...
+# Subtest: history export hash mismatch fails closed without any download
+not ok 5 - history export hash mismatch fails closed without any download
+  ---
+  duration_ms: 3.8534
+  location: 'C:\\Users\\ivanl\\AppData\\Local\\hermes\\kanban\\workspaces\\t_9b982b28\\repo\\tests\\card.history.test.cjs:231:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of null (reading 'click')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (C:\Users\ivanl\AppData\Local\hermes\kanban\workspaces\t_9b982b28\repo\tests\card.history.test.cjs:239:59)
+    async Test.run (node:internal/test_runner/test:797:9)
+    async Test.processPendingSubtests (node:internal/test_runner/test:527:7)
+  ...
+# Subtest: history export without WebCrypto marks the result unverified but still offers the server hash
+not ok 6 - history export without WebCrypto marks the result unverified but still offers the server hash
+  ---
+  duration_ms: 3.8715
+  location: 'C:\\Users\\ivanl\\AppData\\Local\\hermes\\kanban\\workspaces\\t_9b982b28\\repo\\tests\\card.history.test.cjs:251:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of null (reading 'click')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (C:\Users\ivanl\AppData\Local\hermes\kanban\workspaces\t_9b982b28\repo\tests\card.history.test.cjs:261:59)
+    async Test.run (node:internal/test_runner/test:797:9)
+    async Test.processPendingSubtests (node:internal/test_runner/test:527:7)
+  ...
+# Subtest: history validation and denial errors fail closed with safe notices
+not ok 7 - history validation and denial errors fail closed with safe notices
+  ---
+  duration_ms: 2.5219
+  location: 'C:\\Users\\ivanl\\AppData\\Local\\hermes\\kanban\\workspaces\\t_9b982b28\\repo\\tests\\card.history.test.cjs:280:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of null (reading 'click')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (C:\Users\ivanl\AppData\Local\hermes\kanban\workspaces\t_9b982b28\repo\tests\card.history.test.cjs:292:59)
+    async Test.run (node:internal/test_runner/test:797:9)
+    async Test.processPendingSubtests (node:internal/test_runner/test:527:7)
+  ...
+# Subtest: unavailable history renders a fail-closed notice instead of an empty success
+not ok 8 - unavailable history renders a fail-closed notice instead of an empty success
+  ---
+  duration_ms: 2.3951
+  location: 'C:\\Users\\ivanl\\AppData\\Local\\hermes\\kanban\\workspaces\\t_9b982b28\\repo\\tests\\card.history.test.cjs:316:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of null (reading 'click')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (C:\Users\ivanl\AppData\Local\hermes\kanban\workspaces\t_9b982b28\repo\tests\card.history.test.cjs:322:59)
+    async Test.run (node:internal/test_runner/test:797:9)
+    async Test.processPendingSubtests (node:internal/test_runner/test:527:7)
+  ...
+# Subtest: non-admin never sees the history entry and permission loss clears it
+not ok 9 - non-admin never sees the history entry and permission loss clears it
+  ---
+  duration_ms: 3.6322
+  location: 'C:\\Users\\ivanl\\AppData\\Local\\hermes\\kanban\\workspaces\\t_9b982b28\\repo\\tests\\card.history.test.cjs:334:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of null (reading 'click')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (C:\Users\ivanl\AppData\Local\hermes\kanban\workspaces\t_9b982b28\repo\tests\card.history.test.cjs:346:59)
+    async Test.run (node:internal/test_runner/test:797:9)
+    async Test.processPendingSubtests (node:internal/test_runner/test:527:7)
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 0
+# fail 9
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 125.7768

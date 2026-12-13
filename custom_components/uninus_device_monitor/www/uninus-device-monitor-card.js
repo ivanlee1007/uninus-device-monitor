@@ -77,6 +77,16 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
     this._closeCandidate = null;
     this._renderedMarkup = null;
     this._renderedDialogContent = null;
+    this._historyOpen = false;
+    this._historyFilters = { start: "", end: "", rule_id: "", scope: "" };
+    this._historyResult = null;
+    this._historyError = null;
+    this._historyRead = null;
+    this._historyPendingCursor = null;
+    this._historyExportFormat = "json";
+    this._historyExport = null;
+    this._historyExportError = null;
+    this._historyExportRead = null;
   }
 
   static getStubConfig() {
@@ -262,6 +272,16 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
     this._adminIdentity = null;
     this._resetRuleEditor();
     this._alertWriting = false;
+    // History/export is a privileged read surface: revocation clears it all.
+    this._historyOpen = false;
+    this._historyFilters = { start: "", end: "", rule_id: "", scope: "" };
+    this._historyResult = null;
+    this._historyError = null;
+    this._historyRead = null;
+    this._historyPendingCursor = null;
+    this._historyExport = null;
+    this._historyExportError = null;
+    this._historyExportRead = null;
   }
 
   _syncAlertAccess() {
@@ -706,6 +726,285 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
       <h4>最近規則通知操作（最多5筆）</h4><ul>${(this._ruleNotificationsSnapshot?.audit ?? []).slice(-5).reverse().map(row => `<li>${this._alertText(row.target.target_id)}${scopeTags[row.target.scope]} · ${labels[row.action]}${row.action === "set_suppression" && row.parameters.include_siblings === true ? "・含同設備" : ""}${row.action === "set_suppression" ? ` ${row.parameters.duration_seconds} 秒${sources[row.parameters.ttl_source] ? `（${sources[row.parameters.ttl_source]}）` : ""}` : ""} · ${row.actor_kind === "system" ? "系統" : this._alertText(row.actor_user_id)} · ${this._alertText(row.occurred_at)} · ${results[row.outcome]}</li>`).join("") || "<li>無可用紀錄</li>"}</ul>`;
   }
 
+  // M5-B5 advanced history/export: one strict validator per wire contract.
+  // The history feed merges the three ledgers into one timeline; every
+  // record is a closed key set, and the rendered order must match the
+  // server's float-safe keyset order (parsed-datetime exact, tie-broken).
+  _validateHistory(snapshot) {
+    const require = condition => { if (!condition) throw new Error("Invalid history feed"); };
+    const exact = (value, keys) => value !== null && typeof value === "object" && !Array.isArray(value)
+      && Object.keys(value).length === keys.length && keys.every(key => Object.hasOwn(value, key));
+    const id = value => typeof value === "string" && /^[a-f0-9]{32}$/.test(value);
+    const rule = value => typeof value === "string" && /^[a-z0-9_-]{1,64}$/.test(value);
+    const revision = value => Number.isSafeInteger(value) && value >= 0 && value <= 2 ** 53 - 2;
+    const utc = value => typeof value === "string" && /^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d{1,6})?(?:Z|\+00:00)$/.test(value)
+      && Number.isFinite(Date.parse(value)) && Date.parse(value) >= 0 && Date.parse(value) <= 253402300799000
+      && new Date(value).toISOString().slice(0, 19) === value.slice(0, 19);
+    // Preserve Python datetime microsecond ordering; Date.parse truncates it.
+    const time = value => value.slice(0, 19) + "." + (value.match(/\.(\d+)/)?.[1] ?? "").padEnd(6, "0");
+    const finite = value => typeof value === "number" && Number.isFinite(value);
+    const errors = ["not_loaded", "storage_invalid", "storage_unavailable", "source_unavailable", "clock_invalid", "maintenance_unavailable", "stopped", "unloading"];
+    const scopes = ["rule", "device", "incident"];
+    require(exact(snapshot, ["schema_version", "available", "error", "filters", "records", "next_cursor", "total_matched"]));
+    require(snapshot.schema_version === 1 && typeof snapshot.available === "boolean");
+    require(snapshot.available ? snapshot.error === null : errors.includes(snapshot.error));
+    require(exact(snapshot.filters, ["start", "end", "rule_id", "scope"]));
+    for (const key of ["start", "end"]) require(snapshot.filters[key] === null || utc(snapshot.filters[key]));
+    require(snapshot.filters.rule_id === null || rule(snapshot.filters.rule_id));
+    require(snapshot.filters.scope === null || scopes.includes(snapshot.filters.scope));
+    require(Array.isArray(snapshot.records) && snapshot.records.length <= 500);
+    require(Number.isSafeInteger(snapshot.total_matched) && snapshot.total_matched >= snapshot.records.length);
+    require(snapshot.next_cursor === null
+      || (typeof snapshot.next_cursor === "string" && snapshot.next_cursor.length >= 1 && snapshot.next_cursor.length <= 2048));
+    if (!snapshot.available) {
+      require(snapshot.records.length === 0 && snapshot.next_cursor === null && snapshot.total_matched === 0);
+    }
+    const reasons = ["condition_met", "source_unavailable", "recovered", "rule_changed", "rule_deleted", "not_monitored", "source_identity_changed"];
+    const actionStatuses = ["none", "pending", "succeeded", "failed", "suppressed", "interrupted"];
+    const ranks = { alert: 0, acknowledge: 1, policy: 2 };
+    let previous = "";
+    for (const record of snapshot.records) {
+      require(record !== null && typeof record === "object" && !Array.isArray(record));
+      const rank = ranks[record.kind];
+      require(rank !== undefined);
+      if (record.kind === "alert") {
+        require(exact(record, ["kind", "id", "rule_id", "entity_id", "name", "severity", "status", "opened_at", "updated_at", "resolved_at", "value", "reason", "action_status"]));
+        require(id(record.id) && rule(record.rule_id));
+        require(typeof record.entity_id === "string" && record.entity_id.length <= 255 && /^[a-z_][a-z0-9_]*\.[a-z0-9_]+$/.test(record.entity_id));
+        require(typeof record.name === "string" && record.name.trim().length > 0 && Array.from(record.name).length <= 120);
+        require(["warning", "critical"].includes(record.severity) && ["active", "resolved"].includes(record.status));
+        require(utc(record.opened_at) && utc(record.updated_at));
+        require(record.status === "resolved" ? utc(record.resolved_at) : record.resolved_at === null);
+        require(finite(record.value) && reasons.includes(record.reason) && actionStatuses.includes(record.action_status));
+      } else if (record.kind === "acknowledge") {
+        require(exact(record, ["kind", "request_id", "alert_id", "actor_user_id", "action", "expected_revision", "revision", "occurred_at", "outcome"]));
+        require(id(record.request_id) && id(record.alert_id) && id(record.actor_user_id));
+        require(record.action === "acknowledge" && ["acknowledged", "already_acknowledged"].includes(record.outcome));
+        require(revision(record.expected_revision) && revision(record.revision) && utc(record.occurred_at));
+      } else {
+        require(exact(record, ["kind", "request_id", "actor_kind", "actor_user_id", "action", "target", "parameters", "expected_revision", "revision", "occurred_at", "outcome"]));
+        require(record.actor_kind === "human" || record.actor_kind === "system");
+        require(record.actor_kind === "human"
+          ? id(record.request_id) && id(record.actor_user_id)
+          : record.request_id === null && record.actor_user_id === null);
+        require(typeof record.action === "string" && record.action.trim().length > 0 && record.action.length <= 64);
+        require(exact(record.target, ["scope", "target_id"]) && scopes.includes(record.target.scope));
+        require(record.target.scope === "rule" ? rule(record.target.target_id) : id(record.target.target_id));
+        require(record.parameters !== null && typeof record.parameters === "object" && !Array.isArray(record.parameters));
+        require(revision(record.expected_revision) && revision(record.revision) && utc(record.occurred_at));
+        require(typeof record.outcome === "string" && record.outcome.trim().length > 0 && record.outcome.length <= 64);
+      }
+      const occurred = record.kind === "alert" ? record.opened_at : record.occurred_at;
+      const tie = record.kind === "alert" ? record.id
+        : record.kind === "acknowledge" ? record.request_id
+          : record.request_id ?? "sys:" + String(record.revision).padStart(16, "0");
+      const key = time(occurred) + "|" + rank + "|" + tie;
+      require(previous === "" || key >= previous);
+      previous = key;
+    }
+    return JSON.parse(JSON.stringify(snapshot));
+  }
+
+  _validateExport(snapshot) {
+    const require = condition => { if (!condition) throw new Error("Invalid history export"); };
+    const exact = (value, keys) => value !== null && typeof value === "object" && !Array.isArray(value)
+      && Object.keys(value).length === keys.length && keys.every(key => Object.hasOwn(value, key));
+    const rule = value => typeof value === "string" && /^[a-z0-9_-]{1,64}$/.test(value);
+    const utc = value => typeof value === "string" && /^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d{1,6})?(?:Z|\+00:00)$/.test(value)
+      && Number.isFinite(Date.parse(value)) && Date.parse(value) >= 0 && Date.parse(value) <= 253402300799000
+      && new Date(value).toISOString().slice(0, 19) === value.slice(0, 19);
+    const errors = ["not_loaded", "storage_invalid", "storage_unavailable", "source_unavailable", "clock_invalid", "maintenance_unavailable", "stopped", "unloading"];
+    const scopes = ["rule", "device", "incident"];
+    const header = "kind,record_id,name,rule_id,entity_id,severity,status,opened_at,updated_at,resolved_at,value,reason,action_status,request_id,alert_id,actor_kind,actor_user_id,action,target_scope,target_id,parameters,expected_revision,revision,occurred_at,outcome";
+    require(exact(snapshot, ["schema_version", "available", "error", "format", "filename", "content", "encoding", "sha256", "byte_length", "record_count", "filters"]));
+    require(snapshot.schema_version === 1 && typeof snapshot.available === "boolean");
+    require(["json", "csv"].includes(snapshot.format) && snapshot.encoding === "utf-8");
+    require(exact(snapshot.filters, ["start", "end", "rule_id", "scope"]));
+    for (const key of ["start", "end"]) require(snapshot.filters[key] === null || utc(snapshot.filters[key]));
+    require(snapshot.filters.rule_id === null || rule(snapshot.filters.rule_id));
+    require(snapshot.filters.scope === null || scopes.includes(snapshot.filters.scope));
+    require(Number.isSafeInteger(snapshot.record_count) && snapshot.record_count >= 0 && snapshot.record_count <= 1500);
+    require(typeof snapshot.content === "string");
+    if (!snapshot.available) {
+      require(errors.includes(snapshot.error));
+      require(snapshot.filename === null && snapshot.content === "" && snapshot.sha256 === null
+        && snapshot.byte_length === 0 && snapshot.record_count === 0);
+      return JSON.parse(JSON.stringify(snapshot));
+    }
+    require(snapshot.error === null);
+    require(snapshot.filename === `uninus-history-export.${snapshot.format}`);
+    require(typeof snapshot.sha256 === "string" && /^[a-f0-9]{64}$/.test(snapshot.sha256));
+    require(Number.isSafeInteger(snapshot.byte_length) && snapshot.byte_length >= 0);
+    require(new TextEncoder().encode(snapshot.content).length === snapshot.byte_length);
+    if (snapshot.format === "json") {
+      let payload = null;
+      try { payload = JSON.parse(snapshot.content); } catch (_error) { payload = null; }
+      require(payload !== null && payload.schema_version === 1 && payload.export !== null && typeof payload.export === "object");
+      require(payload.export.format === "json" && payload.export.record_count === snapshot.record_count);
+      require(Array.isArray(payload.export.records) && payload.export.records.length === snapshot.record_count);
+    } else {
+      const lines = snapshot.content.split("\n");
+      require(lines.at(-1) === "");
+      const rows = lines.slice(0, -1);
+      require(rows.length === snapshot.record_count + 1);
+      require(rows[0] === header);
+    }
+    return JSON.parse(JSON.stringify(snapshot));
+  }
+
+  _historyRecordLine(record) {
+    if (record.kind === "alert") {
+      return `<strong>告警</strong> · ${this._alertText(record.name, 120)} · ${this._alertText(record.rule_id, 64)} · ${this._alertText(record.entity_id)} · ${this._alertText(record.status)} · ${this._alertText(record.reason)} · ${this._alertText(record.opened_at)}`;
+    }
+    if (record.kind === "acknowledge") {
+      return `<strong>確認紀錄</strong> · ${this._alertText(record.alert_id, 32)} · actor ${this._alertText(record.actor_user_id, 32)} · ${this._alertText(record.outcome, 32)} · ${this._alertText(record.occurred_at)}`;
+    }
+    const actor = record.actor_kind === "system" ? "系統" : `actor ${this._alertText(record.actor_user_id, 32)}`;
+    return `<strong>操作</strong> · ${this._alertText(record.action, 64)} · ${this._alertText(record.target.scope, 16)}:${this._alertText(record.target.target_id, 64)} · ${actor} · ${this._alertText(record.outcome, 32)} · ${this._alertText(record.occurred_at)}`;
+  }
+
+  _historyContent() {
+    if (!this._canAlert()) return "";
+    const filters = this._historyFilters;
+    const result = this._historyResult;
+    const busy = Boolean(this._historyRead);
+    const exportBusy = Boolean(this._historyExportRead);
+    return `<section id="history-export" class="history-export" aria-label="歷史與匯出"><h3>歷史／匯出 · 管理員</h3>
+      <button type="button" id="history-toggle">${this._historyOpen ? "關閉歷史／匯出" : "開啟歷史／匯出"}</button>
+      ${this._historyOpen ? `<p class="scope-note">查詢三個持久帳本（告警、確認、操作稽核鏈）的歷史；時間範圍、規則與 policy scope 過濾。匯出內容含 sha256、位元組可重現；分頁游標為 float-safe keyset（不使用邊界浮點差）。選定 scope 過濾時只傳回該 scope 的政策操作紀錄。</p>
+      <label>開始（UTC ISO）<input id="history-start" type="text" value="${this._escape(filters.start)}" placeholder="2026-12-13T00:00:00+00:00"></label>
+      <label>結束（UTC ISO）<input id="history-end" type="text" value="${this._escape(filters.end)}" placeholder="2026-12-13T23:59:59+00:00"></label>
+      <label>規則 ID<input id="history-rule" type="text" value="${this._escape(filters.rule_id)}" placeholder="選填"></label>
+      <label>Policy scope<select id="history-scope"><option value=""${filters.scope === "" ? " selected" : ""}>全部</option><option value="rule"${filters.scope === "rule" ? " selected" : ""}>rule</option><option value="device"${filters.scope === "device" ? " selected" : ""}>device</option><option value="incident"${filters.scope === "incident" ? " selected" : ""}>incident</option></select></label>
+      <div class="rule-actions">
+        <button type="button" id="history-query" ${busy ? "disabled" : ""}>查詢</button>
+        <label>格式<select id="history-format"><option value="json"${this._historyExportFormat === "json" ? " selected" : ""}>JSON</option><option value="csv"${this._historyExportFormat === "csv" ? " selected" : ""}>CSV</option></select></label>
+        <button type="button" id="history-export" ${exportBusy ? "disabled" : ""}>匯出</button>
+      </div>
+      ${this._historyError ? `<p role="alert">${this._alertText(this._historyError)}</p>` : ""}
+      ${result && !result.available ? `<p role="alert">歷史資料無法使用（${this._alertText(result.error, 32)}），請重試。</p>` : ""}
+      ${this._historyExportError ? `<p role="alert">${this._alertText(this._historyExportError)}</p>` : ""}
+      ${result && result.available ? `<p role="status">比對 ${result.total_matched} 筆；本頁 ${result.records.length} 筆${result.next_cursor ? "（還有下一頁）" : ""}。</p>
+      <ul class="history-list">${result.records.map(record => `<li>${this._historyRecordLine(record)}</li>`).join("") || "<li>無紀錄</li>"}</ul>
+      ${result.next_cursor ? `<div class="rule-actions"><button type="button" id="history-next" ${busy ? "disabled" : ""}>下一頁</button></div>` : ""}` : ""}
+      ${busy && !result ? `<p role="status">歷史載入中…</p>` : ""}
+      ${this._historyExport ? `<p role="status">匯出 sha256 ${this._alertText(this._historyExport.sha256, 64)} · ${this._historyExport.byte_length} bytes · ${this._historyExport.record_count} 筆 · ${this._historyExport.verified ? "用戶端已驗證" : "未用戶端校驗（安全內容庫不可用）；以伺服器 sha256 為準"}</p>
+      <div class="rule-actions"><button type="button" id="history-download">下載 ${this._alertText(this._historyExport.filename, 64)}</button></div>` : ""}` : ""}
+    </section>`;
+  }
+
+  _readHistoryFilters() {
+    const read = id => {
+      const control = this.shadowRoot.querySelector(`#${id}`);
+      const value = control?.value;
+      return typeof value === "string" ? value.trim() : "";
+    };
+    this._historyFilters = { start: read("history-start"), end: read("history-end"), rule_id: read("history-rule"), scope: read("history-scope") };
+  }
+
+  async _loadHistory(reset = true) {
+    if (!this._canOperate() || this._historyRead) return;
+    const owner = this._operationOwner();
+    this._historyRead = owner;
+    if (reset) { this._historyPendingCursor = null; this._historyExport = null; }
+    try {
+      const payload = { type: "uninus_device_monitor/history", limit: 100 };
+      const filters = this._historyFilters;
+      if (filters.start) payload.start = filters.start;
+      if (filters.end) payload.end = filters.end;
+      if (filters.rule_id) payload.rule_id = filters.rule_id;
+      if (filters.scope) payload.scope = filters.scope;
+      if (!reset && this._historyPendingCursor) payload.cursor = this._historyPendingCursor;
+      const result = await this._hass.callWS(payload);
+      if (!this._ownsOperation(owner) || this._historyRead !== owner) return;
+      this._historyResult = this._validateHistory(result);
+      this._historyPendingCursor = this._historyResult.next_cursor;
+      this._historyError = null;
+    } catch (error) {
+      if (!this._ownsOperation(owner) || this._historyRead !== owner) return;
+      const value = error?.error ?? error;
+      const mapped = this._operationError(error);
+      if (mapped.kind === "denied") { this._denyOperations(mapped.message); return; }
+      this._historyResult = null;
+      this._historyPendingCursor = null;
+      this._historyError = value?.code === "validation_error" ? "歷史查詢格式無效；未送出。" : "歷史資料無法使用，請重試。";
+    } finally {
+      if (this._historyRead === owner && this._ownsOperation(owner)) {
+        this._historyRead = null;
+        this._render(true);
+      }
+    }
+  }
+
+  async _exportHistory() {
+    if (!this._canOperate() || this._historyExportRead) return;
+    const owner = this._operationOwner();
+    this._historyExportRead = owner;
+    this._historyExportError = null;
+    try {
+      const payload = { type: "uninus_device_monitor/export", format: this._historyExportFormat };
+      const filters = this._historyFilters;
+      if (filters.start) payload.start = filters.start;
+      if (filters.end) payload.end = filters.end;
+      if (filters.rule_id) payload.rule_id = filters.rule_id;
+      if (filters.scope) payload.scope = filters.scope;
+      const result = await this._hass.callWS(payload);
+      if (!this._ownsOperation(owner) || this._historyExportRead !== owner) return;
+      const checked = this._validateExport(result);
+      if (!checked.available) {
+        this._historyExport = null;
+        this._historyExportError = "匯出資料無法使用，請重試。";
+        return;
+      }
+      // Reproducible bytes carry a server sha256; verify it client-side
+      // whenever WebCrypto is available (secure context). A mismatch fails
+      // closed — unverified bytes are never offered for download.
+      let verified = false;
+      const subtle = globalThis.crypto?.subtle;
+      if (subtle) {
+        const digest = await subtle.digest("SHA-256", new TextEncoder().encode(checked.content));
+        if (!this._ownsOperation(owner) || this._historyExportRead !== owner) return;
+        verified = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("") === checked.sha256;
+        if (!verified) {
+          this._historyExport = null;
+          this._historyExportError = "匯出校驗失敗；未下載。";
+          return;
+        }
+      }
+      this._historyExport = { ...checked, verified };
+    } catch (error) {
+      if (!this._ownsOperation(owner) || this._historyExportRead !== owner) return;
+      const value = error?.error ?? error;
+      const mapped = this._operationError(error);
+      if (mapped.kind === "denied") { this._denyOperations(mapped.message); return; }
+      this._historyExport = null;
+      this._historyExportError = value?.code === "validation_error" ? "匯出請求格式無效；未送出。" : "匯出失敗，請重試。";
+    } finally {
+      if (this._historyExportRead === owner && this._ownsOperation(owner)) {
+        this._historyExportRead = null;
+        this._render(true);
+      }
+    }
+  }
+
+  _downloadHistory() {
+    const exportResult = this._historyExport;
+    if (!this._canOperate() || !exportResult) return;
+    const mime = exportResult.format === "json" ? "application/json" : "text/csv;charset=utf-8";
+    const url = URL.createObjectURL(new Blob([exportResult.content], { type: mime }));
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = exportResult.filename;
+    anchor.click();
+    URL.revokeObjectURL(url);
+  }
+
+  _toggleHistory() {
+    this._historyOpen = !this._historyOpen;
+    if (this._historyOpen && !this._historyResult && !this._historyRead) this._loadHistory(true);
+    this._render(true);
+  }
+
   _newOperationRequest() {
     const bytes = new Uint8Array(16);
     globalThis.crypto.getRandomValues(bytes);
@@ -1135,6 +1434,7 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
     const snapshot = this._alertSnapshot;
     return `<section id="alerting" class="alerting" aria-label="管理員持久告警"><h3>持久告警 · 管理員</h3>
       <p class="scope-note">後端持久規則與告警紀錄，與上方即時設備健康狀態分開；確認不代表條件恢復。暫停僅影響此規則未來新告警的通知，已送出的通知不會撤回；既有作用中告警不會重複通知。管理員可手動結案作用中事件：結案後不再升級、保留稽核歷史；新觸發會另開新事件；結案不會發送通知。</p>
+      ${this._historyContent()}
       ${this._alertError ? `<p role="alert">${this._alertText(this._alertError)}</p>` : ""}
       ${this._operationsError ? `<p role="alert">${this._alertText(this._operationsError)}</p><button type="button" id="retry-operations">重讀確認資料</button>` : ""}
       ${this._alertNotice ? `<p role="status">${this._alertText(this._alertNotice)}</p>` : ""}
@@ -1378,6 +1678,16 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
     this.shadowRoot.querySelector("#retry-operations")?.addEventListener("click", () => this._loadOperations());
     for (const rule of this._alertSnapshot?.rules ?? []) this.shadowRoot.querySelector(`#rule-notifications-${rule.id}`)?.addEventListener("click", () => this._changeRuleNotifications(rule.id));
     this.shadowRoot.querySelector("#retry-rule-notifications")?.addEventListener("click", () => this._loadRuleNotifications());
+    this.shadowRoot.querySelector("#history-toggle")?.addEventListener("click", () => this._toggleHistory());
+    this.shadowRoot.querySelector("#history-query")?.addEventListener("click", () => { this._readHistoryFilters(); this._loadHistory(true); });
+    this.shadowRoot.querySelector("#history-next")?.addEventListener("click", () => this._loadHistory(false));
+    this.shadowRoot.querySelector("#history-export")?.addEventListener("click", () => {
+      this._readHistoryFilters();
+      this._historyExportFormat = this.shadowRoot.querySelector("#history-format")?.value === "csv" ? "csv" : "json";
+      this._historyExport = null;
+      this._exportHistory();
+    });
+    this.shadowRoot.querySelector("#history-download")?.addEventListener("click", () => this._downloadHistory());
     this.shadowRoot.querySelectorAll("button[data-rule-edit]").forEach(button => button.addEventListener("click", () => this._editRule(Number(button.dataset.ruleEdit))));
     this.shadowRoot.querySelectorAll("button[data-rule-delete]").forEach(button => button.addEventListener("click", () => {
       if (!this._canAlert() || this._alertWriting || !this._alertSnapshot) return;

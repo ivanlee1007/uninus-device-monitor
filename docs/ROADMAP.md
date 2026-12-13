@@ -119,6 +119,7 @@
 **以下為完整M5的原始範圍／後續backlog，不作本次限縮原型的新增gate。** 設備／incident獨立scope、自訂TTL、人工結案、進階歷史／匯出及M6延期。恢復通知已交付（M5-B2，2026-12-13；見[實作計畫](plans/2026-12-13-m5-backlog.md)§B2交付記錄）。
 **以下為完整M5的原始範圍／後續backlog，不作本次限縮原型的新增gate。** 設備／incident獨立scope、自訂TTL、恢復通知、進階歷史／匯出及M6延期。人工結案已交付（M5-B3，2026-12-13；見[實作計畫](plans/2026-12-13-m5-backlog.md)§B3交付記錄）。
 **以下為完整M5的原始範圍／後續backlog，不作本次限縮原型的新增gate。** 自訂TTL、人工結案、恢復通知、進階歷史／匯出及M6延期。
+**以下為完整M5的原始範圍／後續backlog，不作本次限縮原型的新增gate。** 設備／incident獨立scope、自訂TTL、人工結案、恢復通知及M6延期。（進階歷史／匯出已於 M5-B5 交付：統一時間線查詢＋可重現 CSV/JSON 匯出，見[交付記錄](plans/2026-12-13-m5-backlog.md)與[ADR 0009](decisions/0009-advanced-history-export.md)。）
 
 ### 範圍
 - 告警佇列、確認、靜音、解除、歷史與操作稽核

@@ -1,0 +1,7 @@
+..........................................................................................................................................Executing <Task pending name='Task-393' coro=<PolicyEngineTests.test_q4b1_late_expiry_prunes_new_human_receipt_without_reexecution() running at C:\Users\ivanl\AppData\Local\hermes\kanban\workspaces\t_9b982b28\repo\tests\test_operation_policy_engine.py:1631> cb=[_run_until_complete_cb() at C:\Users\ivanl\AppData\Local\hermes\tools\python-3.14.9+20261021-win32-x64\Lib\asyncio\base_events.py:181] created at C:\Users\ivanl\AppData\Local\hermes\tools\python-3.14.9+20261021-win32-x64\Lib\asyncio\runners.py:110> took 0.113 seconds
+............................................................
+----------------------------------------------------------------------
+Ran 198 tests in 80.348s
+
+OK
+PURE_EXIT=0

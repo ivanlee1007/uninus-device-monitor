@@ -1,0 +1,211 @@
+.Error during service call to uninus_device_monitor.acknowledge_alert: Unauthorized
+..Operations unavailable
+.Operation revision conflict
+........ERROR:homeassistant.util.json:Could not parse JSON content: C:\Users\ivanl\AppData\Local\hermes\kanban\workspaces\t_9b982b28\native-tmp\tmpeot10sf1\.storage\uninus_device_monitor.alerting
+Traceback (most recent call last):
+  File "C:\Users\ivanl\AppData\Local\hermes\kanban\workspaces\t_9b982b28\ha-venv\Lib\site-packages\homeassistant\util\json.py", line 71, in load_json
+    return orjson.loads(fdesc.read())  # type: ignore[no-any-return]
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^
+orjson.JSONDecodeError: unexpected character: line 1 column 2 (char 1)
+.....ERROR:homeassistant.helpers.storage:Error writing config for uninus_device_monitor.alerting: injected late legacy atomic failure
+.....................Error handling message: not a valid option at 'unexpected'. Got 1 (invalid_format) Isolated owner
+Error handling message: required key not provided at 'format'. Got None (invalid_format) Isolated owner
+................expected identical native replacement failure:
+ERROR:homeassistant.util.file:Saving file failed: C:\Users\ivanl\AppData\Local\hermes\kanban\workspaces\t_9b982b28\native-tmp\tmp6e5obook\.storage\uninus_device_monitor.operation_policies
+Traceback (most recent call last):
+  File "C:\Users\ivanl\AppData\Local\hermes\kanban\workspaces\t_9b982b28\ha-venv\Lib\site-packages\homeassistant\util\file.py", line 35, in write_utf8_file_atomic
+    with AtomicWriter(  # type: ignore[call-arg]  # atomicwrites-stubs is outdated, encoding is a valid kwarg
+         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        filename, mode=mode, overwrite=True, encoding=encoding
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    ).open() as fdesc:
+    ~~~~~~^^
+  File "C:\Users\ivanl\AppData\Local\hermes\tools\python-3.14.9+20261021-win32-x64\Lib\contextlib.py", line 148, in __exit__
+    next(self.gen)
+    ~~~~^^^^^^^^^^
+  File "C:\Users\ivanl\AppData\Local\hermes\kanban\workspaces\t_9b982b28\ha-venv\Lib\site-packages\atomicwrites\__init__.py", line 172, in _open
+    self.commit(f)
+    ~~~~~~~~~~~^^^
+  File "C:\Users\ivanl\AppData\Local\hermes\kanban\workspaces\t_9b982b28\ha-venv\Lib\site-packages\atomicwrites\__init__.py", line 205, in commit
+    replace_atomic(f.name, self._path)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ivanl\AppData\Local\hermes\kanban\workspaces\t_9b982b28\ha-venv\Lib\site-packages\atomicwrites\__init__.py", line 99, in replace_atomic
+    return _replace_atomic(src, dst)
+  File "C:\Users\ivanl\AppData\Local\hermes\kanban\workspaces\t_9b982b28\ha-venv\Lib\site-packages\atomicwrites\__init__.py", line 79, in _replace_atomic
+    _handle_errors(windll.kernel32.MoveFileExW(
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        _path_to_unicode(src), _path_to_unicode(dst),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        _windows_default_flags | _MOVEFILE_REPLACE_EXISTING
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ))
+    ^^
+  File "C:\Users\ivanl\AppData\Local\hermes\kanban\workspaces\t_9b982b28\ha-venv\Lib\site-packages\atomicwrites\__init__.py", line 76, in _handle_errors
+    raise WinError()
+PermissionError: [WinError 5] 存取被拒。
+ERROR:homeassistant.helpers.storage:Error writing config for uninus_device_monitor.operation_policies: [WinError 5] 存取被拒。
+.....Executing <Task pending name='Task-697' coro=<PolicyStoreTests.test_max_legal_metadata_fits_native_encoding_and_eight_mib_bound() running at C:\Users\ivanl\AppData\Local\hermes\kanban\workspaces\t_9b982b28\repo\tests\ha_framework\test_operation_policy_store.py:384> wait_for=<Future pending cb=[Task.task_wakeup()] created at C:\Users\ivanl\AppData\Local\hermes\tools\python-3.14.9+20261021-win32-x64\Lib\asyncio\base_events.py:460> cb=[_run_until_complete_cb() at C:\Users\ivanl\AppData\Local\hermes\tools\python-3.14.9+20261021-win32-x64\Lib\asyncio\base_events.py:181] created at C:\Users\ivanl\AppData\Local\hermes\tools\python-3.14.9+20261021-win32-x64\Lib\asyncio\runners.py:110> took 0.207 seconds
+Executing <Task finished name='Task-698' coro=<VerifiedPolicyStore._save() done, defined at C:\Users\ivanl\AppData\Local\hermes\kanban\workspaces\t_9b982b28\repo\custom_components\uninus_device_monitor\operation_policy_store_ha.py:157> result=None created at C:\Users\ivanl\AppData\Local\hermes\kanban\workspaces\t_9b982b28\ha-venv\Lib\site-packages\homeassistant\core.py:833> took 0.106 seconds
+Executing <Task finished name='Task-699' coro=<VerifiedPolicyStore._load() done, defined at C:\Users\ivanl\AppData\Local\hermes\kanban\workspaces\t_9b982b28\repo\custom_components\uninus_device_monitor\operation_policy_store_ha.py:112> result={'audit': [{'action': 'close_alert', 'actor_kind': 'human', 'actor_user_id': 'bbbbbbbbbbbb...bbbbbbbbbbbbb', 'expected_revision': 9007199254740490, ...}, {'action': 'close_alert', 'actor_kind': 'human', 'actor_user_id': 'bbbbbbbbbbbb...bbbbbbbbbbbbb', 'expected_revision': 9007199254740491, ...}, {'action': 'close_alert', 'actor_kind': 'human', 'actor_user_id': 'bbbbbbbbbbbb...bbbbbbbbbbbbb', 'expected_revision': 9007199254740492, ...}, {'action': 'close_alert', 'actor_kind': 'human', 'actor_user_id': 'bbbbbbbbbbbb...bbbbbbbbbbbbb', 'expected_revision': 9007199254740493, ...}, {'action': 'close_alert', 'actor_kind': 'human', 'actor_user_id': 'bbbbbbbbbbbb...bbbbbbbbbbbbb', 'expected_revision': 9007199254740494, ...}, {'action': 'close_alert', 'actor_kind': 'human', 'actor_user_id': 'bbbbbbbbbbbb...bbbbbbbbbbbbb', 'expected_revision': 9007199254740495, ...}, ...], 'clock_floor': '2000-01-01T0....999999+00:00', 'closures': {'000000000000...0000000000000': {'actor_user_id': 'bbbbbbbbbbbb...bbbbbbbbbbbbb', 'closed_at': '2000-01-01T0....999999+00:00', 'reason': '\U0010ffff\U...fff\U0010ffff', 'request_id': '000000000000...00000000007d0'}, '000000000000...0000000000001': {'actor_user_id': 'bbbbbbbbbbbb...bbbbbbbbbbbbb', 'closed_at': '2000-01-01T0....999999+00:00', 'reason': '\U0010ffff\U...fff\U0010ffff', 'request_id': '000000000000...00000000007d1'}, '000000000000...0000000000002': {'actor_user_id': 'bbbbbbbbbbbb...bbbbbbbbbbbbb', 'closed_at': '2000-01-01T0....999999+00:00', 'reason': '\U0010ffff\U...fff\U0010ffff', 'request_id': '000000000000...00000000007d2'}, '000000000000...0000000000003': {'actor_user_id': 'bbbbbbbbbbbb...bbbbbbbbbbbbb', 'closed_at': '2000-01-01T0....999999+00:00', 'reason': '\U0010ffff\U...fff\U0010ffff', 'request_id': '000000000000...00000000007d3'}, ...}, 'policies': {'device:00000...0000000000000': {'actor_user_id': 'bbbbbbbbbbbb...bbbbbbbbbbbbb', 'created_at': '2000-01-01T0....999999+00:00', 'expires_at': '2000-01-08T0....999999+00:00', 'policy_id': '000000000000...00000000001f5', ...}, 'device:00000...0000000000001': {'actor_user_id': 'bbbbbbbbbbbb...bbbbbbbbbbbbb', 'created_at': '2000-01-01T0....999999+00:00', 'expires_at': '2000-01-08T0....999999+00:00', 'policy_id': '000000000000...00000000001f6', ...}, 'device:00000...0000000000002': {'actor_user_id': 'bbbbbbbbbbbb...bbbbbbbbbbbbb', 'created_at': '2000-01-01T0....999999+00:00', 'expires_at': '2000-01-08T0....999999+00:00', 'policy_id': '000000000000...00000000001f7', ...}, 'device:00000...0000000000003': {'actor_user_id': 'bbbbbbbbbbbb...bbbbbbbbbbbbb', 'created_at': '2000-01-01T0....999999+00:00', 'expires_at': '2000-01-08T0....999999+00:00', 'policy_id': '000000000000...00000000001f8', ...}, ...}, ...} created at C:\Users\ivanl\AppData\Local\hermes\kanban\workspaces\t_9b982b28\ha-venv\Lib\site-packages\homeassistant\core.py:833> took 0.100 seconds
+max legal native bytes=1868792; bound=8388608
+.expected native atomic replacement failure:
+ERROR:homeassistant.util.file:Saving file failed: C:\Users\ivanl\AppData\Local\hermes\kanban\workspaces\t_9b982b28\native-tmp\tmp4u6wwvgr\.storage\uninus_device_monitor.operation_policies
+Traceback (most recent call last):
+  File "C:\Users\ivanl\AppData\Local\hermes\kanban\workspaces\t_9b982b28\ha-venv\Lib\site-packages\homeassistant\util\file.py", line 35, in write_utf8_file_atomic
+    with AtomicWriter(  # type: ignore[call-arg]  # atomicwrites-stubs is outdated, encoding is a valid kwarg
+         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        filename, mode=mode, overwrite=True, encoding=encoding
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    ).open() as fdesc:
+    ~~~~~~^^
+  File "C:\Users\ivanl\AppData\Local\hermes\tools\python-3.14.9+20261021-win32-x64\Lib\contextlib.py", line 148, in __exit__
+    next(self.gen)
+    ~~~~^^^^^^^^^^
+  File "C:\Users\ivanl\AppData\Local\hermes\kanban\workspaces\t_9b982b28\ha-venv\Lib\site-packages\atomicwrites\__init__.py", line 172, in _open
+    self.commit(f)
+    ~~~~~~~~~~~^^^
+  File "C:\Users\ivanl\AppData\Local\hermes\kanban\workspaces\t_9b982b28\ha-venv\Lib\site-packages\atomicwrites\__init__.py", line 205, in commit
+    replace_atomic(f.name, self._path)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ivanl\AppData\Local\hermes\kanban\workspaces\t_9b982b28\ha-venv\Lib\site-packages\atomicwrites\__init__.py", line 99, in replace_atomic
+    return _replace_atomic(src, dst)
+  File "C:\Users\ivanl\AppData\Local\hermes\kanban\workspaces\t_9b982b28\ha-venv\Lib\site-packages\atomicwrites\__init__.py", line 79, in _replace_atomic
+    _handle_errors(windll.kernel32.MoveFileExW(
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        _path_to_unicode(src), _path_to_unicode(dst),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        _windows_default_flags | _MOVEFILE_REPLACE_EXISTING
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ))
+    ^^
+  File "C:\Users\ivanl\AppData\Local\hermes\kanban\workspaces\t_9b982b28\ha-venv\Lib\site-packages\atomicwrites\__init__.py", line 76, in _handle_errors
+    raise WinError()
+PermissionError: [WinError 5] 存取被拒。
+ERROR:homeassistant.helpers.storage:Error writing config for uninus_device_monitor.operation_policies: [WinError 5] 存取被拒。
+............................................Saving file failed: C:\Users\ivanl\AppData\Local\hermes\kanban\workspaces\t_9b982b28\native-tmp\operations-core-i1drck6r\.storage\uninus_device_monitor.operations
+Traceback (most recent call last):
+  File "C:\Users\ivanl\AppData\Local\hermes\kanban\workspaces\t_9b982b28\ha-venv\Lib\site-packages\homeassistant\util\file.py", line 35, in write_utf8_file_atomic
+    with AtomicWriter(  # type: ignore[call-arg]  # atomicwrites-stubs is outdated, encoding is a valid kwarg
+         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        filename, mode=mode, overwrite=True, encoding=encoding
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    ).open() as fdesc:
+    ~~~~~~^^
+  File "C:\Users\ivanl\AppData\Local\hermes\tools\python-3.14.9+20261021-win32-x64\Lib\contextlib.py", line 148, in __exit__
+    next(self.gen)
+    ~~~~^^^^^^^^^^
+  File "C:\Users\ivanl\AppData\Local\hermes\kanban\workspaces\t_9b982b28\ha-venv\Lib\site-packages\atomicwrites\__init__.py", line 172, in _open
+    self.commit(f)
+    ~~~~~~~~~~~^^^
+  File "C:\Users\ivanl\AppData\Local\hermes\kanban\workspaces\t_9b982b28\ha-venv\Lib\site-packages\atomicwrites\__init__.py", line 205, in commit
+    replace_atomic(f.name, self._path)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ivanl\AppData\Local\hermes\kanban\workspaces\t_9b982b28\ha-venv\Lib\site-packages\atomicwrites\__init__.py", line 99, in replace_atomic
+    return _replace_atomic(src, dst)
+  File "C:\Users\ivanl\AppData\Local\hermes\kanban\workspaces\t_9b982b28\ha-venv\Lib\site-packages\atomicwrites\__init__.py", line 79, in _replace_atomic
+    _handle_errors(windll.kernel32.MoveFileExW(
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        _path_to_unicode(src), _path_to_unicode(dst),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        _windows_default_flags | _MOVEFILE_REPLACE_EXISTING
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ))
+    ^^
+  File "C:\Users\ivanl\AppData\Local\hermes\kanban\workspaces\t_9b982b28\ha-venv\Lib\site-packages\atomicwrites\__init__.py", line 76, in _handle_errors
+    raise WinError()
+PermissionError: [WinError 5] 存取被拒。
+FILESYSTEM_WRITE_FAILURE_PROBE=real atomic destination directory; Core logged write failure; revision=0; source unchanged
+........Operation revision conflict
+Invalid operation data
+service_lacks_response_request
+Operations unavailable
+Error during service call to uninus_device_monitor.acknowledge_alert: Operation failed
+Error during service call to uninus_device_monitor.acknowledge_alert: Unauthorized
+NATIVE_WIRE_CONTRACT={"conflict": {"code": "service_validation_error", "message": "Validation error: Operation revision conflict", "translation_domain": "uninus_device_monitor", "translation_key": "operation_conflict", "translation_placeholders": null}, "failed": {"code": "home_assistant_error", "message": "Operation failed", "translation_domain": "uninus_device_monitor", "translation_key": "operation_failed", "translation_placeholders": null}, "invalid": {"code": "service_validation_error", "message": "Validation error: Invalid operation data", "translation_domain": "uninus_device_monitor", "translation_key": "operation_invalid", "translation_placeholders": null}, "response_required": {"code": "service_validation_error", "message": "Validation error: service_lacks_response_request", "translation_domain": "homeassistant", "translation_key": "service_lacks_response_request", "translation_placeholders": {"return_response": "return_response=True"}}, "spoof": {"code": "invalid_format", "message": "not a valid option at 'actor_user_id'"}, "spoof_context": {"code": "invalid_format", "message": "not a valid option at 'context'"}, "success": {"response_fields": ["operation", "replayed", "snapshot"], "result_fields": ["context", "response"], "top_fields": ["id", "result", "success", "type"]}, "unauthorized": {"code": "home_assistant_error", "message": "Unauthorized"}, "unavailable": {"code": "service_validation_error", "message": "Validation error: Operations unavailable", "translation_domain": "uninus_device_monitor", "translation_key": "operation_unavailable", "translation_placeholders": null}}
+..................native STOP settled: write cancel= False alias= True outcome= StorageError physical_revision= 1 executor_tracked_at_submission= [True, True, True, False, False]
+.native STOP settled: denied cancel= False alias= False outcome= StorageError physical_revision= 0 executor_tracked_at_submission= [True, True, True]
+expected actual STOP atomic denial:
+ERROR:homeassistant.util.file:Saving file failed: C:\Users\ivanl\AppData\Local\hermes\kanban\workspaces\t_9b982b28\native-tmp\tmpahhz6sb1\.storage\uninus_device_monitor.operation_policies
+Traceback (most recent call last):
+  File "C:\Users\ivanl\AppData\Local\hermes\kanban\workspaces\t_9b982b28\ha-venv\Lib\site-packages\homeassistant\util\file.py", line 35, in write_utf8_file_atomic
+    with AtomicWriter(  # type: ignore[call-arg]  # atomicwrites-stubs is outdated, encoding is a valid kwarg
+         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        filename, mode=mode, overwrite=True, encoding=encoding
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    ).open() as fdesc:
+    ~~~~~~^^
+  File "C:\Users\ivanl\AppData\Local\hermes\tools\python-3.14.9+20261021-win32-x64\Lib\contextlib.py", line 148, in __exit__
+    next(self.gen)
+    ~~~~^^^^^^^^^^
+  File "C:\Users\ivanl\AppData\Local\hermes\kanban\workspaces\t_9b982b28\ha-venv\Lib\site-packages\atomicwrites\__init__.py", line 172, in _open
+    self.commit(f)
+    ~~~~~~~~~~~^^^
+  File "C:\Users\ivanl\AppData\Local\hermes\kanban\workspaces\t_9b982b28\ha-venv\Lib\site-packages\atomicwrites\__init__.py", line 205, in commit
+    replace_atomic(f.name, self._path)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ivanl\AppData\Local\hermes\kanban\workspaces\t_9b982b28\ha-venv\Lib\site-packages\atomicwrites\__init__.py", line 99, in replace_atomic
+    return _replace_atomic(src, dst)
+  File "C:\Users\ivanl\AppData\Local\hermes\kanban\workspaces\t_9b982b28\ha-venv\Lib\site-packages\atomicwrites\__init__.py", line 79, in _replace_atomic
+    _handle_errors(windll.kernel32.MoveFileExW(
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        _path_to_unicode(src), _path_to_unicode(dst),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        _windows_default_flags | _MOVEFILE_REPLACE_EXISTING
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ))
+    ^^
+  File "C:\Users\ivanl\AppData\Local\hermes\kanban\workspaces\t_9b982b28\ha-venv\Lib\site-packages\atomicwrites\__init__.py", line 76, in _handle_errors
+    raise WinError()
+PermissionError: [WinError 5] 存取被拒。
+ERROR:homeassistant.helpers.storage:Error writing config for uninus_device_monitor.operation_policies: [WinError 5] 存取被拒。
+.native STOP settled: write cancel= False alias= False outcome= StorageError physical_revision= 1 executor_tracked_at_submission= [True, True, True, False, False]
+.native STOP settled: diagnostic cancel= False alias= False outcome= NoneType physical_revision= 0 executor_tracked_at_submission= [True, False]
+.native STOP settled: load cancel= False alias= False outcome= NoneType physical_revision= 0 executor_tracked_at_submission= [True, True]
+.native STOP settled: readback cancel= False alias= False outcome= StorageError physical_revision= 1 executor_tracked_at_submission= [True, True, True, True, True]
+.native STOP settled: write cancel= True alias= False outcome= CancelledError physical_revision= 1 executor_tracked_at_submission= [True, True, True, False, False]
+.native STOP settled: readback cancel= True alias= False outcome= CancelledError physical_revision= 1 executor_tracked_at_submission= [True, True, True, True, True]
+.native STOP settled: denied cancel= True alias= False outcome= CancelledError physical_revision= 0 executor_tracked_at_submission= [True, True, True]
+expected cancelled late atomic denial:
+ERROR:homeassistant.util.file:Saving file failed: C:\Users\ivanl\AppData\Local\hermes\kanban\workspaces\t_9b982b28\native-tmp\tmp9l_jx_3j\.storage\uninus_device_monitor.operation_policies
+Traceback (most recent call last):
+  File "C:\Users\ivanl\AppData\Local\hermes\kanban\workspaces\t_9b982b28\ha-venv\Lib\site-packages\homeassistant\util\file.py", line 35, in write_utf8_file_atomic
+    with AtomicWriter(  # type: ignore[call-arg]  # atomicwrites-stubs is outdated, encoding is a valid kwarg
+         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        filename, mode=mode, overwrite=True, encoding=encoding
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    ).open() as fdesc:
+    ~~~~~~^^
+  File "C:\Users\ivanl\AppData\Local\hermes\tools\python-3.14.9+20261021-win32-x64\Lib\contextlib.py", line 148, in __exit__
+    next(self.gen)
+    ~~~~^^^^^^^^^^
+  File "C:\Users\ivanl\AppData\Local\hermes\kanban\workspaces\t_9b982b28\ha-venv\Lib\site-packages\atomicwrites\__init__.py", line 172, in _open
+    self.commit(f)
+    ~~~~~~~~~~~^^^
+  File "C:\Users\ivanl\AppData\Local\hermes\kanban\workspaces\t_9b982b28\ha-venv\Lib\site-packages\atomicwrites\__init__.py", line 205, in commit
+    replace_atomic(f.name, self._path)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ivanl\AppData\Local\hermes\kanban\workspaces\t_9b982b28\ha-venv\Lib\site-packages\atomicwrites\__init__.py", line 99, in replace_atomic
+    return _replace_atomic(src, dst)
+  File "C:\Users\ivanl\AppData\Local\hermes\kanban\workspaces\t_9b982b28\ha-venv\Lib\site-packages\atomicwrites\__init__.py", line 79, in _replace_atomic
+    _handle_errors(windll.kernel32.MoveFileExW(
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        _path_to_unicode(src), _path_to_unicode(dst),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        _windows_default_flags | _MOVEFILE_REPLACE_EXISTING
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ))
+    ^^
+  File "C:\Users\ivanl\AppData\Local\hermes\kanban\workspaces\t_9b982b28\ha-venv\Lib\site-packages\atomicwrites\__init__.py", line 76, in _handle_errors
+    raise WinError()
+PermissionError: [WinError 5] 存取被拒。
+ERROR:homeassistant.helpers.storage:Error writing config for uninus_device_monitor.operation_policies: [WinError 5] 存取被拒。
+...............................RULE_PROTOTYPE_NATIVE_REQUEST={"domain": "uninus_device_monitor", "id": 1, "return_response": true, "service": "pause_rule_notifications", "service_data": {"expected_revision": 0, "expected_source_revision": 1, "request_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "rule_id": "framework-temperature"}, "type": "call_service"}
+RULE_PROTOTYPE_NATIVE_SUCCESS={"id": 1, "result": {"context": {"id": "01M9NYN7RHNDXD5RC459VDV9D6", "parent_id": null, "user_id": "9e757b95291349de9f86142b38ea0085"}, "response": {"operation": {"action": "set_suppression", "actor_kind": "human", "actor_user_id": "9e757b95291349de9f86142b38ea0085", "expected_revision": 0, "occurred_at": "2026-12-12T20:21:07.986016+00:00", "outcome": "set", "parameters": {"duration_seconds": 3600}, "request_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "revision": 1, "target": {"scope": "rule", "target_id": "framework-temperature"}}, "replayed": false, "snapshot": {"audit": [{"action": "set_suppression", "actor_kind": "human", "actor_user_id": "9e757b95291349de9f86142b38ea0085", "expected_revision": 0, "occurred_at": "2026-12-12T20:21:07.986016+00:00", "outcome": "set", "parameters": {"duration_seconds": 3600}, "request_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "revision": 1, "target": {"scope": "rule", "target_id": "framework-temperature"}}], "available": true, "clock_floor": "2026-12-12T20:21:07.986016+00:00", "closures": {}, "error": null, "policies": [{"actor_user_id": "9e757b95291349de9f86142b38ea0085", "created_at": "2026-12-12T20:21:07.986016+00:00", "expires_at": "2026-12-12T21:21:07.986016+00:00", "policy_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "request_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "scope": "rule", "target_id": "framework-temperature"}], "revision": 1, "schema_version": 1, "source_revision": 1}}}, "success": true, "type": "result"}
+RULE_PROTOTYPE_NATIVE_CLEAR={"id": 2, "result": {"context": {"id": "01M9NYN7S8Z4GA2HNRQM6WXEQD", "parent_id": null, "user_id": "9e757b95291349de9f86142b38ea0085"}, "response": {"operation": {"action": "clear_suppression", "actor_kind": "human", "actor_user_id": "9e757b95291349de9f86142b38ea0085", "expected_revision": 1, "occurred_at": "2026-12-12T20:21:08.008541+00:00", "outcome": "cleared", "parameters": {}, "request_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "revision": 2, "target": {"scope": "rule", "target_id": "framework-temperature"}}, "replayed": false, "snapshot": {"audit": [{"action": "set_suppression", "actor_kind": "human", "actor_user_id": "9e757b95291349de9f86142b38ea0085", "expected_revision": 0, "occurred_at": "2026-12-12T20:21:07.986016+00:00", "outcome": "set", "parameters": {"duration_seconds": 3600}, "request_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "revision": 1, "target": {"scope": "rule", "target_id": "framework-temperature"}}, {"action": "clear_suppression", "actor_kind": "human", "actor_user_id": "9e757b95291349de9f86142b38ea0085", "expected_revision": 1, "occurred_at": "2026-12-12T20:21:08.008541+00:00", "outcome": "cleared", "parameters": {}, "request_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "revision": 2, "target": {"scope": "rule", "target_id": "framework-temperature"}}], "available": true, "clock_floor": "2026-12-12T20:21:08.008541+00:00", "closures": {}, "error": null, "policies": [], "revision": 2, "schema_version": 1, "source_revision": 1}}}, "success": true, "type": "result"}
+............................................Executing <Task pending name='Task-2976' coro=<VerifiedPolicyStore._save() running at C:\Users\ivanl\AppData\Local\hermes\kanban\workspaces\t_9b982b28\repo\custom_components\uninus_device_monitor\operation_policy_store_ha.py:198> wait_for=<Future pending cb=[_chain_future.<locals>._call_check_cancel() at C:\Users\ivanl\AppData\Local\hermes\tools\python-3.14.9+20261021-win32-x64\Lib\asyncio\futures.py:393, <1 more>, Task.task_wakeup()] created at C:\Users\ivanl\AppData\Local\hermes\tools\python-3.14.9+20261021-win32-x64\Lib\asyncio\base_events.py:460> cb=[set.remove(), _wait.<locals>._on_completion() at C:\Users\ivanl\AppData\Local\hermes\tools\python-3.14.9+20261021-win32-x64\Lib\asyncio\tasks.py:501] created at C:\Users\ivanl\AppData\Local\hermes\kanban\workspaces\t_9b982b28\ha-venv\Lib\site-packages\homeassistant\core.py:833> took 0.138 seconds
+.............
+----------------------------------------------------------------------
+Ran 226 tests in 51.445s
+
+OK
+NATIVE_EXIT=0
