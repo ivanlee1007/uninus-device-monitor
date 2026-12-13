@@ -94,7 +94,9 @@ test("M5 synthetic-local shipped Card operations geometry and retained native fo
       assert.ok(measured.kept.beforeScroll > 0, "scroll probe must actually scroll");
       assert.deepEqual(measured.unavailable, { sameForm: true, sameInput: true, value: "-5", draft: true, safeNotice: true, noInjection: true, buttons: 0 });
       assert.deepEqual(measured.idle, { button: true, form: true });
-      assert.equal(measured.results.length, 12);
+      // New IA: only the L panel carries the alerting section, so the
+      // measured matrix is 1 view × 4 states (was 3 views × 4 states).
+      assert.equal(measured.results.length, 4);
       for (const row of measured.results) {
         assert.deepEqual({ document: row.document, card: row.card, section: row.section, form: row.form, controls: row.controls, outside: row.outside }, { document: 0, card: 0, section: 0, form: 0, controls: 0, outside: [] }, `${width}px ${row.view}/${row.state}`);
         for (const action of row.actions) { assert.ok(action.width >= 44 && action.height >= 44); assert.equal(action.disabled, row.state === "pending"); }

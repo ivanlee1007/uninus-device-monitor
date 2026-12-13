@@ -33,9 +33,11 @@
       resolve({context:{id:"synthetic-context",parent_id:null,user_id:actor},response:{operation,snapshot:structuredClone(operations),replayed:false}});
     }});
   }};
-  card.setConfig({ default_view: "L" }); card.hass=hass;
+  card.setConfig({ default_view: "L", storage_key: "ops-geometry-" + Date.now() }); card.hass=hass;
   const tick=()=>new Promise(resolve=>setTimeout(resolve,0)); await tick(); await tick();
-  mount.style.width = `${width + (width - card.getBoundingClientRect().width)}px`;
+  mount.style.width = `${width}px`;
+  card.style.width = `${width}px`;
+  for (let i = 0; i < 200 && (!card._alertSnapshot || card._alertFlight || card._scopeFlight || !card._monitoring?.available); i++) await tick();
   card._newRule();
   const form=card.shadowRoot.querySelector("#rule-form"), input=card.shadowRoot.querySelector("#rule-threshold");
   input.focus();document.execCommand("insertText",false,"-");input.dispatchEvent(new Event("input",{bubbles:true}));
@@ -71,7 +73,7 @@
   const stableButton=card.shadowRoot.querySelector(`#ack-${third}`);const stableForm=card.shadowRoot.querySelector("#rule-form");
   for(let i=0;i<3;i++)await card._loadOperations();
   const idle={button:!!stableButton&&stableButton===card.shadowRoot.querySelector(`#ack-${third}`),form:stableForm===card.shadowRoot.querySelector("#rule-form")};
-  card._selectView("C");
+  card._selectView("L");
   const measured={userAgent:navigator.userAgent,mountWidth:mount.getBoundingClientRect().width,cardWidth:card.getBoundingClientRect().width,kept,unavailable,idle,results,emitted};
   document.body.dataset.operations=btoa(unescape(encodeURIComponent(JSON.stringify(measured))));
   // Screenshot-only presentation after all assertions were measured: use the
