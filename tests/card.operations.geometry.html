@@ -55,15 +55,15 @@
     const actions=[...root.querySelectorAll("button[data-ack-id]")].map(e=>({width:e.getBoundingClientRect().width,height:e.getBoundingClientRect().height,disabled:e.disabled}));
     results.push({view,state,document:overflow(document.documentElement),card:overflow(card),section:overflow(section),form:overflow(root.querySelector("#rule-form")),controls:Math.max(0,...[...section.querySelectorAll("button,input,select")].map(overflow)),outside,actions});
   }
-  for(const view of ["A","B","C"])measure(view,"pending");
+  for(const view of ["L"])measure(view,"pending");
   finish();await tick();await tick();
-  for(const view of ["A","B","C"])measure(view,"acknowledged");
+  for(const view of ["L"])measure(view,"acknowledged");
   operations.alerts[0]={...operations.alerts[0],condition_status:"resolved",status:"resolved",resolved_at:at,reason:"recovered"};await card._loadOperations();
-  for(const view of ["A","B","C"])measure(view,"resolved");
+  for(const view of ["L"])measure(view,"resolved");
   const beforeUnavailableForm=card.shadowRoot.querySelector("#rule-form"),beforeUnavailableInput=card.shadowRoot.querySelector("#rule-threshold");
   failed=true;await card._loadOperations();
   const unavailable={sameForm:beforeUnavailableForm===card.shadowRoot.querySelector("#rule-form"),sameInput:beforeUnavailableInput===card.shadowRoot.querySelector("#rule-threshold"),value:beforeUnavailableInput.value,draft:card._ruleDraft!==null,safeNotice:card.shadowRoot.textContent.includes("不是空白健康清單"),noInjection:!card.shadowRoot.querySelector("img"),buttons:card.shadowRoot.querySelectorAll("button[data-ack-id]").length};
-  for(const view of ["A","B","C"])measure(view,"error");
+  for(const view of ["L"])measure(view,"error");
   // Idle equal payloads do not remount rule/ack controls.
   failed=false;
   const third="d".repeat(32);operations.alerts.push({...source(third),rule_id:"r3",condition_status:"active",acknowledgement:null});

@@ -25,8 +25,30 @@ function state(card) {
     notice: card._alertNotice, permission: card._permissionNotice,
     privileged: card._canAlert(), markup: card.shadowRoot.innerHTML };
 }
+const MOVED_VIEWS = {
+  "manage-monitoring": "M", "monitoring-editor": "M", "monitoring-search": "M",
+  "select-source": "M", "clear-source": "M", "save-monitoring": "M", "cancel-monitoring": "M",
+  "monitoring-row": "M",
+  "new-rule": "L", "rule-form": "L", "rule-name": "L", "rule-threshold": "L",
+  "history-toggle": "H", "history-query": "H", "history-next": "H",
+  "history-export": "H", "history-download": "H",
+};
 function control(card, id) {
-  const element = card.shadowRoot.querySelector(`#${id}`);
+  let element = card.shadowRoot.querySelector(`#${id}`);
+  if (!element) {
+    const view = MOVED_VIEWS[id]
+      ?? (id.startsWith("monitoring-") ? "M"
+        : id.startsWith("rule-") || id.startsWith("ack-") || id.startsWith("close-") ? "L"
+        : id.startsWith("history-") ? "H"
+        : undefined);
+    if (view) {
+      card._selectView(view);
+      element = card.shadowRoot.querySelector(`#${id}`);
+      if (!element && id === "manage-monitoring") {
+        element = card.shadowRoot.querySelector("#empty-manage-monitoring");
+      }
+    }
+  }
   if (!element) throw Error(`Shipped control missing: ${id}`);
   return element;
 }
