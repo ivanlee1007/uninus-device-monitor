@@ -61,7 +61,7 @@ function field(card, id, value, event = "change") {
 async function command(message) {
   if (message.action === "init") {
     const card = new Card(); cards.set(message.card, card);
-    card.setConfig({refresh_debounce: 0});
+    card.setConfig({refresh_debounce: 0, default_view: "M"});
     card.hass = { user: message.user, connection: {}, states: message.states || {}, callWS(payload) {
       const rpc = ++serial;
       return new Promise((resolve, reject) => {

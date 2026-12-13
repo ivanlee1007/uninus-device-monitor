@@ -501,7 +501,7 @@ class SelectedScopeCardWireTests(unittest.IsolatedAsyncioTestCase):
         initial = await self.init_card()
         self.assertEqual([], initial["monitoring"]["entities"])
         self.assertIsNone(initial["inventory"])
-        self.assertIn('id="manage-monitoring"', initial["markup"])
+        self.assertIn('id="empty-manage-monitoring"', initial["markup"])
         self.assertFalse(
             any(
                 x["payload"]["type"].endswith(("/inventory", "/monitoring_catalog"))
