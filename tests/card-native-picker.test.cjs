@@ -93,6 +93,29 @@ test('without ha-selector the checkbox catalog list remains as fallback', async 
   card.disconnectedCallback();
 });
 
+test('bridge attaches when the frontend picker chain appears late', async () => {
+  const restore = withNativeSelector();
+  const { card } = setup(catalogRoute([row('r:a', 'sensor.a')]));
+  await flush();
+  const host = await openDialog(card);
+  const sel = host.children[0];
+  // Picker chain absent at bind time; appears later (async frontend render).
+  setTimeout(() => {
+    const pickerStub = { listeners: new Map(), value: [],
+      addEventListener(t, f) { this.listeners.set(t, f); },
+      dispatch(t, e) { this.listeners.get(t)?.(e); } };
+    const entityStub = { shadowRoot: { querySelector: s => (s === 'ha-entities-picker' ? pickerStub : null) } };
+    sel.shadowRoot = { querySelector: s => (s === 'ha-selector-entity' ? entityStub : null) };
+    sel._pickerStub = pickerStub;
+  }, 50);
+  await new Promise(r => setTimeout(r, 700));
+  const stub = sel._pickerStub;
+  assert.ok(stub.listeners.has('value-changed'), 'retry attached the bridge');
+  stub.dispatch('value-changed', { detail: { value: ['sensor.a'] } });
+  assert.deepEqual([...card._monitoringDraft.keys], ['r:a']);
+  restore(); card.disconnectedCallback();
+});
+
 test('picker-level value-changed bridge reaches the draft when the internal chain stalls', async () => {
   const restore = withNativeSelector();
   const { card } = setup(catalogRoute([row('r:a', 'sensor.a'), row('r:b', 'sensor.b')]));

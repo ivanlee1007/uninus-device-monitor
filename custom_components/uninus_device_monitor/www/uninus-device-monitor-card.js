@@ -1880,19 +1880,34 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
         // and the fallback path working when the internal chain is absent.
         const entityEl = selector.shadowRoot?.querySelector?.("ha-selector-entity");
         const pickerEl = entityEl?.shadowRoot?.querySelector?.("ha-entities-picker");
-        if (pickerEl && !pickerEl._uninusBridgeBound) {
-          pickerEl._uninusBridgeBound = true;
-          pickerEl.addEventListener("value-changed", event => {
+        const attachBridge = picker => {
+          if (picker._uninusBridgeBound) return;
+          picker._uninusBridgeBound = true;
+          picker.addEventListener("value-changed", event => {
             if (!this._canAlert() || this._monitoringDraft !== draft || this._scopeFlight) return;
             if (!this.shadowRoot.querySelector("#monitoring-editor")) return;
             // Ignore stale pickers replaced by a frontend re-render.
-            if (entityEl?.shadowRoot?.querySelector?.("ha-entities-picker") !== pickerEl) return;
+            const entityNow = selector.shadowRoot?.querySelector?.("ha-selector-entity");
+            if (entityNow?.shadowRoot?.querySelector?.("ha-entities-picker") !== picker) return;
             const detail = event?.detail;
             const value = Array.isArray(detail) ? detail
               : Array.isArray(detail?.value) ? detail.value
-                : Array.isArray(pickerEl.value) ? pickerEl.value : null;
+                : Array.isArray(picker.value) ? picker.value : null;
             if (value) this._applySelectorValue(draft, value);
           });
+        };
+        if (pickerEl) attachBridge(pickerEl);
+        else {
+          // The frontend renders the picker chain asynchronously; retry until
+          // it exists or the dialog closes.
+          const tryAttach = attempt => {
+            if (!this.shadowRoot.querySelector("#monitoring-editor") || attempt > 8) return;
+            const entityNow = selector.shadowRoot?.querySelector?.("ha-selector-entity");
+            const pickerNow = entityNow?.shadowRoot?.querySelector?.("ha-entities-picker");
+            if (pickerNow) { attachBridge(pickerNow); return; }
+            setTimeout(() => tryAttach(attempt + 1), 150 * (attempt + 1));
+          };
+          tryAttach(0);
         }
       }
     }
