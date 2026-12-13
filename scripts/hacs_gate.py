@@ -75,9 +75,14 @@ async def ws_call(url: str, token: str, msg: dict, timeout: float = 60.0):
     async with aiohttp.ClientSession() as session:
         async with session.ws_connect(url) as ws:
             await ws.send_json({"type": "auth", "access_token": token})
-            auth = json.loads(await ws.receive_str())
-            if auth["type"] != "auth_ok":
-                raise SystemExit(f"hacs gate: ws auth failed: {auth}")
+            # The server prompts with auth_required on connect; skip prompts
+            # until the auth verdict arrives.
+            while True:
+                reply = json.loads(await ws.receive_str())
+                if reply.get("type") in ("auth_ok", "auth_invalid"):
+                    break
+            if reply.get("type") != "auth_ok":
+                raise SystemExit(f"hacs gate: ws auth failed: {reply}")
             await ws.send_json(msg)
             while True:
                 raw = await asyncio.wait_for(ws.receive_str(), timeout)
