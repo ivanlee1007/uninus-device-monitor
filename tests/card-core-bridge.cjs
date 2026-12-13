@@ -29,7 +29,11 @@ async function command(message) {
   }
   const card = cards.get(message.card);
   if (message.action === "click") {
-    const button = card.shadowRoot.querySelector(`#ack-${message.incident}`);
+    let button = card.shadowRoot.querySelector(`#ack-${message.incident}`);
+    if (!button) {
+      card._selectView("L");
+      button = card.shadowRoot.querySelector(`#ack-${message.incident}`);
+    }
     if (!button) throw new Error("Actual shipped button missing");
     await button.click(); return state(card);
   }

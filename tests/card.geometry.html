@@ -330,7 +330,7 @@
       const alertCalls = [];
       let failAlertRead = false;
       const adminCard = document.createElement("uninus-device-monitor-card");
-      adminCard.setConfig({ refresh_debounce: 0 });
+      adminCard.setConfig({ refresh_debounce: 0, default_view: "L" });
       adminCard.hass = { states: {}, user: { id: "geometry-admin", is_admin: true }, async callWS(payload) {
         alertCalls.push(payload);
         if (payload.type.endsWith("/monitoring")) return selectedMonitoring();

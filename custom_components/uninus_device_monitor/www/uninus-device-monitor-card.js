@@ -2299,9 +2299,9 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
     const unconfigured = this._monitoring && (!this._monitoring.confirmed || !this._monitoring.entities.length);
     if (unconfigured) return this._emptyState();
     if (!this._snapshot) return `<div class="state-message error" role="alert"><strong>WebSocket error</strong><span>${this._escape(this._error ?? "Inventory unavailable")}</span><button id="retry-inventory" type="button">重試</button></div>`;
-    if (!devices.length && !(this._view === "L" && this._snapshot.orphan_entities.length)) return '<div class="state-message" role="status">沒有符合條件的設備 / No matching devices</div>';
-    if (this._view === "B") return this._zones(devices);
     if (this._view === "L") return this._alertsPanel(devices);
+    if (!devices.length && !(this._snapshot.orphan_entities.length)) return '<div class="state-message" role="status">沒有符合條件的設備 / No matching devices</div>';
+    if (this._view === "B") return this._zones(devices);
     if (this._view === "O") return this._overview(devices);
     return this._matrix(devices);
   }
