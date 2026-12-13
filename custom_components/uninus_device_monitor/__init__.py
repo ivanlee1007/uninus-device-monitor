@@ -85,7 +85,10 @@ async def _ensure_lovelace_card_resource(hass: HomeAssistant) -> None:
     path ignoring any ``?v=`` query, so version bumps and re-registrations
     never create duplicates. Failures never break entry setup.
     """
-    from homeassistant.components.lovelace.const import LOVELACE_DATA
+    try:
+        from homeassistant.components.lovelace.const import LOVELACE_DATA
+    except Exception:  # noqa: BLE001 - mock/stub environments without lovelace
+        return
 
     data = hass.data.get(LOVELACE_DATA)
     collection = getattr(data, "resources", None)
