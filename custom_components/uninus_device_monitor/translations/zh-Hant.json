@@ -42,11 +42,27 @@
     },
     "pause_rule_notifications": {
       "name": "暫停規則通知",
-      "description": "僅限管理員，必須要求回應。依指定時長暫停；未指定時使用整合設定的預設值，無設定時為 3600 秒。條件觀察與警報摘要持續運作。稽核紀錄記錄 TTL 來源，暫停到期後自動恢復。",
+      "description": "僅限管理員，必須要求回應。依指定時長暫停；未指定時使用整合設定的預設值，無設定時為 3600 秒。條件觀察與警報摘要持續運作。稽核紀錄記錄 TTL 來源，暫停到期後自動恢復。scope 可選 rule（預設）、device 或 incident：裝置暫停只涵蓋該設備的全部規則，事件暫停只涵蓋該事件；include_siblings（必須恰好為 true，僅 rule scope）一併暫停同設備的 sibling 規則。",
       "fields": {
+        "scope": {
+          "name": "範圍",
+          "description": "rule（預設）、device 或 incident。必須恰好提供一個與範圍相符的目標欄位。"
+        },
         "rule_id": {
           "name": "規則 ID",
-          "description": "目前設定中的規則識別碼。"
+          "description": "目前設定中的規則識別碼；scope rule 時必填。"
+        },
+        "device_id": {
+          "name": "設備 ID",
+          "description": "註冊裝置 ID（32 位小寫十六進位）；scope device 時必填。"
+        },
+        "incident_id": {
+          "name": "事件 ID",
+          "description": "保留中作用中警報 ID（32 位小寫十六進位）；scope incident 時必填。"
+        },
+        "include_siblings": {
+          "name": "含同設備 sibling",
+          "description": "必須恰好為 true；僅限 rule scope 暫停。一併暫停同一設備其他實體的 sibling 規則。"
         },
         "duration_seconds": {
           "name": "暫停時長",
@@ -68,11 +84,23 @@
     },
     "resume_rule_notifications": {
       "name": "恢復規則通知",
-      "description": "僅限管理員，必須要求回應。清除規則通知暫停；未來新警報仍受既有冷卻時間限制。",
+      "description": "僅限管理員，必須要求回應。清除單一範圍的暫停；未來新警報仍受既有冷卻時間限制。",
       "fields": {
+        "scope": {
+          "name": "範圍",
+          "description": "rule（預設）、device 或 incident。必須恰好提供一個與範圍相符的目標欄位。"
+        },
         "rule_id": {
           "name": "規則 ID",
-          "description": "目前設定中的規則識別碼。"
+          "description": "目前設定中的規則識別碼；scope rule 時必填。"
+        },
+        "device_id": {
+          "name": "設備 ID",
+          "description": "註冊裝置 ID（32 位小寫十六進位）；scope device 時必填。"
+        },
+        "incident_id": {
+          "name": "事件 ID",
+          "description": "保留中警報 ID（32 位小寫十六進位）；scope incident 時必填。"
         },
         "expected_source_revision": {
           "name": "預期規則設定修訂版",

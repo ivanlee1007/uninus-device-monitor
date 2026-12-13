@@ -1,4 +1,4 @@
-"""Rule notification controls and incident manual close; other workflows stay independent."""
+"""Rule notification controls, incident manual close, and device/incident pause scope."""
 
 from .alerting import ConflictError, StorageError, ValidationError
 from .const import (
@@ -8,6 +8,7 @@ from .const import (
     MAX_PAUSE_DURATION_SECONDS,
     MIN_PAUSE_DURATION_SECONDS,
 )
+from .operation_policy import resolve_suppression_target
 from .operation_policy_engine import OperationPolicyEngine
 from .operations import _revision
 
@@ -35,6 +36,8 @@ async def deny_notification(_context):
 
 
 async def async_create_rule_notifications(hass, runtime, entry=None):
+    from homeassistant.helpers import device_registry as dr, entity_registry as er
+
     from .operation_policy_store_ha import create_policy_store
 
     data = hass.data[DOMAIN]
@@ -47,13 +50,56 @@ async def async_create_rule_notifications(hass, runtime, entry=None):
             and not runtime.engine.paused
         )
 
+    def device_exists(device_id):
+        """Registry membership at admission time; registry failure denies."""
+        try:
+            return dr.async_get(hass).async_get(device_id) is not None
+        except Exception:
+            return False
+
+    def entity_device(entity_id):
+        """Current registry device of an entity; None means unresolved.
+
+        An unresolved entity never matches a device scope; a registry failure
+        must not silently pause unrelated notifications (pre-B4 behaviour).
+        """
+        try:
+            entry = er.async_get(hass).async_get(entity_id)
+            return None if entry is None else entry.device_id
+        except Exception:
+            return None
+
     store = create_policy_store(hass, owner_is_current=current)
-    engine = OperationPolicyEngine(store, runtime.engine, clock=lambda: runtime.wall_time())
+    engine = OperationPolicyEngine(
+        store, runtime.engine, clock=lambda: runtime.wall_time(), device_exists=device_exists
+    )
     # B1: the entry is retained for live option reads; options-flow saves apply
     # without an entry reload (plain OptionsFlow persists options only).
     engine.pause_options_entry = entry
     data["rule_notifications_engine"] = engine
     runtime.policy_engine = engine
+
+    def sibling_suppressed(policies, audit, rules, device_id, rule_id):
+        """True when a flagged rule pause covers another rule of this device.
+
+        The linkage flag lives only in the set_suppression audit parameters;
+        a pruned audit row degrades to no sibling suppression (the policy
+        still pauses its own rule).
+        """
+        flags = {
+            row["request_id"]: row["parameters"].get("include_siblings")
+            for row in audit
+            if row["action"] == "set_suppression"
+        }
+        for key, policy in policies.items():
+            if not key.startswith("rule:") or policy["target_id"] == rule_id:
+                continue
+            if flags.get(policy["policy_id"]) is not True:
+                continue
+            entity_id = rules.get(policy["target_id"])
+            if entity_id is not None and entity_device(entity_id) == device_id:
+                return True
+        return False
 
     async def gate(context):
         # AlertEngine holds source.lock across pending intent, this await and handoff.
@@ -62,12 +108,33 @@ async def async_create_rule_notifications(hass, runtime, entry=None):
                 if not current():
                     return False
                 await engine._settle()
-                return (
+                if not (
                     current()
                     and context["generation"]
                     == runtime.engine.observation_generation().get(context["rule_id"])
-                    and "rule:" + context["rule_id"] not in engine.document["policies"]
-                )
+                ):
+                    return False
+                # B4 independent scope: a rule, incident or device policy all
+                # suppress this notification, plus the optional same-device
+                # sibling linkage recorded on a rule pause.
+                policies = engine.document["policies"]
+                if "rule:" + context["rule_id"] in policies:
+                    return False
+                if "incident:" + context["incident_id"] in policies:
+                    return False
+                device_id = entity_device(context["entity_id"])
+                if device_id is not None:
+                    if "device:" + device_id in policies:
+                        return False
+                    if sibling_suppressed(
+                        policies,
+                        engine.document["audit"],
+                        {r["id"]: r["entity_id"] for r in engine.source.document["rules"]},
+                        device_id,
+                        context["rule_id"],
+                    ):
+                        return False
+                return True
             except (StorageError, ValidationError):
                 return False
 
@@ -102,16 +169,27 @@ def async_register_rule_notifications(hass):
             engine = hass.data.get(DOMAIN, {}).get("rule_notifications_engine")
             if engine is None:
                 raise StorageError("Policy unavailable")
+            pausing = call.service == "pause_rule_notifications"
+            # B4 independent scope: one exact (scope, target, linkage) triple
+            # or a pure-layer rejection; the legacy rule-only wire still works.
+            scope, target_id, include_siblings = resolve_suppression_target(
+                scope=call.data.get("scope"),
+                rule_id=call.data.get("rule_id"),
+                device_id=call.data.get("device_id"),
+                incident_id=call.data.get("incident_id"),
+                include_siblings=call.data.get("include_siblings"),
+                pausing=pausing,
+            )
             arguments = dict(
-                scope="rule",
-                target_id=call.data["rule_id"],
+                scope=scope,
+                target_id=target_id,
                 expected_revision=call.data["expected_revision"],
                 expected_source_revision=call.data["expected_source_revision"],
                 request_id=call.data["request_id"],
                 actor_user_id=user_id,
                 admission=admission,
             )
-            if call.service == "pause_rule_notifications":
+            if pausing:
                 # B1: explicit call parameter > entry option > built-in default.
                 option = resolve_default_pause_duration(
                     getattr(engine, "pause_options_entry", None)
@@ -123,7 +201,10 @@ def async_register_rule_notifications(hass):
                 else:
                     duration, source = DEFAULT_PAUSE_DURATION_SECONDS, "default"
                 result = await engine.async_set_suppression(
-                    duration_seconds=duration, ttl_source=source, **arguments
+                    duration_seconds=duration,
+                    ttl_source=source,
+                    include_siblings=include_siblings,
+                    **arguments,
                 )
             else:
                 result = await engine.async_clear_suppression(**arguments)
@@ -253,24 +334,29 @@ def async_register_rule_notifications(hass):
 
     for service in ("pause_rule_notifications", "resume_rule_notifications"):
         if not hass.services.has_service(DOMAIN, service):
-            fields = {
-                vol.Required(key): object
-                for key in (
-                    "rule_id",
-                    "expected_source_revision",
-                    "expected_revision",
-                    "request_id",
-                )
-            }
+            optional = ("scope", "rule_id", "device_id", "incident_id")
             if service == "pause_rule_notifications":
+                optional += ("include_siblings",)
                 # B1: optional custom TTL; strict type/range validation stays
                 # in the pure engine (house pattern for revision fields).
-                fields[vol.Optional("duration_seconds")] = object
+                optional += ("duration_seconds",)
             hass.services.async_register(
                 DOMAIN,
                 service,
                 control,
-                schema=vol.Schema(fields),
+                schema=vol.Schema(
+                    {
+                        **{vol.Optional(key): object for key in optional},
+                        **{
+                            vol.Required(key): object
+                            for key in (
+                                "expected_source_revision",
+                                "expected_revision",
+                                "request_id",
+                            )
+                        },
+                    }
+                ),
                 supports_response=SupportsResponse.ONLY,
             )
 

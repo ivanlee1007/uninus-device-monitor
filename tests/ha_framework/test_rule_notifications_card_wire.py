@@ -231,3 +231,72 @@ class RuleNotificationsCardWireTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("權限", result["error"])
         self.assertEqual(0, self.operations.document["revision"])
         self.assertFalse(result["gate"])
+
+    async def test_shipped_card_accepts_device_incident_and_sibling_feed(self):
+        # M5-B4: service-created device/incident policies and the sparse
+        # sibling flag must flow through the real WS feed into the shipped
+        # card validator without failing closed, and display honestly.
+        await self.start_bridge()
+        from homeassistant.config_entries import ConfigEntry
+        from homeassistant.core import Context
+        from homeassistant.helpers import device_registry as dr, entity_registry as er
+
+        scope_entry = ConfigEntry(
+            domain="scope_fixture",
+            title="Isolated card-wire registry fixture",
+            data={},
+            options={},
+            version=1,
+            minor_version=1,
+            source="user",
+            unique_id=None,
+            discovery_keys={},
+            subentries_data=[],
+        )
+        self.hass.config_entries.async_get_entry = (
+            lambda entry_id: scope_entry if entry_id == scope_entry.entry_id else None
+        )
+        device = dr.async_get(self.hass).async_get_or_create(
+            config_entry_id=scope_entry.entry_id,
+            identifiers={("scope_fixture", "card-wire-device")},
+        )
+        er.async_get(self.hass).async_update_entity(rule()["entity_id"], device_id=device.id)
+        runtime = self.entry.runtime_data
+
+        async def pause(scope_kwargs, revision, request_id):
+            return await self.hass.services.async_call(
+                DOMAIN,
+                "pause_rule_notifications",
+                {
+                    **scope_kwargs,
+                    "expected_revision": revision,
+                    "expected_source_revision": runtime.engine.document["revision"],
+                    "request_id": request_id,
+                },
+                blocking=True,
+                return_response=True,
+                context=Context(user_id=self.admin.id),
+            )
+
+        await pause({"scope": "device", "device_id": device.id}, 0, "a" * 32)
+        await self.sample("36")
+        self.assertEqual([], self.calls, "the device pause suppresses end to end")
+        alert = runtime.engine.document["alerts"][-1]
+        self.assertEqual("suppressed", alert["action_status"])
+        await pause({"scope": "incident", "incident_id": alert["id"]}, 1, "b" * 32)
+        await pause({"rule_id": rule()["id"], "include_siblings": True}, 2, "c" * 32)
+        result = await self.init_card()
+        self.assertIsNone(result["error"], result)
+        snapshot = result["snapshot"]
+        self.assertIsNotNone(snapshot)
+        self.assertEqual(
+            {"device", "incident", "rule"}, {policy["scope"] for policy in snapshot["policies"]}
+        )
+        linked = next(row for row in snapshot["audit"] if row["request_id"] == "c" * 32)
+        self.assertEqual(
+            {"duration_seconds": 3600, "ttl_source": "default", "include_siblings": True},
+            linked["parameters"],
+        )
+        self.assertIn("含同設備 sibling", result["markup"])
+        self.assertIn("裝置範圍", result["markup"])
+        self.assertIn("此規則通知已暫停至", result["markup"])

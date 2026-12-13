@@ -104,6 +104,42 @@ def validate_policy(source: object) -> dict:
     return deepcopy(source)
 
 
+def resolve_suppression_target(
+    *,
+    scope: object,
+    rule_id: object,
+    device_id: object,
+    incident_id: object,
+    include_siblings: object,
+    pausing: bool,
+) -> tuple:
+    """Map one pause/resume wire dict to the exact (scope, target_id, siblings).
+
+    B4 independent scope: a missing scope means "rule" (the pre-B4 wire);
+    exactly one target field may be present and it must match the scope;
+    device and incident targets are canonical 32-hex registry/incident IDs.
+    include_siblings is a pause-only, rule-only option that must be exactly
+    True; its absence (or the legacy wire) means no sibling linkage.
+    """
+    _require(type(pausing) is bool)
+    if scope is None:
+        scope = "rule"
+    _require(type(scope) is str and scope in ("incident", "device", "rule"))
+    fields = {"rule": rule_id, "device": device_id, "incident": incident_id}
+    present = [name for name, value in fields.items() if value is not None]
+    _require(len(present) == 1 and present[0] == scope)
+    if scope == "rule":
+        target_id = fields["rule"]
+    elif scope == "device":
+        target_id = fields["device"]
+    else:
+        target_id = fields["incident"]
+    _identifier(target_id, rule=scope == "rule")
+    if include_siblings is not None:
+        _require(pausing and scope == "rule" and include_siblings is True)
+    return scope, target_id, include_siblings is True
+
+
 def project_workflow(
     context: object,
     policies: object,

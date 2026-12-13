@@ -156,10 +156,15 @@ class RuleNotificationsCoreTests(unittest.IsolatedAsyncioTestCase):
 
         for extra in (
             {"actor_user_id": self.admin.id},
-            {"scope": "device"},
         ):
             with self.subTest(extra=extra), self.assertRaises(vol.Invalid):
                 await self.control("pause_rule_notifications", **extra)
+        # B4: scope/device_id/incident_id/include_siblings are known keys now;
+        # a scope without its matching target is a pure-layer rejection, not a
+        # schema rejection.
+        with self.assertRaises(ServiceValidationError) as caught:
+            await self.control("pause_rule_notifications", scope="device")
+        self.assertEqual("operation_invalid", caught.exception.translation_key)
         self.assertEqual(0, policy.document["revision"])
         self.assertFalse(Path(policy.store.store.path).exists())
 
@@ -549,16 +554,26 @@ class RuleNotificationsCoreTests(unittest.IsolatedAsyncioTestCase):
         print("RULE_PROTOTYPE_NATIVE_CLEAR=" + json.dumps(cleared, sort_keys=True))
         directory = Path(__file__).resolve().parents[2] / "custom_components" / DOMAIN
         metadata = yaml.safe_load((directory / "services.yaml").read_text(encoding="utf-8"))
+        # B4: pause adds the optional scope/target/linkage fields; resume adds
+        # the scope/target fields but never the linkage option. B1 adds the
+        # optional custom TTL (duration_seconds) to pause only.
         expected_fields = {
             "pause_rule_notifications": {
                 "rule_id",
+                "scope",
+                "device_id",
+                "incident_id",
+                "include_siblings",
+                "duration_seconds",
                 "expected_source_revision",
                 "expected_revision",
                 "request_id",
-                "duration_seconds",
             },
             "resume_rule_notifications": {
                 "rule_id",
+                "scope",
+                "device_id",
+                "incident_id",
                 "expected_source_revision",
                 "expected_revision",
                 "request_id",

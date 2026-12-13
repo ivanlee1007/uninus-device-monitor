@@ -61,10 +61,25 @@ pause_rule_notifications:
     Pause this rule's notifications for the given duration, the integration's
     configured default when omitted, or 3600 seconds; observations and summaries
     continue. The audit records the TTL source and the pause expires automatically.
+    scope selects rule (default), device or incident: a device pause covers
+    every rule of that device only, an incident pause covers that incident
+    only. include_siblings (true, rule scope only) also pauses sibling rules
+    whose entity belongs to the same device.
   fields:
+    scope:
+      name: Scope
+      description: rule (default), device or incident. Exactly one target field must match.
+      required: false
+      selector:
+        select:
+          options:
+            - rule
+            - device
+            - incident
     rule_id:
       name: Rule ID
-      required: true
+      description: Exact rule ID in the current source configuration; required for scope rule.
+      required: false
       selector:
         text: {}
     duration_seconds:
@@ -80,6 +95,24 @@ pause_rule_notifications:
           max: 604800
           mode: box
           unit_of_measurement: s
+    device_id:
+      name: Device ID
+      description: Exact registry device ID (32 lowercase hexadecimal characters); required for scope device.
+      required: false
+      selector:
+        text: {}
+    incident_id:
+      name: Incident ID
+      description: Exact retained active alert ID (32 lowercase hexadecimal characters); required for scope incident.
+      required: false
+      selector:
+        text: {}
+    include_siblings:
+      name: Include same-device siblings
+      description: Must be exactly true; rule scope pauses only. Pauses sibling rules of the same device as well.
+      required: false
+      selector:
+        boolean: {}
     expected_source_revision:
       name: Expected source configuration revision
       required: true
@@ -149,11 +182,35 @@ resume_rule_notifications:
   name: Resume rule notifications
   description: >-
     Administrator-only, response-only action. Requires return_response=true.
-    Clear the rule pause; future incidents still respect existing cooldown.
+    Clear the pause of one scope; future incidents still respect existing
+    cooldown. scope selects rule (default), device or incident.
   fields:
+    scope:
+      name: Scope
+      description: rule (default), device or incident. Exactly one target field must match.
+      required: false
+      selector:
+        select:
+          options:
+            - rule
+            - device
+            - incident
     rule_id:
       name: Rule ID
-      required: true
+      description: Exact rule ID in the current source configuration; required for scope rule.
+      required: false
+      selector:
+        text: {}
+    device_id:
+      name: Device ID
+      description: Exact registry device ID (32 lowercase hexadecimal characters); required for scope device.
+      required: false
+      selector:
+        text: {}
+    incident_id:
+      name: Incident ID
+      description: Exact retained alert ID (32 lowercase hexadecimal characters); required for scope incident.
+      required: false
       selector:
         text: {}
     expected_source_revision:

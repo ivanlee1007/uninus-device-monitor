@@ -2067,6 +2067,76 @@ test("rule prototype recent history shows only newest five actor/time/results wi
   } finally { card.disconnectedCallback(); }
 });
 
+// M5-B4: device/incident independent scope. The card keeps its rule-only
+// toggle but must accept and honestly label every ledger scope, with the
+// sparse sibling linkage recorded in the audit parameters only.
+const b4Policy = (scope, target, pid) => ({ policy_id: pid, scope, target_id: target,
+  actor_user_id: ruleActor, created_at: ruleAt, expires_at: "2026-10-20T01:00:00.000001+00:00", request_id: pid });
+const b4Valid = () => rulePolicyResult({ service: "pause_rule_notifications",
+  service_data: { rule_id: "temperature", expected_revision: 0, request_id: "c".repeat(32) } }).response.snapshot;
+
+test("rule prototype B4 validates device/incident scopes and sparse sibling linkage", () => {
+  const card = new Card();
+  const devId = "d".repeat(32), incId = "e".repeat(32), hexRule = "f".repeat(32);
+  // Acceptance: device + incident policies coexist with the rule policy, and
+  // uniqueness is scope-qualified so a hex rule id cannot collide a device id.
+  const accepted = b4Valid();
+  accepted.policies.push(b4Policy("device", devId, devId), b4Policy("incident", incId, incId),
+    b4Policy("rule", hexRule, hexRule), b4Policy("device", hexRule, "0".repeat(32)));
+  assert.deepEqual(card._validateRuleNotifications(accepted), accepted);
+  // Acceptance: the sparse sibling flag rides the audit parameters only.
+  const linked = b4Valid();
+  linked.audit[0].parameters = { duration_seconds: 3600, include_siblings: true };
+  assert.deepEqual(card._validateRuleNotifications(linked), linked);
+  // Merged B1+B4: the TTL source and the sibling linkage coexist on one row.
+  const linkedTtl = b4Valid();
+  linkedTtl.audit[0].parameters = { duration_seconds: 3600, include_siblings: true, ttl_source: "service" };
+  assert.deepEqual(card._validateRuleNotifications(linkedTtl), linkedTtl);
+  // Acceptance: audit targets carry every scope with the matching id shape.
+  const scoped = b4Valid();
+  scoped.audit[0].target = { scope: "device", target_id: devId };
+  assert.deepEqual(card._validateRuleNotifications(scoped), scoped);
+  for (const corrupt of [
+    s => { s.policies[0].scope = "global"; },
+    s => { s.policies.push(b4Policy("device", "temperature", devId)); },
+    s => { s.policies.push(b4Policy("device", devId.toUpperCase(), devId)); },
+    s => { s.policies.push(b4Policy("incident", "e".repeat(31), incId)); },
+    s => { s.audit[0].parameters = { duration_seconds: 3600, include_siblings: false }; },
+    s => { s.audit[0].parameters = { duration_seconds: 3600, include_siblings: 1 }; },
+    s => { s.audit[0].parameters = { duration_seconds: 3600, include_siblings: "true" }; },
+    s => { s.audit[0].parameters = { duration_seconds: 3600, include_siblings: true, ttl_source: "bogus" }; },
+    s => { s.audit[0].target = { scope: "device", target_id: "temperature" }; },
+    s => { s.audit[0].target = { scope: "incident", target_id: "e".repeat(31) }; },
+  ]) {
+    const input = b4Valid(); corrupt(input);
+    assert.throws(() => card._validateRuleNotifications(input), /Invalid rule notifications snapshot/, String(corrupt));
+  }
+});
+
+test("rule prototype B4 display stays rule-scoped and labels device history honestly", async () => {
+  const { card } = await prototypeRuleCard();
+  try {
+    await card.shadowRoot.querySelector("#rule-notifications-temperature").click();
+    const feed = structuredClone(card._ruleNotificationsSnapshot);
+    feed.audit[0].parameters = { duration_seconds: 3600, include_siblings: true };
+    feed.revision = 2;
+    feed.audit.push({ request_id: "d".repeat(32), actor_kind: "human", actor_user_id: ruleActor,
+      action: "set_suppression", target: { scope: "device", target_id: "d".repeat(32) },
+      parameters: { duration_seconds: 3600 }, expected_revision: 1, revision: 2,
+      occurred_at: ruleAt, outcome: "set" });
+    feed.policies.push(b4Policy("device", "d".repeat(32), "d".repeat(32)));
+    card._acceptRuleNotifications(feed); card._render(true);
+    assert.match(card.shadowRoot.innerHTML, /此規則通知已暫停至 2026-10-20T01:00:00\.000001\+00:00（含同設備 sibling）/);
+    const history = card._ruleNotificationsHistory();
+    assert.match(history, /d{32}・裝置範圍 · 暫停此規則通知/);
+    assert.match(history, /temperature · 暫停此規則通知・含同設備/);
+    // A rule whose id coincides with a device id is not paused by it.
+    const content = card._ruleNotificationsContent({ id: "d".repeat(32) });
+    assert.match(content, /未暫停/);
+    assert.doesNotMatch(content, /已暫停至/);
+  } finally { card.disconnectedCallback(); }
+});
+
 test("rule prototype reuses existing completion poll and retains healthy buttons during background read", async () => {
   let resolveRead, deferred = false;
   const { card, calls } = await prototypeRuleCard({ read: () => deferred ? new Promise(resolve => { resolveRead = resolve; }) : rulePolicyFeed() });

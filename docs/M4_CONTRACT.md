@@ -148,6 +148,18 @@ policy feed, and renders the closed state escaped.
   pause/resume invalidates pre-pause dispatch even if persistence was awaiting I/O.
 - Active alert identity (entity, name, severity) must match its enabled rule; corrupt
   cross-record relationships fail closed. Resolved history retains original identity.
+- Notification pause is scope-independent (M5-B4): the policy ledger accepts rule,
+  device and incident scopes and suppressions union. A device pause suppresses
+  notifications for every rule of that device only — device membership is the current
+  registry value at gate time, so rules added later are covered too; an incident
+  pause suppresses only that incident (a later incident of the same rule is a new
+  identity and still fires); the optional same-device sibling linkage
+  (`include_siblings`, rule scope only, exactly true, recorded sparsely in the
+  set_suppression audit parameters) also suppresses sibling rules whose entity maps
+  to the same device. Deviceless entities never match a device scope. Device
+  admission requires registry membership; incident admission requires an active
+  alert; resume clears one scope only. The card keeps its rule-scoped toggle and
+  validates all three scopes plus the sparse linkage flag fail-closed.
 
 ## Runtime and lifecycle
 
