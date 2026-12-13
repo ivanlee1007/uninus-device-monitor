@@ -1,6 +1,7 @@
 {
   "domain": "uninus_device_monitor",
   "name": "UNiNUS Device Monitoring Center",
+  "after_dependencies": ["lovelace"],
   "codeowners": ["@ivanlee1007"],
   "config_flow": true,
   "dependencies": ["http", "persistent_notification", "websocket_api"],
