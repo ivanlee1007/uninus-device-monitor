@@ -17,7 +17,7 @@ function state(card) {
 }
 async function command(message) {
   if (message.action === "init") {
-    const card = new Card(); cards.set(message.card, card); card.setConfig({});
+    const card = new Card(); cards.set(message.card, card); card.setConfig({ default_view: "L" });
     card.hass = { user: { id: message.user, is_admin: true }, states: {}, callWS(payload) {
       if (payload.type === "uninus_device_monitor/inventory") return Promise.resolve({ schema_version: 2, devices: [], orphan_entities: [], areas: [] });
       const id = ++rpc;

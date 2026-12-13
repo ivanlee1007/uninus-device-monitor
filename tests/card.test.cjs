@@ -2146,7 +2146,9 @@ test("rule prototype B4 display stays rule-scoped and labels device history hone
       parameters: { duration_seconds: 3600 }, expected_revision: 1, revision: 2,
       occurred_at: ruleAt, outcome: "set" });
     feed.policies.push(b4Policy("device", "d".repeat(32), "d".repeat(32)));
-    card._acceptRuleNotifications(feed); card._render(true);
+    card._acceptRuleNotifications(feed);
+    card.shadowRoot.querySelector("#monitor-tab-L").click();
+    card._render(true);
     assert.match(card.shadowRoot.innerHTML, /此規則通知已暫停至 2026-10-20T01:00:00\.000001\+00:00（含同設備 sibling）/);
     const history = card._ruleNotificationsHistory();
     assert.match(history, /d{32}・裝置範圍 · 暫停此規則通知/);
