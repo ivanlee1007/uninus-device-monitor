@@ -187,3 +187,9 @@ M6-3b 重新定義：Marketplace 链路 gate 待 catalog PR 合并後，於使�
 - 观察更正（2026-12-12 复核实证）：先前记的「update 後 entry 消失」实为 v0.7.3 验验收时 self-delete 未重建所致（v0.7.4 install 前 registry 本无 entry）；entry `01M9NGPD` 经真实 restart 存活（loaded＋四服务）——installer 无删 entry 行为，non-issue。
 - Open item 1（pagination flake）**已根因**：test clock override 用 `created + 300`，binary float 下 `(created+300)-created` 可能＝299.99999999999994 < 300 → expiry 静默通過（diag run 48999467867：same_obj=True、clock=lambda、store_probe=no-raise）。修复＝override 改 `+301` 留裕度；产品码 expiry 语义不变。先前「stale one-off」判断撤回。
 - .223 終態：entry `01M9NGPD…` loaded、card 0.7.4（served sha == zip sha `391d6d76…`）。
+
+## Local reproduction (Windows, 2026-12-13)
+
+- `scripts/run_tests_local.sh` requires `NODE` (node.exe；card-wire native tests shell out) and `PYTHON` (HA venv python)。This machine: `NODE=C:/Users/ivanl/AppData/Local/hermes/tools/node-26.12.1-win32-x64/node.exe`、`PYTHON=C:/Users/ivanl/AppData/Local/hermes/cache/scratch/udm-ha-venv/Scripts/python.exe`。
+- With both set: pure suite OK＋ha_framework **217/217 OK**（the former "5F/51E environmental" baseline was entirely missing-env; the WinError5/JSON log lines during the run are the fault-injection tests' own asserted paths, not failures）。
+- CI remains the gate for merges; the local script is for fast iteration only.
