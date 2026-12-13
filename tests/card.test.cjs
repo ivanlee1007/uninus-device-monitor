@@ -2091,5 +2091,219 @@ test("rule prototype reuses existing completion poll and retains healthy buttons
   } finally { global.setTimeout = originalSet; global.clearTimeout = originalClear; card.disconnectedCallback(); }
 });
 
+// M5-B3 manual close fixtures: closures + close_alert audit rows are part of
+// the policy feed wire; the card must validate them exactly and fail closed.
+function closePolicyFeed() {
+  const next = rulePolicyFeed();
+  next.revision = 1;
+  next.clock_floor = ruleAt;
+  next.audit.push({
+    request_id: "a".repeat(32), actor_kind: "human", actor_user_id: ruleActor,
+    action: "close_alert", target: { scope: "incident", target_id: ruleIncident },
+    parameters: { confirm_condition_active: true, reason: "Investigated" },
+    expected_revision: 0, revision: 1, occurred_at: ruleAt, outcome: "closed",
+  });
+  next.closures = {
+    [ruleIncident]: {
+      actor_user_id: ruleActor, closed_at: ruleAt,
+      request_id: "a".repeat(32), reason: "Investigated",
+    },
+  };
+  return next;
+}
+function closePolicyResult(payload, prior = rulePolicyFeed()) {
+  const next = structuredClone(prior), data = payload.service_data;
+  const operation = {
+    request_id: data.request_id, actor_kind: "human", actor_user_id: ruleActor,
+    action: "close_alert", target: { scope: "incident", target_id: data.alert_id },
+    parameters: { confirm_condition_active: data.confirm_condition_active, reason: data.reason },
+    expected_revision: data.expected_revision, revision: data.expected_revision + 1,
+    occurred_at: ruleAt, outcome: "closed",
+  };
+  next.revision = operation.revision;
+  next.clock_floor = ruleAt;
+  next.audit.push(operation);
+  next.closures = {
+    ...(next.closures ?? {}),
+    [data.alert_id]: {
+      actor_user_id: ruleActor, closed_at: ruleAt,
+      request_id: data.request_id, reason: data.reason,
+    },
+  };
+  return {
+    context: { id: "synthetic-close-context", parent_id: null, user_id: ruleActor },
+    response: { operation, snapshot: next, replayed: false },
+  };
+}
+
+test("close validator accepts exact closures and close_alert audit rows, rejects malformed ones", () => {
+  const card = new Card();
+  const valid = closePolicyFeed();
+  assert.deepEqual(card._validateRuleNotifications(valid), valid);
+  assert.notEqual(card._validateRuleNotifications(valid), valid, "validator copies, never aliases");
+  assert.deepEqual(card._validateRuleNotifications(rulePolicyFeed()), rulePolicyFeed(), "empty closures remain valid");
+  for (const corrupt of [
+    s => { s.closures = []; },
+    s => { s.closures = null; },
+    s => { s.closures["G".repeat(32)] = structuredClone(s.closures[ruleIncident]); },
+    s => { s.closures[ruleIncident].extra = true; },
+    s => { delete s.closures[ruleIncident].reason; },
+    s => { s.closures[ruleIncident].actor_user_id = "unknown"; },
+    s => { s.closures[ruleIncident].request_id = "a".repeat(31); },
+    s => { s.closures[ruleIncident].closed_at = "2026-02-30T00:00:00+00:00"; },
+    s => { s.closures[ruleIncident].reason = ""; },
+    s => { s.closures[ruleIncident].reason = "   "; },
+    s => { s.closures[ruleIncident].reason = "x".repeat(241); },
+    s => { s.closures[ruleIncident].reason = "bad\u200b"; },
+    s => { s.closures[ruleIncident].reason = "bad\u0000"; },
+    s => {
+      s.closures["c".repeat(32)] = { ...structuredClone(s.closures[ruleIncident]), request_id: "a".repeat(32) };
+    },
+    s => { s.audit[0].action = "close_alert"; s.audit[0].parameters.confirm_condition_active = false; },
+    s => { s.audit[0].parameters.confirm_condition_active = 1; },
+    s => { delete s.audit[0].parameters.reason; },
+    s => { s.audit[0].parameters.reason = "y".repeat(241); },
+    s => { s.audit[0].parameters.extra = true; },
+    s => { s.audit[0].target.scope = "rule"; },
+    s => { s.audit[0].target.target_id = "not-an-incident"; },
+    s => { s.audit[0].outcome = "closedd"; },
+    s => { s.audit[0].action = "reopen_alert"; },
+    s => { s.audit[0].actor_kind = "system"; },
+  ]) {
+    const input = structuredClone(valid);
+    corrupt(input);
+    assert.throws(() => card._validateRuleNotifications(input), /Invalid rule notifications snapshot/, String(corrupt));
+  }
+  // A 240-code-point reason is exactly valid; surrogate pairs count as code points.
+  const wide = structuredClone(valid);
+  wide.closures[ruleIncident].reason = "\u{1d49c}".repeat(240);
+  wide.audit[0].parameters.reason = wide.closures[ruleIncident].reason;
+  assert.deepEqual(card._validateRuleNotifications(wide), wide);
+});
+
+test("close button appears only for eligible incidents and respects policy feed readiness", async () => {
+  const closed = await prototypeRuleCard({ read: () => closePolicyFeed() });
+  try {
+    assert.equal(closed.card.shadowRoot.querySelector(`#close-${ruleIncident}`), null,
+      "a closed incident offers no close button");
+    assert.match(closed.card.shadowRoot.innerHTML, /已手動結案/);
+    assert.ok(closed.card.shadowRoot.innerHTML.includes("Investigated"));
+    assert.doesNotMatch(closed.card._operationAlertContent({ id: ruleIncident }), /data-close-id/);
+  } finally { closed.card.disconnectedCallback(); }
+
+  const eligible = await prototypeRuleCard();
+  try {
+    const button = eligible.card.shadowRoot.querySelector(`#close-${ruleIncident}`);
+    assert.ok(button, "active condition-met incident offers manual close");
+    assert.match(eligible.card.shadowRoot.innerHTML, new RegExp(`data-close-id="${ruleIncident}"[^>]*>手動結案`));
+    assert.equal(button.disabled ?? false, false, "close button is actionable");
+  } finally { eligible.card.disconnectedCallback(); }
+
+  const stale = await prototypeRuleCard({ read: () => ({ ...rulePolicyFeed(), source_revision: 0 }) });
+  try {
+    assert.equal(stale.card._ruleNotificationsSnapshot, null, "stale policy feed is rejected");
+    assert.equal(stale.card.shadowRoot.querySelector(`#close-${ruleIncident}`), null,
+      "no close button without a fresh policy feed");
+  } finally { stale.card.disconnectedCallback(); }
+
+  const unavailable = await prototypeRuleCard({ read: () => { throw { code: "unknown_command" }; } });
+  try {
+    assert.equal(unavailable.card.shadowRoot.querySelector(`#close-${ruleIncident}`), null,
+      "no close button when the policy feed failed");
+    assert.ok(unavailable.card._operationsSnapshot, "acknowledgement feature stays usable");
+    await unavailable.card.shadowRoot.querySelector(`#ack-${ruleIncident}`).click();
+    assert.equal(unavailable.calls.filter(p => p.service === "acknowledge_alert").length, 1);
+  } finally { unavailable.card.disconnectedCallback(); }
+});
+
+test("close flow sends the exact five-key wire, confirms the durable receipt and shows closed state", async () => {
+  const { card, calls } = await prototypeRuleCard({
+    write: payload => (payload.service === "close_alert" ? closePolicyResult(payload) : rulePolicyResult(payload)),
+  });
+  try {
+    await card.shadowRoot.querySelector(`#close-${ruleIncident}`).click();
+    const input = card.shadowRoot.querySelector("#close-reason");
+    assert.ok(input, "close opens a reason input");
+    input.value = "Field verified <img src=x onerror=private()>";
+    card.shadowRoot.querySelector("#confirm-close").click();
+    await waitForAsyncWork();
+    const writes = calls.filter(p => p.type === "call_service");
+    assert.equal(writes.length, 1);
+    assert.equal(writes[0].service, "close_alert");
+    assert.deepEqual(
+      Object.keys(writes[0].service_data).sort(),
+      ["alert_id", "confirm_condition_active", "expected_revision", "reason", "request_id"],
+    );
+    assert.equal(writes[0].service_data.alert_id, ruleIncident);
+    assert.equal(writes[0].service_data.confirm_condition_active, true);
+    assert.equal(writes[0].service_data.expected_revision, 0);
+    assert.equal(writes[0].service_data.reason, "Field verified <img src=x onerror=private()>");
+    assert.match(writes[0].service_data.request_id, /^[a-f0-9]{32}$/);
+    const closure = card._ruleNotificationsSnapshot.closures[ruleIncident];
+    assert.equal(closure.actor_user_id, ruleActor);
+    assert.equal(closure.reason, "Field verified <img src=x onerror=private()>");
+    assert.equal(card._operationsFlight, null);
+    assert.equal(card._operationsError, null);
+    assert.equal(card.shadowRoot.querySelector(`#close-${ruleIncident}`), null,
+      "closed incident offers no second close");
+    assert.match(card.shadowRoot.innerHTML, /已手動結案/);
+    // The reason is data: rendered escaped, never as live markup. Escaping does
+    // not remove ordinary characters, so assert on the raw-tag form, not substrings.
+    assert.doesNotMatch(card.shadowRoot.innerHTML, /<img/);
+    assert.ok(card.shadowRoot.innerHTML.includes("&lt;img src=x onerror=private()&gt;"),
+      "reason renders escaped, not executable");
+    assert.match(card._ruleNotificationsHistory(), /手動結案/);
+    assert.match(card._ruleNotificationsHistory(), /已結案/);
+    assert.equal(card._operationsSnapshot.alerts[0].status, "active",
+      "close never resolves or acknowledges the condition record");
+  } finally { card.disconnectedCallback(); }
+});
+
+test("close flow rejects blank reasons, conflicts and unconfirmed receipts without auto-retry", async () => {
+  let mode = "conflict";
+  const { card, calls } = await prototypeRuleCard({
+    write: payload => {
+      if (payload.service !== "close_alert") return rulePolicyResult(payload);
+      if (mode === "conflict") throw { error: { code: "service_validation_error", message: "Operation revision conflict", translation_domain: "uninus_device_monitor", translation_key: "operation_conflict" } };
+      if (mode === "tampered") {
+        const result = closePolicyResult(payload);
+        result.response.operation.actor_user_id = "f".repeat(32);
+        return result;
+      }
+      throw new Error("unexpected write");
+    },
+  });
+  try {
+    await card.shadowRoot.querySelector(`#close-${ruleIncident}`).click();
+    card.shadowRoot.querySelector("#close-reason").value = "   ";
+    card.shadowRoot.querySelector("#confirm-close").click();
+    await waitForAsyncWork();
+    assert.equal(calls.filter(p => p.type === "call_service").length, 0, "blank reason never sends");
+    assert.match(card._operationsError, /原因/);
+    assert.ok(card.shadowRoot.querySelector("#close-reason"), "input stays for correction");
+
+    card.shadowRoot.querySelector("#close-reason").value = "Investigated";
+    card.shadowRoot.querySelector("#confirm-close").click();
+    await waitForAsyncWork();
+    assert.equal(calls.filter(p => p.type === "call_service").length, 1);
+    assert.match(card._operationsError, /版本衝突/);
+    assert.equal(card.shadowRoot.querySelector("#close-reason"), null,
+      "conflict clears the close candidate");
+    assert.ok(card._ruleNotificationsSnapshot, "conflict reloads a fresh policy feed");
+    assert.deepEqual(card._ruleNotificationsSnapshot.closures, {},
+      "conflict leaves no optimistic closure state");
+
+    mode = "tampered";
+    await card.shadowRoot.querySelector(`#close-${ruleIncident}`).click();
+    card.shadowRoot.querySelector("#close-reason").value = "Investigated";
+    card.shadowRoot.querySelector("#confirm-close").click();
+    await waitForAsyncWork();
+    assert.equal(calls.filter(p => p.type === "call_service").length, 2);
+    assert.match(card._operationsError, /未確認/);
+    assert.equal(card._ruleNotificationsSnapshot, null,
+      "unconfirmed receipt fails the policy feed closed");
+  } finally { card.disconnectedCallback(); }
+});
+
 // Keep M5 included in the existing dependency-free Card contract gate.
 require("./card.operations.test.cjs");

@@ -103,6 +103,48 @@ pause_rule_notifications:
         text: {}
 
 
+close_alert:
+  name: Close alert
+  description: >-
+    Administrator-only, response-only action. Requires return_response=true.
+    Manually resolve an active persistent incident: it stops escalating and its
+    audit history is kept, while a later breach opens a new incident. Closing
+    never fires a recovery notification. Records the authenticated operator.
+  fields:
+    alert_id:
+      name: Alert ID
+      description: Exact retained active incident ID (32 lowercase hexadecimal characters).
+      required: true
+      selector:
+        text: {}
+    confirm_condition_active:
+      name: Confirm condition active
+      description: Must be true; confirms the condition may still be breached.
+      required: true
+      selector:
+        boolean: {}
+    reason:
+      name: Reason
+      description: Plain-text resolution reason, 1..240 characters; kept in the audit trail.
+      required: true
+      selector:
+        text: {}
+    expected_revision:
+      name: Expected notification policy revision
+      description: Integer policy revision from the read feed; not the acknowledgement or source revision.
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 9007199254740990
+          mode: box
+    request_id:
+      name: Request ID
+      description: Unique 32 lowercase hexadecimal characters; reuse the ID and payload for retry.
+      required: true
+      selector:
+        text: {}
+
 resume_rule_notifications:
   name: Resume rule notifications
   description: >-

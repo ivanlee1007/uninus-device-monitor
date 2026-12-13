@@ -114,6 +114,29 @@ Rule pause (`pause_rule_notifications`) suppresses recovery exactly like alert a
 invalidates pre-dispatch recovery intents. The operations acknowledgement ledger is a
 separate strict read contract: its projection strips `recovery_action_status`, so B2
 facts never leak into operations snapshots.
+M5-B3 manual close: the `uninus_device_monitor.close_alert` service (administrator-only,
+response-only, five literal fields: alert_id, confirm_condition_active, reason,
+expected_revision, request_id) manually resolves an active persistent incident. Close is
+a policy-ledger decision, not a condition transition: it appends a `close_alert` audit row
+and a `closures` entry (actor_user_id, closed_at, request_id, reason) to the operation
+policy ledger and leaves the alert record untouched — the condition alert keeps tracking
+silently (no dispatch, no rewrite) while the incident is closed. Eligibility is strict:
+only active incidents with `reason: condition_met` can be newly closed
+(`can_manual_close`); source-unavailable and resolved records are rejected, and
+`confirm_condition_active` must be exactly true. The actor is trusted internal context
+(ServiceCall.context.user_id, re-admitted as an active non-system administrator after
+both locks and before any persistence); an `actor_user_id` field on the wire is rejected.
+Retries with the same request_id and payload replay the original receipt; a different
+request on an already-closed incident records `already_closed` and preserves the first
+closure metadata. A closed incident never fires notifications: close is not an alerting
+state transition, and the B2 recovery notification only fires on condition-based
+active→normal recovery of the alert record — a later breach after natural recovery opens
+a NEW incident (new id, not in `closures`, independently closeable). Audit history is
+append-only; bounded retention follows the existing ledger semantics (audit ≤500 rows;
+closures are keyed to retained alert records). The card validates `closures` and
+`close_alert` audit rows exactly (reason domain identical to the backend: 1..240 code
+points, no Cc/Cf/Cs), offers the close entry only for eligible incidents with a fresh
+policy feed, and renders the closed state escaped.
 
 - Health snapshots and numeric alerts remain separate; availability alone is not process safety.
 - Pending duration uses observed monotonic time; notification cooldown uses the actual

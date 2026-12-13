@@ -262,6 +262,36 @@ class PolicyEngineTests(unittest.IsolatedAsyncioTestCase):
         await engine.async_clear_suppression("rule", "hot", 2, "1" * 32, actor_user_id="b" * 32)
         self.assertEqual({}, self.store.data["closures"])
 
+    async def test_close_admission_runs_before_any_persistence(self):
+        engine = await self.engine()
+        seen = []
+
+        async def admission():
+            seen.append(len(self.store.data["audit"]) if self.store.data else 0)
+
+        result = await engine.async_close_alert(
+            self.alert_id, True, "Investigated", 0, "a" * 32,
+            actor_user_id="b" * 32, admission=admission,
+        )
+        self.assertEqual([0], seen, "admission runs exactly once, before the close commits")
+        self.assertEqual("closed", result["operation"]["outcome"])
+        self.assertEqual(1, self.store.writes)
+
+        fresh = await self.engine(LatestStore())
+
+        async def deny():
+            raise RuntimeError("revoked while queued")
+
+        with self.assertRaises(RuntimeError):
+            await fresh.async_close_alert(
+                self.alert_id, True, "Investigated", 0, "a" * 32,
+                actor_user_id="b" * 32, admission=deny,
+            )
+        # A revoked actor must not reach receipt lookup, maintenance or the write.
+        self.assertEqual(0, fresh.store.writes)
+        self.assertEqual(0, fresh.document["revision"])
+        self.assertEqual({}, fresh.document["closures"])
+
     async def test_expiry_microsecond_boundary_batch_and_restart_no_resurrection(self):
         engine = await self.engine()
         self.now = 1001.123456

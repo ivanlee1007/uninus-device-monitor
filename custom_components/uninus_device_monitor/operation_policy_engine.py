@@ -635,6 +635,7 @@ class OperationPolicyEngine:
         request_id,
         *,
         actor_user_id,
+        admission=None,
     ):
         _identifier(alert_id)
         _identifier(request_id)
@@ -647,6 +648,9 @@ class OperationPolicyEngine:
         target = dict(scope="incident", target_id=alert_id)
         parameters = dict(confirm_condition_active=True, reason=reason)
         async with self.source.lock, self.lock:
+            # _prepare can persist expiry maintenance: authorize before it.
+            if admission is not None:
+                await admission()
             prior, now = await self._prepare(
                 "close_alert", target, parameters, expected_revision, request_id, actor_user_id
             )

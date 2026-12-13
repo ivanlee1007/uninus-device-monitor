@@ -87,6 +87,32 @@
           "description": "Unique 32 lowercase hexadecimal characters; reuse the ID and payload for retry."
         }
       }
+    },
+    "close_alert": {
+      "name": "Close alert",
+      "description": "Administrator-only, response-only action. Manually resolve an active persistent incident: it stops escalating and its audit history is kept, while a later breach opens a new incident. Closing never fires a recovery notification. Records the authenticated operator. Returns operation, snapshot and replayed.",
+      "fields": {
+        "alert_id": {
+          "name": "Alert ID",
+          "description": "Exact retained active incident ID: 32 lowercase hexadecimal characters."
+        },
+        "confirm_condition_active": {
+          "name": "Confirm condition active",
+          "description": "Must be true; confirms the condition may still be breached."
+        },
+        "reason": {
+          "name": "Reason",
+          "description": "Plain-text resolution reason, 1..240 characters; kept in the audit trail."
+        },
+        "expected_revision": {
+          "name": "Expected notification policy revision",
+          "description": "Integer policy revision from the read feed; not the acknowledgement or source revision."
+        },
+        "request_id": {
+          "name": "Request ID",
+          "description": "Unique 32 lowercase hexadecimal characters; reuse the ID and payload for retry."
+        }
+      }
     }
   },
   "exceptions": {
