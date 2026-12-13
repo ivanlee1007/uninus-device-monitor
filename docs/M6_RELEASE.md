@@ -215,3 +215,10 @@ Full chain green on the first run after nine iterations (py3.14→boot-log→--q
 7. Entry delete → zero service residue; HACS uninstall → files removed
 
 The workflow also runs automatically on every `release: published`, so future releases re-run this gate (M6-5 requirement).
+
+## v0.8.0 / v0.8.1 (2026-12-13)
+
+- **v0.8.0**（asset sha256 `0dbc83b9…`，112213 B，ubuntu CI build＝tree bytes）：M5 B1–B5 首發。Gate run 49109510895 全鏈走到 uninstall 段抓出真缺陷：`close_alert`（M5-B3 新增）不在最後 entry unload 移除清單→殘留 1 個 service。
+- **修復 #59**：移除清單補 `close_alert`；測試改斷言「uninstall 後 DOMAIN 服務字典全空」。RED 以 revert 修復重現（FAILED 1）、GREEN 259/259（ha_framework）。
+- **v0.8.1**（asset sha256 `46e2accd…`，112220 B）：patch release；gate run **49111656092 全鏈 PASS**（repository→下載→26 檔 byte 雙源驗證→restart→entry+services→served card→**uninstall 零殘留**→HACS 移除檔案）。
+- 教訓：gate 的價值正在此——release 後自動重跑讓「新服務漏進 unload 清單」這類契約缺口無所遁形；unload 移除清單與服務註冊清單必須同源（或測試以全字典斷言兜底）。
