@@ -16,6 +16,7 @@ SERVICES = (
     "acknowledge_alert",
     "pause_rule_notifications",
     "resume_rule_notifications",
+    "close_alert",
 )
 
 
@@ -34,6 +35,12 @@ class ServiceUninstallCoreTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(
                 self.hass.services.has_service(DOMAIN, name), present, name
             )
+        if not present:
+            # Uninstall must remove EVERY service the integration registered,
+            # not just the historically named four (close_alert regression:
+            # gate run 49109510895 caught the residue on v0.8.0).
+            leftover = sorted(self.hass.services.async_services().get(DOMAIN, {}))
+            self.assertEqual(leftover, [])
 
     async def test_service_removed_when_last_entry_unloaded(self):
         await self.setup_boundary()

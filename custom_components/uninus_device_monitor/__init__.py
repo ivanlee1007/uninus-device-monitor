@@ -221,6 +221,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: Any) -> bool:
                     "acknowledge_alert",
                     "pause_rule_notifications",
                     "resume_rule_notifications",
+                    "close_alert",
                 ):
                     if hass.services.has_service(DOMAIN, service_name):
                         hass.services.async_remove(DOMAIN, service_name)
