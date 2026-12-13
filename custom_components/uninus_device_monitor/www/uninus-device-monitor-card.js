@@ -1,4 +1,4 @@
-const CARD_VERSION = "0.9.3";
+const CARD_VERSION = "0.9.4";
 const INVENTORY_COMMAND = "uninus_device_monitor/inventory";
 const VIEW_ALIASES = Object.freeze({ O: "O", OVERVIEW: "O", A: "A", MATRIX: "A", B: "B", ZONE: "B", C: "C", COMMAND: "C", L: "L", ALERTS: "L", ALERT: "L", M: "M", MONITORING: "M", MONITOR: "M", H: "H", HISTORY: "H" });
 const VIEWS = Object.freeze([

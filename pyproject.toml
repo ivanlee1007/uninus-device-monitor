@@ -1,6 +1,6 @@
 [project]
 name = "uninus-device-monitor"
-version = "0.9.3"
+version = "0.9.4"
 description = "UNiNUS Device Monitoring Center for Home Assistant"
 requires-python = ">=3.11"
 
