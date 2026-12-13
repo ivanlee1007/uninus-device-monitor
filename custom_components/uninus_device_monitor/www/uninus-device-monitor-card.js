@@ -1817,16 +1817,17 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
     if (!draft || !this._canAlert()) return "";
     const rows = this._monitoringRows();
     const disabled = !draft.complete || this._scopeFlight ? "disabled" : "";
+    const native = this._hasNativeEntityPicker();
     const sources = [...new Set(["mqtt", ...draft.rows.flatMap(row => row.source_domains)])].sort();
     return `<dialog id="monitoring-editor" aria-labelledby="monitoring-title"><div class="dialog-content alerting">
-      <h3 id="monitoring-title">整合監控設定 · 選擇 Entity</h3><p>此 Save 會變更整合的監控清單，不是 Lovelace 顯示篩選。來源全選只加入這次目錄的 Entity；未來新增 MQTT 不會自動加入。</p>
+      <h3 id="monitoring-title">整合監控設定 · 選擇 Entity</h3><p>此 Save 會變更整合的監控清單，不是 Lovelace 顯示篩選。來源全選只加入這次目錄的 Entity；未來新增 MQTT 不會自動加入。${native ? '原生選單自帶搜尋與分組；已選項目以計數呈現。' : ''}</p>
       ${draft.error ? `<p role="alert">${this._escape(draft.error)}</p>` : ''}
       <p role="status">${draft.complete ? `已完整載入目錄；已選 ${draft.keys.size} 個` : '正在完整載入目錄；全選暫不可用。'}</p>
       <div class="rule-fields"><label>來源<select id="monitoring-source"><option value="all" ${draft.source === 'all' ? 'selected' : ''}>全部來源</option>${sources.map(source => `<option value="${this._escape(source)}" ${draft.source === source ? 'selected' : ''}>${this._escape(source)}</option>`).join('')}<option value="unknown" ${draft.source === 'unknown' ? 'selected' : ''}>來源未知（手動選擇）</option></select></label>
-      <label>搜尋 Entity<input id="monitoring-search" type="search" value="${this._escape(draft.search)}"></label></div>
+      ${native ? '' : `<label>搜尋 Entity<input id="monitoring-search" type="search" value="${this._escape(draft.search)}"></label>`}</div>
       <button id="select-source" type="button" ${disabled}>選擇全部 ${rows.length} 個（目前來源及搜尋）</button><button id="clear-source" type="button" ${disabled}>取消目前來源及搜尋的選擇</button>
       <p>來源未知／state-only Entity 可手動選擇；缺乏 Registry 穩定識別，重新建立或更名可能需要重新確認身分。缺失的既選 Entity 仍保留，可切換全部來源移除。</p>
-      <ul class="catalog-list">${rows.map(row => `<li><label><input type="checkbox" id="monitoring-row-${draft.rows.indexOf(row)}" ${draft.keys.has(row.key) ? 'checked' : ''} ${disabled}>${this._escape(row.name)} · <code>${this._escape(row.entity_id)}</code> · ${this._escape(row.source_domains.join(', ') || '來源未知')} ${row.missing || row.tombstoned ? '（缺失／已移除，保留身分）' : ''} ${row.disabled ? '（停用）' : ''}</label></li>`).join('')}</ul>
+      ${native ? '<div id="monitoring-native-picker" role="group" aria-label="原生 Entity 選單"></div>' : `<ul class="catalog-list">${rows.map(row => `<li><label><input type="checkbox" id="monitoring-row-${draft.rows.indexOf(row)}" ${draft.keys.has(row.key) ? 'checked' : ''} ${disabled}>${this._escape(row.name)} · <code>${this._escape(row.entity_id)}</code> · ${this._escape(row.source_domains.join(', ') || '來源未知')} ${row.missing || row.tombstoned ? '（缺失／已移除，保留身分）' : ''} ${row.disabled ? '（停用）' : ''}</label></li>`).join('')}</ul>`}
       <div><button id="save-monitoring" type="button" ${disabled}>儲存監控清單</button><button id="cancel-monitoring" type="button" ${this._scopeFlight ? 'disabled' : ''}>取消</button></div></div></dialog>`;
   }
 
@@ -1848,6 +1849,31 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
       input._monitoringBound = true;
       input.addEventListener('change', event => { if (owns()) this._toggleMonitoringKey(row.key, event.currentTarget.checked); });
     }
+    const pickerHost = this.shadowRoot.querySelector('#monitoring-native-picker');
+    if (pickerHost) {
+      const nativeDefined = typeof globalThis.customElements?.get === "function" && !!globalThis.customElements.get("ha-selector");
+      if (nativeDefined && !this._monitoringSelectorEl) {
+        this._monitoringSelectorEl = globalThis.document.createElement("ha-selector");
+      }
+      const selector = this._monitoringSelectorEl;
+      if (selector) {
+        selector.hass = this._hass;
+        selector.selector = this._entitySelectorSpec(draft);
+        selector.value = this._selectorValue(draft);
+        if (!selector._monitoringBound) {
+          selector._monitoringBound = true;
+          selector.addEventListener("value-changed", event => {
+            // The selector element survives re-renders, so this listener must
+            // not capture a per-render dialog node; draft identity plus an
+            // open-editor check keep the same ownership semantics.
+            if (!this._canAlert() || this._monitoringDraft !== draft || this._scopeFlight) return;
+            if (!this.shadowRoot.querySelector("#monitoring-editor")) return;
+            this._applySelectorValue(draft, event?.detail?.value);
+          });
+        }
+        if (selector.parentNode !== pickerHost) pickerHost.appendChild?.(selector);
+      }
+    }
     if (dialog._monitoringBound) return;
     dialog._monitoringBound = true;
     dialog._catalogComplete = draft.complete;
@@ -1859,6 +1885,37 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
     this.shadowRoot.querySelector('#select-source')?.addEventListener('click', () => { if (!owns() || !draft.complete) return; for (const row of this._monitoringRows()) draft.keys.add(row.key); this._render(); });
     this.shadowRoot.querySelector('#clear-source')?.addEventListener('click', () => { if (!owns() || !draft.complete) return; for (const row of this._monitoringRows()) draft.keys.delete(row.key); this._render(); });
     this.shadowRoot.querySelector('#save-monitoring')?.addEventListener('click', () => this._saveMonitoring());
+  }
+
+  _hasNativeEntityPicker() {
+    return typeof globalThis.customElements?.get === "function" && !!globalThis.customElements.get("ha-selector");
+  }
+
+  _entitySelectorSpec(draft) {
+    const filter = draft.source !== "all" && draft.source !== "unknown" ? { filter: [{ integration: draft.source }] } : {};
+    return { entity: { multiple: true, ...filter } };
+  }
+
+  _selectorValue(draft) {
+    const out = [];
+    for (const row of draft.rows) {
+      if (row.entity_id && draft.keys.has(row.key) && !out.includes(row.entity_id)) out.push(row.entity_id);
+    }
+    return out;
+  }
+
+  _applySelectorValue(draft, ids) {
+    const selected = new Set(Array.isArray(ids) ? ids : []);
+    const scoped = new Set(this._monitoringRows().map(row => row.key));
+    const next = new Set();
+    for (const row of draft.rows) {
+      if (row.entity_id && selected.has(row.entity_id)) { next.add(row.key); continue; }
+      // Rows the native selector cannot represent (filtered out, missing,
+      // tombstoned, disabled or state-only) keep their prior selection.
+      if (draft.keys.has(row.key) && (!scoped.has(row.key) || row.missing || row.tombstoned || row.disabled || !row.entity_id)) next.add(row.key);
+    }
+    draft.keys = next;
+    this._render();
   }
 
   async _saveMonitoring() {
@@ -2536,10 +2593,11 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
     const form = monitoringDialog?._catalogComplete ? monitoringDialog : background && this._canAlert() && this._alertSnapshot && this._ruleDraft
       && !this._alertWriting && this.shadowRoot.querySelector("#rule-form");
     const activeInForm = form?.contains?.(this.shadowRoot.activeElement);
-    if (form && typeof document.createElement === "function") {
+    const template = form && typeof document.createElement === "function" ? document.createElement("template") : null;
+    if (template && typeof template.content?.querySelector === "function") {
       // Never detach the editor or its ancestors: native number inputs retain
       // an internal edit buffer/caret that cannot be reconstructed from value.
-      const template = document.createElement("template");
+      // markup is card-generated; every dynamic value passes _escape().
       template.innerHTML = markup;
       if (form === monitoringDialog) {
         // Keep the open modal and its native controls connected while typing.
