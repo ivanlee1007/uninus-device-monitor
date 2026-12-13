@@ -193,3 +193,9 @@ M6-3b 重新定義：Marketplace 链路 gate 待 catalog PR 合并後，於使�
 - `scripts/run_tests_local.sh` requires `NODE` (node.exe；card-wire native tests shell out) and `PYTHON` (HA venv python)。This machine: `NODE=C:/Users/ivanl/AppData/Local/hermes/tools/node-26.12.1-win32-x64/node.exe`、`PYTHON=C:/Users/ivanl/AppData/Local/hermes/cache/scratch/udm-ha-venv/Scripts/python.exe`。
 - With both set: pure suite OK＋ha_framework **217/217 OK**（the former "5F/51E environmental" baseline was entirely missing-env; the WinError5/JSON log lines during the run are the fault-injection tests' own asserted paths, not failures）。
 - CI remains the gate for merges; the local script is for fast iteration only.
+
+## Release asset line endings (2026-12-13, gate run 49106966638 diagnosis)
+
+- The published v0.7.4 asset `uninus-device-monitor-0.7.4.zip` carries **CRLF** bytes inside (zipped on a Windows build machine with autocrlf); the git tree and tag archives are LF.
+- HACS installed the **tag source archive** (LF) rather than the asset zip (asset naming did not match its expectation), so disk bytes matched the tag archive, not the raw asset.
+- Gate invariant adjusted accordingly: disk bytes must equal (a) the tag archive bytes exactly, and (b) the release asset bytes after CRLF normalization. Future release builds should zip on Linux (or with `git archive`) to keep asset bytes LF-identical to the tree.
