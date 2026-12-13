@@ -201,3 +201,17 @@ M6-3b 重新定義：Marketplace 链路 gate 待 catalog PR 合并後，於使�
 - HACS installed the **tag source archive** (tree bytes), not the asset zip (asset naming did not match HACS's expectation), so installed bytes == tree bytes.
 - The tag archive also carries a stale committed evidence snapshot at `docs/evidence/monitoring-focus-delta-review-20261212/proof/reviewed-inputs/custom_components/.../uninus-device-monitor-card.js` (133776 B, LF); gate path matching is anchored under the archive top directory so it can never be mistaken for the installed tree.
 - Gate invariants: installed bytes == tag archive bytes **raw**, and == asset zip bytes after normalizing CRLF→LF on **both** sides. Future release builds should zip via `git archive` (or on Linux) so asset bytes equal tree bytes exactly.
+
+## HACS install-chain gate: PASS (2026-12-13, run 49107875116)
+
+Full chain green on the first run after nine iterations (py3.14→boot-log→--quiet→client_id→ws-auth-prompt→docker image→entry seed→ws frame limit→byte-equality anchoring):
+
+1. HACS custom repository registered (`hacs/repositories/add`)
+2. Real HACS release download (`hacs/repository/download` v0.7.4)
+3. Installed bytes == tag archive bytes (24 files, raw)
+4. Installed bytes == release asset bytes (24 files, both-side CRLF-normalized)
+5. `docker restart` real rescan; config entry loads; the four services register
+6. Served card bytes == release zip bytes
+7. Entry delete → zero service residue; HACS uninstall → files removed
+
+The workflow also runs automatically on every `release: published`, so future releases re-run this gate (M6-5 requirement).
