@@ -142,6 +142,9 @@ test("M4 rejects malformed rule snapshots using the backend configuration bounds
     { rules: [persistedRule({ action: { service: "persistent_notification.create", target: {}, data: { message: "{% unsafe %}" } } })] },
     { rules: [persistedRule({ action: { service: "persistent_notification.create", target: {}, data: { message: "{{ invalid }}" } } })] },
     { rules: Array.from({ length: 101 }, (_, index) => persistedRule({ id: `rule_${index}` })) },
+    { rules: [persistedRule({ notify_on_recovery: "yes" })] },
+    { rules: [persistedRule({ notify_on_recovery: 1 })] },
+    { alerts: [{ id: "a1", rule_id: "r1", entity_id: "sensor.temp", name: "Recovered", severity: "warning", status: "resolved", opened_at: "2026-12-13T00:00:00Z", updated_at: "2026-12-13T00:00:01Z", resolved_at: "2026-12-13T00:00:02Z", value: 20, reason: "recovered", action_status: "succeeded", recovery_action_status: "bogus" }] },
   ];
   for (const fields of invalid) {
     const card = new Card();
@@ -154,6 +157,48 @@ test("M4 rejects malformed rule snapshots using the backend configuration bounds
   assert.doesNotThrow(() => card._acceptAlertSnapshot(alertSnapshot({
     rules: [persistedRule({ entity_id: `sensor.${"a".repeat(248)}`, name: "🌱".repeat(120) })],
   })));
+  // Legacy pre-B2 shapes stay readable: rules without notify_on_recovery and
+  // alerts without recovery_action_status must not fail the card closed.
+  const legacyRule = persistedRule();
+  delete legacyRule.notify_on_recovery;
+  const legacyAlert = { id: "a1", rule_id: "r1", entity_id: "sensor.temp", name: "Recovered", severity: "warning", status: "resolved", opened_at: "2026-12-13T00:00:00Z", updated_at: "2026-12-13T00:00:01Z", resolved_at: "2026-12-13T00:00:02Z", value: 20, reason: "recovered", action_status: "succeeded" };
+  assert.doesNotThrow(() => card._acceptAlertSnapshot(alertSnapshot({ rules: [legacyRule], alerts: [legacyAlert] })));
+});
+
+test("M5-B2 recovery opt-in round-trips through draft, save payload and rule display", async () => {
+  let persisted = alertSnapshot({ revision: 7 });
+  const { card, calls } = await adminCard(async payload => {
+    if (payload.rule) persisted = alertSnapshot({ revision: 8, rules: [{ ...payload.rule }] });
+    return persisted;
+  });
+  card.shadowRoot.querySelector("#new-rule")?.click();
+  enterRule(card, { id: "rec-high", name: "Recovery opt-in", entity_id: "sensor.temp", threshold: "35", duration_seconds: "0", cooldown_seconds: "0", action_opt_in: true, message: "notice", notify_on_recovery: true });
+  assert.equal(card.shadowRoot.querySelector("#rule-notify_on_recovery").checked, true);
+  card.shadowRoot.querySelector("#rule-form").dispatch("submit");
+  await waitForAsyncWork();
+  const saved = calls.find(call => call.rule).rule;
+  assert.equal(saved.notify_on_recovery, true);
+  assert.match(card.shadowRoot.innerHTML, /已持久儲存/);
+  assert.match(card.shadowRoot.innerHTML, /恢復通知：開啟/);
+  card._editRule(0);
+  assert.equal(card._ruleDraft.notify_on_recovery, true, "Editing reads the persisted opt-in back");
+  assert.equal(card.shadowRoot.querySelector("#rule-notify_on_recovery").checked, true);
+  card.disconnectedCallback();
+});
+
+test("M5-B2 recovery notification outcome renders and validates like action_status", async () => {
+  const alert = { id: "a1", rule_id: "r1", entity_id: "sensor.temp", name: "Recovered", severity: "warning", status: "resolved", opened_at: "2026-12-13T00:00:00Z", updated_at: "2026-12-13T00:00:01Z", resolved_at: "2026-12-13T00:00:02Z", value: 20, reason: "recovered", action_status: "succeeded", recovery_action_status: "succeeded" };
+  const { card } = await adminCard(async () => alertSnapshot({ rules: [persistedRule({ notify_on_recovery: true })], alerts: [alert] }));
+  assert.match(card.shadowRoot.innerHTML, /恢復通知：開啟/);
+  assert.match(card.shadowRoot.innerHTML, /恢復通知結果\s*succeeded/);
+  card.disconnectedCallback();
+  const guard = new Card();
+  guard._acceptAlertSnapshot(alertSnapshot());
+  assert.throws(
+    () => guard._acceptAlertSnapshot(alertSnapshot({ alerts: [{ ...alert, recovery_action_status: "bogus" }] })),
+    /Invalid alerting snapshot/
+  );
+  assert.doesNotThrow(() => guard._acceptAlertSnapshot(alertSnapshot({ alerts: [{ ...alert, recovery_action_status: "suppressed" }] })));
 });
 
 test("M4 admin connection reads durable alerts independently and clears on permission loss/disconnect", async () => {
@@ -206,12 +251,13 @@ test("M4 create sends full normalized disabled rule and displays authoritative p
   assert.ok(card.shadowRoot.querySelector("#rule-form"), "create opens rule editor");
   assert.equal(card.shadowRoot.querySelector("#rule-enabled").checked, false);
   assert.equal(card.shadowRoot.querySelector("#rule-action_opt_in").checked, false);
+  assert.equal(card.shadowRoot.querySelector("#rule-notify_on_recovery").checked, false);
   enterRule(card, { id: "temp-high", name: "High temperature", entity_id: "sensor.temp", threshold: "35.5", duration_seconds: "60", cooldown_seconds: "300" });
   card.shadowRoot.querySelector("#rule-form").dispatch("submit");
   await waitForAsyncWork();
   assert.deepEqual(calls.find(call => call.type.endsWith("/save_rule")), {
     type: "uninus_device_monitor/save_rule", expected_revision: 7,
-    rule: { monitored_key: selectedKey("sensor.temp"), id: "temp-high", name: "High temperature", entity_id: "sensor.temp", enabled: false, operator: "above", threshold: 35.5, minimum: null, maximum: null, duration_seconds: 60, cooldown_seconds: 300, severity: "warning", action: null },
+    rule: { monitored_key: selectedKey("sensor.temp"), id: "temp-high", name: "High temperature", entity_id: "sensor.temp", enabled: false, operator: "above", threshold: 35.5, minimum: null, maximum: null, duration_seconds: 60, cooldown_seconds: 300, severity: "warning", action: null, notify_on_recovery: false },
   });
   assert.equal(card._alertSnapshot.revision, 8);
   assert.match(card.shadowRoot.innerHTML, /High temperature/);
@@ -234,7 +280,7 @@ test("M4 range and below normalize numeric fields and explicit notification-only
     card.shadowRoot.querySelector("#rule-form").dispatch("submit");
     await waitForAsyncWork();
     const saved = calls.filter(call => call.rule).at(-1).rule;
-    assert.deepEqual(saved, { monitored_key: selectedKey("sensor.temp"), id: "r1", name: "Range rule", entity_id: "sensor.temp", enabled: true, operator, threshold: operator === "range" ? null : 0, minimum: operator === "range" ? -2.5 : null, maximum: operator === "range" ? 0 : null, duration_seconds: 0, cooldown_seconds: 604800, severity: "critical", action: { service: "persistent_notification.create", target: {}, data: { message: "<b>Plain text</b>", title: "Title" } } });
+    assert.deepEqual(saved, { monitored_key: selectedKey("sensor.temp"), id: "r1", name: "Range rule", entity_id: "sensor.temp", enabled: true, operator, threshold: operator === "range" ? null : 0, minimum: operator === "range" ? -2.5 : null, maximum: operator === "range" ? 0 : null, duration_seconds: 0, cooldown_seconds: 604800, severity: "critical", action: { service: "persistent_notification.create", target: {}, data: { message: "<b>Plain text</b>", title: "Title" } }, notify_on_recovery: false });
   }
   card.disconnectedCallback();
 });
@@ -272,7 +318,7 @@ test("M4 action absent from registered service catalog cannot be submitted", asy
   card.disconnectedCallback();
 });
 
-const persistedRule = (overrides = {}) => ({ id: "r1", name: "Stored rule", entity_id: "sensor.temp", monitored_key: selectedKey("sensor.temp"), enabled: false, operator: "range", threshold: null, minimum: 10, maximum: 20, duration_seconds: 60, cooldown_seconds: 300, severity: "warning", action: { service: "persistent_notification.create", target: {}, data: { message: "Stored message", title: "Stored title" } }, ...overrides });
+const persistedRule = (overrides = {}) => ({ id: "r1", name: "Stored rule", entity_id: "sensor.temp", monitored_key: selectedKey("sensor.temp"), enabled: false, operator: "range", threshold: null, minimum: 10, maximum: 20, duration_seconds: 60, cooldown_seconds: 300, severity: "warning", action: { service: "persistent_notification.create", target: {}, data: { message: "Stored message", title: "Stored title" } }, notify_on_recovery: false, ...overrides });
 
 test("M4 changed rule cannot be confirmed by an equal configuration revision", async () => {
   const { card } = await adminCard(async payload => alertSnapshot({ revision: 3, rules: [payload.rule ?? persistedRule()] }));
@@ -287,7 +333,7 @@ test("M4 changed rule cannot be confirmed by an equal configuration revision", a
 
 test("M4 unchanged save accepts equal revision only for the full canonical persisted rule", async t => {
   for (const bump of [0, 1]) {
-    for (const change of [null, { name: "Wrong" }, { enabled: true }, { entity_id: "sensor.other" }, { operator: "above", threshold: 5, minimum: null, maximum: null }, { minimum: 9 }, { maximum: 21 }, { duration_seconds: 1 }, { cooldown_seconds: 1 }, { severity: "critical" }, { action: null }, { action: { service: "persistent_notification.create", target: {}, data: { message: "Wrong", title: "Stored title" } } }, { action: { service: "persistent_notification.create", target: {}, data: { message: "Stored message", title: "Wrong" } } }, { unexpected: true }]) {
+    for (const change of [null, { name: "Wrong" }, { enabled: true }, { entity_id: "sensor.other" }, { operator: "above", threshold: 5, minimum: null, maximum: null }, { minimum: 9 }, { maximum: 21 }, { duration_seconds: 1 }, { cooldown_seconds: 1 }, { severity: "critical" }, { action: null }, { action: { service: "persistent_notification.create", target: {}, data: { message: "Wrong", title: "Stored title" } } }, { action: { service: "persistent_notification.create", target: {}, data: { message: "Stored message", title: "Wrong" } } }, { notify_on_recovery: true }, { unexpected: true }]) {
       await t.test(`${bump}:${JSON.stringify(change)}`, async () => {
         const initial = alertSnapshot({ revision: 3, rules: [persistedRule()] });
         const { card } = await adminCard(async payload => payload.rule ? alertSnapshot({ revision: 3 + bump, rules: [persistedRule(change ?? {})] }) : initial);

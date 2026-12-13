@@ -40,6 +40,7 @@ def rule(**overrides):
         "duration_seconds": 0,
         "cooldown_seconds": 60,
         "severity": "warning",
+        "notify_on_recovery": False,
         "action": {
             "service": "persistent_notification.create",
             "data": {"message": "Isolated framework fixture"},
@@ -68,7 +69,11 @@ class RealCoreRuntimeTests(unittest.IsolatedAsyncioTestCase):
             path = Path(self.directory.name, ".storage", f"{DOMAIN}.alerting")
             # The actual service registry cannot be reached before durable intent.
             document = json.loads(path.read_text(encoding="utf-8"))["data"]
-            self.assertEqual("pending", document["alerts"][-1]["action_status"])
+            last = document["alerts"][-1]
+            self.assertTrue(
+                last["action_status"] == "pending" or last["recovery_action_status"] == "pending",
+                "Durable intent must precede every dispatch",
+            )
             self.calls.append(dict(call.data))
 
         self.notification = notification
@@ -312,3 +317,90 @@ class RealCoreRuntimeTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(before, self.runtime.engine.snapshot())
         self.assertEqual([], self.runtime.unsubscribers)
         self.assertFalse(self.runtime.tasks)
+
+    async def test_recovery_notification_fires_once_and_never_repeats_on_steady_normal(self):
+        await self.runtime.async_save_rule(
+            rule(notify_on_recovery=True, cooldown_seconds=0), 0, owner_id=self.admin.id
+        )
+        self.hass.states.async_set("sensor.framework_temperature", "36")
+        await self.hass.async_block_till_done()
+        self.assertEqual(1, len(self.calls))
+        self.assertEqual("succeeded", self.runtime.engine.snapshot()["alerts"][0]["action_status"])
+        self.hass.states.async_set("sensor.framework_temperature", "30")
+        await self.hass.async_block_till_done()
+        alert = self.runtime.engine.snapshot()["alerts"][0]
+        self.assertEqual("resolved", alert["status"])
+        self.assertEqual("recovered", alert["reason"])
+        self.assertEqual("succeeded", alert["recovery_action_status"])
+        self.assertEqual(2, len(self.calls), "Recovery fires exactly once on the transition")
+        self.assertEqual(
+            self.calls[0], self.calls[1], "Recovery reuses the same service channel payload"
+        )
+        path = Path(self.directory.name, ".storage", f"{DOMAIN}.alerting")
+        stored = json.loads(path.read_text(encoding="utf-8"))["data"]["alerts"][0]
+        self.assertEqual("succeeded", stored["recovery_action_status"])
+        for state in ("30", "29", "31"):
+            self.hass.states.async_set("sensor.framework_temperature", state)
+            await self.hass.async_block_till_done()
+        self.assertEqual(2, len(self.calls), "Steady normal must never repeat a recovery")
+
+    async def test_recovery_zero_calls_when_not_opted_in(self):
+        await self.runtime.async_save_rule(rule(), 0, owner_id=self.admin.id)
+        self.hass.states.async_set("sensor.framework_temperature", "36")
+        await self.hass.async_block_till_done()
+        self.assertEqual(1, len(self.calls))
+        self.hass.states.async_set("sensor.framework_temperature", "30")
+        await self.hass.async_block_till_done()
+        alert = self.runtime.engine.snapshot()["alerts"][0]
+        self.assertEqual("resolved", alert["status"])
+        self.assertEqual("none", alert["recovery_action_status"])
+        self.assertEqual(1, len(self.calls), "Default rules must never fire recovery")
+        self.hass.states.async_set("sensor.framework_temperature", "30")
+        await self.hass.async_block_till_done()
+        self.assertEqual(1, len(self.calls))
+
+    async def test_recovery_reuses_the_rule_cooldown_window(self):
+        await self.runtime.async_save_rule(
+            rule(notify_on_recovery=True, cooldown_seconds=300), 0, owner_id=self.admin.id
+        )
+        self.hass.states.async_set("sensor.framework_temperature", "36")
+        await self.hass.async_block_till_done()
+        self.assertEqual(1, len(self.calls))
+        self.hass.states.async_set("sensor.framework_temperature", "30")
+        await self.hass.async_block_till_done()
+        alert = self.runtime.engine.snapshot()["alerts"][0]
+        self.assertEqual("resolved", alert["status"])
+        self.assertEqual("suppressed", alert["recovery_action_status"])
+        self.assertEqual(1, len(self.calls), "Recovery inside the cooldown window is suppressed")
+        path = Path(self.directory.name, ".storage", f"{DOMAIN}.alerting")
+        stored = json.loads(path.read_text(encoding="utf-8"))["data"]["alerts"][0]
+        self.assertEqual("suppressed", stored["recovery_action_status"])
+
+    async def test_legacy_shape_storage_restarts_normalized_without_quarantine(self):
+        # An install persisted before M5-B2: rules lack notify_on_recovery and
+        # alerts lack recovery_action_status. Upgrade must load, never quarantine.
+        await self.runtime.async_save_rule(rule(), 0, owner_id=self.admin.id)
+        self.hass.states.async_set("sensor.framework_temperature", "36")
+        await self.hass.async_block_till_done()
+        self.assertEqual(1, len(self.calls))
+        await self.runtime.async_shutdown()
+        await self.hass.async_stop(force=True)
+        path = Path(self.directory.name, ".storage", f"{DOMAIN}.alerting")
+        envelope = json.loads(path.read_text(encoding="utf-8"))
+        for legacy_rule in envelope["data"]["rules"]:
+            legacy_rule.pop("notify_on_recovery")
+        for legacy_alert in envelope["data"]["alerts"]:
+            legacy_alert.pop("recovery_action_status", None)
+        path.write_text(json.dumps(envelope), encoding="utf-8")
+        self.hass = HomeAssistant(self.directory.name)
+        device_registry.async_setup(self.hass)
+        await device_registry.async_get(self.hass).async_load()
+        await entity_registry.async_get(self.hass).async_load()
+        self.hass.services.async_register("persistent_notification", "create", self.notification)
+        self.runtime = AlertRuntime(self.hass)
+        await self.runtime.async_start()
+        snapshot = self.runtime.engine.snapshot()
+        self.assertTrue(snapshot["available"])
+        self.assertIs(False, snapshot["rules"][0]["notify_on_recovery"])
+        self.assertEqual("none", snapshot["alerts"][0]["recovery_action_status"])
+        self.assertEqual(1, len(self.calls), "Restart must not replay actions")

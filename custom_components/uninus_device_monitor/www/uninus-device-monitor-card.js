@@ -903,25 +903,31 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
       && !/[\u0000-\u001f]/.test(value) && !["{{", "{%", "://"].some(token => value.includes(token));
     const v2 = snapshot?.schema_version === 2;
     const ruleKeys = ["id", "name", "entity_id", "enabled", "operator", "threshold", "minimum", "maximum", "duration_seconds", "cooldown_seconds", "severity", "action", ...(v2 ? ["monitored_key"] : [])];
+    // Pre-B2 backends serve rules without notify_on_recovery; both shapes are valid.
+    const ruleKeysV2 = v2 ? [...ruleKeys, "notify_on_recovery"] : null;
     const number = value => typeof value === "number" && Number.isFinite(value);
     const seconds = (value, max) => Number.isInteger(value) && value >= 0 && value <= max;
     const action = value => { try { if (v2) { this._checkedAction(value); return true; } } catch (_error) { return false; } return value === null || record(value) && value.service === "persistent_notification.create"
       && Object.keys(value).every(key => ["service", "data"].includes(key)) && record(value.data)
       && Object.keys(value.data).every(key => ["message", "title"].includes(key))
       && plainText(value.data.message, 1000) && (!Object.hasOwn(value.data, "title") || plainText(value.data.title, 120)); };
-    const rule = value => record(value) && Object.keys(value).length === ruleKeys.length
-      && ruleKeys.every(key => Object.hasOwn(value, key)) && typeof value.id === "string" && /^[a-z0-9_-]{1,64}$/.test(value.id)
+    const rule = value => record(value)
+      && ((Object.keys(value).length === ruleKeys.length && ruleKeys.every(key => Object.hasOwn(value, key)))
+        || (ruleKeysV2 !== null && Object.keys(value).length === ruleKeysV2.length && ruleKeysV2.every(key => Object.hasOwn(value, key))))
+      && typeof value.id === "string" && /^[a-z0-9_-]{1,64}$/.test(value.id)
       && plainText(value.name, 120) && text(value.entity_id, 255) && /^[a-z_][a-z0-9_]*\.[a-z0-9_]+$/.test(value.entity_id)
       && typeof value.enabled === "boolean" && ["above", "below", "range"].includes(value.operator)
       && (value.operator === "range" ? value.threshold === null && number(value.minimum) && number(value.maximum) && value.minimum < value.maximum : number(value.threshold) && value.minimum === null && value.maximum === null)
       && seconds(value.duration_seconds, 86400) && seconds(value.cooldown_seconds, 604800)
       && ["warning", "critical"].includes(value.severity) && action(value.action)
+      && (value.notify_on_recovery === undefined || typeof value.notify_on_recovery === "boolean")
       && (!v2 || value.monitored_key === null || text(value.monitored_key, 512));
     const alert = value => record(value) && text(value.id, 128) && text(value.rule_id, 64)
       && text(value.entity_id, 256) && text(value.name, 120) && ["warning", "critical"].includes(value.severity)
       && ["active", "resolved"].includes(value.status) && text(value.opened_at, 64) && text(value.updated_at, 64)
       && (value.resolved_at === null || text(value.resolved_at, 64)) && (value.value === null || number(value.value))
-      && text(value.reason, 128) && ["none", "suppressed", "pending", "succeeded", "failed", "interrupted"].includes(value.action_status);
+      && text(value.reason, 128) && ["none", "suppressed", "pending", "succeeded", "failed", "interrupted"].includes(value.action_status)
+      && (value.recovery_action_status === undefined || ["none", "suppressed", "pending", "succeeded", "failed", "interrupted"].includes(value.recovery_action_status));
     if (!record(snapshot) || ![1, 2].includes(snapshot.schema_version) || !Number.isSafeInteger(snapshot.revision)
       || snapshot.revision < 0 || snapshot.available !== true || snapshot.error !== null
       || !Array.isArray(snapshot.rules) || snapshot.rules.length > 100 || !snapshot.rules.every(rule)
@@ -965,9 +971,9 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
       ${this._ruleEditor()}
       <h4>規則 (${snapshot.rules.length})</h4>
       ${this._ruleNotificationsHistory()}
-      <ul class="rule-list">${snapshot.rules.map((rule, index) => `<li><strong>${this._alertText(rule.name, 120)}</strong> · ${this._alertText(rule.id, 64)} · ${this._alertText(rule.entity_id)} · ${!this._selectedRuleRows().some(row => row.key === rule.monitored_key && row.entity_id === rule.entity_id) ? '來源已暫停（未監控／身分待確認）；保留規則及歷史' : rule.enabled === true ? '啟用' : '停用'}<br>${this._alertText(rule.operator)} · 門檻 ${this._alertText(rule.threshold)} · 正常範圍 ${this._alertText(rule.minimum)}–${this._alertText(rule.maximum)} · 持續 ${this._alertText(rule.duration_seconds)} 秒 · 冷卻 ${this._alertText(rule.cooldown_seconds)} 秒 · ${this._alertText(rule.severity)}<br>${rule.action ? `服務 ${this._alertText(rule.action.service)} · ${snapshot.authorized_rule_ids?.includes(rule.id) ? '已儲存管理員授權委派（不代表實際設備執行成功）' : '尚無已儲存授權委派'} · ${this._alertText(rule.action.data?.message, 1000)} · ${this._alertText(rule.action.data?.title, 120)}` : "無通知動作（仍產生持久告警）"}${this._ruleNotificationsContent(rule)}<div class="rule-actions"><button id="edit-rule-${index}" type="button" data-rule-edit="${index}" ${!this._canWriteRules() || this._alertWriting ? "disabled" : ""}>編輯</button><button id="delete-rule-${index}" type="button" data-rule-delete="${index}" ${!this._canWriteRules() || this._alertWriting ? "disabled" : ""}>刪除</button></div></li>`).join("") || "<li>無規則</li>"}</ul>
+      <ul class="rule-list">${snapshot.rules.map((rule, index) => `<li><strong>${this._alertText(rule.name, 120)}</strong> · ${this._alertText(rule.id, 64)} · ${this._alertText(rule.entity_id)} · ${!this._selectedRuleRows().some(row => row.key === rule.monitored_key && row.entity_id === rule.entity_id) ? '來源已暫停（未監控／身分待確認）；保留規則及歷史' : rule.enabled === true ? '啟用' : '停用'}<br>${this._alertText(rule.operator)} · 門檻 ${this._alertText(rule.threshold)} · 正常範圍 ${this._alertText(rule.minimum)}–${this._alertText(rule.maximum)} · 持續 ${this._alertText(rule.duration_seconds)} 秒 · 冷卻 ${this._alertText(rule.cooldown_seconds)} 秒 · ${this._alertText(rule.severity)}<br>${rule.action ? `服務 ${this._alertText(rule.action.service)} · ${snapshot.authorized_rule_ids?.includes(rule.id) ? '已儲存管理員授權委派（不代表實際設備執行成功）' : '尚無已儲存授權委派'} · ${this._alertText(rule.action.data?.message, 1000)} · ${this._alertText(rule.action.data?.title, 120)}${rule.notify_on_recovery === true ? ' · 恢復通知：開啟' : ' · 恢復通知：關閉'}` : "無通知動作（仍產生持久告警）"}${this._ruleNotificationsContent(rule)}<div class="rule-actions"><button id="edit-rule-${index}" type="button" data-rule-edit="${index}" ${!this._canWriteRules() || this._alertWriting ? "disabled" : ""}>編輯</button><button id="delete-rule-${index}" type="button" data-rule-delete="${index}" ${!this._canWriteRules() || this._alertWriting ? "disabled" : ""}>刪除</button></div></li>`).join("") || "<li>無規則</li>"}</ul>
       ${this._deleteCandidate ? `<p role="alert">確定刪除規則 ${this._alertText(this._deleteCandidate.id, 64)}？舊作用中告警將由後端解除。</p><button id="confirm-delete" type="button" ${this._alertWriting ? "disabled" : ""}>確定刪除</button><button id="cancel-delete" type="button" ${this._alertWriting ? "disabled" : ""}>取消刪除</button>` : ""}
-      ${["active", "resolved"].map(status => `<h4>${status === "active" ? "作用中" : "已解除"}持久告警</h4><ul>${this._persistentAlerts().filter(alert => (alert.condition_status ?? alert.status) === status).map(alert => `<li>${this._alertText(alert.name, 120)} · ${this._alertText(alert.entity_id)} · ${this._alertText(alert.severity)} · 值 ${this._alertText(alert.value)}<br>紀錄 ${this._alertText(alert.id, 128)} · 規則 ${this._alertText(alert.rule_id, 64)}<br>開始 ${this._alertText(alert.opened_at)} · 更新 ${this._alertText(alert.updated_at)} · 解除 ${this._alertText(alert.resolved_at)}<br>原因 ${this._alertText(alert.reason)} · 通知結果 ${this._alertText(alert.action_status)}${this._operationAlertContent(alert)}</li>`).join("") || "<li>無紀錄</li>"}</ul>`).join("")}`}
+      ${["active", "resolved"].map(status => `<h4>${status === "active" ? "作用中" : "已解除"}持久告警</h4><ul>${this._persistentAlerts().filter(alert => (alert.condition_status ?? alert.status) === status).map(alert => `<li>${this._alertText(alert.name, 120)} · ${this._alertText(alert.entity_id)} · ${this._alertText(alert.severity)} · 值 ${this._alertText(alert.value)}<br>紀錄 ${this._alertText(alert.id, 128)} · 規則 ${this._alertText(alert.rule_id, 64)}<br>開始 ${this._alertText(alert.opened_at)} · 更新 ${this._alertText(alert.updated_at)} · 解除 ${this._alertText(alert.resolved_at)}<br>原因 ${this._alertText(alert.reason)} · 通知結果 ${this._alertText(alert.action_status)}${alert.recovery_action_status === undefined ? "" : ` · 恢復通知結果 ${this._alertText(alert.recovery_action_status)}`}${this._operationAlertContent(alert)}</li>`).join("") || "<li>無紀錄</li>"}</ul>`).join("")}`}
     </section>`;
   }
 
@@ -990,7 +996,7 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
 
   _newRule() {
     if (!this._canWriteRules() || this._alertWriting || !this._selectedRuleRows().length) return;
-    this._ruleDraft = { id: "", name: "", entity_id: "", monitored_key: "", enabled: false, operator: "above", threshold: "", minimum: "", maximum: "", duration_seconds: "60", cooldown_seconds: "300", severity: "warning", action_opt_in: false, service: "persistent_notification.create", target_json: "{}", data_json: JSON.stringify({ message: "", title: "" }) };
+    this._ruleDraft = { id: "", name: "", entity_id: "", monitored_key: "", enabled: false, operator: "above", threshold: "", minimum: "", maximum: "", duration_seconds: "60", cooldown_seconds: "300", severity: "warning", action_opt_in: false, notify_on_recovery: false, service: "persistent_notification.create", target_json: "{}", data_json: JSON.stringify({ message: "", title: "" }) };
     this._ruleRevision = this._alertSnapshot.revision;
     this._editingRuleId = null;
     this._deleteCandidate = null;
@@ -1004,7 +1010,7 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
     if (!this._canWriteRules() || this._alertWriting) return;
     const rule = this._alertSnapshot.rules[index];
     if (!rule) return;
-    this._ruleDraft = { id: rule.id, name: rule.name, entity_id: rule.entity_id, monitored_key: rule.monitored_key ?? "", enabled: rule.enabled, operator: rule.operator, threshold: rule.threshold ?? "", minimum: rule.minimum ?? "", maximum: rule.maximum ?? "", duration_seconds: rule.duration_seconds, cooldown_seconds: rule.cooldown_seconds, severity: rule.severity, action_opt_in: rule.action !== null, service: rule.action?.service ?? "persistent_notification.create", target_json: JSON.stringify(rule.action?.target ?? {}, null, 2), data_json: JSON.stringify(rule.action?.data ?? { message: "" }, null, 2) };
+    this._ruleDraft = { id: rule.id, name: rule.name, entity_id: rule.entity_id, monitored_key: rule.monitored_key ?? "", enabled: rule.enabled, operator: rule.operator, threshold: rule.threshold ?? "", minimum: rule.minimum ?? "", maximum: rule.maximum ?? "", duration_seconds: rule.duration_seconds, cooldown_seconds: rule.cooldown_seconds, severity: rule.severity, action_opt_in: rule.action !== null, notify_on_recovery: rule.notify_on_recovery === true, service: rule.action?.service ?? "persistent_notification.create", target_json: JSON.stringify(rule.action?.target ?? {}, null, 2), data_json: JSON.stringify(rule.action?.data ?? { message: "" }, null, 2) };
     this._ruleRevision = this._alertSnapshot.revision;
     this._editingRuleId = rule.id;
     this._deleteCandidate = null;
@@ -1027,6 +1033,7 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
       <label>嚴重性<select id="rule-severity" data-rule-field="severity"><option value="warning" ${draft.severity === "warning" ? "selected" : ""}>warning</option><option value="critical" ${draft.severity === "critical" ? "selected" : ""}>critical</option></select></label>
       <label class="rule-check"><input id="rule-enabled" data-rule-field="enabled" type="checkbox" ${draft.enabled ? "checked" : ""}>啟用規則（停用仍會儲存）</label>
       <label class="rule-check"><input id="rule-action_opt_in" data-rule-field="action_opt_in" type="checkbox" ${draft.action_opt_in ? "checked" : ""}>選擇加入註冊 HA 服務動作（預設 persistent_notification.create）</label>
+      <label class="rule-check"><input id="rule-notify_on_recovery" data-rule-field="notify_on_recovery" type="checkbox" ${draft.notify_on_recovery ? "checked" : ""}>恢復正常時發送通知（沿用相同服務動作；未選擇動作時無效）</label>
       ${this._actionEditor()}
       </div><button type="submit" id="save-rule">${this._alertWriting ? "儲存中…" : "儲存規則"}</button><button type="button" id="cancel-rule">取消編輯</button></fieldset></form>`;
   }
@@ -1045,7 +1052,7 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
       this._render();
       return;
     }
-    const rule = { id: draft.id, name: draft.name, entity_id: draft.entity_id, enabled: draft.enabled, operator: draft.operator, threshold: draft.operator === "range" ? null : Number(draft.threshold), minimum: draft.operator === "range" ? Number(draft.minimum) : null, maximum: draft.operator === "range" ? Number(draft.maximum) : null, duration_seconds: Number(draft.duration_seconds), cooldown_seconds: Number(draft.cooldown_seconds), severity: draft.severity, action: draft.action_opt_in ? this._checkedAction({ service: draft.service, target: JSON.parse(draft.target_json), data: JSON.parse(draft.data_json) }) : null };
+    const rule = { id: draft.id, name: draft.name, entity_id: draft.entity_id, enabled: draft.enabled, operator: draft.operator, threshold: draft.operator === "range" ? null : Number(draft.threshold), minimum: draft.operator === "range" ? Number(draft.minimum) : null, maximum: draft.operator === "range" ? Number(draft.maximum) : null, duration_seconds: Number(draft.duration_seconds), cooldown_seconds: Number(draft.cooldown_seconds), severity: draft.severity, action: draft.action_opt_in ? this._checkedAction({ service: draft.service, target: JSON.parse(draft.target_json), data: JSON.parse(draft.data_json) }) : null, notify_on_recovery: draft.notify_on_recovery === true };
     rule.monitored_key = selected.key;
     return this._mutateAlerting("save_rule", { rule }, this._ruleRevision);
   }
@@ -1128,6 +1135,7 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
     require(seconds(draft.cooldown_seconds, 604800), "冷卻秒數須為 0–604800 的整數。");
     require(["warning", "critical"].includes(draft.severity), "嚴重性無效。");
     require(typeof draft.action_opt_in === "boolean", "通知選項無效。");
+    require(typeof draft.notify_on_recovery === "boolean", "恢復通知選項無效。");
     if (draft.action_opt_in) {
       require(draft.action_invalid !== true, "請修正原生服務編輯器的無效內容，避免送出舊值。");
       require(this._actionServices?.some(row => row.service === draft.service), "請選擇目前已註冊服務。");
@@ -1215,7 +1223,7 @@ class UNiNUSDeviceMonitorCard extends HTMLElement {
       const update = event => {
         if (!this._ruleDraft || this._alertWriting) return;
         const field = event.currentTarget.dataset.ruleField;
-        this._ruleDraft[field] = ["enabled", "action_opt_in"].includes(field) ? event.currentTarget.checked : event.currentTarget.value;
+        this._ruleDraft[field] = ["enabled", "action_opt_in", "notify_on_recovery"].includes(field) ? event.currentTarget.checked : event.currentTarget.value;
         // Keep the draft current without replacing the focused input on each keystroke.
         if (["operator", "action_opt_in"].includes(field)) this._render();
       };

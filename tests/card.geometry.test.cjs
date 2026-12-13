@@ -160,10 +160,10 @@ test("50-device A/B/C views have no horizontal overflow at desktop, 4K, and phon
     for (const field of ["defaultDisabled", "defaultNoAction", "draftPreserved", "persistedReadback", "noInjectedElement", "editReadback", "noEarlyDelete", "deletedReadback"]) {
       assert.equal(m4[field], true, `${width}px M4 ${field}`);
     }
-    assert.deepEqual(m4.nativeSavePayload, { type: "uninus_device_monitor/save_rule", expected_revision: 11, rule: { id: "browser-range", name: '<img src=x onerror="window.__alertXss=1">', entity_id: "sensor.browser_temperature", monitored_key: "registry:fixture:sensor.browser_temperature", enabled: false, operator: "range", threshold: null, minimum: -5.5, maximum: 25, duration_seconds: 0, cooldown_seconds: 300, severity: "critical", action: { service: "persistent_notification.create", target: {}, data: { message: "m".repeat(1000), title: "t".repeat(120) } } } });
+    assert.deepEqual(m4.nativeSavePayload, { type: "uninus_device_monitor/save_rule", expected_revision: 11, rule: { id: "browser-range", name: '<img src=x onerror="window.__alertXss=1">', entity_id: "sensor.browser_temperature", monitored_key: "registry:fixture:sensor.browser_temperature", enabled: false, operator: "range", threshold: null, minimum: -5.5, maximum: 25, duration_seconds: 0, cooldown_seconds: 300, severity: "critical", action: { service: "persistent_notification.create", target: {}, data: { message: "m".repeat(1000), title: "t".repeat(120) } }, notify_on_recovery: false } });
     assert.deepEqual(m4.nativeDeletePayload, { type: "uninus_device_monitor/delete_rule", expected_revision: 12, rule_id: "browser-range" });
     for (const form of m4.formResults) {
-      assert.deepEqual(form, { view: form.view, sectionOverflow: 0, formOverflow: 0, fieldsetOverflow: 0, outside: [], fieldCount: 14 }, `${width}px M4 form ${form.view} clipped or overflowed`);
+      assert.deepEqual(form, { view: form.view, sectionOverflow: 0, formOverflow: 0, fieldsetOverflow: 0, outside: [], fieldCount: 15 }, `${width}px M4 form ${form.view} clipped or overflowed`);
     }
     assert.deepEqual(measured.searchSelection, {
       start: 2,
